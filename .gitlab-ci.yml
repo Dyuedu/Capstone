@@ -120,13 +120,15 @@ semgrep-backend:
 
 snyk-backend:
   stage: security
-  image:
-    name: snyk/snyk:maven
-    entrypoint: [""]
+  image: maven:3.9-eclipse-temurin-17
   dependencies: []
   before_script:
+    - apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
+    - curl --fail --location --silent --show-error https://static.snyk.io/cli/latest/snyk-linux --output /usr/local/bin/snyk
+    - chmod +x /usr/local/bin/snyk
     - cd 05-Development/ventourkid-backend
   script:
+    - mvn --version
     - snyk --version
     - snyk test --file=pom.xml --severity-threshold=high
   allow_failure: true
