@@ -120,10 +120,14 @@ semgrep-backend:
 
 snyk-backend:
   stage: security
-  image: snyk/snyk:maven
+  image:
+    name: snyk/snyk:maven
+    entrypoint: [""]
+  dependencies: []
   before_script:
     - cd 05-Development/ventourkid-backend
   script:
+    - snyk --version
     - snyk test --file=pom.xml --severity-threshold=high
   allow_failure: true
   rules:
