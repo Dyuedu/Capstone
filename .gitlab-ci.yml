@@ -24,11 +24,11 @@ default:
 .frontend-rules: &frontend-rules
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     changes:
-      - 05-Development/ventourkid-frontend/**/*
+      - 05-Development/ventourkid-web/**/*
       - .gitlab-ci.yml
   - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
     changes:
-      - 05-Development/ventourkid-frontend/**/*
+      - 05-Development/ventourkid-web/**/*
       - .gitlab-ci.yml
 
 .mobile-rules: &mobile-rules
@@ -68,11 +68,11 @@ validate-frontend:
   cache:
     key:
       files:
-        - 05-Development/ventourkid-frontend/package-lock.json
+        - 05-Development/ventourkid-web/package-lock.json
     paths:
-      - 05-Development/ventourkid-frontend/.npm/
+      - 05-Development/ventourkid-web/.npm/
   before_script:
-    - cd 05-Development/ventourkid-frontend
+    - cd 05-Development/ventourkid-web
     - npm ci --cache .npm --prefer-offline
   script:
     - npm run lint
@@ -81,7 +81,7 @@ validate-frontend:
     when: on_success
     expire_in: 1 week
     paths:
-      - 05-Development/ventourkid-frontend/dist/
+      - 05-Development/ventourkid-web/dist/
   rules: *frontend-rules
 
 validate-mobile:
