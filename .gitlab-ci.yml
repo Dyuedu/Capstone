@@ -14,11 +14,11 @@ default:
 .backend-rules: &backend-rules
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     changes:
-      - 05-Development/ventourkid-backend/**/*
+      - 05-Development/ventourkid-api/**/*
       - .gitlab-ci.yml
   - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
     changes:
-      - 05-Development/ventourkid-backend/**/*
+      - 05-Development/ventourkid-api/**/*
       - .gitlab-ci.yml
 
 .frontend-rules: &frontend-rules
@@ -51,7 +51,7 @@ validate-backend:
     paths:
       - .m2/repository/
   before_script:
-    - cd 05-Development/ventourkid-backend
+    - cd 05-Development/ventourkid-api
   script:
     # Tests remain skipped until the test datasource/profile is configured.
     - mvn --batch-mode clean package -DskipTests
@@ -59,7 +59,7 @@ validate-backend:
     when: on_success
     expire_in: 1 week
     paths:
-      - 05-Development/ventourkid-backend/target/*.jar
+      - 05-Development/ventourkid-api/target/*.jar
   rules: *backend-rules
 
 validate-frontend:
@@ -107,15 +107,15 @@ semgrep-backend:
   stage: security
   image: semgrep/semgrep:latest
   script:
-    - semgrep scan --config auto --error 05-Development/ventourkid-backend/src
+    - semgrep scan --config auto --error 05-Development/ventourkid-api/src
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
       changes:
-        - 05-Development/ventourkid-backend/**/*
+        - 05-Development/ventourkid-api/**/*
         - .gitlab-ci.yml
     - if: '$CI_COMMIT_BRANCH == "dev"'
       changes:
-        - 05-Development/ventourkid-backend/**/*
+        - 05-Development/ventourkid-api/**/*
         - .gitlab-ci.yml
 
 snyk-backend:
@@ -126,7 +126,7 @@ snyk-backend:
     - apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
     - curl --fail --location --silent --show-error https://static.snyk.io/cli/latest/snyk-linux --output /usr/local/bin/snyk
     - chmod +x /usr/local/bin/snyk
-    - cd 05-Development/ventourkid-backend
+    - cd 05-Development/ventourkid-api
   script:
     - mvn --version
     - snyk --version
@@ -137,9 +137,9 @@ snyk-backend:
   rules:
     - if: '$SNYK_TOKEN && $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
       changes:
-        - 05-Development/ventourkid-backend/**/*
+        - 05-Development/ventourkid-api/**/*
         - .gitlab-ci.yml
     - if: '$SNYK_TOKEN && $CI_COMMIT_BRANCH == "dev"'
       changes:
-        - 05-Development/ventourkid-backend/**/*
+        - 05-Development/ventourkid-api/**/*
         - .gitlab-ci.yml
