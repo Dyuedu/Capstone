@@ -44,7 +44,7 @@ Register:
 - Backend tu sinh OTP 6 chu so bang `SecureRandom`.
 - Backend gui OTP qua SMS provider da cau hinh.
 - Chi tao account sau khi OTP hop le.
-- `phoneNumber` phai dung E.164, vi du `+84901234567`.
+- `phoneNumber` duoc normalize ve E.164 truoc khi luu, vi du `0901234567`, `84901234567`, `+84901234567` deu ve `+84901234567`.
 - OTP het han sau `OTP_TTL_SECONDS`, mac dinh 300 giay.
 - Mot so dien thoai chi duoc gui lai OTP sau `OTP_RESEND_COOLDOWN_SECONDS`, mac dinh 60 giay.
 - Nhap sai OTP toi da `OTP_MAX_ATTEMPTS`, mac dinh 5 lan; qua nguong thi xoa OTP va bat buoc gui lai OTP.
@@ -133,7 +133,7 @@ Response `201 Created`:
 
 Validation:
 
-- `phoneNumber` bat buoc, dung E.164, unique.
+- `phoneNumber` bat buoc, duoc normalize ve E.164, unique.
 - `fullName` bat buoc, trim, toi da 120 ky tu.
 - `password` bat buoc, toi thieu 8 ky tu, co chu hoa, chu thuong, so va ky tu dac biet.
 - `otpCode` bat buoc va phai khop OTP hash trong Redis.
@@ -288,7 +288,7 @@ Quy uoc module:
 - `security.jwt.JwtTokenProvider`: generate/validate access JWT.
 - `security.jwt.JwtBlacklistService`: blacklist JWT ID trong Redis den het TTL.
 - `security.jwt.JwtAuthenticationFilter`: verify bearer token va check blacklist.
-- `common.validation.PhoneNumberValidator`: validate phone number E.164.
+- `common.validation.PhoneNumberValidator`: normalize va validate phone number E.164.
 - `integration.sms.SmsClient`: interface gui OTP SMS.
 - `integration.sms.GatewaySmsClient`: HTTP SMS Gateway implementation.
 - `integration.sms.SmsProperties`: `@ConfigurationProperties(prefix = "sms")`.
@@ -505,7 +505,7 @@ Spring Security permit:
 
 Unit tests:
 
-- Phone validator accepts valid E.164 and rejects invalid local formats.
+- Phone validator normalizes Vietnamese local formats to E.164 and rejects invalid formats.
 - OTP service stores hash with TTL and never stores plaintext OTP.
 - OTP resend cooldown blocks second send within 60 seconds.
 - OTP verify succeeds once and fails for wrong/expired OTP.
