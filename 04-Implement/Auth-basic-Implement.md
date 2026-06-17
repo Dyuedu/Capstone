@@ -1,243 +1,106 @@
 # Auth Basic Implement - Register, Login, Refresh
 
-| Field            | Value                                                      |
-| ---------------- | ---------------------------------------------------------- |
-| Document ID      | `KTBMS-AUTH-BASIC-IMP-001`                               |
-| Version          | `1.0`                                                    |
-| Date             | `2026-06-16`                                             |
-| Status           | `Reviewed`                                                  |
-| Scope            | `ventourkid-api` auth basic                              |
+| Field            | Value                                                |
+| ---------------- | ---------------------------------------------------- |
+| Document ID      | `KTBMS-AUTH-BASIC-IMP-001`                           |
+| Version          | `1.2`                                                |
+| Date             | `2026-06-17`                                         |
+| Status           | `Revised`                                            |
+| Scope            | `ventourkid-api` auth basic                          |
 | Runtime          | `Java 17`, `Spring Boot 3.5.15`, `Spring Security 6` |
-| Storage          | `PostgreSQL 16`, `Redis 7`                             |
-| External Service | `Twilio SMS`                                             |
+| Storage          | `PostgreSQL`, `Redis 7`                              |
+| SMS Provider     | `HTTP SMS Gateway via Termux + Cloudflare Tunnel`    |
 
 ## 1. Scope
 
-Tai lieu nay mo ta implementation co ban cho auth trong `ventourkid-api`, chi bao gom:
+Tai lieu nay mo ta implementation auth basic cho `ventourkid-api`, chi gom:
 
-- `POST /api/v1/auth/register`
-- `POST /api/v1/auth/login`
-- `POST /api/v1/auth/refresh`
-- Swagger/OpenAPI config cho nhom API auth tren.
-- OTP SMS qua Twilio.
-- JWT access token, opaque refresh token.
-- Redis cho OTP TTL, rate-limit, JWT blacklist va TTL.
-- Docker compose tong de chay PostgreSQL 16 va Redis.
+- Gui OTP dang ky qua SMS.
+- Register bang `phoneNumber`, `fullName`, `password`, `otpCode`.
+- Login bang `phoneNumber + password`.
+- Refresh access token bang opaque refresh token.
+- Swagger/OpenAPI cho nhom API auth.
+- JWT access token, refresh token rotation.
+- Redis cho OTP TTL, resend cooldown, OTP attempts, rate-limit, JWT blacklist.
+- PostgreSQL cho account va refresh session.
 
 Ngoai pham vi:
 
+- Login bang OTP.
 - Forgot/reset password.
 - Logout.
 - OAuth Google/Facebook.
 - Profile.
 - Lock/unlock account.
-- Full role/permission management, except default `PARENT` assignment for public registration.
+- Full RBAC management, except public register mac dinh role `PARENT`.
 
-## 2. Package Structure
+## 2. Business Rules
 
-Implementation nam trong cau truc da thiet ke cua `ventourkid-api`:
+Register:
 
-```text
-src/main/java/com/ventourkids/
-├── features/identity/
-│   ├── controller/
-│   ├── service/
-│   ├── repository/
-│   ├── entity/
-│   ├── dto/
-│   ├── mapper/
-│   └── event/
-├── security/
-│   ├── jwt/
-│   ├── currentuser/
-│   ├── permission/
-│   └── annotation/
-├── common/
-│   ├── api/
-│   ├── exception/
-│   ├── validation/
-│   └── util/
-├── config/
-│   ├── security/
-│   ├── openapi/
-│   └── web/
-└── integration/
-    └── sms/
+- Public register chi nhan `phoneNumber`, `fullName`, `password`, `otpCode`.
+- Client khong duoc gui role. Neu request co `role`, backend reject `AUTH_ROLE_NOT_ALLOWED`.
+- Public register mac dinh gan role `PARENT`.
+- Backend tu sinh OTP 6 chu so bang `SecureRandom`.
+- Backend gui OTP qua SMS provider da cau hinh.
+- Chi tao account sau khi OTP hop le.
+- `phoneNumber` phai dung E.164, vi du `+84901234567`.
+- OTP het han sau `OTP_TTL_SECONDS`, mac dinh 300 giay.
+- Mot so dien thoai chi duoc gui lai OTP sau `OTP_RESEND_COOLDOWN_SECONDS`, mac dinh 60 giay.
+- Nhap sai OTP toi da `OTP_MAX_ATTEMPTS`, mac dinh 5 lan; qua nguong thi xoa OTP va bat buoc gui lai OTP.
+- Verify thanh cong thi xoa OTP va pending register data trong Redis.
+
+Login:
+
+- Login chi can `phoneNumber + password`.
+- Login khong gui OTP de tranh tang chi phi SMS va lam UX phien.
+- Login thanh cong tra access token va refresh token.
+
+SMS:
+
+- Backend giu token/secret cua SMS provider, khong expose ra frontend/mobile.
+- Provider chinh hien tai la HTTP SMS Gateway chay tren dien thoai Android bang Termux + Termux:API, public qua Cloudflare Tunnel.
+- Gateway endpoint production/dev hien tai: `https://sms.ventourkidsms.io.vn/sms/send`.
+- Chi backend duoc goi gateway bang bearer token `SMS_GATEWAY_TOKEN`.
+
+## 3. API Contract
+
+### 3.1 Send Register OTP
+
+`POST /api/v1/auth/register/otp/send`
+
+Request:
+
+```json
+{
+  "phoneNumber": "+84901234567",
+  "fullName": "Nguyen Van A",
+  "password": "P@ssw0rd123"
+}
 ```
 
-Quy uoc module:
+Response `200 OK`:
 
-- `features.identity.controller.AuthController`: REST endpoints.
-- `features.identity.service.AuthService`: register, login, refresh orchestration.
-- `features.identity.service.OtpService`: tao OTP, hash OTP, verify OTP, quan ly TTL trong Redis.
-- `features.identity.service.RefreshTokenService`: tao, hash, luu, rotate refresh token.
-- `features.identity.entity.Account`: user/account dang nhap bang phone.
-- `features.identity.entity.RefreshSession`: refresh token session luu hash de audit va revoke.
-- `security.jwt.JwtTokenProvider`: generate/validate access JWT.
-- `security.jwt.JwtBlacklistService`: blacklist JWT ID trong Redis den het TTL.
-- `security.jwt.JwtAuthenticationFilter`: verify bearer token va check blacklist.
-- `common.validation.PhoneNumberValidator`: validate phone number E.164.
-- `integration.sms.SmsClient`: interface gui SMS.
-- `integration.sms.TwilioSmsClient`: Twilio implementation.
-- `config.openapi.OpenApiConfig`: Swagger/OpenAPI config.
-
-## 3. Dependencies
-
-Them cac dependency sau vao `ventourkid-api/pom.xml` khi implement code:
-
-```xml
-<dependency>
-  <groupId>org.springframework.boot</groupId>
-  <artifactId>spring-boot-starter-data-redis</artifactId>
-</dependency>
-<dependency>
-  <groupId>org.postgresql</groupId>
-  <artifactId>postgresql</artifactId>
-  <scope>runtime</scope>
-</dependency>
-<dependency>
-  <groupId>io.jsonwebtoken</groupId>
-  <artifactId>jjwt-api</artifactId>
-  <version>0.12.6</version>
-</dependency>
-<dependency>
-  <groupId>io.jsonwebtoken</groupId>
-  <artifactId>jjwt-impl</artifactId>
-  <version>0.12.6</version>
-  <scope>runtime</scope>
-</dependency>
-<dependency>
-  <groupId>io.jsonwebtoken</groupId>
-  <artifactId>jjwt-jackson</artifactId>
-  <version>0.12.6</version>
-  <scope>runtime</scope>
-</dependency>
-<dependency>
-  <groupId>com.twilio.sdk</groupId>
-  <artifactId>twilio</artifactId>
-  <version>10.7.1</version>
-</dependency>
-<dependency>
-  <groupId>org.springdoc</groupId>
-  <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-  <version>2.8.5</version>
-</dependency>
+```json
+{
+  "success": true,
+  "message": "OTP sent successfully"
+}
 ```
 
-Neu `mysql-connector-j` dang ton tai tu scaffold cu, thay bang PostgreSQL driver vi database chinh cua SDD la PostgreSQL.
+Rules:
 
-## 4. Environment Variables
+- Check rate limit theo key `rate:auth:register:{ip}:{phoneNumber}`.
+- Check resend cooldown `auth:otp:cooldown:{phoneNumber}`.
+- Validate `phoneNumber`, `fullName`, `password` truoc khi gui SMS.
+- Neu phone da ton tai trong `accounts`, tra `AUTH_PHONE_EXISTS`.
+- Tao OTP 6 chu so bang `SecureRandom`.
+- Hash OTP, khong luu plain OTP.
+- Luu pending payload trong Redis voi TTL bang `OTP_TTL_SECONDS`.
+- Gui SMS qua `SmsClient`.
+- Neu SMS provider reject/fail, xoa OTP va pending payload.
 
-Tat ca bien moi truong dat trong file `.env` o thu muc goc repo. File `.env` khong commit vi `.gitignore` da ignore.
-
-```env
-# PostgreSQL
-POSTGRES_DB=ventourkid
-POSTGRES_USER=ventourkid
-POSTGRES_PASSWORD=change_me
-POSTGRES_PORT=5432
-
-# Redis
-REDIS_HOST=localhost
-REDIS_PORT=6379
-REDIS_PASSWORD=change_me
-
-# JWT
-JWT_ACCESS_SECRET=change_me_at_least_32_chars
-JWT_REFRESH_SECRET=change_me_at_least_32_chars
-JWT_ACCESS_TTL_SECONDS=900
-JWT_REFRESH_TTL_SECONDS=2592000
-
-# OTP
-OTP_TTL_SECONDS=300
-OTP_MAX_ATTEMPTS=5
-OTP_LENGTH=6
-
-# Rate limit
-AUTH_RATE_LIMIT_REGISTER=5
-AUTH_RATE_LIMIT_LOGIN=10
-AUTH_RATE_LIMIT_REFRESH=30
-AUTH_RATE_LIMIT_WINDOW_SECONDS=60
-
-# Twilio
-TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-TWILIO_AUTH_TOKEN=change_me
-TWILIO_PHONE_NUMBER=+10000000000
-
-# Swagger
-SWAGGER_ENABLED=true
-```
-
-`application.yml` nen doc cac bien tren:
-
-```yaml
-spring:
-  datasource:
-    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:ventourkid}
-    username: ${POSTGRES_USER:ventourkid}
-    password: ${POSTGRES_PASSWORD}
-  data:
-    redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:}
-
-security:
-  jwt:
-    access-secret: ${JWT_ACCESS_SECRET}
-    refresh-secret: ${JWT_REFRESH_SECRET}
-    access-ttl-seconds: ${JWT_ACCESS_TTL_SECONDS:900}
-    refresh-ttl-seconds: ${JWT_REFRESH_TTL_SECONDS:2592000}
-
-auth:
-  otp:
-    ttl-seconds: ${OTP_TTL_SECONDS:300}
-    max-attempts: ${OTP_MAX_ATTEMPTS:5}
-    length: ${OTP_LENGTH:6}
-  rate-limit:
-    window-seconds: ${AUTH_RATE_LIMIT_WINDOW_SECONDS:60}
-    register: ${AUTH_RATE_LIMIT_REGISTER:5}
-    login: ${AUTH_RATE_LIMIT_LOGIN:10}
-    refresh: ${AUTH_RATE_LIMIT_REFRESH:30}
-
-twilio:
-  account-sid: ${TWILIO_ACCOUNT_SID}
-  auth-token: ${TWILIO_AUTH_TOKEN}
-  phone-number: ${TWILIO_PHONE_NUMBER}
-
-springdoc:
-  swagger-ui:
-    enabled: ${SWAGGER_ENABLED:true}
-    path: /swagger-ui.html
-  api-docs:
-    enabled: ${SWAGGER_ENABLED:true}
-    path: /v3/api-docs
-```
-
-## 5. Docker Compose
-
-Tao file `docker-compose.yml` o thu muc goc repo voi 2 service:
-
-- `postgres`: image `postgres:16`, port `${POSTGRES_PORT:-5432}:5432`, volume `ventourkid_postgres_data`.
-- `redis`: image `redis:7-alpine`, port `${REDIS_PORT:-6379}:6379`, volume `ventourkid_redis_data`, bat `requirepass` neu `REDIS_PASSWORD` co gia tri.
-
-Chay local:
-
-```bash
-docker compose up -d postgres redis
-docker compose ps
-docker compose logs -f postgres redis
-```
-
-Kiem tra syntax:
-
-```bash
-docker compose config
-```
-
-## 6. API Contract
-
-### 6.1 Register
+### 3.2 Register
 
 `POST /api/v1/auth/register`
 
@@ -246,13 +109,11 @@ Request:
 ```json
 {
   "phoneNumber": "+84901234567",
-  "password": "P@ssw0rd123",
   "fullName": "Nguyen Van A",
+  "password": "P@ssw0rd123",
   "otpCode": "123456"
 }
 ```
-
-Client khong duoc gui `role` trong public register request. Neu request co field `role`, backend phai ignore hoac reject bang `AUTH_ROLE_NOT_ALLOWED`; khuyen nghi reject de tranh hieu nham security contract.
 
 Response `201 Created`:
 
@@ -263,6 +124,7 @@ Response `201 Created`:
   "data": {
     "accountId": "uuid",
     "phoneNumber": "+84901234567",
+    "fullName": "Nguyen Van A",
     "role": "PARENT",
     "status": "ACTIVE"
   }
@@ -272,6 +134,7 @@ Response `201 Created`:
 Validation:
 
 - `phoneNumber` bat buoc, dung E.164, unique.
+- `fullName` bat buoc, trim, toi da 120 ky tu.
 - `password` bat buoc, toi thieu 8 ky tu, co chu hoa, chu thuong, so va ky tu dac biet.
 - `otpCode` bat buoc va phai khop OTP hash trong Redis.
 - `role` khong duoc nhan tu client trong public register.
@@ -281,17 +144,11 @@ Validation:
 Register role rules:
 
 - Public register mac dinh gan role `PARENT`.
-- Client khong duoc tu chon role `ADMIN`, `SALES_STAFF`, `TOUR_MANAGER`, `TOUR_OPERATOR_STAFF`, `TEACHER` hoac `TOUR_GUIDE`.
+- Client khong duoc tu chon role `ADMIN`, `SALES_STAFF`, `TOUR_MANAGER`, `TOUR_OPERATOR_STAFF`, `TEACHER`, `TOUR_GUIDE` hoac role noi bo khac.
 - Cac role noi bo chi duoc tao hoac gan qua Admin/Invite/Role-Permission Management flow rieng, nam ngoai scope auth basic.
 - JWT `roles` claim sau login lay tu database/server-side role assignment, khong lay tu payload register.
 
-Register OTP note:
-
-- De giu dung scope 3 endpoint, tai lieu nay coi `register` la buoc verify OTP va tao account.
-- OTP SMS duoc gui boi service rieng trong internal flow truoc khi submit register, hoac co the mo rong sau thanh `POST /api/v1/auth/register/otp` neu product chap nhan them endpoint.
-- Neu implement chi dung 3 endpoint, FE/mobile phai co buoc nhan OTP tu man hinh dang ky do backend trigger theo command dang ky nhap phone lan dau; backend luu pending registration trong Redis den khi user submit lai kem `otpCode`.
-
-### 6.2 Login
+### 3.3 Login
 
 `POST /api/v1/auth/login`
 
@@ -301,7 +158,7 @@ Request:
 {
   "phoneNumber": "+84901234567",
   "password": "P@ssw0rd123",
-  "deviceId": "web-chrome-01"
+  "deviceId": "mobile-android-01"
 }
 ```
 
@@ -325,10 +182,11 @@ Rules:
 - Check rate limit theo key `rate:auth:login:{ip}:{phoneNumber}`.
 - Sai credential tra cung message chung `Incorrect phone number or password`.
 - Account khong `ACTIVE` bi reject.
+- Khong gui OTP khi login.
 - Refresh token chi tra plaintext mot lan cho client; database chi luu hash.
 - Login thanh cong tao `RefreshSession` moi voi `deviceId`, `ipAddress`, `userAgent`, `expiresAt`.
 
-### 6.3 Refresh
+### 3.4 Refresh
 
 `POST /api/v1/auth/refresh`
 
@@ -362,21 +220,197 @@ Rules:
 - Neu token cu bi reuse sau rotate, revoke toan bo session cua account va tra `AUTH_REFRESH_REUSE_DETECTED`.
 - Neu request co access token cu trong header, blacklist JWT ID cu trong Redis den het TTL con lai.
 
-## 7. Redis Key Design
+## 4. Register Flow
 
-| Purpose             | Key                                       | Value                | TTL                                |
-| ------------------- | ----------------------------------------- | -------------------- | ---------------------------------- |
-| OTP hash            | `auth:otp:{phoneNumber}`                | hash + metadata JSON | `OTP_TTL_SECONDS`                |
+```text
+Mobile/Web
+  -> POST /api/v1/auth/register/otp/send
+Backend
+  -> validate phone/fullName/password
+  -> check duplicate phone
+  -> check Redis rate-limit/cooldown
+  -> generate OTP
+  -> save OTP hash + pending register data in Redis
+  -> POST SMS gateway /sms/send
+User
+  -> receives SMS OTP
+Mobile/Web
+  -> POST /api/v1/auth/register
+Backend
+  -> verify OTP hash
+  -> create account role PARENT, status ACTIVE
+  -> delete OTP/pending data
+```
+
+SMS content:
+
+```text
+VK 123456
+```
+
+Khong log OTP plain text, password, refresh token, JWT full value, SMS gateway token.
+
+## 5. Package Structure
+
+Implementation nam trong cau truc cua `ventourkid-api`:
+
+```text
+src/main/java/com/ventourkids/
+├── features/identity/
+│   ├── controller/
+│   ├── service/
+│   ├── repository/
+│   ├── entity/
+│   └── dto/
+├── security/
+│   └── jwt/
+├── common/
+│   ├── api/
+│   ├── exception/
+│   ├── validation/
+│   └── util/
+├── config/
+│   ├── security/
+│   └── openapi/
+└── integration/
+    └── sms/
+```
+
+Quy uoc module:
+
+- `features.identity.controller.AuthController`: REST endpoints.
+- `features.identity.service.AuthService`: register, login, refresh orchestration.
+- `features.identity.service.OtpService`: tao OTP, hash OTP, verify OTP, quan ly TTL trong Redis.
+- `features.identity.service.RateLimitService`: rate limit bang Redis counter TTL.
+- `features.identity.service.RefreshTokenService`: tao, hash, luu, rotate refresh token.
+- `features.identity.entity.Account`: user/account dang nhap bang phone.
+- `features.identity.entity.RefreshSession`: refresh token session luu hash de audit va revoke.
+- `security.jwt.JwtTokenProvider`: generate/validate access JWT.
+- `security.jwt.JwtBlacklistService`: blacklist JWT ID trong Redis den het TTL.
+- `security.jwt.JwtAuthenticationFilter`: verify bearer token va check blacklist.
+- `common.validation.PhoneNumberValidator`: validate phone number E.164.
+- `integration.sms.SmsClient`: interface gui OTP SMS.
+- `integration.sms.GatewaySmsClient`: HTTP SMS Gateway implementation.
+- `integration.sms.SmsProperties`: `@ConfigurationProperties(prefix = "sms")`.
+- `config.openapi.OpenApiConfig`: Swagger/OpenAPI config.
+
+## 6. Environment Variables
+
+Tat ca bien moi truong dat trong file `.env` o thu muc goc repo. File `.env` khong commit vi `.gitignore` da ignore.
+
+```env
+# PostgreSQL
+POSTGRES_URL=jdbc:postgresql://localhost:5432/ventourkid
+POSTGRES_USER=ventourkid
+POSTGRES_PASSWORD=change_me
+
+# Redis
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+
+# JWT
+JWT_ACCESS_SECRET=change_me_at_least_32_chars
+JWT_REFRESH_SECRET=change_me_at_least_32_chars
+JWT_ACCESS_TTL_SECONDS=900
+JWT_REFRESH_TTL_SECONDS=2592000
+
+# OTP
+OTP_TTL_SECONDS=300
+OTP_RESEND_COOLDOWN_SECONDS=60
+OTP_MAX_ATTEMPTS=5
+OTP_LENGTH=6
+
+# Rate limit
+AUTH_RATE_LIMIT_REGISTER=5
+AUTH_RATE_LIMIT_LOGIN=10
+AUTH_RATE_LIMIT_REFRESH=30
+AUTH_RATE_LIMIT_WINDOW_SECONDS=60
+
+# SMS provider
+SMS_GATEWAY_URL=https://sms.ventourkidsms.io.vn
+SMS_GATEWAY_TOKEN=change_me
+SMS_GATEWAY_TIMEOUT_SECONDS=30
+SMS_OTP_TEMPLATE=VK %s
+
+# Swagger
+SWAGGER_ENABLED=true
+```
+
+`application.yml` doc cac bien tren va khong hard-code secret:
+
+```yaml
+sms:
+  otp-template: ${SMS_OTP_TEMPLATE:VK %s}
+  gateway:
+    url: ${SMS_GATEWAY_URL:}
+    token: ${SMS_GATEWAY_TOKEN:}
+    timeout-seconds: ${SMS_GATEWAY_TIMEOUT_SECONDS:30}
+```
+
+Provider SMS duy nhat trong phase hien tai la Termux/Cloudflare SMS gateway.
+
+## 7. HTTP SMS Gateway Implementation
+
+Gateway public URL:
+
+```text
+https://sms.ventourkidsms.io.vn
+```
+
+Gateway endpoint:
+
+```http
+POST /sms/send
+Authorization: Bearer <SMS_GATEWAY_TOKEN>
+Content-Type: application/json
+
+{
+  "to": "+84901234567",
+  "message": "VK 123456"
+}
+```
+
+Success response:
+
+```json
+{
+  "success": true,
+  "message": "SMS sent"
+}
+```
+
+Backend implementation:
+
+- `GatewaySmsClient` implement `SmsClient`.
+- Dung `RestClient` cua Spring Boot 3.x.
+- Goi `POST {SMS_GATEWAY_URL}/sms/send`.
+- Gui header `Authorization: Bearer ${SMS_GATEWAY_TOKEN}`.
+- Neu response non-2xx, null body, hoac `success=false`, throw `AUTH_OTP_SEND_FAILED`.
+- Neu gui SMS fail, `AuthService` xoa OTP va pending register data.
+
+Gateway setup chi tiet duoc ghi trong file root:
+
+```text
+SMS-Gateway-Termux-Cloudflare-Setup.md
+```
+
+## 8. Redis Key Design
+
+| Purpose             | Key                                     | Value                | TTL                              |
+| ------------------- | --------------------------------------- | -------------------- | -------------------------------- |
+| OTP hash            | `auth:otp:{phoneNumber}`                | hash                 | `OTP_TTL_SECONDS`                |
 | OTP attempts        | `auth:otp:attempt:{phoneNumber}`        | integer              | `OTP_TTL_SECONDS`                |
-| Pending register    | `auth:register:pending:{phoneNumber}`   | pending payload JSON | `OTP_TTL_SECONDS`                |
+| OTP resend cooldown | `auth:otp:cooldown:{phoneNumber}`       | `locked`             | `OTP_RESEND_COOLDOWN_SECONDS`    |
+| Pending register    | `auth:register:pending:{phoneNumber}`   | pending payload      | `OTP_TTL_SECONDS`                |
 | Register rate limit | `rate:auth:register:{ip}:{phoneNumber}` | counter              | `AUTH_RATE_LIMIT_WINDOW_SECONDS` |
 | Login rate limit    | `rate:auth:login:{ip}:{phoneNumber}`    | counter              | `AUTH_RATE_LIMIT_WINDOW_SECONDS` |
 | Refresh rate limit  | `rate:auth:refresh:{sessionId}`         | counter              | `AUTH_RATE_LIMIT_WINDOW_SECONDS` |
-| JWT blacklist       | `auth:jwt:blacklist:{jti}`              | `revoked`          | remaining access-token TTL         |
+| JWT blacklist       | `auth:jwt:blacklist:{jti}`              | `revoked`            | remaining access-token TTL       |
 
 OTP va JWT blacklist khong duoc luu vinh vien. Moi key phai set TTL ngay khi ghi.
 
-## 8. Database Model
+## 9. Database Model
 
 Bang toi thieu cho auth basic:
 
@@ -384,8 +418,8 @@ Bang toi thieu cho auth basic:
 accounts
 - id uuid pk
 - phone_number varchar unique not null
+- full_name varchar not null
 - password_hash varchar not null
-- full_name varchar
 - role varchar not null default 'PARENT'
 - status varchar not null default 'ACTIVE'
 - created_at timestamptz not null
@@ -406,138 +440,122 @@ refresh_sessions
 
 Khong luu plaintext OTP, password, refresh token.
 
-Role storage note:
+## 10. Swagger/OpenAPI
 
-- Voi auth basic, `accounts.role` co the luu single default role `PARENT` de MVP don gian.
-- Khi trien khai full RBAC, chuyen sang `account_roles` / `role_permissions`; public register van chi tao account voi role mac dinh `PARENT`.
+Swagger:
 
-## 9. Swagger/OpenAPI
-
-Them dependency `springdoc-openapi-starter-webmvc-ui` va cau hinh:
-
-- Swagger UI: `/swagger-ui.html`
-- OpenAPI JSON: `/v3/api-docs`
-- Group: `Auth`
+- UI: `/swagger-ui.html`
+- JSON: `/v3/api-docs`
 - Tag: `Authentication`
 - Bearer security scheme: `bearerAuth`
-- Public endpoints trong Swagger:
-  - `POST /api/v1/auth/register`
-  - `POST /api/v1/auth/login`
-  - `POST /api/v1/auth/refresh`
 
-`OpenApiConfig` can khai bao:
+Public endpoints:
 
-```java
-@Configuration
-public class OpenApiConfig {
-    @Bean
-    public OpenAPI ventourKidsOpenAPI() {
-        return new OpenAPI()
-            .info(new Info()
-                .title("VentourKids API")
-                .version("v1")
-                .description("VentourKids backend API"))
-            .components(new Components()
-                .addSecuritySchemes("bearerAuth",
-                    new SecurityScheme()
-                        .type(SecurityScheme.Type.HTTP)
-                        .scheme("bearer")
-                        .bearerFormat("JWT")));
-    }
-}
-```
+- `POST /api/v1/auth/register/otp/send`
+- `POST /api/v1/auth/register`
+- `POST /api/v1/auth/login`
+- `POST /api/v1/auth/refresh`
 
-`AuthController` can duoc annotate:
-
-```java
-@Tag(name = "Authentication", description = "Register, login and refresh token APIs")
-@RestController
-@RequestMapping("/api/v1/auth")
-public class AuthController {
-}
-```
-
-Spring Security can permit swagger paths:
+Spring Security permit:
 
 ```text
 /swagger-ui.html
 /swagger-ui/**
 /v3/api-docs
 /v3/api-docs/**
+/api/v1/auth/register/otp/send
+/api/v1/auth/register
+/api/v1/auth/login
+/api/v1/auth/refresh
 ```
 
-## 10. Security Rules
+## 11. Security Rules
 
 - Password hash bang BCrypt.
-- OTP hash bang HMAC/SHA-256 voi server-side secret hoac BCrypt.
+- OTP sinh bang `SecureRandom`.
+- OTP hash bang SHA-256 cua `phoneNumber + ":" + otpCode`.
 - JWT access token co `sub`, `jti`, `phoneNumber`, `roles`, `iat`, `exp`.
 - Access token TTL ngan: default 900 seconds.
 - Refresh token la opaque random 256-bit, khong phai JWT.
 - Refresh token TTL dai: default 30 ngay.
 - Redis blacklist chi dung cho access token bi revoke/rotate/logout sau nay.
 - Rate limit phai ap dung truoc khi xu ly password/OTP de giam brute force.
-- Logs khong in OTP, password, refresh token, JWT full value.
+- Logs khong in OTP, password, refresh token, JWT full value, SMS gateway token.
 
-## 11. Error Codes
+## 12. Error Codes
 
-| Code                            | HTTP | Meaning                            |
-| ------------------------------- | ---- | ---------------------------------- |
-| `AUTH_PHONE_INVALID`          | 400  | Phone number is not valid E.164    |
-| `AUTH_PHONE_EXISTS`           | 409  | Phone number already registered    |
-| `AUTH_ROLE_NOT_ALLOWED`       | 400  | Public register cannot assign role |
-| `AUTH_OTP_REQUIRED`           | 400  | OTP is required                    |
-| `AUTH_OTP_INVALID`            | 400  | OTP is incorrect                   |
-| `AUTH_OTP_EXPIRED`            | 400  | OTP expired                        |
-| `AUTH_OTP_LOCKED`             | 429  | Too many OTP attempts              |
-| `AUTH_BAD_CREDENTIALS`        | 401  | Incorrect phone number or password |
-| `AUTH_ACCOUNT_INACTIVE`       | 403  | Account is not active              |
-| `AUTH_REFRESH_INVALID`        | 401  | Refresh token invalid or expired   |
-| `AUTH_REFRESH_REUSE_DETECTED` | 401  | Refresh token reuse detected       |
-| `AUTH_RATE_LIMITED`           | 429  | Too many requests                  |
+| Code                          | HTTP | Meaning                                  |
+| ----------------------------- | ---- | ---------------------------------------- |
+| `AUTH_PHONE_INVALID`          | 400  | Phone number is not valid E.164          |
+| `AUTH_PHONE_EXISTS`           | 409  | Phone number already registered          |
+| `AUTH_ROLE_NOT_ALLOWED`       | 400  | Public register cannot assign role       |
+| `AUTH_OTP_REQUIRED`           | 400  | OTP is required                          |
+| `AUTH_OTP_INVALID`            | 400  | OTP is incorrect                         |
+| `AUTH_OTP_EXPIRED`            | 400  | OTP expired                              |
+| `AUTH_OTP_LOCKED`             | 429  | Too many OTP attempts                    |
+| `AUTH_OTP_RESEND_TOO_SOON`    | 429  | OTP resend cooldown is active            |
+| `AUTH_OTP_SEND_FAILED`        | 502  | SMS provider request failed              |
+| `AUTH_BAD_CREDENTIALS`        | 401  | Incorrect phone number or password       |
+| `AUTH_ACCOUNT_INACTIVE`       | 403  | Account is not active                    |
+| `AUTH_REFRESH_INVALID`        | 401  | Refresh token invalid or expired         |
+| `AUTH_REFRESH_REUSE_DETECTED` | 401  | Refresh token reuse detected             |
+| `AUTH_RATE_LIMITED`           | 429  | Too many requests                        |
 
-## 12. Test Scenarios
+## 13. Test Scenarios
 
 Unit tests:
 
 - Phone validator accepts valid E.164 and rejects invalid local formats.
 - OTP service stores hash with TTL and never stores plaintext OTP.
+- OTP resend cooldown blocks second send within 60 seconds.
 - OTP verify succeeds once and fails for wrong/expired OTP.
+- OTP wrong attempts delete OTP after configured threshold.
 - Rate limiter increments counter and returns blocked after configured threshold.
+- GatewaySmsClient sends `to` and `message` to `/sms/send` with bearer token.
 - JWT provider generates token with `jti` and validates expiry.
 - Refresh service rotates token and rejects reused token.
 
 Integration tests:
 
-- `POST /auth/register` creates account after valid OTP.
-- `POST /auth/register` rejects any client-supplied role and assigns default `PARENT`.
-- Duplicate `phoneNumber` returns `AUTH_PHONE_EXISTS`.
+- `POST /api/v1/auth/register/otp/send` sends OTP and stores Redis OTP hash.
+- `POST /api/v1/auth/register/otp/send` returns `AUTH_PHONE_EXISTS` for duplicate phone.
+- `POST /api/v1/auth/register/otp/send` returns `AUTH_OTP_RESEND_TOO_SOON` within cooldown.
+- `POST /api/v1/auth/register` creates account after valid OTP.
+- `POST /api/v1/auth/register` rejects any client-supplied role and assigns default `PARENT`.
 - Login success returns access token and refresh token.
 - Login bad password returns `AUTH_BAD_CREDENTIALS`.
-- Login rate limit returns `AUTH_RATE_LIMITED`.
+- Login does not send SMS.
 - Refresh success rotates token.
 - Reusing an old refresh token returns `AUTH_REFRESH_REUSE_DETECTED`.
 - Blacklisted JWT ID is rejected by auth filter.
-- Swagger docs expose the Auth tag and 3 auth endpoints.
+- Swagger docs expose the Auth tag and 4 public auth endpoints.
 
-Docker checks:
+Manual gateway check:
 
 ```bash
-docker compose config
-docker compose up -d postgres redis
-docker compose ps
+curl -X POST https://sms.ventourkidsms.io.vn/sms/send \
+  -H "Authorization: Bearer <SMS_GATEWAY_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d "{\"to\":\"+84901234567\",\"message\":\"Test SMS from VentourKids\"}"
 ```
 
-## 13. Implementation Order
+## 14. Implementation Order
 
-1. Add PostgreSQL, Redis, JWT, Twilio and springdoc dependencies.
-2. Update `application.yml` to read `.env` variables.
+1. Add PostgreSQL, Redis, JWT and springdoc dependencies.
+2. Update `application.yml` to read `.env`, including `sms.gateway`.
 3. Add Docker compose and confirm `postgres` + `redis` healthchecks.
 4. Create Flyway migration for `accounts` and `refresh_sessions`.
-5. Implement `SmsClient` and `TwilioSmsClient`.
-6. Implement `OtpService` with Redis TTL and attempt tracking.
+5. Implement `SmsClient`, `SmsProperties`, `GatewaySmsClient`.
+6. Implement `OtpService` with Redis TTL, cooldown, and attempt tracking.
 7. Implement `RateLimitService` using Redis counters and TTL.
 8. Implement `JwtTokenProvider`, `JwtBlacklistService`, and security filter.
 9. Implement `RefreshTokenService` with PostgreSQL hash storage and rotation.
 10. Implement `AuthService` and `AuthController`.
 11. Add Swagger/OpenAPI annotations and config.
 12. Add unit and integration tests.
+
+## 15. References
+
+- Project gateway setup: `SMS-Gateway-Termux-Cloudflare-Setup.md`
+- Termux:API: https://wiki.termux.com/wiki/Termux:API
+- Cloudflare Tunnel docs: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/
