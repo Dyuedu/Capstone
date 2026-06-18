@@ -39,6 +39,40 @@ services:
       timeout: 5s
       retries: 5
 
+
+  ventourkid-api:
+    image: ${CI_REGISTRY_IMAGE}/ventourkid-api:latest
+    container_name: ventourkid-api
+    restart: unless-stopped
+    env_file: .env
+    expose:
+      - "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  ventourkid-web:
+    image: ${CI_REGISTRY_IMAGE}/ventourkid-web:latest
+    container_name: ventourkid-web
+    restart: unless-stopped
+    expose:
+      - "80"
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - ventourkid-api
+      - ventourkid-web
+
 volumes:
   ventourkid_postgres_data:
   ventourkid_redis_data:

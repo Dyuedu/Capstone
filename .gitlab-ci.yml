@@ -1,6 +1,9 @@
 stages:
   - validate
   - security
+  - build
+  - scan
+  - deploy
 
 workflow:
   rules:
@@ -143,3 +146,59 @@ snyk-backend:
       changes:
         - 05-Development/ventourkid-api/**/*
         - .gitlab-ci.yml
+
+build-backend:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $CI_REGISTRY_IMAGE/ventourkid-api:latest -f 05-Development/ventourkid-api/Dockerfile 05-Development/ventourkid-api
+    - docker push $CI_REGISTRY_IMAGE/ventourkid-api:latest
+  rules: *backend-rules
+
+build-frontend:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $CI_REGISTRY_IMAGE/ventourkid-web:latest -f 05-Development/ventourkid-web/Dockerfile 05-Development/ventourkid-web
+    - docker push $CI_REGISTRY_IMAGE/ventourkid-web:latest
+  rules: *frontend-rules
+
+trivy-backend:
+  stage: scan
+  image: aquasec/trivy:latest
+  script:
+    - trivy image --no-progress --severity HIGH,CRITICAL $CI_REGISTRY_IMAGE/ventourkid-api:latest
+  rules: *backend-rules
+
+trivy-frontend:
+  stage: scan
+  image: aquasec/trivy:latest
+  script:
+    - trivy image --no-progress --severity HIGH,CRITICAL $CI_REGISTRY_IMAGE/ventourkid-web:latest
+  rules: *frontend-rules
+
+deploy-vps:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts
+  script:
+    - ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && cd ~/ventourkid && docker compose pull && docker compose up -d"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
