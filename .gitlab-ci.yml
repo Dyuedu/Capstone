@@ -367,7 +367,8 @@ deploy-vps:
     - ssh $VPS_USER@$VPS_HOST "mkdir -p ~/ventourkid/nginx"
     - scp docker-compose.yml $VPS_USER@$VPS_HOST:~/ventourkid/
     - scp nginx/nginx.conf $VPS_USER@$VPS_HOST:~/ventourkid/nginx/
-    - scp .env.example $VPS_USER@$VPS_HOST:~/ventourkid/.env
+    - sed "s|registry.gitlab.com/username/project|$CI_REGISTRY_IMAGE|g" .env.example > .env
+    - scp .env $VPS_USER@$VPS_HOST:~/ventourkid/.env
     - ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && cd ~/ventourkid && docker compose pull && docker compose up -d"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
