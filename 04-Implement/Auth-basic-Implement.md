@@ -138,7 +138,7 @@ Validation:
 - `phoneNumber` bat buoc, duoc normalize ve E.164, unique.
 - `fullName` bat buoc, trim, toi da 120 ky tu.
 - `email` khong bat buoc. Neu co, email phai dung format, toi da 254 ky tu, normalize lowercase va unique.
-- `password` bat buoc, toi thieu 8 ky tu, co chu hoa, chu thuong, so va ky tu dac biet.
+- `password` bat buoc, toi thieu 8 ky tu, co it nhat mot chu cai (ho tro tieng Viet), mot chu so va mot ky tu dac biet.
 - `otpCode` bat buoc va phai khop OTP hash trong Redis.
 - `role` khong duoc nhan tu client trong public register.
 - OTP het han tra `AUTH_OTP_EXPIRED`.
