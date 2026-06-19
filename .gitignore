@@ -6,6 +6,7 @@ Desktop.ini
 # IDE and editor settings
 .idea/
 .vscode/
+.codex/
 *.iml
 *.suo
 *.user
