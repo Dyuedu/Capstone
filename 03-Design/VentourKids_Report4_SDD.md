@@ -46,6 +46,7 @@
 |15/06/2026|A|DuyHV|Create Software Design Document for VentourKids based on Report 1, Report 2, Report 3 and Report 4 template.|
 |15/06/2026|A|DuyHV|Add system architecture, package diagrams, ERD, API design, UI flow and detailed sequence diagrams in PlantUML code.|
 |16/06/2026|M|DuyHV|Update package structure to hybrid `features/` and `management/` grouping; move non-end-user/back-office functions into permission-driven management modules for dynamic authorization.|
+|20/06/2026|M|DuyHV|Adopt MVVM with Repository Pattern for Flutter mobile, including ViewModel state, repository boundaries, data sources and Riverpod dependency injection.|
 
 *A - Added, M - Modified, D - Deleted*
 
@@ -423,30 +424,46 @@ ventourkid-mobile/
 ├── lib/
 │   ├── main.dart
 │   ├── app/
-│   │   ├── app.dart
-│   │   ├── router.dart
-│   │   ├── providers.dart
-│   │   └── route\_guards.dart
+│   │   ├── app.dart                 # MaterialApp and application theme
+│   │   ├── router.dart              # GoRouter route table
+│   │   ├── providers.dart           # Riverpod dependency-injection composition root
+│   │   └── route_guards.dart        # Authentication/authorization guards
 │   ├── core/
-│   │   ├── api/
-│   │   ├── config/
-│   │   ├── database/
-│   │   ├── network/
-│   │   ├── permission/
-│   │   ├── security/
-│   │   ├── storage/
-│   │   └── sync/
+│   │   ├── config/                  # Environment and runtime configuration
+│   │   ├── error/                   # Application-level failures
+│   │   ├── network/                 # Dio client, interceptors and API errors
+│   │   └── storage/
+│   │       ├── token_storage.dart   # Storage abstraction
+│   │       └── secure_token_storage.dart
 │   ├── shared/
-│   │   ├── widgets/
 │   │   ├── theme/
-│   │   ├── models/
-│   │   ├── utils/
-│   │   └── services/
+│   │   └── widgets/
 │   ├── features/
-│   │   ├── identity/
+│   │   ├── auth/
+│   │   │   ├── data/
+│   │   │   │   ├── datasources/
+│   │   │   │   ├── models/
+│   │   │   │   └── repositories/
+│   │   │   ├── domain/
+│   │   │   │   ├── entities/
+│   │   │   │   └── repositories/
+│   │   │   └── presentation/
+│   │   │       ├── viewmodels/
+│   │   │       ├── widgets/
+│   │   │       └── views/
+│   │   ├── parent/
+│   │   │   ├── data/
+│   │   │   │   ├── datasources/
+│   │   │   │   └── repositories/
+│   │   │   ├── domain/
+│   │   │   │   ├── entities/
+│   │   │   │   └── repositories/
+│   │   │   └── presentation/
+│   │   │       ├── viewmodels/
+│   │   │       └── views/
 │   │   ├── profile/
-│   │   ├── child-linking/
 │   │   ├── tour/
+│   │   ├── child-linking/
 │   │   ├── document/
 │   │   ├── consent/
 │   │   ├── attendance/
@@ -462,20 +479,64 @@ ventourkid-mobile/
 │   │   ├── tracker-replacement/
 │   │   └── device-status/
 │   └── assets/
+├── test/
+│   ├── features/                    # Repository/ViewModel unit tests
+│   └── *_test.dart                  # Widget and integration-boundary tests
 └── README.md
 ```
 
 Mobile keeps most screens under `features/` because Parent, Teacher and Tour Guide are the primary mobile users. The mobile `management/` folder is intentionally small and only contains restricted internal field utilities, such as emergency tracker replacement or field device status. Full back-office management remains on the web portal.
 
-Each mobile module follows the same internal structure:
+Each mobile module that reads or writes data follows this internal structure:
 
 ```text
 <module-name>/
-├── data/             # DTOs, API clients, local data sources and repositories
-├── domain/           # entities and use cases when needed
-├── presentation/     # screens, widgets, controllers/view models
+├── data/
+│   ├── datasources/      # Remote API and local persistence implementations
+│   ├── models/           # JSON/cache DTOs and mapping logic
+│   └── repositories/     # Implementations of domain repository contracts
+├── domain/
+│   ├── entities/         # Framework-independent business data
+│   └── repositories/     # Abstract repository contracts
+├── presentation/
+│   ├── viewmodels/       # Riverpod state and UI use-case orchestration
+│   ├── views/            # Route-level screens
+│   └── widgets/          # Feature-scoped reusable widgets
 └── routes.dart
 ```
+
+MVVM and Repository Pattern are combined with the following dependency direction:
+
+```text
+View -> ViewModel -> Domain Repository Contract
+                         ^
+                         |
+            Data Repository Implementation
+                         |
+            Remote/Local Data Source
+```
+
+|MVVM/Repository component|Responsibility|
+|-|-|
+|View|Renders immutable ViewModel state, owns ephemeral UI objects such as `TextEditingController`, focus nodes and animation controllers, and forwards user events.|
+|ViewModel|Owns screen loading/data/error state, validates action preconditions when they are not purely visual and orchestrates repository calls. ViewModels are implemented with Riverpod `StateNotifierProvider`.|
+|Domain entity|Represents framework-independent application data and business concepts.|
+|Domain repository contract|Defines the data operations required by the application without selecting HTTP, database or secure-storage technologies.|
+|Data repository implementation|Implements domain contracts, coordinates data sources, maps DTOs and converts infrastructure exceptions into application failures.|
+|Remote/local data source|Performs one concrete I/O operation such as a Dio request, secure-storage access or local preview/cache read.|
+|Data model|Represents API JSON or persisted records and performs transport-level mapping.|
+
+The following rules apply:
+
+* A View observes ViewModel state and must not call repositories, Dio, parse JSON, read secure storage or instantiate data sources directly.
+* ViewModels may depend only on domain repository contracts and framework-neutral application failures; they must not know repository implementations or data sources.
+* Domain code must not import Flutter, Dio, secure-storage plugins or concrete data implementations.
+* Data repository implementations translate transport/storage errors into application failures and map DTOs to domain entities.
+* `app/providers.dart` is the composition root. It binds repository contracts to implementations and injects ViewModels using Riverpod.
+* Authentication token persistence belongs to `AuthRepositoryImpl`. The repository writes through the `TokenStorage` contract, whose production implementation uses Flutter Secure Storage.
+* Route guards check session state through `AuthRepository`, not by reading secure storage directly.
+* Preview, cache and fixture records belong to a local data source, never to a domain entity.
+* A module that currently contains only static presentation or an empty route placeholder may omit `data/` and `domain/`. These layers are added when the module begins reading or writing data; empty repositories must not be created only to satisfy folder shape.
 
 #### 1.3.2 Backend Package Diagram
 
@@ -849,118 +910,138 @@ management ..> features : navigates to operational records
 skinparam packageStyle rectangle
 skinparam shadowing false
 
-title ventourkid-mobile - Mobile Features with Small Field Management Area
+title ventourkid-mobile - MVVM with Repository Pattern
 
 package "ventourkid-mobile/lib" {
   package "app" {
     class App
     class AppRouter
     class RouteGuards
-    class Providers
+    class Providers <<composition root>>
   }
 
   package "core" {
-    class ApiClient
-    class SecureStorage
-    class LocalDatabase
-    class NetworkMonitor
-    class PermissionChecker
-    class SyncQueue
+    class DioClient
+    interface TokenStorage
+    class SecureTokenStorage
+    class AppFailure
   }
 
   package "shared" {
     class AppButton
     class AppTextField
-    class StatusChip
-    class MapWidget
-    class MediaPicker
     class ErrorView
+    class AppTheme
   }
 
   package "features" {
-    package "identity" {
-      class LoginScreen
-      class ActivateAccountScreen
-      class ResetPasswordScreen
+    package "auth" {
+      package "presentation" as AuthPresentation {
+        class LoginView
+        class RegisterParentView
+        class VerifyOtpView
+        class AuthViewModel
+        class AuthViewState
+      }
+      package "domain" as AuthDomain {
+        interface AuthRepository
+        class RegisterDraft
+      }
+      package "data" as AuthData {
+        class AuthRepositoryImpl
+        class AuthRemoteDataSource
+        class AuthTokensModel
+      }
+    }
+    package "parent" {
+      package "presentation" as ParentPresentation {
+        class ParentDashboardView
+        class ParentDashboardViewModel
+        class ParentDashboardViewState
+      }
+      package "domain" as ParentDomain {
+        interface ParentDashboardRepository
+        class ParentDashboardData
+      }
+      package "data" as ParentData {
+        class ParentDashboardRepositoryImpl
+        class ParentDashboardLocalDataSource
+      }
     }
     package "profile" {
-      class ProfileScreen
+      class ProfileView
     }
     package "child-linking" {
-      class ChildLinkingScreen
-      class ChildProfileScreen
+      class ChildLinkingView
     }
     package "tour" {
-      class TourInformationScreen
-      class TourDetailScreen
-      class TourHistoryScreen
-      class RouteProgressScreen
+      class ToursView
     }
     package "document" {
-      class DocumentSubmissionScreen
-      class DocumentStatusScreen
+      class DocumentSubmissionView
     }
     package "consent" {
-      class ConsentCenterScreen
-      class FaceConsentScreen
-      class TrackerConsentScreen
+      class ConsentCenterView
     }
     package "attendance" {
-      class StudentListScreen
-      class FaceAttendanceScreen
-      class ManualHeadcountScreen
-      class HandoverConfirmationScreen
+      class AttendanceView
     }
     package "tracking" {
-      class TrackingMapScreen
-      class LastKnownLocationScreen
+      class TrackingMapView
     }
     package "incident" {
-      class IncidentReportScreen
-      class IncidentUpdatesScreen
+      class IncidentReportView
     }
     package "media" {
-      class MediaTimelineScreen
-      class UploadMediaScreen
+      class MediaTimelineView
     }
     package "livestream" {
-      class LiveStreamScreen
+      class LiveStreamView
     }
     package "notification" {
-      class NotificationCenterScreen
+      class NotificationCenterView
     }
     package "offline-sync" {
       class OfflineOperationQueue
-      class SyncWorker
-      class SyncConflictResolver
     }
     package "ai-assistant" {
-      class AiAssistantScreen
+      class AiAssistantView
     }
   }
 
   package "management" {
     package "field-checklist" {
-      class FieldChecklistScreen
+      class FieldChecklistView
     }
     package "tracker-replacement" {
-      class TrackerReplacementScreen
+      class TrackerReplacementView
     }
     package "device-status" {
-      class DeviceStatusScreen
+      class DeviceStatusView
     }
   }
 }
 
-app ..> core
-app ..> shared
-features ..> core
-features ..> shared
-management ..> core
-management ..> shared
-features/attendance ..> features/offline-sync
-features/incident ..> features/offline-sync
-management/tracker-replacement ..> features/offline-sync
+LoginView --> AuthViewModel
+RegisterParentView --> AuthViewModel
+VerifyOtpView --> AuthViewModel
+AuthViewModel --> AuthRepository
+AuthRepositoryImpl ..|> AuthRepository
+AuthRepositoryImpl --> AuthRemoteDataSource
+AuthRepositoryImpl --> TokenStorage
+
+ParentDashboardView --> ParentDashboardViewModel
+ParentDashboardViewModel --> ParentDashboardRepository
+ParentDashboardRepositoryImpl ..|> ParentDashboardRepository
+ParentDashboardRepositoryImpl --> ParentDashboardLocalDataSource
+
+SecureTokenStorage ..|> TokenStorage
+Providers ..> AuthRepositoryImpl : injects
+Providers ..> ParentDashboardRepositoryImpl : injects
+Providers ..> AuthViewModel : injects
+Providers ..> ParentDashboardViewModel : injects
+AppRouter --> RouteGuards
+RouteGuards --> AuthRepository
 
 @enduml
 ```
@@ -3106,6 +3187,3 @@ Backend --> Gemini
 |Emergency \& Offline Workflow|Incident, Notification and Offline Sync design|
 |Post-Tour, Reporting \& Data Lifecycle|Report, Archive, Retention and Audit design|
 |AI Q\&A|AI Assistant with controlled context design|
-
-
-

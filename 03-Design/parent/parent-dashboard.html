@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VENTOURKIDS - Parent Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#001c38",
+                        "on-primary-container": "#778598",
+                        "on-primary": "#ffffff",
+                        "accent-purple": "#805AD5",
+                        "secondary": "#2B6CB0",
+                        "on-surface": "#1b1b1d",
+                        "surface-dark": "#1B2838",
+                        "tertiary-fixed-dim": "#e0c1a0",
+                        "secondary-container": "#d3e4ff",
+                        "surface-container-highest": "#e4e2e3",
+                        "on-tertiary-fixed": "#281804",
+                        "surface-variant": "#e4e2e3",
+                        "secondary-fixed": "#d3e4ff",
+                        "surface-light": "#F7FAFC",
+                        "outline-variant": "#c4c6cc",
+                        "surface": "#fbf9fa",
+                        "error-container": "#ffdad6",
+                        "error": "#ba1a1a",
+                        "surface-dim": "#dbd9db",
+                        "surface-tint": "#525f71",
+                        "inverse-primary": "#bac8dc",
+                        "inverse-on-surface": "#f2f0f1",
+                        "surface-bright": "#fbf9fa",
+                        "primary": "#2B6CB0",
+                        "accent-orange": "#ED8936",
+                        "on-primary-fixed": "#ffffff",
+                        "surface-container": "#f0edee",
+                        "tertiary-fixed": "#feddba",
+                        "primary-fixed": "#2B6CB0",
+                        "on-tertiary": "#ffffff",
+                        "accent-teal": "#319795",
+                        "outline": "#74777d",
+                        "on-background": "#1b1b1d",
+                        "primary-fixed-dim": "#bac8dc",
+                        "on-secondary": "#ffffff",
+                        "accent-red": "#E53E3E",
+                        "tertiary": "#000000",
+                        "on-error-container": "#93000a",
+                        "accent-green": "#38A169",
+                        "primary-container": "#2B6CB0",
+                        "tertiary-container": "#281804",
+                        "on-tertiary-container": "#9a7f61",
+                        "surface-container-high": "#eae7e9",
+                        "safety-pending": "#D69E2E",
+                        "on-surface-variant": "#44474c",
+                        "surface-container-low": "#f5f3f4",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-fixed-variant": "#584329",
+                        "on-secondary-container": "#00477f",
+                        "on-primary-fixed-variant": "#3a4859",
+                        "on-secondary-fixed-variant": "#004881",
+                        "on-error": "#ffffff",
+                        "secondary-fixed-dim": "#a2c9ff",
+                        "inverse-surface": "#303032",
+                        "background": "#fbf9fa"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "8px",
+                        "lg": "8px",
+                        "xl": "12px",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "xl": "40px",
+                        "margin-mobile": "16px",
+                        "base": "8px",
+                        "lg": "24px",
+                        "gutter-mobile": "8px",
+                        "sm": "8px",
+                        "md": "16px",
+                        "xxl": "64px",
+                        "safe": "env(safe-area-inset-bottom)"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Roboto"],
+                        "display-lg": ["Roboto"],
+                        "heading-lg-mobile": ["Roboto"],
+                        "body-sm": ["Roboto"],
+                        "body-lg": ["Roboto"],
+                        "heading-lg": ["Roboto"],
+                        "body-lg-mobile": ["Roboto"],
+                        "overline": ["Roboto"],
+                        "code": ["JetBrains Mono"],
+                        "label": ["Roboto"],
+                        "heading-md": ["Roboto"],
+                        "display-md": ["Roboto"]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "display-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "heading-lg-mobile": ["22px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-sm": ["12px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "heading-lg": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-lg-mobile": ["15px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "overline": ["10px", { "lineHeight": "1.5", "fontWeight": "600" }],
+                        "code": ["13px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "label": ["12px", { "lineHeight": "1.3", "letterSpacing": "0.5px", "fontWeight": "500" }],
+                        "heading-md": ["20px", { "lineHeight": "1.35", "fontWeight": "600" }],
+                        "display-md": ["28px", { "lineHeight": "1.25", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .pulse-ring {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="bg-surface-light text-on-surface font-body-md min-h-screen flex flex-col pb-xxl md:pb-0">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky bg-surface dark:bg-surface-dark shadow-sm z-40">
+<div class="flex justify-between items-center px-margin-mobile py-sm w-full h-[64px]">
+<button class="text-primary dark:text-secondary-fixed hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors active:scale-95 duration-100 rounded-full p-2 flex items-center justify-center min-w-[48px] min-h-[48px]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu</span>
+</button>
+<h1 class="font-heading-md text-heading-md-mobile md:font-heading-md md:text-heading-md font-bold text-primary dark:text-on-primary-fixed tracking-tight">VENTOURKIDS</h1>
+<button class="relative text-primary dark:text-secondary-fixed hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors active:scale-95 duration-100 rounded-full p-2 flex items-center justify-center min-w-[48px] min-h-[48px]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+<span class="absolute top-2 right-2 bg-accent-red text-on-error font-overline text-overline rounded-full w-4 h-4 flex items-center justify-center border-2 border-surface">3</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-grow flex flex-col px-margin-mobile py-lg gap-lg max-w-4xl mx-auto w-full">
+<!-- Dashboard Header -->
+<div class="flex flex-col gap-xs">
+<h2 class="font-display-md text-display-md text-on-surface">Parent Dashboard</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+                Updated 2 mins ago
+            </p>
+</div>
+<!-- Current Trip Card (Bento Style) -->
+<section class="bg-surface-container-lowest rounded-xl shadow-md border-2 border-surface-variant overflow-hidden relative">
+<div class="p-md flex flex-col gap-sm">
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<span class="font-overline text-overline text-on-surface-variant uppercase tracking-wider">Active Journey</span>
+<h3 class="font-heading-lg-mobile text-heading-lg-mobile md:font-heading-lg md:text-heading-lg text-on-surface mt-1">School Shuttle #402</h3>
+</div>
+<div class="bg-accent-green/10 text-accent-green font-label text-label px-3 py-1 rounded-full flex items-center gap-2 border border-accent-green/20">
+<span class="w-2 h-2 rounded-full bg-accent-green pulse-ring"></span>
+                        En Route
+                    </div>
+</div>
+<div class="mt-md bg-surface-container-low rounded-lg p-md flex flex-col gap-md">
+<div class="flex justify-between items-center border-b border-surface-variant pb-sm">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Remaining Distance</span>
+<span class="font-heading-md text-heading-md text-primary">4.2 miles</span>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Estimated Arrival</span>
+<span class="font-heading-md text-heading-md text-primary">3:45 PM</span>
+</div>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-accent-green">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Currently On Time</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Quick Access Grid -->
+<section>
+<h3 class="font-heading-md text-heading-md text-on-surface mb-md">Quick Access</h3>
+<div class="grid grid-cols-3 gap-sm">
+<button class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-variant p-md flex flex-col items-center justify-center gap-sm hover:bg-surface-container-low transition-colors min-h-[96px] active:scale-95 duration-100">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">map</span>
+</div>
+<span class="font-label text-label text-on-surface text-center">Tracking Map</span>
+</button>
+<button class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-variant p-md flex flex-col items-center justify-center gap-sm hover:bg-surface-container-low transition-colors min-h-[96px] active:scale-95 duration-100">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">videocam</span>
+</div>
+<span class="font-label text-label text-on-surface text-center">Xem livestream</span>
+</button>
+<button class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-variant p-md flex flex-col items-center justify-center gap-sm hover:bg-surface-container-low transition-colors min-h-[96px] active:scale-95 duration-100">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">smart_toy</span>
+</div>
+<span class="font-label text-label text-on-surface text-center">Ventour AI</span>
+</button>
+</div>
+</section>
+<!-- Child Profile Section (New) -->
+<section>
+<h3 class="font-heading-md text-heading-md text-on-surface mb-md">Hồ sơ của con</h3>
+<div class="bg-surface-container-lowest rounded-xl shadow-md border-2 border-primary/20 p-lg flex flex-col items-center text-center gap-md">
+<div class="w-16 h-16 rounded-full bg-secondary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[32px]">child_care</span>
+</div>
+<div class="flex flex-col gap-xs">
+<p class="font-body-lg text-body-lg text-on-surface font-medium">Bạn chưa liên kết với hồ sơ của con.</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Liên kết ngay để theo dõi hành trình và nhận thông báo an toàn thời gian thực.</p>
+</div>
+<button class="w-full bg-primary text-on-primary py-3 rounded-lg font-label text-label flex items-center justify-center gap-2 hover:bg-primary/90 active:scale-95 transition-all duration-100">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+                    + Liên kết ngay
+                </button>
+</div>
+</section>
+<!-- Recent Alerts List -->
+<section>
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-heading-md text-heading-md text-on-surface">Recent Alerts</h3>
+<button class="font-label text-label text-primary hover:underline px-2 py-1 min-w-[48px] min-h-[48px] flex items-center justify-center">View All</button>
+</div>
+<div class="flex flex-col gap-sm">
+<div class="bg-surface-container-lowest rounded-lg shadow-sm border border-surface-variant p-md flex items-start gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</div>
+<div class="flex flex-col flex-grow">
+<span class="font-body-md text-body-md text-on-surface font-medium">Pickup confirmed</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">8:02 AM</span>
+</div>
+</div>
+<div class="bg-error-container/20 rounded-lg shadow-sm border border-error-container p-md flex items-start gap-md">
+<div class="w-10 h-10 rounded-full bg-accent-orange/20 flex items-center justify-center text-accent-orange flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+</div>
+<div class="flex flex-col flex-grow">
+<span class="font-body-md text-body-md text-on-surface font-medium">Route deviation</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">8:15 AM</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-lg shadow-sm border border-surface-variant p-md flex items-start gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">location_on</span>
+</div>
+<div class="flex flex-col flex-grow">
+<span class="font-body-md text-body-md text-on-surface font-medium">Checkpoint cleared</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">9:30 AM</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 bg-surface-container dark:bg-surface-container-lowest shadow-[0_-2px_4px_rgba(13,27,42,0.08)]">
+<div class="flex justify-around items-center w-full h-[64px] px-base pb-safe">
+<a class="flex flex-col items-center justify-center bg-secondary-container text-primary rounded-full px-4 py-1 hover:bg-surface-container-highest transition-all duration-200 ease-in-out min-w-[48px] min-h-[48px]" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label text-label">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-container-highest transition-all duration-200 ease-in-out min-w-[48px] min-h-[48px]" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">list_alt</span>
+<span class="font-label text-label mt-1">Activities</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-container-highest transition-all duration-200 ease-in-out min-w-[48px] min-h-[48px]" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">explore</span>
+<span class="font-label text-label mt-1">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-container-highest transition-all duration-200 ease-in-out min-w-[48px] min-h-[48px]" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">person</span>
+<span class="font-label text-label mt-1">Profile</span>
+</a>
+</div>
+</nav>
+</body></html>
