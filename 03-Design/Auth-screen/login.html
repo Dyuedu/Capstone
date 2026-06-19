@@ -1,0 +1,244 @@
+<!DOCTYPE html><html class="light" lang="vi"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>VentourKids - Đăng nhập</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "accent-purple": "#805AD5",
+                        "error": "#ba1a1a",
+                        "on-secondary": "#ffffff",
+                        "tertiary-fixed": "#feddba",
+                        "surface-dim": "#dbd9db",
+                        "surface-bright": "#fbf9fa",
+                        "background": "#fbf9fa",
+                        "accent-green": "#38A169",
+                        "on-tertiary-fixed": "#281804",
+                        "tertiary-container": "#281804",
+                        "surface-container-highest": "#e4e2e3",
+                        "inverse-on-surface": "#f2f0f1",
+                        "tertiary-fixed-dim": "#e0c1a0",
+                        "on-tertiary-container": "#9a7f61",
+                        "surface-light": "#F7FAFC",
+                        "accent-orange": "#ED8936",
+                        "on-tertiary": "#ffffff",
+                        "secondary-fixed-dim": "#a2c9ff",
+                        "secondary-container": "#7db6ff",
+                        "accent-teal": "#319795",
+                        "on-secondary-container": "#00477f",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-container": "#778598",
+                        "primary-container": "#0D1B2A",
+                        "on-secondary-fixed": "#001c38",
+                        "on-tertiary-fixed-variant": "#584329",
+                        "on-surface": "#1b1b1d",
+                        "surface-dark": "#1B2838",
+                        "on-surface-variant": "#44474c",
+                        "secondary-fixed": "#d3e4ff",
+                        "inverse-primary": "#bac8dc",
+                        "on-background": "#1b1b1d",
+                        "outline-variant": "#c4c6cc",
+                        "accent-red": "#E53E3E",
+                        "on-primary-fixed": "#0f1c2c",
+                        "safety-pending": "#D69E2E",
+                        "primary-fixed": "#d6e4f9",
+                        "inverse-surface": "#303032",
+                        "primary": "#2B6CB0",
+                        "outline": "#74777d",
+                        "on-primary-fixed-variant": "#3a4859",
+                        "surface-variant": "#e4e2e3",
+                        "surface-container-low": "#f5f3f4",
+                        "on-error": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "surface": "#fbf9fa",
+                        "on-secondary-fixed-variant": "#004881",
+                        "tertiary": "#000000",
+                        "surface-tint": "#525f71",
+                        "error-container": "#ffdad6",
+                        "surface-container-high": "#eae7e9",
+                        "primary-fixed-dim": "#bac8dc",
+                        "secondary": "#1960a3",
+                        "surface-container": "#f0edee"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter-mobile": "8px",
+                        "xs": "4px",
+                        "xxl": "64px",
+                        "sm": "8px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "base": "8px",
+                        "xl": "40px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Roboto"],
+                        "body-md": ["Roboto"],
+                        "heading-md": ["Roboto"],
+                        "heading-lg": ["Roboto"],
+                        "code": ["JetBrains Mono"],
+                        "body-sm": ["Roboto"],
+                        "body-lg": ["Roboto"],
+                        "display-md": ["Roboto"],
+                        "label": ["Roboto"],
+                        "body-lg-mobile": ["Roboto"],
+                        "overline": ["Roboto"],
+                        "heading-lg-mobile": ["Roboto"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "heading-md": ["20px", { "lineHeight": "1.35", "fontWeight": "600" }],
+                        "heading-lg": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "code": ["13px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "body-sm": ["12px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "display-md": ["28px", { "lineHeight": "1.25", "fontWeight": "700" }],
+                        "label": ["12px", { "lineHeight": "1.3", "letterSpacing": "0.5px", "fontWeight": "500" }],
+                        "body-lg-mobile": ["15px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "overline": ["10px", { "lineHeight": "1.5", "fontWeight": "600" }],
+                        "heading-lg-mobile": ["22px", { "lineHeight": "1.3", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface-light min-h-screen flex flex-col items-center justify-center font-body-md text-on-surface antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+<!-- Main Container -->
+<main class="w-[390px] mx-auto p-margin-mobile flex flex-col min-h-screen bg-surface md:shadow-lg md:rounded-xl md:min-h-0 md:my-xl relative overflow-hidden">
+<!-- Decorative Header Background -->
+<div class="absolute top-0 left-0 w-full h-[200px] bg-primary-container z-0 rounded-b-[40px]"></div>
+<!-- Content Wrapper -->
+<div class="relative z-10 flex-1 flex flex-col pt-xl">
+<!-- Brand Logo -->
+<div class="flex flex-col items-center justify-center mb-xl text-on-primary">
+<span class="material-symbols-outlined fill text-on-primary mb-sm" data-icon="shield_person" style="font-size: 56px;">shield_person</span>
+<h1 class="font-heading-lg-mobile text-heading-lg-mobile tracking-widest mb-xs">VENTOURKIDS</h1>
+<p class="font-body-md text-body-md opacity-90 text-center px-lg">Đăng nhập để theo dõi hành trình của con</p>
+</div>
+<!-- Login Form -->
+<form class="flex flex-col gap-md flex-1 bg-surface-container-lowest p-lg rounded-2xl shadow-sm border border-outline-variant/30">
+<!-- Phone Number Input -->
+<div class="flex flex-col gap-xs">
+<label class="font-label text-label text-on-surface" for="phone">Email hoặc số điện thoại</label>
+<div class="relative flex items-center">
+<div class="absolute left-0 inset-y-0 flex items-center pl-sm pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="person">person</span>
+</div>
+<input class="w-full pl-xl pr-sm py-sm bg-surface-container-lowest border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors font-body-md text-body-md text-on-surface placeholder-on-surface-variant/50 min-h-[48px]" id="phone" name="phone" placeholder="Nhập email hoặc số điện thoại" required="" type="text">
+</div>
+</div>
+<!-- Password Input -->
+<div class="flex flex-col gap-xs">
+<label class="font-label text-label text-on-surface" for="password">Mật khẩu</label>
+<div class="relative flex items-center">
+<div class="absolute left-0 inset-y-0 flex items-center pl-sm pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="lock">lock</span>
+</div>
+<input aria-invalid="true" class="w-full pl-xl pr-xl py-sm bg-surface-container-lowest border border-error rounded-lg focus:ring-2 focus:ring-error focus:border-error transition-colors font-body-md text-body-md text-on-surface placeholder-on-surface-variant/50 min-h-[48px]" id="password" name="password" placeholder="••••••••" required="" type="password">
+<button aria-label="Toggle password visibility" class="absolute right-0 inset-y-0 flex items-center pr-sm text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none min-h-[48px] min-w-[48px] justify-center" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="visibility_off">visibility_off</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-error flex items-center gap-xs mt-xs">
+<span class="material-symbols-outlined text-[16px]" data-icon="error">error</span>
+    Mật khẩu không chính xác. Vui lòng thử lại.
+</p>
+</div>
+<!-- Remember Me & Forgot Password -->
+<div class="flex justify-between items-center mt-xs">
+<label class="flex items-center gap-xs cursor-pointer min-h-[48px]">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4" type="checkbox">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Ghi nhớ đăng nhập</span>
+</label>
+<a class="font-label text-label text-primary hover:text-primary-container transition-colors min-h-[48px] flex items-center" href="#">Quên mật khẩu?</a>
+</div>
+<!-- Primary Action -->
+<button class="w-full bg-primary text-on-primary font-label text-label py-md rounded-full shadow-md hover:bg-primary/90 active:scale-[0.98] transition-all flex items-center justify-center gap-sm mt-sm min-h-[48px]" type="submit">
+                    Đăng nhập
+</button>
+<!-- Secondary Action -->
+<div class="text-center mt-md">
+<a class="font-label text-label text-primary hover:text-primary-container transition-colors min-h-[48px] inline-flex items-center" href="#">
+        Chưa có tài khoản? Đăng ký phụ huynh
+    </a>
+</div>
+<!-- Divider -->
+<div class="relative flex py-md items-center mt-sm">
+<div class="flex-grow border-t border-outline-variant"></div>
+<span class="flex-shrink-0 mx-md font-label text-label text-on-surface-variant">HOẶC</span>
+<div class="flex-grow border-t border-outline-variant"></div>
+</div>
+<!-- Social Logins -->
+<div class="flex flex-col gap-sm">
+<button class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label py-sm rounded-full hover:bg-surface-container-low active:scale-[0.98] transition-all flex items-center justify-center gap-sm min-h-[48px]" type="button">
+<img alt="Google Logo" class="w-5 h-5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCK8aMYCF9P_mqXprTD3mGxFf6OW0irnUw6zk2MYd8c1_Cy8FO9Osr-7grjacDHRGcQm34VxV1ZX-4QmCl0Un7OFZsTnZ33ykgHhY8wU3OqrRWJI4fe4oqk2iYqPqeCtQOT0X3fpREvfxYuOFoTstOwqHzdST7dn6q8lNFUtfZvxZcjZQiFbdZVohLlcPLQ8YHIDOEwqXRTpHs46TZQKoC_3Ly7tWGEFIUCg86rlUYlFvjYK8AxcQIOXr-TJJn3aFtgrLxmRk_ca70">
+                        Tiếp tục với Google
+                    </button>
+<button class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label py-sm rounded-full hover:bg-surface-container-low active:scale-[0.98] transition-all flex items-center justify-center gap-sm min-h-[48px]" type="button">
+<span class="material-symbols-outlined fill text-[20px] text-[#000000]" data-icon="apple">apps</span>
+                        Tiếp tục với Apple
+                    </button>
+</div>
+</form>
+<!-- Footer -->
+<div class="mt-auto pt-xl pb-md text-center">
+<p class="font-body-sm text-body-sm text-on-surface-variant px-lg flex items-center justify-center gap-xs">
+<span class="material-symbols-outlined text-[16px] text-accent-green" data-icon="security">security</span>
+    Dữ liệu vị trí của trẻ được bảo vệ theo quyền riêng tư gia đình.
+</p>
+</div>
+</div>
+</main>
+<script>
+        // Simple password visibility toggle
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.querySelector('button[aria-label="Toggle password visibility"]');
+            const passwordInput = document.getElementById('password');
+            const iconSpan = toggleBtn.querySelector('span');
+
+            if (toggleBtn && passwordInput && iconSpan) {
+                toggleBtn.addEventListener('click', () => {
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+                    
+                    if (type === 'password') {
+                        iconSpan.textContent = 'visibility_off';
+                        iconSpan.setAttribute('data-icon', 'visibility_off');
+                    } else {
+                        iconSpan.textContent = 'visibility';
+                        iconSpan.setAttribute('data-icon', 'visibility');
+                    }
+                });
+            }
+        });
+    </script>
+</body></html>
