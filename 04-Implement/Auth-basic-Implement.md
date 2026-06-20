@@ -3,8 +3,8 @@
 | Field            | Value                                                |
 | ---------------- | ---------------------------------------------------- |
 | Document ID      | `KTBMS-AUTH-BASIC-IMP-001`                           |
-| Version          | `1.2`                                                |
-| Date             | `2026-06-17`                                         |
+| Version          | `1.3`                                                |
+| Date             | `2026-06-19`                                         |
 | Status           | `Revised`                                            |
 | Scope            | `ventourkid-api` auth basic                          |
 | Runtime          | `Java 17`, `Spring Boot 3.5.15`, `Spring Security 6` |
@@ -15,9 +15,10 @@
 
 Tai lieu nay mo ta implementation auth basic cho `ventourkid-api`, chi gom:
 
-- Gui OTP dang ky qua SMS.
-- Register bang `phoneNumber`, `fullName`, `password`, `otpCode`.
-- Login bang `phoneNumber + password`.
+- Gui OTP dang ky qua SMS bang `phoneNumber`.
+- Register bang `phoneNumber`, `fullName`, `email` optional, `password`, `otpCode`.
+- Login bang `phoneNumber/email + password`.
+- Logout va vô hiệu hóa (blacklist) token.
 - Refresh access token bang opaque refresh token.
 - Swagger/OpenAPI cho nhom API auth.
 - JWT access token, refresh token rotation.
@@ -28,7 +29,6 @@ Ngoai pham vi:
 
 - Login bang OTP.
 - Forgot/reset password.
-- Logout.
 - OAuth Google/Facebook.
 - Profile.
 - Lock/unlock account.
@@ -38,13 +38,15 @@ Ngoai pham vi:
 
 Register:
 
-- Public register chi nhan `phoneNumber`, `fullName`, `password`, `otpCode`.
+- Request gui OTP dang ky chi nhan `phoneNumber`.
+- Public register chi nhan `phoneNumber`, `fullName`, `email` optional, `password`, `otpCode`.
 - Client khong duoc gui role. Neu request co `role`, backend reject `AUTH_ROLE_NOT_ALLOWED`.
 - Public register mac dinh gan role `PARENT`.
 - Backend tu sinh OTP 6 chu so bang `SecureRandom`.
 - Backend gui OTP qua SMS provider da cau hinh.
 - Chi tao account sau khi OTP hop le.
 - `phoneNumber` duoc normalize ve E.164 truoc khi luu, vi du `0901234567`, `84901234567`, `+84901234567` deu ve `+84901234567`.
+- `email` la optional. Neu client gui email thi backend validate format, normalize ve lowercase va yeu cau unique.
 - OTP het han sau `OTP_TTL_SECONDS`, mac dinh 300 giay.
 - Mot so dien thoai chi duoc gui lai OTP sau `OTP_RESEND_COOLDOWN_SECONDS`, mac dinh 60 giay.
 - Nhap sai OTP toi da `OTP_MAX_ATTEMPTS`, mac dinh 5 lan; qua nguong thi xoa OTP va bat buoc gui lai OTP.
@@ -52,7 +54,7 @@ Register:
 
 Login:
 
-- Login chi can `phoneNumber + password`.
+- Login chi can `identifier + password`, trong do `identifier` co the la so dien thoai hoac email.
 - Login khong gui OTP de tranh tang chi phi SMS va lam UX phien.
 - Login thanh cong tra access token va refresh token.
 
@@ -73,9 +75,7 @@ Request:
 
 ```json
 {
-  "phoneNumber": "+84901234567",
-  "fullName": "Nguyen Van A",
-  "password": "P@ssw0rd123"
+  "phoneNumber": "+84901234567"
 }
 ```
 
@@ -92,13 +92,13 @@ Rules:
 
 - Check rate limit theo key `rate:auth:register:{ip}:{phoneNumber}`.
 - Check resend cooldown `auth:otp:cooldown:{phoneNumber}`.
-- Validate `phoneNumber`, `fullName`, `password` truoc khi gui SMS.
+- Validate `phoneNumber` truoc khi gui SMS.
 - Neu phone da ton tai trong `accounts`, tra `AUTH_PHONE_EXISTS`.
 - Tao OTP 6 chu so bang `SecureRandom`.
 - Hash OTP, khong luu plain OTP.
-- Luu pending payload trong Redis voi TTL bang `OTP_TTL_SECONDS`.
+- Luu pending registration marker trong Redis voi TTL bang `OTP_TTL_SECONDS`.
 - Gui SMS qua `SmsClient`.
-- Neu SMS provider reject/fail, xoa OTP va pending payload.
+- Neu SMS provider reject/fail, xoa OTP va pending marker.
 
 ### 3.2 Register
 
@@ -110,6 +110,7 @@ Request:
 {
   "phoneNumber": "+84901234567",
   "fullName": "Nguyen Van A",
+  "email": "parent@example.com",
   "password": "P@ssw0rd123",
   "otpCode": "123456"
 }
@@ -124,6 +125,7 @@ Response `201 Created`:
   "data": {
     "accountId": "uuid",
     "phoneNumber": "+84901234567",
+    "email": "parent@example.com",
     "fullName": "Nguyen Van A",
     "role": "PARENT",
     "status": "ACTIVE"
@@ -135,7 +137,8 @@ Validation:
 
 - `phoneNumber` bat buoc, duoc normalize ve E.164, unique.
 - `fullName` bat buoc, trim, toi da 120 ky tu.
-- `password` bat buoc, toi thieu 8 ky tu, co chu hoa, chu thuong, so va ky tu dac biet.
+- `email` khong bat buoc. Neu co, email phai dung format, toi da 254 ky tu, normalize lowercase va unique.
+- `password` bat buoc, toi thieu 8 ky tu, co it nhat mot chu cai (ho tro tieng Viet), mot chu so va mot ky tu dac biet.
 - `otpCode` bat buoc va phai khop OTP hash trong Redis.
 - `role` khong duoc nhan tu client trong public register.
 - OTP het han tra `AUTH_OTP_EXPIRED`.
@@ -156,7 +159,17 @@ Request:
 
 ```json
 {
-  "phoneNumber": "+84901234567",
+  "identifier": "+84901234567",
+  "password": "P@ssw0rd123",
+  "deviceId": "mobile-android-01"
+}
+```
+
+Client co the gui email trong `identifier`:
+
+```json
+{
+  "identifier": "parent@example.com",
   "password": "P@ssw0rd123",
   "deviceId": "mobile-android-01"
 }
@@ -177,20 +190,28 @@ Response `200 OK`:
 }
 ```
 
+Response Headers:
+```http
+Set-Cookie: accessToken=<jwt>; HttpOnly; Secure; SameSite=Strict; Max-Age=900; Path=/
+Set-Cookie: refreshToken=<opaque-refresh-token>; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000; Path=/
+```
+
 Rules:
 
-- Check rate limit theo key `rate:auth:login:{ip}:{phoneNumber}`.
-- Sai credential tra cung message chung `Incorrect phone number or password`.
+- Check rate limit theo key `rate:auth:login:{ip}:{identifier}` sau khi normalize identifier.
+- Neu identifier la so dien thoai, backend normalize ve E.164 roi lookup theo `phone_number`.
+- Neu identifier la email, backend normalize lowercase roi lookup theo `email`.
+- Sai credential tra cung message chung `Incorrect phone/email or password`.
 - Account khong `ACTIVE` bi reject.
 - Khong gui OTP khi login.
-- Refresh token chi tra plaintext mot lan cho client; database chi luu hash.
+- Refresh token chi tra plaintext mot lan cho client qua JSON body (cho Mobile) hoac HttpOnly Cookie (cho Web); database chi luu hash.
 - Login thanh cong tao `RefreshSession` moi voi `deviceId`, `ipAddress`, `userAgent`, `expiresAt`.
 
 ### 3.4 Refresh
 
 `POST /api/v1/auth/refresh`
 
-Request:
+Request (Mobile gui body, Web gui HttpOnly Cookie):
 
 ```json
 {
@@ -213,12 +234,51 @@ Response `200 OK`:
 }
 ```
 
+Response Headers:
+```http
+Set-Cookie: accessToken=<new-jwt>; HttpOnly; Secure; SameSite=Strict; Max-Age=900; Path=/
+Set-Cookie: refreshToken=<new-opaque-refresh-token>; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000; Path=/
+```
+
 Rules:
 
 - Hash refresh token request roi tim session con hieu luc.
 - Rotate refresh token: tao token moi, luu hash moi, revoke hash cu.
 - Neu token cu bi reuse sau rotate, revoke toan bo session cua account va tra `AUTH_REFRESH_REUSE_DETECTED`.
-- Neu request co access token cu trong header, blacklist JWT ID cu trong Redis den het TTL con lai.
+- Neu request co access token cu trong header hoac cookie, blacklist JWT ID cu trong Redis den het TTL con lai.
+
+### 3.5 Logout
+
+`POST /api/v1/auth/logout`
+
+Request (Mobile gui body + Authorization Header, Web gui HttpOnly Cookie):
+
+```json
+{
+  "refreshToken": "<opaque-refresh-token>"
+}
+```
+
+Response `200 OK`:
+
+```json
+{
+  "success": true,
+  "message": "Logged out successfully"
+}
+```
+
+Response Headers (Clear Cookies cho Web):
+```http
+Set-Cookie: accessToken=; HttpOnly; Secure; SameSite=Strict; Max-Age=0; Path=/
+Set-Cookie: refreshToken=; HttpOnly; Secure; SameSite=Strict; Max-Age=0; Path=/
+```
+
+Rules:
+- Truy xuat `accessToken` va `refreshToken` tu JSON body/Header hoac HttpOnly Cookies.
+- Extract JWT ID (`jti`) tu `accessToken` va luu vao Redis Blacklist den het TTL.
+- Revoke (thu hoi) `refreshToken` trong PostgreSQL bang cach set `revoked_at`.
+- Clear HttpOnly cookies tren trinh duyet bang cach set `Max-Age=0`.
 
 ## 4. Register Flow
 
@@ -226,7 +286,7 @@ Rules:
 Mobile/Web
   -> POST /api/v1/auth/register/otp/send
 Backend
-  -> validate phone/fullName/password
+  -> validate phone
   -> check duplicate phone
   -> check Redis rate-limit/cooldown
   -> generate OTP
@@ -237,6 +297,7 @@ User
 Mobile/Web
   -> POST /api/v1/auth/register
 Backend
+  -> validate phone/fullName/email/password
   -> verify OTP hash
   -> create account role PARENT, status ACTIVE
   -> delete OTP/pending data
@@ -283,7 +344,7 @@ Quy uoc module:
 - `features.identity.service.OtpService`: tao OTP, hash OTP, verify OTP, quan ly TTL trong Redis.
 - `features.identity.service.RateLimitService`: rate limit bang Redis counter TTL.
 - `features.identity.service.RefreshTokenService`: tao, hash, luu, rotate refresh token.
-- `features.identity.entity.Account`: user/account dang nhap bang phone.
+- `features.identity.entity.Account`: user/account dang nhap bang phone hoac email.
 - `features.identity.entity.RefreshSession`: refresh token session luu hash de audit va revoke.
 - `security.jwt.JwtTokenProvider`: generate/validate access JWT.
 - `security.jwt.JwtBlacklistService`: blacklist JWT ID trong Redis den het TTL.
@@ -402,9 +463,9 @@ SMS-Gateway-Termux-Cloudflare-Setup.md
 | OTP hash            | `auth:otp:{phoneNumber}`                | hash                 | `OTP_TTL_SECONDS`                |
 | OTP attempts        | `auth:otp:attempt:{phoneNumber}`        | integer              | `OTP_TTL_SECONDS`                |
 | OTP resend cooldown | `auth:otp:cooldown:{phoneNumber}`       | `locked`             | `OTP_RESEND_COOLDOWN_SECONDS`    |
-| Pending register    | `auth:register:pending:{phoneNumber}`   | pending payload      | `OTP_TTL_SECONDS`                |
+| Pending register    | `auth:register:pending:{phoneNumber}`   | pending marker       | `OTP_TTL_SECONDS`                |
 | Register rate limit | `rate:auth:register:{ip}:{phoneNumber}` | counter              | `AUTH_RATE_LIMIT_WINDOW_SECONDS` |
-| Login rate limit    | `rate:auth:login:{ip}:{phoneNumber}`    | counter              | `AUTH_RATE_LIMIT_WINDOW_SECONDS` |
+| Login rate limit    | `rate:auth:login:{ip}:{identifier}`     | counter              | `AUTH_RATE_LIMIT_WINDOW_SECONDS` |
 | Refresh rate limit  | `rate:auth:refresh:{sessionId}`         | counter              | `AUTH_RATE_LIMIT_WINDOW_SECONDS` |
 | JWT blacklist       | `auth:jwt:blacklist:{jti}`              | `revoked`            | remaining access-token TTL       |
 
@@ -418,6 +479,7 @@ Bang toi thieu cho auth basic:
 accounts
 - id uuid pk
 - phone_number varchar unique not null
+- email varchar unique null
 - full_name varchar not null
 - password_hash varchar not null
 - role varchar not null default 'PARENT'
@@ -467,10 +529,12 @@ Spring Security permit:
 /api/v1/auth/register
 /api/v1/auth/login
 /api/v1/auth/refresh
+/api/v1/auth/logout
 ```
 
 ## 11. Security Rules
 
+- Ho tro da nen tang: Web dung **HttpOnly Cookie** de chong XSS (token tu dong duoc attach, frontend khong luu tru jwt/refresh token). Mobile dung **JSON Body & Authorization Header**. API ho tro song song ca 2 loai (lay tu Cookie neu Header khong co).
 - Password hash bang BCrypt.
 - OTP sinh bang `SecureRandom`.
 - OTP hash bang SHA-256 cua `phoneNumber + ":" + otpCode`.
@@ -488,6 +552,7 @@ Spring Security permit:
 | ----------------------------- | ---- | ---------------------------------------- |
 | `AUTH_PHONE_INVALID`          | 400  | Phone number is not valid E.164          |
 | `AUTH_PHONE_EXISTS`           | 409  | Phone number already registered          |
+| `AUTH_EMAIL_EXISTS`           | 409  | Email already registered                 |
 | `AUTH_ROLE_NOT_ALLOWED`       | 400  | Public register cannot assign role       |
 | `AUTH_OTP_REQUIRED`           | 400  | OTP is required                          |
 | `AUTH_OTP_INVALID`            | 400  | OTP is incorrect                         |
@@ -495,7 +560,7 @@ Spring Security permit:
 | `AUTH_OTP_LOCKED`             | 429  | Too many OTP attempts                    |
 | `AUTH_OTP_RESEND_TOO_SOON`    | 429  | OTP resend cooldown is active            |
 | `AUTH_OTP_SEND_FAILED`        | 502  | SMS provider request failed              |
-| `AUTH_BAD_CREDENTIALS`        | 401  | Incorrect phone number or password       |
+| `AUTH_BAD_CREDENTIALS`        | 401  | Incorrect phone/email or password        |
 | `AUTH_ACCOUNT_INACTIVE`       | 403  | Account is not active                    |
 | `AUTH_REFRESH_INVALID`        | 401  | Refresh token invalid or expired         |
 | `AUTH_REFRESH_REUSE_DETECTED` | 401  | Refresh token reuse detected             |
@@ -521,14 +586,17 @@ Integration tests:
 - `POST /api/v1/auth/register/otp/send` returns `AUTH_PHONE_EXISTS` for duplicate phone.
 - `POST /api/v1/auth/register/otp/send` returns `AUTH_OTP_RESEND_TOO_SOON` within cooldown.
 - `POST /api/v1/auth/register` creates account after valid OTP.
+- `POST /api/v1/auth/register` accepts missing email and rejects duplicate/invalid email when provided.
 - `POST /api/v1/auth/register` rejects any client-supplied role and assigns default `PARENT`.
 - Login success returns access token and refresh token.
+- Login accepts either phone number or email in `identifier`.
 - Login bad password returns `AUTH_BAD_CREDENTIALS`.
 - Login does not send SMS.
 - Refresh success rotates token.
 - Reusing an old refresh token returns `AUTH_REFRESH_REUSE_DETECTED`.
+- Logout success revokes refresh token and blacklists access token, returns cleared Set-Cookie headers.
 - Blacklisted JWT ID is rejected by auth filter.
-- Swagger docs expose the Auth tag and 4 public auth endpoints.
+- Swagger docs expose the Auth tag and 5 public auth endpoints.
 
 Manual gateway check:
 
