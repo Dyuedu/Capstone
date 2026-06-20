@@ -18,6 +18,7 @@ Tai lieu nay mo ta implementation auth basic cho `ventourkid-api`, chi gom:
 - Gui OTP dang ky qua SMS bang `phoneNumber`.
 - Register bang `phoneNumber`, `fullName`, `email` optional, `password`, `otpCode`.
 - Login bang `phoneNumber/email + password`.
+- Logout va vô hiệu hóa (blacklist) token.
 - Refresh access token bang opaque refresh token.
 - Swagger/OpenAPI cho nhom API auth.
 - JWT access token, refresh token rotation.
@@ -28,7 +29,6 @@ Ngoai pham vi:
 
 - Login bang OTP.
 - Forgot/reset password.
-- Logout.
 - OAuth Google/Facebook.
 - Profile.
 - Lock/unlock account.
@@ -190,6 +190,12 @@ Response `200 OK`:
 }
 ```
 
+Response Headers:
+```http
+Set-Cookie: accessToken=<jwt>; HttpOnly; Secure; SameSite=Strict; Max-Age=900; Path=/
+Set-Cookie: refreshToken=<opaque-refresh-token>; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000; Path=/
+```
+
 Rules:
 
 - Check rate limit theo key `rate:auth:login:{ip}:{identifier}` sau khi normalize identifier.
@@ -198,14 +204,14 @@ Rules:
 - Sai credential tra cung message chung `Incorrect phone/email or password`.
 - Account khong `ACTIVE` bi reject.
 - Khong gui OTP khi login.
-- Refresh token chi tra plaintext mot lan cho client; database chi luu hash.
+- Refresh token chi tra plaintext mot lan cho client qua JSON body (cho Mobile) hoac HttpOnly Cookie (cho Web); database chi luu hash.
 - Login thanh cong tao `RefreshSession` moi voi `deviceId`, `ipAddress`, `userAgent`, `expiresAt`.
 
 ### 3.4 Refresh
 
 `POST /api/v1/auth/refresh`
 
-Request:
+Request (Mobile gui body, Web gui HttpOnly Cookie):
 
 ```json
 {
@@ -228,12 +234,51 @@ Response `200 OK`:
 }
 ```
 
+Response Headers:
+```http
+Set-Cookie: accessToken=<new-jwt>; HttpOnly; Secure; SameSite=Strict; Max-Age=900; Path=/
+Set-Cookie: refreshToken=<new-opaque-refresh-token>; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000; Path=/
+```
+
 Rules:
 
 - Hash refresh token request roi tim session con hieu luc.
 - Rotate refresh token: tao token moi, luu hash moi, revoke hash cu.
 - Neu token cu bi reuse sau rotate, revoke toan bo session cua account va tra `AUTH_REFRESH_REUSE_DETECTED`.
-- Neu request co access token cu trong header, blacklist JWT ID cu trong Redis den het TTL con lai.
+- Neu request co access token cu trong header hoac cookie, blacklist JWT ID cu trong Redis den het TTL con lai.
+
+### 3.5 Logout
+
+`POST /api/v1/auth/logout`
+
+Request (Mobile gui body + Authorization Header, Web gui HttpOnly Cookie):
+
+```json
+{
+  "refreshToken": "<opaque-refresh-token>"
+}
+```
+
+Response `200 OK`:
+
+```json
+{
+  "success": true,
+  "message": "Logged out successfully"
+}
+```
+
+Response Headers (Clear Cookies cho Web):
+```http
+Set-Cookie: accessToken=; HttpOnly; Secure; SameSite=Strict; Max-Age=0; Path=/
+Set-Cookie: refreshToken=; HttpOnly; Secure; SameSite=Strict; Max-Age=0; Path=/
+```
+
+Rules:
+- Truy xuat `accessToken` va `refreshToken` tu JSON body/Header hoac HttpOnly Cookies.
+- Extract JWT ID (`jti`) tu `accessToken` va luu vao Redis Blacklist den het TTL.
+- Revoke (thu hoi) `refreshToken` trong PostgreSQL bang cach set `revoked_at`.
+- Clear HttpOnly cookies tren trinh duyet bang cach set `Max-Age=0`.
 
 ## 4. Register Flow
 
@@ -484,10 +529,12 @@ Spring Security permit:
 /api/v1/auth/register
 /api/v1/auth/login
 /api/v1/auth/refresh
+/api/v1/auth/logout
 ```
 
 ## 11. Security Rules
 
+- Ho tro da nen tang: Web dung **HttpOnly Cookie** de chong XSS (token tu dong duoc attach, frontend khong luu tru jwt/refresh token). Mobile dung **JSON Body & Authorization Header**. API ho tro song song ca 2 loai (lay tu Cookie neu Header khong co).
 - Password hash bang BCrypt.
 - OTP sinh bang `SecureRandom`.
 - OTP hash bang SHA-256 cua `phoneNumber + ":" + otpCode`.
@@ -547,8 +594,9 @@ Integration tests:
 - Login does not send SMS.
 - Refresh success rotates token.
 - Reusing an old refresh token returns `AUTH_REFRESH_REUSE_DETECTED`.
+- Logout success revokes refresh token and blacklists access token, returns cleared Set-Cookie headers.
 - Blacklisted JWT ID is rejected by auth filter.
-- Swagger docs expose the Auth tag and 4 public auth endpoints.
+- Swagger docs expose the Auth tag and 5 public auth endpoints.
 
 Manual gateway check:
 
