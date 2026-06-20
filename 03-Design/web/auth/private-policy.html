@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Chính sách bảo mật - VentourKids</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container": "#f0edee",
+                        "primary-container": "#0f1c2c",
+                        "surface-container-low": "#f5f3f4",
+                        "surface-light": "#F7FAFC",
+                        "tertiary": "#000000",
+                        "secondary-fixed": "#d3e4ff",
+                        "accent-red": "#E53E3E",
+                        "on-tertiary-container": "#9a7f61",
+                        "on-surface-variant": "#44474c",
+                        "accent-green": "#38A169",
+                        "surface-bright": "#fbf9fa",
+                        "outline": "#74777d",
+                        "secondary": "#1960a3",
+                        "on-secondary-fixed": "#001c38",
+                        "on-primary": "#ffffff",
+                        "background": "#fbf9fa",
+                        "surface": "#fbf9fa",
+                        "on-background": "#1b1b1d",
+                        "primary-fixed": "#d6e4f9",
+                        "on-primary-fixed": "#0f1c2c",
+                        "error-container": "#ffdad6",
+                        "surface-variant": "#e4e2e3",
+                        "on-tertiary-fixed-variant": "#584329",
+                        "inverse-primary": "#bac8dc",
+                        "surface-container-high": "#eae7e9",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed-dim": "#e0c1a0",
+                        "on-primary-container": "#778598",
+                        "surface-tint": "#525f71",
+                        "safety-pending": "#D69E2E",
+                        "surface-dim": "#dbd9db",
+                        "on-error-container": "#93000a",
+                        "inverse-surface": "#303032",
+                        "accent-orange": "#ED8936",
+                        "on-secondary-fixed-variant": "#004881",
+                        "primary-fixed-dim": "#bac8dc",
+                        "on-tertiary-fixed": "#281804",
+                        "accent-purple": "#805AD5",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-container": "#7db6ff",
+                        "surface-dark": "#1B2838",
+                        "secondary-fixed-dim": "#a2c9ff",
+                        "tertiary-fixed": "#feddba",
+                        "outline-variant": "#c4c6cc",
+                        "accent-teal": "#319795",
+                        "primary": "#000000",
+                        "inverse-on-surface": "#f2f0f1",
+                        "on-error": "#ffffff",
+                        "surface-container-highest": "#e4e2e3",
+                        "on-secondary-container": "#00477f",
+                        "tertiary-container": "#281804",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#3a4859",
+                        "on-surface": "#1b1b1d"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "xxl": "64px",
+                        "lg": "24px",
+                        "margin-mobile": "16px",
+                        "sm": "8px",
+                        "gutter-mobile": "8px",
+                        "xl": "40px",
+                        "xs": "4px",
+                        "md": "16px",
+                        "base": "8px"
+                    },
+                    fontFamily: {
+                        "body-sm": ["Roboto"],
+                        "heading-lg-mobile": ["Roboto"],
+                        "display-lg": ["Roboto"],
+                        "code": ["JetBrains Mono"],
+                        "heading-md": ["Roboto"],
+                        "heading-lg": ["Roboto"],
+                        "label": ["Roboto"],
+                        "body-lg": ["Roboto"],
+                        "display-md": ["Roboto"],
+                        "body-lg-mobile": ["Roboto"],
+                        "body-md": ["Roboto"],
+                        "overline": ["Roboto"]
+                    },
+                    fontSize: {
+                        "body-sm": ["12px", { lineHeight: "1.4", fontWeight: "400" }],
+                        "heading-lg-mobile": ["22px", { lineHeight: "1.3", fontWeight: "600" }],
+                        "display-lg": ["32px", { lineHeight: "1.2", fontWeight: "700" }],
+                        "code": ["13px", { lineHeight: "1.4", fontWeight: "400" }],
+                        "heading-md": ["20px", { lineHeight: "1.35", fontWeight: "600" }],
+                        "heading-lg": ["24px", { lineHeight: "1.3", fontWeight: "600" }],
+                        "label": ["12px", { lineHeight: "1.3", letterSpacing: "0.5px", fontWeight: "500" }],
+                        "body-lg": ["16px", { lineHeight: "1.6", fontWeight: "400" }], // Adjusted for better reading
+                        "display-md": ["28px", { lineHeight: "1.25", fontWeight: "700" }],
+                        "body-lg-mobile": ["15px", { lineHeight: "1.6", fontWeight: "400" }],
+                        "body-md": ["14px", { lineHeight: "1.5", fontWeight: "400" }],
+                        "overline": ["10px", { lineHeight: "1.5", fontWeight: "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: theme('colors.surface-light'); color: theme('colors.on-surface'); scroll-behavior: smooth; }
+        .toc-link.active { font-weight: 700; color: theme('colors.secondary'); border-left-color: theme('colors.secondary'); }
+    </style>
+</head>
+<body class="font-body-lg text-body-lg min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 flex justify-between items-center px-lg h-16 bg-surface dark:bg-surface-dark border-b border-outline-variant dark:border-outline">
+<div class="flex items-center gap-lg">
+<span class="font-heading-md text-heading-md font-bold text-primary dark:text-on-primary-fixed">VentourKids</span>
+<div class="hidden md:flex gap-md">
+<a class="text-secondary font-bold border-b-2 border-secondary pb-1 hover:text-secondary dark:hover:text-secondary-fixed transition-colors font-body-md text-body-md" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-secondary dark:hover:text-secondary-fixed transition-colors font-body-md text-body-md" href="#">Terms of Service</a>
+</div>
+</div>
+<button class="font-label text-label px-md py-sm rounded border border-outline text-primary hover:bg-surface-variant transition-colors scale-95 duration-150">Back to Login</button>
+</nav>
+<!-- Hero Section -->
+<header class="bg-primary-container text-on-primary mt-16 pt-xl pb-xxl px-lg">
+<div class="max-w-5xl mx-auto text-center flex flex-col items-center">
+<span class="material-symbols-outlined text-[64px] mb-sm text-secondary-fixed" style="font-variation-settings: 'FILL' 1;">shield</span>
+<h1 class="font-display-lg text-display-lg mb-sm">Chính sách bảo mật</h1>
+<div class="flex gap-md text-on-primary-container font-body-sm text-body-sm mb-lg">
+<span>Ngày hiệu lực: 20/06/2026</span>
+<span>•</span>
+<span>Phiên bản 1.0</span>
+</div>
+<p class="max-w-2xl text-on-primary-fixed-variant font-body-lg text-body-lg">
+                Tại VentourKids, sự an toàn và quyền riêng tư của trẻ em là ưu tiên hàng đầu. Tài liệu này minh bạch hóa cách chúng tôi thu thập, sử dụng và bảo vệ dữ liệu trong suốt quá trình giám sát và vận hành tour.
+            </p>
+</div>
+</header>
+<!-- Main Layout -->
+<main class="flex-1 max-w-[1200px] mx-auto w-full px-lg py-xl flex gap-xl relative">
+<!-- SideNavBar (Table of Contents) -->
+<aside class="hidden lg:flex flex-col py-lg px-md bg-surface-container-low dark:bg-surface-dark h-screen w-64 sticky top-16 rounded-lg self-start shadow-sm">
+<div class="mb-lg">
+<h2 class="font-heading-md text-heading-md text-primary">Table of Contents</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Legal Documentation</p>
+</div>
+<nav class="flex flex-col gap-sm font-label text-label">
+<a class="toc-link flex items-center gap-sm py-sm text-primary font-bold border-l-4 border-secondary pl-4 hover:bg-surface-variant dark:hover:bg-on-surface-variant transition-all duration-200" href="#section-1">
+<span class="material-symbols-outlined text-[20px]">info</span> Introduction
+                </a>
+<a class="toc-link flex items-center gap-sm py-sm text-on-surface-variant pl-4 hover:bg-surface-variant dark:hover:bg-on-surface-variant transition-all duration-200" href="#section-2">
+<span class="material-symbols-outlined text-[20px]">database</span> Data Collection
+                </a>
+<a class="toc-link flex items-center gap-sm py-sm text-on-surface-variant pl-4 hover:bg-surface-variant dark:hover:bg-on-surface-variant transition-all duration-200" href="#section-8">
+<span class="material-symbols-outlined text-[20px]">fingerprint</span> User Rights
+                </a>
+<a class="toc-link flex items-center gap-sm py-sm text-on-surface-variant pl-4 hover:bg-surface-variant dark:hover:bg-on-surface-variant transition-all duration-200" href="#section-11">
+<span class="material-symbols-outlined text-[20px]">cookie</span> Cookies
+                </a>
+<a class="toc-link flex items-center gap-sm py-sm text-on-surface-variant pl-4 hover:bg-surface-variant dark:hover:bg-on-surface-variant transition-all duration-200" href="#section-14">
+<span class="material-symbols-outlined text-[20px]">mail</span> Contact
+                </a>
+</nav>
+</aside>
+<!-- Content Area -->
+<article class="flex-1 max-w-[840px] bg-surface rounded-xl p-lg md:p-xl shadow-[0_2px_4px_rgba(13,27,42,0.08)] border border-surface-container">
+<div class="bg-primary-fixed p-lg rounded-lg mb-xl border border-secondary-fixed">
+<h3 class="font-heading-md text-heading-md text-on-secondary-fixed mb-sm flex items-center gap-sm">
+<span class="material-symbols-outlined">bolt</span> Tóm tắt nhanh
+                </h3>
+<ul class="list-disc pl-lg text-on-primary-fixed-variant space-y-xs">
+<li>Dữ liệu sinh trắc học và định vị được bảo vệ nghiêm ngặt bằng mã hóa.</li>
+<li>Phụ huynh có toàn quyền kiểm soát việc cấp phép (Consent) cho từng tính năng.</li>
+<li>Dữ liệu nhạy cảm được tự động ẩn danh hoặc xóa sau kỳ hạn nhất định.</li>
+</ul>
+</div>
+<section class="mb-xl" id="section-1">
+<h2 class="font-heading-lg text-heading-lg text-primary mb-md border-b border-surface-container pb-sm">1. Phạm vi áp dụng</h2>
+<p class="mb-md text-on-surface-variant">Chính sách này áp dụng cho tất cả người dùng hệ thống VentourKids, bao gồm phụ huynh, học sinh, nhân sự nhà trường, và hướng dẫn viên tour khi sử dụng ứng dụng di động, web portal, và thiết bị theo dõi phần cứng.</p>
+</section>
+<section class="mb-xl" id="section-2">
+<h2 class="font-heading-lg text-heading-lg text-primary mb-md border-b border-surface-container pb-sm">2. Dữ liệu thu thập</h2>
+<p class="mb-md text-on-surface-variant">Để đảm bảo an toàn tối đa, hệ thống thu thập các lớp dữ liệu sau:</p>
+<div class="space-y-sm">
+<div class="p-md bg-surface-container-low rounded-lg border border-outline-variant">
+<h4 class="font-label text-label font-bold text-primary mb-xs">Thông tin định danh cơ bản</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Tài khoản người dùng, danh sách học sinh (roster), số CCCD. Trong trường hợp không có CCCD (fallback), chúng tôi sử dụng mã học sinh, ngày sinh và số điện thoại phụ huynh để xác thực liên kết.</p>
+</div>
+<div class="p-md bg-surface-container-low rounded-lg border border-outline-variant border-l-4 border-l-secondary">
+<h4 class="font-label text-label font-bold text-primary mb-xs">Dữ liệu sinh trắc học &amp; Theo dõi</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Khuôn mặt (Face enrollment) dùng cho điểm danh, vị trí địa lý theo thời gian thực (GPS/LBS) từ thiết bị đeo, nhật ký sự cố y tế/an ninh và luồng video trực tiếp (Livestream) trên xe/địa điểm.</p>
+</div>
+</div>
+</section>
+<section class="mb-xl" id="section-8">
+<h2 class="font-heading-lg text-heading-lg text-primary mb-md border-b border-surface-container pb-sm">8. Quyền của người dùng</h2>
+<p class="mb-md text-on-surface-variant">Phụ huynh và người giám hộ hợp pháp có quyền yêu cầu truy xuất bản sao dữ liệu của trẻ, chỉnh sửa thông tin sai lệch, hủy liên kết thiết bị giám sát hoặc yêu cầu xóa bỏ hoàn toàn dữ liệu sinh trắc học khỏi hệ thống.</p>
+</section>
+<section class="mb-xl" id="section-11">
+<h2 class="font-heading-lg text-heading-lg text-primary mb-md border-b border-surface-container pb-sm">11. Cookies</h2>
+<p class="mb-md text-on-surface-variant">Chúng tôi sử dụng cookies phiên làm việc cần thiết để duy trì trạng thái đăng nhập an toàn. Cookies phân tích được ẩn danh và người dùng có thể tùy chọn từ chối trong cài đặt tài khoản.</p>
+</section>
+<section class="mb-xl" id="section-14">
+<h2 class="font-heading-lg text-heading-lg text-primary mb-md border-b border-surface-container pb-sm">14. Liên hệ bộ phận bảo mật</h2>
+<div class="flex items-center gap-md p-md bg-surface-container rounded-lg">
+<span class="material-symbols-outlined text-secondary text-[32px]">support_agent</span>
+<div>
+<p class="font-body-md text-body-md text-primary font-bold">Data Privacy Officer</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">privacy@ventourkids.com | 1900-SAFE-KID</p>
+</div>
+</div>
+</section>
+</article>
+</main>
+<!-- Footer -->
+<footer class="w-full py-xl px-lg flex flex-col md:flex-row justify-between items-center gap-md bg-primary-container dark:bg-surface-dark border-t-0 text-on-primary-container">
+<div class="flex items-center gap-sm">
+<span class="font-heading-md text-heading-md text-on-primary font-bold">VentourKids</span>
+<span class="font-body-sm text-body-sm opacity-80 pl-sm border-l border-on-primary-container">© 2024 VentourKids Safety Systems. All rights reserved.</span>
+</div>
+<div class="flex flex-wrap gap-md font-body-sm text-body-sm">
+<a class="hover:text-on-primary transition-opacity" href="#">Contact Support</a>
+<a class="hover:text-on-primary transition-opacity" href="#">Compliance</a>
+<a class="hover:text-on-primary transition-opacity" href="#">Accessibility</a>
+<a class="hover:text-on-primary transition-opacity" href="#">Security</a>
+</div>
+<button class="flex items-center gap-xs font-label text-label hover:text-on-primary transition-opacity" onclick="window.scrollTo(0,0)">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span> Top
+        </button>
+</footer>
+<script>
+        // Simple scroll spy for TOC
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.toc-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active', 'text-primary', 'font-bold', 'border-l-4', 'border-secondary', 'pl-4');
+                link.classList.add('text-on-surface-variant', 'pl-4');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.remove('text-on-surface-variant');
+                    link.classList.add('active', 'text-primary', 'font-bold', 'border-l-4', 'border-secondary');
+                }
+            });
+        });
+    </script>
+</body></html>

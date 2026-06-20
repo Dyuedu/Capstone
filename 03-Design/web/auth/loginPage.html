@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Đăng nhập cổng quản lý - VentourKids</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "accent-red": "#E53E3E",
+                        "on-surface": "#1b1b1d",
+                        "surface-container-low": "#f5f3f4",
+                        "tertiary-fixed": "#feddba",
+                        "surface-container-high": "#eae7e9",
+                        "surface-bright": "#fbf9fa",
+                        "inverse-surface": "#303032",
+                        "surface-container-highest": "#e4e2e3",
+                        "surface-tint": "#525f71",
+                        "outline-variant": "#c4c6cc",
+                        "on-primary": "#ffffff",
+                        "primary-fixed-dim": "#bac8dc",
+                        "accent-orange": "#ED8936",
+                        "secondary-container": "#7db6ff",
+                        "secondary-fixed": "#d3e4ff",
+                        "surface-container": "#f0edee",
+                        "on-secondary-fixed": "#001c38",
+                        "on-tertiary-container": "#9a7f61",
+                        "on-background": "#1b1b1d",
+                        "on-primary-container": "#778598",
+                        "on-error-container": "#93000a",
+                        "primary": "#000000",
+                        "tertiary-container": "#281804",
+                        "surface-variant": "#e4e2e3",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-primary-fixed": "#0f1c2c",
+                        "background": "#fbf9fa",
+                        "primary-container": "#0f1c2c",
+                        "tertiary": "#000000",
+                        "on-secondary-fixed-variant": "#004881",
+                        "tertiary-fixed-dim": "#e0c1a0",
+                        "accent-green": "#38A169",
+                        "inverse-primary": "#bac8dc",
+                        "on-tertiary-fixed-variant": "#584329",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed": "#d6e4f9",
+                        "on-primary-fixed-variant": "#3a4859",
+                        "accent-teal": "#319795",
+                        "inverse-on-surface": "#f2f0f1",
+                        "safety-pending": "#D69E2E",
+                        "outline": "#74777d",
+                        "on-surface-variant": "#44474c",
+                        "accent-purple": "#805AD5",
+                        "secondary-fixed-dim": "#a2c9ff",
+                        "secondary": "#1960a3",
+                        "on-tertiary": "#ffffff",
+                        "surface-light": "#F7FAFC",
+                        "on-secondary-container": "#00477f",
+                        "surface-dim": "#dbd9db",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed": "#281804",
+                        "surface": "#fbf9fa",
+                        "surface-dark": "#1B2838",
+                        "error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sm": "8px",
+                        "margin-mobile": "16px",
+                        "xl": "40px",
+                        "xs": "4px",
+                        "gutter-mobile": "8px",
+                        "base": "8px",
+                        "xxl": "64px",
+                        "lg": "24px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Roboto"],
+                        "label": ["Roboto"],
+                        "code": ["JetBrains Mono"],
+                        "body-lg-mobile": ["Roboto"],
+                        "heading-md": ["Roboto"],
+                        "heading-lg-mobile": ["Roboto"],
+                        "display-md": ["Roboto"],
+                        "overline": ["Roboto"],
+                        "heading-lg": ["Roboto"],
+                        "body-sm": ["Roboto"],
+                        "body-md": ["Roboto"],
+                        "display-lg": ["Roboto"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "label": ["12px", { "lineHeight": "1.3", "letterSpacing": "0.5px", "fontWeight": "500" }],
+                        "code": ["13px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "body-lg-mobile": ["15px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "heading-md": ["20px", { "lineHeight": "1.35", "fontWeight": "600" }],
+                        "heading-lg-mobile": ["22px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "display-md": ["28px", { "lineHeight": "1.25", "fontWeight": "700" }],
+                        "overline": ["10px", { "lineHeight": "1.5", "fontWeight": "600" }],
+                        "heading-lg": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-sm": ["12px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "display-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "700" }]
+                    }
+                }
+            }
+        };
+    </script>
+<style>
+        .login-bg { background-color: #F7FAFC; }
+        .brand-panel-bg { background-color: #0D1B2A; }
+        .btn-primary { background-color: #2B6CB0; }
+        .text-primary-brand { color: #2B6CB0; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .pattern-overlay {
+            background-image: radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="login-bg min-h-screen font-body-md text-on-surface antialiased flex">
+<!-- Left Brand Panel (Hidden on Mobile) -->
+<div class="hidden lg:flex w-[55%] brand-panel-bg relative overflow-hidden flex-col justify-between p-xxl text-on-primary">
+<!-- Abstract Pattern / Map overlay -->
+<div class="absolute inset-0 pattern-overlay opacity-30"></div>
+<svg class="absolute w-full h-full inset-0 opacity-20 pointer-events-none" preserveaspectratio="none" viewbox="0 0 100 100">
+<path d="M 10,90 Q 30,50 50,70 T 90,10" fill="none" stroke="white" stroke-dasharray="2,2" stroke-width="0.5"></path>
+<circle cx="10" cy="90" fill="white" r="1"></circle>
+<circle cx="50" cy="70" fill="white" r="1"></circle>
+<circle cx="90" cy="10" fill="white" r="1"></circle>
+</svg>
+<div class="relative z-10">
+<div class="flex items-center gap-sm mb-lg">
+<span class="material-symbols-outlined text-display-md text-secondary-fixed">shield_lock</span>
+<h1 class="font-display-md text-display-md">VentourKids</h1>
+</div>
+<h2 class="font-display-lg text-display-lg mt-xl max-w-xl leading-tight">
+                Hệ thống quản lý chuyến tham quan học đường an toàn
+            </h2>
+</div>
+<div class="relative z-10 glass-panel rounded-xl p-lg max-w-md space-y-md">
+<div class="flex items-start gap-md">
+<div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary-fixed">route</span>
+</div>
+<div>
+<h3 class="font-heading-md text-heading-md">Điều phối tour</h3>
+<p class="font-body-md text-primary-fixed-dim mt-xs">Quản lý lộ trình, phương tiện và nhân sự hiệu quả.</p>
+</div>
+</div>
+<div class="flex items-start gap-md">
+<div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary-fixed">security</span>
+</div>
+<div>
+<h3 class="font-heading-md text-heading-md">Theo dõi an toàn</h3>
+<p class="font-body-md text-primary-fixed-dim mt-xs">Giám sát vị trí và trạng thái điểm danh theo thời gian thực.</p>
+</div>
+</div>
+<div class="flex items-start gap-md">
+<div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary-fixed">data_usage</span>
+</div>
+<div>
+<h3 class="font-heading-md text-heading-md">Dữ liệu được bảo vệ</h3>
+<p class="font-body-md text-primary-fixed-dim mt-xs">Mã hóa thông tin cá nhân theo tiêu chuẩn bảo mật.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Login Section -->
+<div class="w-full lg:w-[45%] flex flex-col justify-center items-center p-md lg:p-xxl relative">
+<!-- Mobile Logo (Visible only on small screens) -->
+<div class="lg:hidden flex items-center gap-sm mb-lg text-primary-container">
+<span class="material-symbols-outlined text-display-md text-secondary">shield_lock</span>
+<h1 class="font-display-md text-display-md">VentourKids</h1>
+</div>
+<div class="w-full max-w-[440px] bg-surface-container-lowest rounded-xl shadow-lg border border-outline-variant/30 p-lg lg:p-xl">
+<div class="text-center mb-lg">
+<h2 class="font-heading-lg text-heading-lg text-on-surface">Đăng nhập cổng quản lý</h2>
+<p class="font-body-md text-on-surface-variant mt-sm">Truy cập không gian làm việc theo vai trò và quyền được cấp.</p>
+</div>
+<form class="space-y-md">
+<!-- Email Input -->
+<div class="space-y-xs">
+<label class="font-label text-label text-on-surface" for="email">Email hoặc số điện thoại</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant" style="font-variation-settings: 'FILL' 1;">person</span>
+</div>
+<input class="w-full pl-10 pr-4 py-3 rounded-lg border border-outline-variant focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all font-body-md" id="email" placeholder="name@school.edu.vn" type="text"/>
+</div>
+</div>
+<!-- Password Input -->
+<div class="space-y-xs">
+<label class="font-label text-label text-on-surface" for="password">Mật khẩu</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+<input class="w-full pl-10 pr-10 py-3 rounded-lg border border-outline-variant focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all font-body-md" id="password" placeholder="••••••••" type="password"/>
+<button class="absolute inset-y-0 right-0 pr-3 flex items-center text-on-surface-variant hover:text-on-surface focus:outline-none" type="button">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</div>
+</div>
+<!-- Options Row -->
+<div class="flex items-center justify-between pt-sm">
+<div class="flex items-center">
+<input class="h-4 w-4 rounded border-outline-variant text-secondary focus:ring-secondary cursor-pointer" id="remember-me" name="remember-me" type="checkbox"/>
+<label class="ml-2 block font-body-sm text-body-sm text-on-surface-variant cursor-pointer" for="remember-me">
+                            Ghi nhớ đăng nhập
+                        </label>
+</div>
+<a class="font-label text-label text-primary-brand hover:underline" href="#">Quên mật khẩu?</a>
+</div>
+<!-- Submit Button -->
+<button class="w-full btn-primary text-on-primary font-heading-md text-heading-md py-3 rounded-lg flex items-center justify-center gap-sm hover:opacity-90 active:scale-[0.98] transition-all shadow-md mt-md" type="button">
+                    Đăng nhập
+                    <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</form>
+<div class="mt-lg pt-md border-t border-surface-variant text-center flex flex-col items-center gap-xs">
+<span class="material-symbols-outlined text-accent-green text-[18px]">verified_user</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Phiên đăng nhập được bảo vệ và ghi nhận theo chính sách bảo mật.
+                </p>
+</div>
+</div>
+<!-- Footer / Support Info -->
+<div class="mt-xl text-center w-full max-w-[440px]">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Cần hỗ trợ truy cập? <a class="text-primary-brand hover:underline font-label text-label" href="#">Liên hệ quản trị viên hệ thống</a>
+</p>
+<div class="flex items-center justify-center gap-md mt-sm font-label text-label text-outline">
+<a class="hover:text-on-surface-variant" href="#">Chính sách bảo mật</a>
+<span>•</span>
+<a class="hover:text-on-surface-variant" href="#">Điều khoản sử dụng</a>
+</div>
+<div class="mt-lg bg-surface-container-high rounded-lg p-sm inline-flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">smartphone</span>
+<p class="font-overline text-overline text-on-surface-variant uppercase tracking-wider">
+                    Phụ huynh và Hướng dẫn viên sử dụng ứng dụng di động.
+                </p>
+</div>
+</div>
+</div>
+</body></html>
