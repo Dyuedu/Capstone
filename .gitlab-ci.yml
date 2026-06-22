@@ -56,8 +56,7 @@ validate-backend:
   before_script:
     - cd 05-Development/ventourkid-api
   script:
-    # Tests remain skipped until the test datasource/profile is configured.
-    - mvn --batch-mode clean package -DskipTests
+    - mvn --batch-mode clean verify
   artifacts:
     when: on_success
     expire_in: 1 week
@@ -154,163 +153,7 @@ build-backend:
     - docker:24.0.5-dind
   variables:
     DOCKER_DRIVER: overlay2
-    DOCKER_TLS_CERTDIR: ""
-stages:
-  - validate
-  - security
-  - build
-  - scan
-  - deploy
-
-workflow:
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-    - when: never
-
-default:
-  interruptible: true
-
-.backend-rules: &backend-rules
-  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    changes:
-      - 05-Development/ventourkid-api/**/*
-      - .gitlab-ci.yml
-  - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-    changes:
-      - 05-Development/ventourkid-api/**/*
-      - .gitlab-ci.yml
-
-.frontend-rules: &frontend-rules
-  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    changes:
-      - 05-Development/ventourkid-web/**/*
-      - .gitlab-ci.yml
-  - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-    changes:
-      - 05-Development/ventourkid-web/**/*
-      - .gitlab-ci.yml
-
-.mobile-rules: &mobile-rules
-  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    changes:
-      - 05-Development/ventourkid-mobile/**/*
-      - .gitlab-ci.yml
-  - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-    changes:
-      - 05-Development/ventourkid-mobile/**/*
-      - .gitlab-ci.yml
-
-validate-backend:
-  stage: validate
-  image: maven:3.9-eclipse-temurin-17
-  variables:
-    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
-  cache:
-    key: maven
-    paths:
-      - .m2/repository/
-  before_script:
-    - cd 05-Development/ventourkid-api
-  script:
-    # Tests remain skipped until the test datasource/profile is configured.
-    - mvn --batch-mode clean package -DskipTests
-  artifacts:
-    when: on_success
-    expire_in: 1 week
-    paths:
-      - 05-Development/ventourkid-api/target/*.jar
-  rules: *backend-rules
-
-validate-frontend:
-  stage: validate
-  image: node:22-alpine
-  cache:
-    key:
-      files:
-        - 05-Development/ventourkid-web/package-lock.json
-    paths:
-      - 05-Development/ventourkid-web/.npm/
-  before_script:
-    - cd 05-Development/ventourkid-web
-    - npm ci --cache .npm --prefer-offline
-  script:
-    - npm run lint
-    - npm run build
-  artifacts:
-    when: on_success
-    expire_in: 1 week
-    paths:
-      - 05-Development/ventourkid-web/dist/
-  rules: *frontend-rules
-
-validate-mobile:
-  stage: validate
-  image: ghcr.io/cirruslabs/flutter:stable
-  cache:
-    key:
-      files:
-        - 05-Development/ventourkid-mobile/pubspec.lock
-    paths:
-      - .pub-cache/
-  variables:
-    PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
-  before_script:
-    - cd 05-Development/ventourkid-mobile
-    - flutter pub get
-  script:
-    - flutter analyze
-    - flutter test
-  rules: *mobile-rules
-
-semgrep-backend:
-  stage: security
-  image: semgrep/semgrep:latest
-  script:
-    - semgrep scan --config auto --error 05-Development/ventourkid-api/src
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-      changes:
-        - 05-Development/ventourkid-api/**/*
-        - .gitlab-ci.yml
-    - if: '$CI_COMMIT_BRANCH == "dev"'
-      changes:
-        - 05-Development/ventourkid-api/**/*
-        - .gitlab-ci.yml
-
-snyk-backend:
-  stage: security
-  image: maven:3.9-eclipse-temurin-17
-  dependencies: []
-  before_script:
-    - apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
-    - curl --fail --location --silent --show-error https://static.snyk.io/cli/latest/snyk-linux --output /usr/local/bin/snyk
-    - chmod +x /usr/local/bin/snyk
-    - cd 05-Development/ventourkid-api
-  script:
-    - mvn --version
-    - snyk --version
-    - mvn --batch-mode org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DoutputFormat=json
-    - test -f target/bom.json
-    - snyk sbom test --file=target/bom.json --severity-threshold=high
-  allow_failure: true
-  rules:
-    - if: '$SNYK_TOKEN && $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-      changes:
-        - 05-Development/ventourkid-api/**/*
-        - .gitlab-ci.yml
-    - if: '$SNYK_TOKEN && $CI_COMMIT_BRANCH == "dev"'
-      changes:
-        - 05-Development/ventourkid-api/**/*
-        - .gitlab-ci.yml
-
-build-backend:
-  stage: build
-  image: docker:24.0.5
-  services:
-    - docker:24.0.5-dind
-  variables:
-    DOCKER_DRIVER: overlay2
+    DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   script:
     - docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY
@@ -325,6 +168,7 @@ build-frontend:
     - docker:24.0.5-dind
   variables:
     DOCKER_DRIVER: overlay2
+    DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   script:
     - docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY
@@ -358,7 +202,7 @@ deploy-vps:
   stage: deploy
   image: alpine:latest
   before_script:
-    - apk add --no-cache openssh-client rsync
+    - apk add --no-cache openssh-client
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
@@ -367,8 +211,18 @@ deploy-vps:
     - ssh $VPS_USER@$VPS_HOST "mkdir -p ~/ventourkid/nginx"
     - scp docker-compose.yml $VPS_USER@$VPS_HOST:~/ventourkid/
     - scp nginx/nginx.conf $VPS_USER@$VPS_HOST:~/ventourkid/nginx/
-    - sed "s|registry.gitlab.com/username/project|$CI_REGISTRY_IMAGE|g" .env.example > .env
+    - |
+      if [ -f "$DEPLOY_ENV_FILE" ]; then
+        cp "$DEPLOY_ENV_FILE" .env
+      else
+        printf '%s\n' "$DEPLOY_ENV_FILE" > .env
+      fi
+      if grep -q '^CI_REGISTRY_IMAGE=' .env; then
+        sed -i "s|^CI_REGISTRY_IMAGE=.*|CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE|" .env
+      else
+        printf '\nCI_REGISTRY_IMAGE=%s\n' "$CI_REGISTRY_IMAGE" >> .env
+      fi
     - scp .env $VPS_USER@$VPS_HOST:~/ventourkid/.env
-    - ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && cd ~/ventourkid && docker compose pull && docker compose up -d"
+    - ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && cd ~/ventourkid && docker compose pull && docker compose up -d --remove-orphans"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "main" && $DEPLOY_ENV_FILE && $VPS_HOST && $VPS_USER && $SSH_PRIVATE_KEY && $REGISTRY_USER && $REGISTRY_PASSWORD'
