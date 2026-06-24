@@ -10,7 +10,7 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 **Table of Contents**
 
-[**I. Record of Changes (변화의 기록)	10**](#i.-record-of-changes-\(변화의-기록\))
+**[I. Record of Changes (변화의 기록)	10](#i.-record-of-changes-\(변화의-기록\))**
 
 [II. Software Requirement Specification (소프트웨어 요구사항 명세서)	11](#heading=)
 
@@ -130,7 +130,7 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 [2.5.2.34. UC-OPS-05 Assign Tour Guide	87](#2.5.2.34.-uc-ops-05-assign-tour-guide)
 
-[2.5.2.35. UC-OPS-06 Assign Group Tracker	88](#2.5.2.35.-uc-ops-06-assign-group-tracker)
+[2.5.2.35. UC-OPS-06 Assign Group Tracker	88](#2.5.2.35.-uc-ops-06-assign-vehicle-tracker)
 
 [2.5.2.36. UC-OPS-07 Prepare Selected Individual Tracker Plan	89](#2.5.2.36.-uc-ops-07-prepare-selected-individual-tracker-plan)
 
@@ -198,15 +198,15 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 [2.5.3.2. UC-PAR-02 View Linked Child Profile	121](#2.5.3.2.-uc-par-02-view-linked-child-profile)
 
-[2.5.3.3. UC-PAR-03 Submit Parent Documents	122](#2.5.3.3.-uc-par-03-submit-parent-documents)
+[2.5.3.3. UC-PAR-03 Submit Parent Documents	122](#2.5.3.3.-uc-par-03-view-participation-document-status)
 
-[2.5.3.4. UC-PAR-04 View Parent Document Status	123](#2.5.3.4.-uc-par-04-view-parent-document-status)
+[2.5.3.4. UC-PAR-04 View Parent Document Status	123](#2.5.3.4.-uc-par-04-view-document-and-authorization-status)
 
-[2.5.3.5. UC-PAR-05 Grant or Revoke Face Consent	124](#2.5.3.5.-uc-par-05-grant-or-revoke-face-consent)
+[2.5.3.5. UC-PAR-05 Grant or Revoke Face Consent	124](#2.5.3.5.-uc-par-05-view-face-attendance-authorization-status)
 
-[2.5.3.6. UC-PAR-06 Grant or Revoke Media and Livestream Consent	125](#2.5.3.6.-uc-par-06-grant-or-revoke-media-and-livestream-consent)
+[2.5.3.6. UC-PAR-06 Grant or Revoke Media and Livestream Consent	125](#2.5.3.6.-uc-par-06-view-media-and-livestream-authorization-status)
 
-[2.5.3.7. UC-PAR-07 Grant or Revoke Selected Tracker Consent	126](#2.5.3.7.-uc-par-07-grant-or-revoke-selected-tracker-consent)
+[2.5.3.7. UC-PAR-07 Grant or Revoke Selected Tracker Consent	126](#2.5.3.7.-uc-par-07-view-selected-tracker-authorization-status)
 
 [2.5.3.8. UC-PAR-08 View Trip Information	127](#2.5.3.8.-uc-par-08-view-trip-information)
 
@@ -216,7 +216,7 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 [2.5.3.11. UC-PAR-11 Start Livestream as Accompanying Parent	130](#2.5.3.11.-uc-par-11-start-livestream-as-accompanying-parent)
 
-[2.5.3.12. UC-PAR-12 Provide Child Face Data	131](#2.5.3.12.-uc-par-12-provide-child-face-data)
+[2.5.3.12. UC-PAR-12 Provide Child Face Data	131](#2.5.3.12.-uc-par-12-view-child-face-enrollment-status)
 
 [2.5.3.13. UC-PAR-13 View Post-Tour History	132](#2.5.3.13.-uc-par-13-view-post-tour-history)
 
@@ -236,7 +236,7 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 [2.5.3.21. UC-TEA-03 Register Student Face Data	140](#2.5.3.21.-uc-tea-03-register-student-face-data)
 
-[2.5.3.22. UC-TEA-04 View Vehicle or Group Tracking	141](#2.5.3.22.-uc-tea-04-view-vehicle-or-group-tracking)
+[2.5.3.22. UC-TEA-04 View Vehicle or Group Tracking	141](#2.5.3.22.-uc-tea-04-view-vehicle-or-vehicle-tracking)
 
 [2.5.3.23. UC-TEA-05 View Class Attendance Status	142](#2.5.3.23.-uc-tea-05-view-class-attendance-status)
 
@@ -266,7 +266,7 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 [2.5.3.36. UC-ATT-05 Close Attendance Session	155](#2.5.3.36.-uc-att-05-close-attendance-session)
 
-[2.5.3.37. UC-TRK-02 Pair Tracker with Vehicle, Group, or Student	156](#2.5.3.37.-uc-trk-02-pair-tracker-with-vehicle,-group,-or-student)
+[2.5.3.37. UC-TRK-02 Pair Tracker with Vehicle, Group, or Student	156](#2.5.3.37.-uc-trk-02-pair-tracker-with-vehicle-or-selected-student)
 
 [2.5.3.38. UC-TRK-04 View Tracker Battery and Signal Status	157](#2.5.3.38.-uc-trk-04-view-tracker-battery-and-signal-status)
 
@@ -290,7 +290,7 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 [2.6.2. Roster and document	170](#2.6.2.-roster-and-document)
 
-[2.6.3. Consent & Biometrics Workflow	173](#2.6.3.-consent-&-biometrics-workflow)
+[2.6.3. Consent & Biometrics Workflow	173](#2.6.3.-authorization-&-biometrics-workflow)
 
 [2.6.4. Operation Planning Workflow	176](#2.6.4.-operation-planning-workflow)
 
@@ -364,7 +364,7 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 [3.2.16 Tour Detail Screen (Parent)	268](#3.2.16-tour-detail-screen-\(parent\))
 
-[3.2.17 Consent Center Screen	270](#3.2.17-consent-center-screen)
+[3.2.17 Consent Center Screen	270](#3.2.17-authorization-status-screen)
 
 [3.2.18 Bus & Group Info Screen	272](#3.2.18-bus-&-group-info-screen)
 
@@ -394,11 +394,11 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 [3.2.31 Tour Detail Screen (Teacher)	297](#3.2.31-tour-detail-screen-\(teacher\))
 
-[3.2.32 Face Consent Status Screen	299](#3.2.32-face-consent-status-screen)
+[3.2.32 Face Consent Status Screen	299](#3.2.32-face-attendance-authorization-status-screen)
 
 [3.2.33 Face Attendance Screen	302](#3.2.33-face-attendance-screen)
 
-[3.2.34 Group Status & Alerts Screen	303](#3.2.34-group-status-&-alerts-screen)
+[3.2.34 Group Status & Alerts Screen	303](#3.2.34-vehicle-&-selected-tracker-alerts-screen)
 
 [3.2.35 Attendance Overview Screen	305](#3.2.35-attendance-overview-screen)
 
@@ -410,7 +410,7 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 [3.2.39 Missing Student Alert	316](#3.2.39-missing-student-alert)
 
-[3.2.40 Group GPS Management	318](#3.2.40-group-gps-management)
+[3.2.40 Group GPS Management	318](#3.2.40-vehicle-gps-management)
 
 [3.2.41 Tracker Conflict Review	320](#3.2.41-tracker-conflict-review)
 
@@ -444,7 +444,7 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 [3.3.5 Account Management	345](#3.3.5-account-management)
 
-[3.3.6 Consent & Data Governance	347](#3.3.6-consent-&-data-governance)
+[3.3.6 Consent & Data Governance	347](#3.3.6-authorization-&-data-governance)
 
 [3.3.7 Audit Log List	348](#3.3.7-audit-log-list)
 
@@ -468,7 +468,7 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 [3.3.17 Calendar / Schedule	362](#3.3.17-calendar-/-schedule)
 
-[3.3.18 Paper Consent Status	363](#3.3.18-paper-consent-status)
+[3.3.18 Paper Consent Status	363](#3.3.18-paper-authorization-status)
 
 [3.3.19 Reports	365](#3.3.19-reports)
 
@@ -567,7 +567,7 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 | 12/06/2026 | A | HoangDT | Add web screen, web screen description |
 | 14/06/2026 | M | DuyHV | Modify use case specification |
 | 25/06/2026 | M | GiapPQ | Update Context Dỉagram for Web, App |
-|  |  |  |  |
+| 25/06/2026 | M | DuyHV | Revise SRS according to updated scope: school-managed paper authorization records, vehicle-based GPS/LBS tracking, selected individual trackers for high-supervision students, and QR-based tracker assignment/replacement. |
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
@@ -581,11 +581,11 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 ## **1\. Product Overview (제품 개요)** {#1.-product-overview-(제품-개요)}
 
-VentourKids is an internal digital system for a children-focused experiential tour company. The system supports school-led tour booking, sales consultation, tour package planning, student roster management, parent document submission, consent management, face enrollment, face attendance support, manual headcount confirmation, group/vehicle GPS/LBS tracking, selected individual GPS/LBS trackers, parent notifications, media timeline, incident reporting, partner management, administration and audit logging.
+VentourKids is an internal digital system for a children-focused experiential tour company. The system supports school-led tour booking, sales consultation, tour package planning, student roster management, school-managed paper document and authorization records, face enrollment eligibility, face attendance support, manual headcount confirmation, vehicle-based GPS/LBS tracking, selected individual GPS/LBS trackers for high-supervision students, parent notifications, media timeline, incident reporting, partner management, administration and audit logging.
 
-The system is not designed as a public marketplace where parents independently purchase individual tour seats. Schools or school representatives request and confirm tours for groups of students. Parents create their own accounts and use the system to submit documents, provide consent, link to their children, monitor authorized trip information, view approved media and receive notifications.
+The system is not designed as a public marketplace where parents independently purchase individual tour seats. Schools or School Representatives request and confirm tours for groups of students. Parents create their own accounts and use the system to link to their children, view authorized trip information, view school-managed document and authorization status, view approved media and livestreams where allowed, and receive notifications. Required participation authorization and commitment papers are collected and managed by the school; the system stores school-confirmed authorization status for operational control and audit.
 
-QR code attendance has been removed from the current scope. Attendance and safety confirmation are supported by face attendance, manual headcount confirmation by Teacher/Tour Guide, and selected tracker status for children who require higher supervision. Group/vehicle GPS/LBS tracking is the default location layer, while individual trackers are assigned only to selected children based on valid operational reasons and consent.
+QR code attendance is not part of the current attendance scope. QR codes are used only for GPS/LBS device identification during tracker assignment or replacement. Attendance and safety confirmation are supported by face attendance, manual headcount confirmation by Teacher/Tour Guide, and selected tracker status for students who require higher supervision. Vehicle GPS/LBS tracking is the default location layer, while individual trackers are assigned only to selected students based on valid operational reasons and school-confirmed authorization records.
 
 ![][image2] 
 
@@ -607,7 +607,7 @@ QR code attendance has been removed from the current scope. Attendance and safet
 | **Epic 02 — Authentication, Profile & Privacy** | Login, reset password, profile management, account anonymization | As a user, I want to log in, manage my profile, and request the processing of my personal data to use the system securely and in accordance with the privacy policy. | UC-AUTH-02, UC-AUTH-03, UC-ACC-01, UC-ACC-02, UC-ACC-03 |
 | **Epic 03 — AI Assistant & Answer Boundary** | AI Q\&A, authorized AI context, answer source boundary | As a Guest/User, I would like to ask the AI ​​about tours, regulations, preparations, bookings, or trip information to receive quick assistance, but only based on permitted data. | UC-AI-01, UC-AI-02, UC-AI-03 |
 | **Epic 04 — Notification Management** | Notification list, read status, priority/fallback, notification policy | As a user, I want to receive and track important notifications so I don't miss any information about tours, bookings, incidents, payments, or operational changes. | UC-NOT-01, UC-NOT-02, UC-NOT-03, UC-NOT-04 |
-| **Epic 05 — Parent Portal, Child Linking & Consent** | Link child, child profile, parent documents, consent, trip info, incident view, face data, post-tour history | As a parent, I want to link my account with my child's, manage consent, and view trip information to ensure my child is safely monitored during the tour. | UC-PAR-01, UC-PAR-02, UC-PAR-03, UC-PAR-04, UC-PAR-05, UC-PAR-06, UC-PAR-07, UC-PAR-08, UC-PAR-09, UC-PAR-12, UC-PAR-13 |
+| **Epic 05 — Parent Portal, Child Linking & Authorization Status** | Link child, child profile, parent documents, authorization, trip info, incident view, face data, post-tour history | As a parent, I want to link my account with my child's, manage authorization, and view trip information to ensure my child is safely monitored during the tour. | UC-PAR-01, UC-PAR-02, UC-PAR-03, UC-PAR-04, UC-PAR-05, UC-PAR-06, UC-PAR-07, UC-PAR-08, UC-PAR-09, UC-PAR-12, UC-PAR-13 |
 | **Epic 06 — Accompanying Parent Media & Livestream** | Upload tour media, start livestream as accompanying parent | As an Accompanying Parent, I would like to share photos, videos, or livestreams of permitted activities so that parents and the school can follow the tour. | UC-PAR-10, UC-PAR-11 |
 | **Epic 07 — Observer Read-only Tour Monitoring** | Tour progress, incident updates, livestream, approved media, attendance summary | As an Observer, I want to view tour progress and access information in read-only mode so I can monitor it without interfering with operations. | UC-OBS-01, UC-OBS-02, UC-OBS-03, UC-OBS-04, UC-OBS-05 |
 | **Epic 08 — School Booking, Roster & Feedback** | School booking request, proposal status, roster upload, teacher account request, operation plan review, final student count, feedback | As a School Representative, I want to create tour requests, manage student lists, and confirm plans so that the school can coordinate and organize safe tours. | UC-SCH-01, UC-SCH-02, UC-SCH-03, UC-SCH-04, UC-SCH-05, UC-SCH-06, UC-SCH-07, UC-SCH-08 |
@@ -620,7 +620,7 @@ QR code attendance has been removed from the current scope. Attendance and safet
 | **Epic 15 — GPS/LBS Tracker Management & Location Monitoring** | Register tracker, pair tracker, telemetry ingest, battery/signal status, last known location, deactivate/retire tracker | As a Tour Manager/Tour Operator/Tour Guide, I want to manage GPS/LBS devices and view location status to track vehicles, groups, or students requiring special supervision. | UC-TRK-01, UC-TRK-02, UC-TRK-03, UC-TRK-04, UC-TRK-05, UC-TRK-06 |
 | **Epic 16 — Offline Field Operation** | Save offline field data, later synchronization as internal behavior | As a teacher/tour guide, I want to record attendance, incidents, checkpoints, or track changes when the network connection is lost so that field data is not lost. | UC-FLD-01 |
 | **Epic 17 — Incident & Emergency Management** | Incident creation, evidence, acknowledgement, escalation, resolution, statistics, missing student escalation | As a Teacher/Tour Guide/Tour Manager, I want to document, address, and escalate incidents to ensure that dangerous situations, especially student loss, are handled quickly. | UC-INC-01, UC-INC-02, UC-INC-03, UC-INC-04, UC-INC-05, UC-INC-06, UC-EMG-01 |
-| **Epic 18 — Media Moderation & Livestream Management** | Media review, approve/reject, delete by policy, stop livestream, recording retention, playback | As a tour guide/tour operator/tour manager/admin, I want to moderate media and manage livestreams/recordings to ensure that shared content complies with consent, access, and retention policies. | UC-MED-01, UC-MED-02, UC-MED-03, UC-LIV-01, UC-LIV-02, UC-LIV-03 |
+| **Epic 18 — Media Moderation & Livestream Management** | Media review, approve/reject, delete by policy, stop livestream, recording retention, playback | As a tour guide/tour operator/tour manager/admin, I want to moderate media and manage livestreams/recordings to ensure that shared content complies with authorization, access, and retention policies. | UC-MED-01, UC-MED-02, UC-MED-03, UC-LIV-01, UC-LIV-02, UC-LIV-03 |
 | **Epic 19 — Invoice, Payment & Refund Management** | Invoice, payment record, payment status, refund/adjustment | As a Sales Staff/Tour Manager, I want to create invoices, record payments, and adjust refunds to manage tour booking finances transparently. | UC-PAY-01, UC-PAY-02, UC-PAY-03, UC-PAY-04 |
 | **Epic 20 — Admin, Security & System Policy Management** | Role/permission, audit logs, system policies, system dashboard, account management, retention policies | As an administrator, I want to manage accounts, permissions, audit logs, and system policies to ensure the platform operates securely, with control and data compliance. | UC-ADM-01, UC-ADM-02, UC-ADM-03, UC-ADM-04, UC-ADM-05, UC-ADM-06 |
 
@@ -642,7 +642,7 @@ QR code attendance has been removed from the current scope. Attendance and safet
 | ----- | ----- | ----- |
 | 1 | Guest | An unauthenticated visitor who can browse public tour information, view general service details, and submit inquiries before becoming a registered customer, parent, or school representative. |
 | 2 | User | An authenticated system user who can access protected system features according to assigned roles, permissions, and authorization rules. |
-| 3 | Parent | A registered guardian who manages their child’s profile, links the child using personal identification information, submits required documents, manages consent, and views authorized tour updates, media, livestreams, notifications, and incident reports related to their child. |
+| 3 | Parent | A registered guardian who manages their child’s profile, links the child using personal identification information, submits required documents, manages authorization, and views authorized tour updates, media, livestreams, notifications, and incident reports related to their child. |
 | 4 | School Representative | A school-authorized user who requests or confirms school tours, provides student rosters, manages school-side documents, coordinates parent information, and performs approvals required before and during the tour process. |
 | 5 | Teacher / School Supervisor | A school staff member who supervises assigned students, supports student face enrollment, views attendance and tracking status, confirms manual headcounts, verifies incidents, and supports student handover during tour operations. |
 | 6 | Sales Staff | A staff member responsible for managing school leads, recording consultation notes, recommending suitable tour packages, preparing draft tour requests, following up on proposals or contracts, and monitoring sales-related outcomes. |
@@ -651,9 +651,9 @@ QR code attendance has been removed from the current scope. Attendance and safet
 | 9 | Tour Guide | A field staff member who directly executes tour activities, manages checkpoint attendance and headcounts, updates tour progress, uploads tour media, reports incidents, and receives operational alerts during the tour. |
 | 10 | Admin | A platform administrator who manages user accounts, roles, permissions, system configurations, audit logs, security monitoring, and platform-level support activities. |
 | 11 | Observer | An authorized read-only user who monitors tour-related information without participating in tour operations. This actor may include parents staying at home or other approved users who can view tour progress, checkpoints, attendance summaries, shared media, livestreams, and incident notifications based on their access permissions. |
-| 12 | GPS/LBS Device | An independent tracking device that sends GPS, LBS, or telemetry data to the system for monitoring vehicles, tour groups, guides, or selected individual trackers during tour operations. |
+| 12 | GPS/LBS Device | An independent tracking device that sends GPS, LBS, or telemetry data to the system for monitoring vehicles or selected individual trackers during tour operations. |
 | 13 | TrackAsia / Map Provider | An external map service that provides map display, route visualization, geolocation, and position data used for tracking tour progress and displaying movement information. |
-| 14 | CompreFace | An external or integrated face recognition service that processes face quality checks, face embedding extraction, and face matching requests based on valid consent and system authorization. |
+| 14 | CompreFace | An external or integrated face recognition service that processes face quality checks, face embedding extraction, and face matching requests based on valid authorization and system authorization. |
 | 15 | Cloudinary / S3 | An external storage service used to store and retrieve uploaded files such as documents, face samples, tour media, incident evidence, and generated reports. |
 | 16 | Google / Facebook | Third-party identity providers that support OAuth-based login and account authentication when social login is enabled by the system. |
 | 17 | Gmail / Notification Service | An external communication service used to send email notifications, system alerts, verification messages, and delivery status updates to authorized users. |
@@ -782,22 +782,22 @@ QR code attendance has been removed from the current scope. Attendance and safet
 | **UC-NOT-03** | Handle Notification Priority and Fallback | System, Notification Service | Classify notifications by priority, deliver through required channels, retry failed deliveries, and record escalation logs. Critical notifications use push plus fallback email/SMS if configured. |
 | **UC-NOT-04** | Configure Notification Policies | Admin, Tour Manager | Configure notification channels, priority rules, fallback behavior, retry limits, and escalation timers according to operational policy. |
 | **UC-PAR-01** | Link Child by Verified Identifiers | Parent | Link a parent account to a child by entering the child personal identification/CCCD number or approved fallback keys such as school internal student code, student date of birth, and registered parent phone number. |
-| **UC-PAR-02** | View Linked Child Profile | Parent | View linked child profile summary, school/class data, consent status, medical notes if permitted, and assigned trips. |
-| **UC-PAR-03** | Submit Parent Documents | Parent | Upload required consent, commitment, medical, or authorization documents for the linked child or tour participation. |
-| **UC-PAR-04** | View Parent Document Status | Parent | View document review status including pending, approved, rejected, required correction, and reviewer note where applicable. |
-| **UC-PAR-05** | Grant or Revoke Face Consent | Parent | Manage consent specifically for face enrollment and face attendance support. This safety consent is independent from media and livestream consent. |
-| **UC-PAR-06** | Grant or Revoke Media and Livestream Consent | Parent | Manage consent for approved tour media visibility and authorized livestream viewing. Parent may allow safety face attendance while refusing media or livestream visibility. |
-| **UC-PAR-07** | Grant or Revoke Selected Tracker Consent | Parent | Approve or revoke selected individual GPS/LBS tracker assignment when an individual student tracker is required by valid reason and policy. |
-| **UC-PAR-08** | View Trip Information | Parent | View itinerary, schedule, group/vehicle assignment, authorized location summary, approved media, livestream availability, attendance updates, notifications, and tour contacts for linked children. |
+| **UC-PAR-02** | View Linked Child Profile | Parent | View linked child profile summary, school/class data, authorization status, medical notes if permitted, and assigned trips. |
+| **UC-PAR-03** | View Participation Document Status | Parent | View school-managed participation document requirements and submit optional child welfare notes only when the school enables parent input. Required paper authorization/commitment forms are collected and managed by the school. |
+| **UC-PAR-04** | View Document and Authorization Status | Parent | View school-managed document readiness, paper authorization status, and reviewer notes for linked children and assigned tours. |
+| **UC-PAR-05** | View Face Attendance Authorization Status | Parent | View whether the linked child has school-confirmed authorization for face enrollment and face-assisted attendance. Parent cannot dynamically record or invalidate this authorization in the MVP. |
+| **UC-PAR-06** | View Media and Livestream Authorization Status | Parent | View whether the linked child has school-confirmed authorization for approved tour media visibility and livestream access. |
+| **UC-PAR-07** | View Selected Tracker Authorization Status | Parent | View whether the linked child is eligible for a selected individual GPS/LBS tracker based on school-confirmed authorization, valid operational reason, and tracker assignment status. |
+| **UC-PAR-08** | View Trip Information | Parent | View itinerary, schedule, vehicle assignment, authorized location summary, approved media, livestream availability, attendance updates, notifications, and tour contacts for linked children. |
 | **UC-PAR-09** | View Child Incident Reports | Parent | View authorized incident reports involving the linked child, including time, location, severity, handling status, approved evidence, and staff notes allowed by policy. |
 | **UC-PAR-10** | Upload Tour Media as Accompanying Parent | Accompanying Parent | Upload images or videos captured during the tour. The system verifies the parent is assigned to the tour and links uploaded media to the tour, activity, checkpoint, or group for moderation before visibility. |
-| **UC-PAR-11** | Start Livestream as Accompanying Parent | Accompanying Parent | Start a livestream for an approved tour activity only when assigned as an accompanying parent and when livestream policy, schedule, and consent conditions allow it. |
-| **UC-PAR-12** | Provide Child Face Data | Parent | Upload or capture the child face images after granting valid face consent. The system validates image quality and links the resulting face data to the student profile for face-based attendance. |
+| **UC-PAR-11** | Start Livestream as Accompanying Parent | Accompanying Parent | Start a livestream for an approved tour activity only when assigned as an accompanying parent and when livestream policy, schedule, and authorization conditions allow it. |
+| **UC-PAR-12** | View Child Face Enrollment Status | Parent | View whether child face enrollment data exists and whether it is eligible for face attendance according to school-confirmed authorization. |
 | **UC-PAR-13** | View Post-Tour History | Parent | View limited post-tour history for linked children during the configured retention window. Real-time location and live livestream access are unavailable after tour closure. |
 | **UC-OBS-01** | View Tour Progress | Observer | View real-time progress of an assigned tour, including current status, visited checkpoints, upcoming destinations, estimated schedule, attendance summaries, approved media, livestream availability, and incident notifications if authorized. |
 | **UC-OBS-02** | View Incident Updates | Observer | View authorized incident updates in read-only mode, including incident type, time, location, severity, current handling status, staff notes, and approved evidence if available. |
 | **UC-OBS-03** | View Livestream | Observer | Watch an active livestream of an assigned tour in read-only mode after the system verifies tour authorization and livestream access policy. |
-| **UC-OBS-04** | View Approved Tour Media | Observer | View approved tour images and videos in read-only mode according to assigned tour access and media consent restrictions. |
+| **UC-OBS-04** | View Approved Tour Media | Observer | View approved tour images and videos in read-only mode according to assigned tour access and media authorization restrictions. |
 | **UC-OBS-05** | View Attendance Summary | Observer | View authorized attendance status and checkpoint-based headcount summaries for an assigned tour without modifying attendance records. |
 | **UC-SCH-01** | Create School Booking Request | School Representative | Create a school-led tour request for a student group including school information, contact person, expected date, student quantity, target grade, package interest, and special requirements. |
 | **UC-SCH-02** | View Booking and Proposal Status | School Representative | View booking request status, proposal/quotation status, contract status, payment status, and related follow-up information. |
@@ -807,12 +807,12 @@ QR code attendance has been removed from the current scope. Attendance and safet
 | **UC-SCH-06** | Review Operation Plan | School Representative | Review proposed operation plan before execution, including itinerary, transport, assigned tour guides, activity schedule, checkpoints, safety procedures, attendance process, emergency contacts, and handover information. |
 | **UC-SCH-07** | Confirm Final Student Count | School Representative | Confirm the final number of participating students and related roster changes before the operation plan is locked. |
 | **UC-SCH-08** | Submit Tour Feedback | School Representative | Provide post-tour ratings, comments, suggestions, and evaluations about tour organization, transportation, destination quality, guide performance, student safety, learning activities, and overall satisfaction. |
-| **UC-TEA-01** | View Assigned Student List | Teacher | View students assigned to the teacher for a specific tour or class group, including basic information, parent contact, consent status, medical notes, and face enrollment status if authorized. |
+| **UC-TEA-01** | View Assigned Student List | Teacher | View students assigned to the teacher for a specific tour or class group, including basic information, parent contact, authorization status, medical notes, and face enrollment status if authorized. |
 | **UC-TEA-02** | Provide Student Medical Information | Teacher | Provide or update student medical information when authorized by the school or parent, including allergies, health conditions, medication notes, emergency instructions, and safety remarks. |
-| **UC-TEA-03** | Register Student Face Data | Teacher | Capture or upload student face data for assigned students only when valid parental face consent exists. The system checks image quality, detects the face, and links the generated face data to the student profile. |
-| **UC-TEA-04** | View Vehicle or Group Tracking | Teacher | View authorized vehicle or group tracking information during an ongoing tour, including current position, route progress, estimated arrival time, and movement status. |
+| **UC-TEA-03** | Register Student Face Data | Teacher | Capture or upload student face data for assigned students only when valid school-confirmed face authorization exists. The system checks image quality, detects the face, and links the generated face data to the student profile. |
+| **UC-TEA-04** | View Vehicle Tracking | Teacher | View authorized vehicle tracking information during an ongoing tour, including current vehicle position, route progress, estimated arrival time, and movement status. |
 | **UC-TEA-05** | View Class Attendance Status | Teacher | View attendance status and checkpoint-based headcount summaries for students assigned to the teacher class/group according to permission. |
-| **UC-TEA-06** | Start Livestream | Teacher | Start a livestream during an approved tour activity only when assigned to the tour or class group and when livestream policy, schedule, and consent conditions allow it. |
+| **UC-TEA-06** | Start Livestream | Teacher | Start a livestream during an approved tour activity only when assigned to the tour or class group and when livestream policy, schedule, and authorization conditions allow it. |
 | **UC-TEA-07** | Upload Tour Media | Teacher | Upload images and videos captured during the tour. The system links uploaded media to the relevant tour, activity, checkpoint, or group and may require moderation before visibility. |
 | **UC-SAL-01** | Create Booking Request | Sales Staff | Create a booking request based on customer consultation, including tour package, expected date, student quantity, school information, contact details, and special requirements. |
 | **UC-SAL-02** | View Assigned Booking Request | Sales Staff | View assigned booking request details, school information, selected or proposed package, expected date, student quantity, status, special requirements, and follow-up history. |
@@ -825,7 +825,7 @@ QR code attendance has been removed from the current scope. Attendance and safet
 | **UC-TM-02** | Manage Destination Partner | Tour Manager | Create, update, deactivate, and review destination partners, activities, venue capacity, safety rules, operational constraints, and partner status. |
 | **UC-TM-03** | Assign Tour Operator Staff | Tour Manager | Assign a confirmed tour instance to a Tour Operator Staff member who prepares the detailed operation plan. |
 | **UC-TM-04** | Review and Approve Operation Plan | Tour Manager | Review submitted operation plans and either approve them for execution or return them for revision with comments. |
-| **UC-TM-05** | Monitor Live Operations Dashboard | Tour Manager | Monitor active tours through a dashboard showing route progress, group tracking, attendance status, incident alerts, tracker status, media/livestream status, and operation timeline. |
+| **UC-TM-05** | Monitor Live Operations Dashboard | Tour Manager | Monitor active tours through a dashboard showing route progress, vehicle tracking, selected individual tracker status, attendance status, incident alerts, media/livestream status, and operation timeline. |
 | **UC-TM-06** | Manage Incident Escalation | Tour Manager | Acknowledge incidents, review severity, request additional information, coordinate escalation, assign follow-up actions, and mark incidents as resolved when conditions are met. |
 | **UC-TM-07** | Confirm Tour Instance | Tour Manager | Confirm a tour instance after proposal/contract approval and required planning prerequisites are satisfied. |
 | **UC-TM-08** | Review Operation Report | Tour Manager | Review post-tour operation reports, attendance summaries, incident logs, tracker summaries, media notes, checklist outcomes, and handover confirmation. |
@@ -834,8 +834,8 @@ QR code attendance has been removed from the current scope. Attendance and safet
 | **UC-OPS-03** | Prepare Itinerary | Tour Operator Staff | Prepare or update the detailed itinerary including schedule, destinations, activities, meal/rest periods, movement time, and checkpoint order. |
 | **UC-OPS-04** | Select or Assign Vehicle | Tour Operator Staff | Select transport provider and assign suitable vehicles based on student count, route, capacity, availability, and safety requirements. |
 | **UC-OPS-05** | Assign Tour Guide | Tour Operator Staff | Assign available tour guides to a tour, vehicle, or student group according to schedule, capacity, assignment constraints, and operational requirements. |
-| **UC-OPS-06** | Assign Group Tracker | Tour Operator Staff | Assign GPS/LBS tracking devices to vehicles, student groups, or tour guides for group-level journey monitoring. |
-| **UC-OPS-07** | Prepare Selected Individual Tracker Plan | Tour Operator Staff | Prepare selected individual tracker assignments for students requiring higher supervision based on valid reason, consent status, device availability, and Tour Manager policy. |
+| **UC-OPS-06** | Assign Vehicle Tracker | Tour Operator Staff | Assign GPS/LBS tracking devices to vehicles for vehicle-level journey monitoring. Student groups are not GPS tracking targets in the MVP. |
+| **UC-OPS-07** | Prepare Selected Individual Tracker Plan | Tour Operator Staff | Prepare selected individual tracker assignments for students requiring higher supervision based on valid reason, authorization status, device availability, and Tour Manager policy. |
 | **UC-OPS-08** | Prepare Attendance List | Tour Operator Staff | Generate attendance and headcount lists for teachers and tour guides based on approved student roster, group plan, and tour checkpoints. |
 | **UC-OPS-09** | Submit Operation Plan for Review | Tour Operator Staff | Submit a completed operation plan to the Tour Manager for review, approval, or revision request. |
 | **UC-OPS-10** | Update Operation Plan | Tour Operator Staff | Update the operation plan when returned by the Tour Manager or school representative with comments, missing information, or required corrections. |
@@ -850,17 +850,17 @@ QR code attendance has been removed from the current scope. Attendance and safet
 | **UC-GUI-03** | Report Incident | Tour Guide | Create incident reports with type, severity, time, location, description, affected students if applicable, and evidence attachments. |
 | **UC-GUI-04** | Update Checkpoint Status | Tour Guide | Update checkpoint status during the tour so the system can track real-time progress, record timing/location information, and notify authorized users about tour movement. |
 | **UC-GUI-05** | View and Confirm Attendance Status | Tour Guide | View attendance status and checkpoint-based headcount summaries for assigned groups, then confirm, correct, or escalate attendance discrepancies according to permission. |
-| **UC-GUI-06** | Replace or Swap Tracker in Field | Tour Guide | Emergency replacement of a failed or lost tracker by scanning or entering the spare device code and assigning it to the same target. If offline, the action is stored locally and synced later, then Tour Manager is notified. |
+| **UC-GUI-06** | Replace or Swap Tracker by QR Scan | Tour Guide | Replace a failed or lost vehicle tracker or selected student tracker by scanning the QR code on a spare device. The system validates device availability, updates assignment history, and notifies the Tour Manager. |
 | **UC-ATT-01** | Start Checkpoint Attendance | Teacher, Tour Guide | Start an attendance session for a checkpoint, vehicle, group, or activity based on the approved operation plan. |
-| **UC-ATT-02** | Capture Face Attendance | Teacher, Tour Guide | Capture student face images for attendance when valid consent exists, detect faces, compare with enrolled face data, and produce attendance suggestions with confidence level. |
+| **UC-ATT-02** | Capture Face Attendance | Teacher, Tour Guide | Capture student face images for attendance when valid authorization exists, detect faces, compare with enrolled face data, and produce attendance suggestions with confidence level. |
 | **UC-ATT-03** | Review Face Attendance Results | Teacher, Tour Guide | Review face attendance suggestions, confirm matched students, flag uncertain results, and handle students requiring manual verification. |
 | **UC-ATT-04** | Override Attendance Manually | Teacher, Tour Guide | Manually override attendance status with required reason, timestamp, checkpoint, actor identity, and audit log. |
 | **UC-ATT-05** | Close Attendance Session | Teacher, Tour Guide | Close the checkpoint attendance session after review so attendance records become part of the official tour operation record. |
-| **UC-TRK-01** | Register Tracker Device | Admin, Tour Manager | Register GPS/LBS tracker devices with device code, hardware identifier, firmware version, SIM/network information, status, and secure authentication secret or credential. |
-| **UC-TRK-02** | Pair Tracker with Vehicle, Group, or Student | Tour Operator Staff, Tour Guide | Pair a tracker with a vehicle, student group, tour guide, or selected individual student according to assignment plan, consent status, and device availability. |
-| **UC-TRK-03** | Ingest Telemetry | GPS/LBS Device, System | Send telemetry payloads to backend including device identifier, timestamp, GPS/LBS data, battery level, signal quality, movement status, and optional diagnostic fields. |
+| **UC-TRK-01** | Register Tracker Device | Admin, Tour Manager | Register GPS/LBS tracker devices with device code, QR code value, hardware identifier, firmware version, SIM/network information, status, and secure authentication secret or credential. |
+| **UC-TRK-02** | Pair Tracker with Vehicle or Selected Student | Tour Operator Staff, Tour Guide | Pair a tracker with a vehicle or selected individual student according to assignment plan, school-confirmed authorization status, device availability, and QR/device-code validation. |
+| **UC-TRK-03** | Ingest Telemetry | GPS/LBS Device, System | Send telemetry payloads to backend for assigned vehicle trackers or selected student trackers, including device identifier, timestamp, GPS/LBS data, battery level, signal quality, movement status, and optional diagnostic fields. |
 | **UC-TRK-04** | View Tracker Battery and Signal Status | Tour Manager, Tour Operator Staff, Tour Guide | View tracker battery, signal quality, online/offline status, last telemetry time, assigned target, and alert status. |
-| **UC-TRK-05** | View Last Known Location | User | View the last known authorized location for a vehicle, group, guide, or selected individual tracker when real-time GPS is unavailable or after source confidence is degraded. |
+| **UC-TRK-05** | View Last Known Location | User | View the last known authorized location for a vehicle or selected individual tracker when real-time GPS is unavailable or after source confidence is degraded. |
 | **UC-TRK-06** | Deactivate or Retire Tracker | Admin, Tour Manager | Deactivate, retire, or mark a tracker as lost, damaged, under maintenance, or unavailable while preserving historical assignment and telemetry audit records. |
 | **UC-FLD-01** | Save Offline Field Operation | Tour Guide, Teacher | Save manual headcount, incident report, checkpoint update, or tracker replacement locally when network connection is unavailable. |
 | **UC-INC-01** | Create Incident Report | Teacher, Tour Guide | Create an incident report with type, severity, time, location, description, affected students, involved staff, and initial handling action. |
@@ -870,19 +870,19 @@ QR code attendance has been removed from the current scope. Attendance and safet
 | **UC-INC-05** | Resolve Incident | Tour Manager | Mark an incident as resolved with resolution summary, final handling notes, evidence review, and notification to authorized stakeholders where required. |
 | **UC-INC-06** | View Incident Statistics | Tour Manager | Review incident statistics by tour, severity, type, destination, time, response status, and resolution outcome for service improvement. |
 | **UC-EMG-01** | Handle Missing Student Escalation | Teacher, Tour Guide, Tour Manager, System | Handle a missing child emergency: Teacher or Tour Guide marks a student as missing; system attaches last checkpoint, latest tracker data if available, last attendance/headcount status, assigned guide/bus/group, then notifies Tour Manager, Teacher, and assigned Guide. If unresolved after a configured timer, severity escalates automatically and recovery/found-student status must be recorded. |
-| **UC-MED-01** | Review Uploaded Media | Tour Guide, Tour Operator Staff, Tour Manager | Review uploaded tour media before publication when moderation is required, checking tour relevance, consent restrictions, visibility rules, and content appropriateness. |
+| **UC-MED-01** | Review Uploaded Media | Tour Guide, Tour Operator Staff, Tour Manager | Review uploaded tour media before publication when moderation is required, checking tour relevance, authorization restrictions, visibility rules, and content appropriateness. |
 | **UC-MED-02** | Approve or Reject Media | Tour Guide, Tour Operator Staff, Tour Manager | Approve media for authorized viewers or reject media with reason. The system records moderator, timestamp, decision, and visibility scope. |
-| **UC-MED-03** | Delete Media by Policy | Admin, Tour Manager | Delete or hide media according to privacy, consent, retention, moderation, or legal policy while preserving audit information. |
+| **UC-MED-03** | Delete Media by Policy | Admin, Tour Manager | Delete or hide media according to privacy, authorization, retention, moderation, or legal policy while preserving audit information. |
 | **UC-LIV-01** | Stop Livestream Session | Teacher, Accompanying Parent, Tour Manager | Stop an active livestream manually or automatically when the session ends, policy condition changes, or an authorized manager terminates the session. |
 | **UC-LIV-02** | Manage Livestream Recording and Retention | Tour Manager, Admin | Configure whether a LiveKit session is recorded, store recording metadata if enabled, apply retention rules, and restrict access to authorized roles only. |
-| **UC-LIV-03** | View Livestream Recording | User | View livestream playback only if recording is enabled, within the retention window, and access is authorized by role, tour assignment, and consent policy. |
+| **UC-LIV-03** | View Livestream Recording | User | View livestream playback only if recording is enabled, within the retention window, and access is authorized by role, tour assignment, and authorization policy. |
 | **UC-PAY-01** | Create Invoice | Tour Manager, Sales Staff | Create an invoice for a confirmed school tour booking, including quotation amount, deposit requirement, due date, payment terms, and invoice status. |
 | **UC-PAY-02** | Record Payment | Tour Manager, Sales Staff | Record a deposit or full payment against an issued invoice. The system stores payment amount, payment date, method, evidence file if available, and updates invoice/payment status. |
 | **UC-PAY-03** | View Payment Status | Tour Manager, Sales Staff, School Representative | View payment status from booking, proposal, contract, or school booking detail, including invoice amount, paid amount, outstanding balance, due date, and payment history. |
 | **UC-PAY-04** | Record Refund or Payment Adjustment | Tour Manager, Sales Staff | Record refund or payment adjustment for a booking. The system stores refund amount, reason, status, evidence, and updates invoice/payment balance. This is internal tracking, not direct bank transfer execution. |
 | **UC-ADM-01** | Manage Role and Permission | Admin | Configure roles, permissions, role-to-feature mapping, and access rules for system users. |
-| **UC-ADM-02** | View Audit Logs | Admin | View sensitive activity logs including authentication, consent changes, profile updates, roster imports, tracker assignments, telemetry acceptance, attendance overrides, incident changes, media decisions, and payment updates. |
-| **UC-ADM-03** | Configure System Policies | Admin | Configure system-wide policies for data retention, notifications, tracking, consent, AI answer boundary, media visibility, livestream recording, and security settings. |
+| **UC-ADM-02** | View Audit Logs | Admin | View sensitive activity logs including authentication, authorization status changes, profile updates, roster imports, tracker assignments/replacements, telemetry acceptance, attendance overrides, incident changes, media decisions, and payment updates. |
+| **UC-ADM-03** | Configure System Policies | Admin | Configure system-wide policies for data retention, notifications, tracking, school-managed authorization records, AI answer boundary, media visibility, livestream recording, and security settings. |
 | **UC-ADM-04** | View System Dashboard | Admin | Monitor service status, device status, external integration health, user/account summary, notification delivery, and operational system alerts. |
 | **UC-ADM-05** | Manage Account | Admin | Create, lock, unlock, deactivate, or update user accounts according to administrative permission and audit policy. |
 | **UC-ADM-06** | Manage Data Retention Policies | Admin | Configure retention windows for tour history, location data, livestream recordings, media, incident records, audit logs, and anonymization schedules. |
@@ -896,7 +896,7 @@ QR code attendance has been removed from the current scope. Attendance and safet
 | **1\. Authentication & Account Management Workflow** | UC-AUTH-01 → UC-AUTH-03, UC-ACC-01, UC-ACC-02, UC-NOT-01, UC-NOT-02, UC-ADM-01, UC-ADM-05 | **9** |
 | **2\. Sales & Booking Workflow** | UC-PUB-01 → UC-PUB-06, UC-AI-01 → UC-AI-03, UC-SCH-01, UC-SCH-02, UC-SCH-04, UC-SAL-01 → UC-SAL-07, UC-TM-07, UC-PAY-01 → UC-PAY-04 | **24** |
 | **3\. Roster & Documentation Workflow** | UC-SCH-03, UC-SCH-05, UC-SCH-07, UC-PAR-01 → UC-PAR-04, UC-TEA-01, UC-TEA-02 | **9** |
-| **4\. Consent & Biometrics Workflow** | UC-PAR-05, UC-PAR-06, UC-PAR-07, UC-PAR-12, UC-TEA-03, UC-ATT-02, UC-ATT-03 | **7** |
+| **4\. School Authorization & Biometrics Workflow** | UC-PAR-05, UC-PAR-06, UC-PAR-07, UC-PAR-12, UC-TEA-03, UC-ATT-02, UC-ATT-03 | **7** |
 | **5\. Operation Planning Workflow** | UC-SCH-06, UC-TM-01 → UC-TM-04, UC-OPS-01 → UC-OPS-11, UC-OPS-15, UC-OPS-16 | **18** |
 | **6\. Field Execution & Monitoring Workflow** | UC-TEA-04, UC-TEA-05, UC-GUI-01, UC-GUI-02, UC-GUI-04, UC-GUI-05, UC-GUI-06, UC-ATT-01, UC-ATT-04, UC-ATT-05, UC-TRK-01 → UC-TRK-06, UC-OBS-01, UC-OBS-05, UC-PAR-08, UC-TM-05 | **20** |
 | **7\. Media & Broadcasting Workflow** | UC-PAR-10, UC-PAR-11, UC-TEA-06, UC-TEA-07, UC-OBS-03, UC-OBS-04, UC-MED-01 → UC-MED-03, UC-LIV-01 → UC-LIV-03 | **12** |
@@ -1190,7 +1190,7 @@ This group contains 14 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | GPS/LBS Device | **Secondary Actors:** | None |
 | **Trigger** | A GPS/LBS Device sends a telemetry payload to the backend endpoint. |  |  |
-| **Description** | Send telemetry payloads to backend including device identifier, timestamp, GPS/LBS data, battery level, signal quality, movement status, and optional diagnostic fields. |  |  |
+| **Description** | Send telemetry payloads to backend for assigned vehicle trackers or selected individual student trackers, including device identifier, timestamp, GPS/LBS data, battery level, signal quality, movement status, and optional diagnostic fields. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
 | **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
 | **Normal Flow** | Step 1\. The GPS/LBS Device prepares a telemetry payload. Step 2\. The device sends device identifier, timestamp, location, battery, and signal data to backend. Step 3\. The system authenticates and validates the payload. Step 4\. The system stores accepted telemetry and updates device status. Step 5\. The system triggers alerts or location updates where applicable. |  |  |
@@ -1740,7 +1740,7 @@ This group contains 65 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
 | **Trigger** | Tour Manager selects the Monitor Live Operations Dashboard function in the related workflow. |  |  |
-| **Description** | Monitor active tours through a dashboard showing route progress, group tracking, attendance status, incident alerts, tracker status, media/livestream status, and operation timeline. |  |  |
+| **Description** | Monitor active tours through a dashboard showing route progress, vehicle tracking, attendance status, incident alerts, tracker status, media/livestream status, and operation timeline. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
 | **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
 | **Normal Flow** | Step 1\. Tour Manager initiates the Monitor Live Operations Dashboard use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
@@ -1922,17 +1922,17 @@ This group contains 65 use case specifications.
 
 **Table 2.5.2.34: UC-OPS-05 Assign Tour Guide**
 
-##### ***2.5.2.35. UC-OPS-06 Assign Group Tracker*** {#2.5.2.35.-uc-ops-06-assign-group-tracker}
+##### ***2.5.2.35. UC-OPS-06 Assign Vehicle Tracker*** {#2.5.2.35.-uc-ops-06-assign-vehicle-tracker}
 
-| UC ID and Name | UC-OPS-06 Assign Group Tracker |  |  |
+| UC ID and Name | UC-OPS-06 Assign Vehicle Tracker |  |  |
 | :---- | ----- | :---- | :---- |
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Assign Group Tracker function in the related workflow. |  |  |
-| **Description** | Assign GPS/LBS tracking devices to vehicles, student groups, or tour guides for group-level journey monitoring. |  |  |
+| **Trigger** | Tour Operator Staff selects the Assign Vehicle Tracker function in the related workflow. |  |  |
+| **Description** | Assign GPS/LBS tracking devices to vehicles for vehicle-level journey monitoring. Student groups are not GPS tracking targets in the MVP. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Assign Group Tracker function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
+| **Normal Flow** | Step 1\. Tour Operator Staff opens the Assign Vehicle Tracker function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
 | **Alternative Flows** | AF1. Tracker is offline or has weak signal: the system shows last known status and allows follow-up action. AF2. The selected tracker is unavailable: the actor selects another eligible tracker. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
 | **Priority** | High |  |  |
@@ -1941,7 +1941,7 @@ This group contains 65 use case specifications.
 | **Other Information** | Group: 2.5.2 Web. |  |  |
 | **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
 
-**Table 2.5.2.35: UC-OPS-06 Assign Group Tracker**
+**Table 2.5.2.35: UC-OPS-06 Assign Vehicle Tracker**
 
 ##### ***2.5.2.36. UC-OPS-07 Prepare Selected Individual Tracker Plan*** {#2.5.2.36.-uc-ops-07-prepare-selected-individual-tracker-plan}
 
@@ -1950,7 +1950,7 @@ This group contains 65 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
 | **Trigger** | Tour Operator Staff selects the Prepare Selected Individual Tracker Plan function in the related workflow. |  |  |
-| **Description** | Prepare selected individual tracker assignments for students requiring higher supervision based on valid reason, consent status, device availability, and Tour Manager policy. |  |  |
+| **Description** | Prepare selected individual tracker assignments for students requiring higher supervision based on valid reason, authorization status, device availability, and Tour Manager policy. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
 | **Normal Flow** | Step 1\. Tour Operator Staff opens the Prepare Selected Individual Tracker Plan function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
@@ -2202,11 +2202,11 @@ This group contains 65 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Tour Guide | **Secondary Actors:** | Tour Operator Staff, Tour Manager |
 | **Trigger** | Tour Guide selects the Review Uploaded Media function in the related workflow. |  |  |
-| **Description** | Review uploaded tour media before publication when moderation is required, checking tour relevance, consent restrictions, visibility rules, and content appropriateness. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Description** | Review uploaded tour media before publication when moderation is required, checking tour relevance, authorization restrictions, visibility rules, and content appropriateness. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
 | **Normal Flow** | Step 1\. Tour Guide initiates the Review Uploaded Media use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Consent or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
+| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | Medium |  |  |
 | **Frequency of Use** | Occasional |  |  |
@@ -2224,10 +2224,10 @@ This group contains 65 use case specifications.
 | **Primary Actor** | Tour Guide | **Secondary Actors:** | Tour Operator Staff, Tour Manager |
 | **Trigger** | Tour Guide selects the Approve or Reject Media function in the related workflow. |  |  |
 | **Description** | Approve media for authorized viewers or reject media with reason. The system records moderator, timestamp, decision, and visibility scope. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
 | **Normal Flow** | Step 1\. Tour Guide opens the Approve or Reject Media function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Consent or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
+| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | Medium |  |  |
 | **Frequency of Use** | Occasional |  |  |
@@ -2244,11 +2244,11 @@ This group contains 65 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Admin | **Secondary Actors:** | Tour Manager |
 | **Trigger** | Admin selects the Delete Media by Policy function in the related workflow. |  |  |
-| **Description** | Delete or hide media according to privacy, consent, retention, moderation, or legal policy while preserving audit information. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Description** | Delete or hide media according to privacy, authorization, retention, moderation, or legal policy while preserving audit information. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
 | **Normal Flow** | Step 1\. Admin opens the Delete Media by Policy function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Consent or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
+| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | Medium |  |  |
 | **Frequency of Use** | Occasional |  |  |
@@ -2266,10 +2266,10 @@ This group contains 65 use case specifications.
 | **Primary Actor** | Tour Manager | **Secondary Actors:** | Admin |
 | **Trigger** | Tour Manager selects the Manage Livestream Recording and Retention function in the related workflow. |  |  |
 | **Description** | Configure whether a LiveKit session is recorded, store recording metadata if enabled, apply retention rules, and restrict access to authorized roles only. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
 | **Normal Flow** | Step 1\. Tour Manager opens the Manage Livestream Recording and Retention function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Consent or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
+| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | Medium |  |  |
 | **Frequency of Use** | Occasional |  |  |
@@ -2391,7 +2391,7 @@ This group contains 65 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Admin | **Secondary Actors:** | None |
 | **Trigger** | Admin selects the View Audit Logs function in the related workflow. |  |  |
-| **Description** | View sensitive activity logs including authentication, consent changes, profile updates, roster imports, tracker assignments, telemetry acceptance, attendance overrides, incident changes, media decisions, and payment updates. |  |  |
+| **Description** | View sensitive activity logs including authentication, authorization changes, profile updates, roster imports, tracker assignments, telemetry acceptance, attendance overrides, incident changes, media decisions, and payment updates. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
 | **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
 | **Normal Flow** | Step 1\. Admin opens the View Audit Logs function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
@@ -2412,7 +2412,7 @@ This group contains 65 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Admin | **Secondary Actors:** | None |
 | **Trigger** | Admin selects the Configure System Policies function in the related workflow. |  |  |
-| **Description** | Configure system-wide policies for data retention, notifications, tracking, consent, AI answer boundary, media visibility, livestream recording, and security settings. |  |  |
+| **Description** | Configure system-wide policies for data retention, notifications, tracking, authorization, AI answer boundary, media visibility, livestream recording, and security settings. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
 | **Normal Flow** | Step 1\. Admin opens the Configure System Policies function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
@@ -2605,7 +2605,7 @@ This group contains 45 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Parent | **Secondary Actors:** | None |
 | **Trigger** | Parent selects the View Linked Child Profile function in the related workflow. |  |  |
-| **Description** | View linked child profile summary, school/class data, consent status, medical notes if permitted, and assigned trips. |  |  |
+| **Description** | View linked child profile summary, school/class data, authorization status, medical notes if permitted, and assigned trips. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and authorized for the related school/tour. PRE-2. Required school, class, roster, or child-linking data is available where applicable. |  |  |
 | **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
 | **Normal Flow** | Step 1\. Parent opens the View Linked Child Profile function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
@@ -2619,17 +2619,17 @@ This group contains 45 use case specifications.
 
 **Table 2.5.3.2: UC-PAR-02 View Linked Child Profile**
 
-##### ***2.5.3.3. UC-PAR-03 Submit Parent Documents*** {#2.5.3.3.-uc-par-03-submit-parent-documents}
+##### ***2.5.3.3. UC-PAR-03 View Participation Document Status*** {#2.5.3.3.-uc-par-03-view-participation-document-status}
 
-| UC ID and Name | UC-PAR-03 Submit Parent Documents |  |  |
+| UC ID and Name | UC-PAR-03 View Participation Document Status |  |  |
 | :---- | ----- | :---- | :---- |
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the Submit Parent Documents function in the related workflow. |  |  |
-| **Description** | Upload required consent, commitment, medical, or authorization documents for the linked child or tour participation. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for the related school/tour. PRE-2. Required school, class, roster, or child-linking data is available where applicable. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the Submit Parent Documents function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
+| **Trigger** | Parent selects the View Participation Document Status function in the related workflow. |  |  |
+| **Description** | Allows Parent to view school-managed participation document requirements and submit optional child welfare notes only when the school enables parent input. Required paper authorization and commitment forms are collected and managed by the school. |  |  |
+| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
+| **Postconditions** | POST-1. Document readiness and optional welfare note status are displayed.POST-2. Optional welfare note changes are saved only when the school enables parent input. |  |  |
+| **Normal Flow** | Step 1\. Parent opens the View Participation Document Status function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
 | **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | High |  |  |
@@ -2638,19 +2638,19 @@ This group contains 45 use case specifications.
 | **Other Information** | Group: 2.5.3 Mobile. |  |  |
 | **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
 
-**Table 2.5.3.3: UC-PAR-03 Submit Parent Documents**
+**Table 2.5.3.3: UC-PAR-03 View Participation Document Status**
 
-##### ***2.5.3.4. UC-PAR-04 View Parent Document Status*** {#2.5.3.4.-uc-par-04-view-parent-document-status}
+##### ***2.5.3.4. UC-PAR-04 View Document and Authorization Status*** {#2.5.3.4.-uc-par-04-view-document-and-authorization-status}
 
-| UC ID and Name | UC-PAR-04 View Parent Document Status |  |  |
+| UC ID and Name | UC-PAR-04 View Document and Authorization Status |  |  |
 | :---- | ----- | :---- | :---- |
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the View Parent Document Status function in the related workflow. |  |  |
-| **Description** | View document review status including pending, approved, rejected, required correction, and reviewer note where applicable. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for the related school/tour. PRE-2. Required school, class, roster, or child-linking data is available where applicable. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the View Parent Document Status function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
+| **Trigger** | Parent selects the View Document and Authorization Status function in the related workflow. |  |  |
+| **Description** | Allows Parent to view school-managed document readiness and paper authorization status for participation, face attendance support, media/livestream visibility, and selected tracker eligibility. |  |  |
+| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
+| **Postconditions** | POST-1. The requested status is displayed according to access rights.POST-2. No school-managed authorization record is changed by the Parent. |  |  |
+| **Normal Flow** | Step 1\. Parent opens the View Document and Authorization Status function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
 | **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | High |  |  |
@@ -2659,19 +2659,19 @@ This group contains 45 use case specifications.
 | **Other Information** | Group: 2.5.3 Mobile. |  |  |
 | **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
 
-**Table 2.5.3.4: UC-PAR-04 View Parent Document Status**
+**Table 2.5.3.4: UC-PAR-04 View Document and Authorization Status**
 
-##### ***2.5.3.5. UC-PAR-05 Grant or Revoke Face Consent*** {#2.5.3.5.-uc-par-05-grant-or-revoke-face-consent}
+##### ***2.5.3.5. UC-PAR-05 View Face Attendance Authorization Status*** {#2.5.3.5.-uc-par-05-view-face-attendance-authorization-status}
 
-| UC ID and Name | UC-PAR-05 Grant or Revoke Face Consent |  |  |
+| UC ID and Name | UC-PAR-05 View Face Attendance Authorization Status |  |  |
 | :---- | ----- | :---- | :---- |
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the Grant or Revoke Face Consent function in the related workflow. |  |  |
-| **Description** | Manage consent specifically for face enrollment and face attendance support. This safety consent is independent from media and livestream consent. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and consent policy are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the Grant or Revoke Face Consent function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
+| **Trigger** | Parent selects the View Face Attendance Authorization Status function in the related workflow. |  |  |
+| **Description** | Allows Parent to view whether face enrollment and face-assisted attendance are allowed based on school-confirmed paper authorization. Parent cannot dynamically record or invalidate face authorization in the MVP. |  |  |
+| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
+| **Postconditions** | POST-1. The requested status is displayed according to access rights.POST-2. No school-managed authorization record is changed by the Parent. |  |  |
+| **Normal Flow** | Step 1\. Parent opens the View Face Attendance Authorization Status function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
 | **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | High |  |  |
@@ -2680,20 +2680,20 @@ This group contains 45 use case specifications.
 | **Other Information** | Group: 2.5.3 Mobile. |  |  |
 | **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
 
-**Table 2.5.3.5: UC-PAR-05 Grant or Revoke Face Consent**
+**Table 2.5.3.5: UC-PAR-05 View Face Attendance Authorization Status**
 
-##### ***2.5.3.6. UC-PAR-06 Grant or Revoke Media and Livestream Consent*** {#2.5.3.6.-uc-par-06-grant-or-revoke-media-and-livestream-consent}
+##### ***2.5.3.6. UC-PAR-06 View Media and Livestream Authorization Status*** {#2.5.3.6.-uc-par-06-view-media-and-livestream-authorization-status}
 
-| UC ID and Name | UC-PAR-06 Grant or Revoke Media and Livestream Consent |  |  |
+| UC ID and Name | UC-PAR-06 View Media and Livestream Authorization Status |  |  |
 | :---- | ----- | :---- | :---- |
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the Grant or Revoke Media and Livestream Consent function in the related workflow. |  |  |
-| **Description** | Manage consent for approved tour media visibility and authorized livestream viewing. Parent may allow safety face attendance while refusing media or livestream visibility. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and consent policy are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the Grant or Revoke Media and Livestream Consent function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Consent or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
+| **Trigger** | Parent selects the View Media and Livestream Authorization Status function in the related workflow. |  |  |
+| **Description** | Allows Parent to view whether approved tour media visibility and livestream access are allowed based on school-confirmed authorization and tour policy. Parent cannot dynamically record or invalidate this authorization in the MVP. |  |  |
+| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
+| **Postconditions** | POST-1. The requested status is displayed according to access rights.POST-2. No school-managed authorization record is changed by the Parent. |  |  |
+| **Normal Flow** | Step 1\. Parent opens the View Media and Livestream Authorization Status function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
+| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | High |  |  |
 | **Frequency of Use** | Occasional |  |  |
@@ -2701,19 +2701,19 @@ This group contains 45 use case specifications.
 | **Other Information** | Group: 2.5.3 Mobile. |  |  |
 | **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
 
-**Table 2.5.3.6: UC-PAR-06 Grant or Revoke Media and Livestream Consent**
+**Table 2.5.3.6: UC-PAR-06 View Media and Livestream Authorization Status**
 
-##### ***2.5.3.7. UC-PAR-07 Grant or Revoke Selected Tracker Consent*** {#2.5.3.7.-uc-par-07-grant-or-revoke-selected-tracker-consent}
+##### ***2.5.3.7. UC-PAR-07 View Selected Tracker Authorization Status*** {#2.5.3.7.-uc-par-07-view-selected-tracker-authorization-status}
 
-| UC ID and Name | UC-PAR-07 Grant or Revoke Selected Tracker Consent |  |  |
+| UC ID and Name | UC-PAR-07 View Selected Tracker Authorization Status |  |  |
 | :---- | ----- | :---- | :---- |
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the Grant or Revoke Selected Tracker Consent function in the related workflow. |  |  |
-| **Description** | Approve or revoke selected individual GPS/LBS tracker assignment when an individual student tracker is required by valid reason and policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and consent policy are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the Grant or Revoke Selected Tracker Consent function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
+| **Trigger** | Parent selects the View Selected Tracker Authorization Status function in the related workflow. |  |  |
+| **Description** | Allows Parent to view whether the linked child is eligible for a selected individual GPS/LBS tracker based on school-confirmed authorization, operational reason, and tracker assignment status. |  |  |
+| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
+| **Postconditions** | POST-1. The requested status is displayed according to access rights.POST-2. No school-managed authorization record is changed by the Parent. |  |  |
+| **Normal Flow** | Step 1\. Parent opens the View Selected Tracker Authorization Status function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
 | **Alternative Flows** | AF1. Tracker is offline or has weak signal: the system shows last known status and allows follow-up action. AF2. The selected tracker is unavailable: the actor selects another eligible tracker. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
 | **Priority** | High |  |  |
@@ -2722,7 +2722,7 @@ This group contains 45 use case specifications.
 | **Other Information** | Group: 2.5.3 Mobile. |  |  |
 | **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
 
-**Table 2.5.3.7: UC-PAR-07 Grant or Revoke Selected Tracker Consent**
+**Table 2.5.3.7: UC-PAR-07 View Selected Tracker Authorization Status**
 
 ##### ***2.5.3.8. UC-PAR-08 View Trip Information*** {#2.5.3.8.-uc-par-08-view-trip-information}
 
@@ -2731,7 +2731,7 @@ This group contains 45 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Parent | **Secondary Actors:** | None |
 | **Trigger** | Parent selects the View Trip Information function in the related workflow. |  |  |
-| **Description** | View itinerary, schedule, group/vehicle assignment, authorized location summary, approved media, livestream availability, attendance updates, notifications, and tour contacts for linked children. |  |  |
+| **Description** | View itinerary, schedule, vehicle assignment, authorized location summary, approved media, livestream availability, attendance updates, notifications, and tour contacts for linked children. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
 | **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
 | **Normal Flow** | Step 1\. Parent opens the View Trip Information function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
@@ -2774,10 +2774,10 @@ This group contains 45 use case specifications.
 | **Primary Actor** | Accompanying Parent | **Secondary Actors:** | None |
 | **Trigger** | Accompanying Parent selects the Upload Tour Media as Accompanying Parent function in the related workflow. |  |  |
 | **Description** | Upload images or videos captured during the tour. The system verifies the parent is assigned to the tour and links uploaded media to the tour, activity, checkpoint, or group for moderation before visibility. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
 | **Normal Flow** | Step 1\. Accompanying Parent opens the Upload Tour Media as Accompanying Parent function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Consent or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
+| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | Medium |  |  |
 | **Frequency of Use** | Occasional |  |  |
@@ -2794,11 +2794,11 @@ This group contains 45 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Accompanying Parent | **Secondary Actors:** | None |
 | **Trigger** | Accompanying Parent selects the Start Livestream as Accompanying Parent function in the related workflow. |  |  |
-| **Description** | Start a livestream for an approved tour activity only when assigned as an accompanying parent and when livestream policy, schedule, and consent conditions allow it. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Description** | Start a livestream for an approved tour activity only when assigned as an accompanying parent and when livestream policy, schedule, and authorization conditions allow it. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Accompanying Parent selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, consent, and policy conditions. Step 3\. The actor confirms the start livestream as accompanying parent action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
-| **Alternative Flows** | AF1. Consent or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
+| **Normal Flow** | Step 1\. Accompanying Parent selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, authorization, and policy conditions. Step 3\. The actor confirms the start livestream as accompanying parent action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
+| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | Medium |  |  |
 | **Frequency of Use** | Occasional |  |  |
@@ -2808,17 +2808,17 @@ This group contains 45 use case specifications.
 
 **Table 2.5.3.11: UC-PAR-11 Start Livestream as Accompanying Parent**
 
-##### ***2.5.3.12. UC-PAR-12 Provide Child Face Data*** {#2.5.3.12.-uc-par-12-provide-child-face-data}
+##### ***2.5.3.12. UC-PAR-12 View Child Face Enrollment Status*** {#2.5.3.12.-uc-par-12-view-child-face-enrollment-status}
 
-| UC ID and Name | UC-PAR-12 Provide Child Face Data |  |  |
+| UC ID and Name | UC-PAR-12 View Child Face Enrollment Status |  |  |
 | :---- | ----- | :---- | :---- |
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the Provide Child Face Data function in the related workflow. |  |  |
-| **Description** | Upload or capture the child face images after granting valid face consent. The system validates image quality and links the resulting face data to the student profile for face-based attendance. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and consent policy are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the Provide Child Face Data function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
+| **Trigger** | Parent selects the View Child Face Enrollment Status function in the related workflow. |  |  |
+| **Description** | Allows Parent to view whether face enrollment data exists and whether it can be used for face-based attendance according to school-confirmed authorization. Face data is captured by authorized Teacher/Tour staff, not dynamically uploaded by Parent in the MVP. |  |  |
+| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
+| **Postconditions** | POST-1. The requested status is displayed according to access rights.POST-2. No school-managed authorization record is changed by the Parent. |  |  |
+| **Normal Flow** | Step 1\. Parent opens the View Child Face Enrollment Status function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
 | **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | High |  |  |
@@ -2827,7 +2827,7 @@ This group contains 45 use case specifications.
 | **Other Information** | Group: 2.5.3 Mobile. |  |  |
 | **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
 
-**Table 2.5.3.12: UC-PAR-12 Provide Child Face Data**
+**Table 2.5.3.12: UC-PAR-12 View Child Face Enrollment Status**
 
 ##### ***2.5.3.13. UC-PAR-13 View Post-Tour History*** {#2.5.3.13.-uc-par-13-view-post-tour-history}
 
@@ -2900,7 +2900,7 @@ This group contains 45 use case specifications.
 | **Primary Actor** | Observer | **Secondary Actors:** | None |
 | **Trigger** | Observer selects the View Livestream function in the related workflow. |  |  |
 | **Description** | Watch an active livestream of an assigned tour in read-only mode after the system verifies tour authorization and livestream access policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
 | **Normal Flow** | Step 1\. Observer opens the View Livestream function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
 | **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
@@ -2920,8 +2920,8 @@ This group contains 45 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Observer | **Secondary Actors:** | None |
 | **Trigger** | Observer selects the View Approved Tour Media function in the related workflow. |  |  |
-| **Description** | View approved tour images and videos in read-only mode according to assigned tour access and media consent restrictions. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Description** | View approved tour images and videos in read-only mode according to assigned tour access and media authorization restrictions. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
 | **Normal Flow** | Step 1\. Observer opens the View Approved Tour Media function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
 | **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
@@ -2962,7 +2962,7 @@ This group contains 45 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Teacher | **Secondary Actors:** | None |
 | **Trigger** | Teacher selects the View Assigned Student List function in the related workflow. |  |  |
-| **Description** | View students assigned to the teacher for a specific tour or class group, including basic information, parent contact, consent status, medical notes, and face enrollment status if authorized. |  |  |
+| **Description** | View students assigned to the teacher for a specific tour or class group, including basic information, parent contact, authorization status, medical notes, and face enrollment status if authorized. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and authorized for the related school/tour. PRE-2. Required school, class, roster, or child-linking data is available where applicable. |  |  |
 | **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
 | **Normal Flow** | Step 1\. Teacher opens the View Assigned Student List function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
@@ -3004,8 +3004,8 @@ This group contains 45 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Teacher | **Secondary Actors:** | None |
 | **Trigger** | Teacher selects the Register Student Face Data function in the related workflow. |  |  |
-| **Description** | Capture or upload student face data for assigned students only when valid parental face consent exists. The system checks image quality, detects the face, and links the generated face data to the student profile. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and consent policy are available. |  |  |
+| **Description** | Capture or upload student face data for assigned students only when valid school-confirmed face authorization exists. The system checks image quality, detects the face, and links the generated face data to the student profile for face-based attendance. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and authorization policy are available. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
 | **Normal Flow** | Step 1\. Teacher opens the Register Student Face Data function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
 | **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
@@ -3018,17 +3018,17 @@ This group contains 45 use case specifications.
 
 **Table 2.5.3.21: UC-TEA-03 Register Student Face Data**
 
-##### ***2.5.3.22. UC-TEA-04 View Vehicle or Group Tracking*** {#2.5.3.22.-uc-tea-04-view-vehicle-or-group-tracking}
+##### ***2.5.3.22. UC-TEA-04 View Vehicle or Vehicle Tracking*** {#2.5.3.22.-uc-tea-04-view-vehicle-or-vehicle-tracking}
 
-| UC ID and Name | UC-TEA-04 View Vehicle or Group Tracking |  |  |
+| UC ID and Name | UC-TEA-04 View Vehicle Tracking |  |  |
 | :---- | ----- | :---- | :---- |
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Teacher | **Secondary Actors:** | None |
-| **Trigger** | Teacher selects the View Vehicle or Group Tracking function in the related workflow. |  |  |
-| **Description** | View authorized vehicle or group tracking information during an ongoing tour, including current position, route progress, estimated arrival time, and movement status. |  |  |
+| **Trigger** | Teacher selects the View Vehicle or Vehicle Tracking function in the related workflow. |  |  |
+| **Description** | View authorized vehicle tracking information during an ongoing tour, including current vehicle position, route progress, estimated arrival time, movement status, and selected tracker status if relevant to assigned students. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
 | **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Teacher opens the View Vehicle or Group Tracking function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
+| **Normal Flow** | Step 1\. Teacher opens the View Vehicle or Vehicle Tracking function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
 | **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | High |  |  |
@@ -3037,7 +3037,7 @@ This group contains 45 use case specifications.
 | **Other Information** | Group: 2.5.3 Mobile. |  |  |
 | **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
 
-**Table 2.5.3.22: UC-TEA-04 View Vehicle or Group Tracking**
+**Table 2.5.3.22: UC-TEA-04 View Vehicle or Vehicle Tracking**
 
 ##### ***2.5.3.23. UC-TEA-05 View Class Attendance Status*** {#2.5.3.23.-uc-tea-05-view-class-attendance-status}
 
@@ -3067,11 +3067,11 @@ This group contains 45 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Teacher | **Secondary Actors:** | None |
 | **Trigger** | Teacher selects the Start Livestream function in the related workflow. |  |  |
-| **Description** | Start a livestream during an approved tour activity only when assigned to the tour or class group and when livestream policy, schedule, and consent conditions allow it. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Description** | Start a livestream during an approved tour activity only when assigned to the tour or class group and when livestream policy, schedule, and authorization conditions allow it. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, consent, and policy conditions. Step 3\. The actor confirms the start livestream action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
-| **Alternative Flows** | AF1. Consent or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
+| **Normal Flow** | Step 1\. Teacher selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, authorization, and policy conditions. Step 3\. The actor confirms the start livestream action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
+| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | Medium |  |  |
 | **Frequency of Use** | Occasional |  |  |
@@ -3089,10 +3089,10 @@ This group contains 45 use case specifications.
 | **Primary Actor** | Teacher | **Secondary Actors:** | None |
 | **Trigger** | Teacher selects the Upload Tour Media function in the related workflow. |  |  |
 | **Description** | Upload images and videos captured during the tour. The system links uploaded media to the relevant tour, activity, checkpoint, or group and may require moderation before visibility. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
 | **Normal Flow** | Step 1\. Teacher opens the Upload Tour Media function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Consent or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
+| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | Medium |  |  |
 | **Frequency of Use** | Occasional |  |  |
@@ -3209,12 +3209,12 @@ This group contains 45 use case specifications.
 
 ##### ***2.5.3.31. UC-GUI-06 Replace or Swap Tracker in Field*** {#2.5.3.31.-uc-gui-06-replace-or-swap-tracker-in-field}
 
-| UC ID and Name | UC-GUI-06 Replace or Swap Tracker in Field |  |  |
+| UC ID and Name | UC-GUI-06 Replace or Swap Tracker by QR Scan |  |  |
 | :---- | ----- | :---- | :---- |
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Tour Guide | **Secondary Actors:** | None |
 | **Trigger** | Tour Guide selects the Replace or Swap Tracker in Field function in the related workflow. |  |  |
-| **Description** | Emergency replacement of a failed or lost tracker by scanning or entering the spare device code and assigning it to the same target. If offline, the action is stored locally and synced later, then Tour Manager is notified. |  |  |
+| **Description** | Emergency replacement of a failed or lost vehicle tracker or selected student tracker by scanning the QR code on the spare device or entering the spare device code. If offline, the action is stored locally and synced later; Tour Manager is notified after sync. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
 | **Normal Flow** | Step 1\. Tour Guide opens the Replace or Swap Tracker in Field function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
@@ -3238,7 +3238,7 @@ This group contains 45 use case specifications.
 | **Description** | Start an attendance session for a checkpoint, vehicle, group, or activity based on the approved operation plan. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, consent, and policy conditions. Step 3\. The actor confirms the start checkpoint attendance action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
+| **Normal Flow** | Step 1\. Teacher selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, authorization, and policy conditions. Step 3\. The actor confirms the start checkpoint attendance action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
 | **Alternative Flows** | AF1. Face matching is uncertain: the actor performs manual verification or override according to policy. AF2. Student is not found in the assigned list: the actor flags the discrepancy for review. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | High |  |  |
@@ -3256,8 +3256,8 @@ This group contains 45 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Teacher | **Secondary Actors:** | Tour Guide |
 | **Trigger** | Teacher selects the Capture Face Attendance function in the related workflow. |  |  |
-| **Description** | Capture student face images for attendance when valid consent exists, detect faces, compare with enrolled face data, and produce attendance suggestions with confidence level. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and consent policy are available. |  |  |
+| **Description** | Capture student face images for attendance when valid authorization exists, detect faces, compare with enrolled face data, and produce attendance suggestions with confidence level. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and authorization policy are available. |  |  |
 | **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
 | **Normal Flow** | Step 1\. Teacher initiates the Capture Face Attendance use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
 | **Alternative Flows** | AF1. Face matching is uncertain: the actor performs manual verification or override according to policy. AF2. Student is not found in the assigned list: the actor flags the discrepancy for review. |  |  |
@@ -3278,7 +3278,7 @@ This group contains 45 use case specifications.
 | **Primary Actor** | Teacher | **Secondary Actors:** | Tour Guide |
 | **Trigger** | Teacher selects the Review Face Attendance Results function in the related workflow. |  |  |
 | **Description** | Review face attendance suggestions, confirm matched students, flag uncertain results, and handle students requiring manual verification. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and consent policy are available. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and authorization policy are available. |  |  |
 | **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
 | **Normal Flow** | Step 1\. Teacher initiates the Review Face Attendance Results use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
 | **Alternative Flows** | AF1. Face matching is uncertain: the actor performs manual verification or override according to policy. AF2. Student is not found in the assigned list: the actor flags the discrepancy for review. |  |  |
@@ -3333,17 +3333,17 @@ This group contains 45 use case specifications.
 
 **Table 2.5.3.36: UC-ATT-05 Close Attendance Session**
 
-##### ***2.5.3.37. UC-TRK-02 Pair Tracker with Vehicle, Group, or Student*** {#2.5.3.37.-uc-trk-02-pair-tracker-with-vehicle,-group,-or-student}
+##### ***2.5.3.37. UC-TRK-02 Pair Tracker with Vehicle or Selected Student*** {#2.5.3.37.-uc-trk-02-pair-tracker-with-vehicle-or-selected-student}
 
-| UC ID and Name | UC-TRK-02 Pair Tracker with Vehicle, Group, or Student |  |  |
+| UC ID and Name | UC-TRK-02 Pair Tracker with Vehicle or Selected Student |  |  |
 | :---- | ----- | :---- | :---- |
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | Tour Guide |
-| **Trigger** | Tour Operator Staff selects the Pair Tracker with Vehicle, Group, or Student function in the related workflow. |  |  |
-| **Description** | Pair a tracker with a vehicle, student group, tour guide, or selected individual student according to assignment plan, consent status, and device availability. |  |  |
+| **Trigger** | Tour Operator Staff selects the Pair Tracker with Vehicle or Selected Student function in the related workflow. |  |  |
+| **Description** | Pair a tracker with a vehicle or selected individual student according to assignment plan, school-confirmed authorization status, and device availability. Student groups are not GPS tracker targets in the MVP. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Pair Tracker with Vehicle, Group, or Student function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
+| **Normal Flow** | Step 1\. Tour Operator Staff opens the Pair Tracker with Vehicle or Selected Student function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
 | **Alternative Flows** | AF1. Tracker is offline or has weak signal: the system shows last known status and allows follow-up action. AF2. The selected tracker is unavailable: the actor selects another eligible tracker. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
 | **Priority** | High |  |  |
@@ -3352,7 +3352,7 @@ This group contains 45 use case specifications.
 | **Other Information** | Group: 2.5.3 Mobile. |  |  |
 | **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
 
-**Table 2.5.3.37: UC-TRK-02 Pair Tracker with Vehicle, Group, or Student**
+**Table 2.5.3.37: UC-TRK-02 Pair Tracker with Vehicle or Selected Student**
 
 ##### ***2.5.3.38. UC-TRK-04 View Tracker Battery and Signal Status*** {#2.5.3.38.-uc-trk-04-view-tracker-battery-and-signal-status}
 
@@ -3382,7 +3382,7 @@ This group contains 45 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | User | **Secondary Actors:** | None |
 | **Trigger** | User selects the View Last Known Location function in the related workflow. |  |  |
-| **Description** | View the last known authorized location for a vehicle, group, guide, or selected individual tracker when real-time GPS is unavailable or after source confidence is degraded. |  |  |
+| **Description** | View the last known authorized location for a vehicle or selected individual tracker when real-time GPS is unavailable or after source confidence is degraded. |  |  |
 | **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
 | **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
 | **Normal Flow** | Step 1\. User opens the View Last Known Location function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
@@ -3488,10 +3488,10 @@ This group contains 45 use case specifications.
 | **Primary Actor** | Teacher | **Secondary Actors:** | Accompanying Parent, Tour Manager |
 | **Trigger** | Teacher selects the Stop Livestream Session function in the related workflow. |  |  |
 | **Description** | Stop an active livestream manually or automatically when the session ends, policy condition changes, or an authorized manager terminates the session. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, consent, and policy conditions. Step 3\. The actor confirms the stop livestream session action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
-| **Alternative Flows** | AF1. Consent or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
+| **Normal Flow** | Step 1\. Teacher selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, authorization, and policy conditions. Step 3\. The actor confirms the stop livestream session action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
+| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
 | **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
 | **Priority** | Medium |  |  |
 | **Frequency of Use** | Occasional |  |  |
@@ -3508,8 +3508,8 @@ This group contains 45 use case specifications.
 | **Created By** | DuyHV | **Date Created:** | 05/06/26 |
 | **Primary Actor** | User | **Secondary Actors:** | None |
 | **Trigger** | User selects the View Livestream Recording function in the related workflow. |  |  |
-| **Description** | View livestream playback only if recording is enabled, within the retention window, and access is authorized by role, tour assignment, and consent policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and consent policies are available. |  |  |
+| **Description** | View livestream playback only if recording is enabled, within the retention window, and access is authorized by role, tour assignment, and authorization policy. |  |  |
+| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
 | **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
 | **Normal Flow** | Step 1\. User opens the View Livestream Recording function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
 | **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
@@ -3557,7 +3557,7 @@ This group contains 45 use case specifications.
 | 2 | Validate Student Data | **Input:** Uploaded student roster file. **Activities:** The system automatically scans and validates the data in the file (file format, required fields, duplicate checks, etc.). **Output:** Data validation result (**valid or contains errors**). | System | Automated check |
 | 3 | Data Valid? | **Input:** Validation result from the Validate Student Data step. **Activities:** The system determines whether the uploaded data satisfies all conditions required for storage. **Output:** Workflow routing decision (**Yes**) | System | Decision point |
 | 4 | Store Roster | **Input:** Validated student roster data. **Activities:** The system stores the information in the database, creates student records, and associates them with the corresponding tour ID .**Output:** Student roster is successfully stored in the system. | System | Executed if data is valid (**Yes**) |
-| 5 | Upload Required Documents | **Input:** Required document submission request from the school and document/image files provided by parents (e.g., consent forms, medical records, etc.). **Activities:** Parent logs into the system, selects their child’s profile, and uploads the mandatory documents required for the tour. **Output:** Required documents are successfully attached to the student profile. | Parent | Parent action |
+| 5 | Upload Required Documents | **Input: Required document submission request from the school and document/image files provided by parents (e.g., authorization forms, medical records, etc.).** **Activities:** Parent logs into the system, selects their child’s profile, and uploads the mandatory documents required for the tour. **Output:** Required documents are successfully attached to the student profile. | Parent | Parent action |
 | 6 | Review Documents | **Input:** Documents uploaded by parents. **Activities:** School Representative opens each student profile, reviews, and verifies the submitted documents to ensure validity and completeness. **Output:** School evaluation result for the submitted documents. | School Representative | School verification |
 | 7 | Approve Documents? | **Input:** Document evaluation result from the Review Documents step. **Activities:** School Representative decides whether to approve valid documents or reject them. **Output:** Workflow routing decision (**Yes / No**). | School Representative | Decision point |
 | 8 | Update Student Status | **Input:** Approved document decision (**Yes**). **Activities:** The system automatically updates the student's status (e.g., **"Eligible for Participation"**, **"Required Documents Submitted"**) in the database. **Output:** Student status is updated successfully. | System | Triggered after approval (**Yes**) |
@@ -3566,24 +3566,24 @@ This group contains 45 use case specifications.
 
 					**Table 2.6.2: Roster and document**
 
-##### ***2.6.3. Consent & Biometrics Workflow***  {#2.6.3.-consent-&-biometrics-workflow}
+##### ***2.6.3. Authorization & Biometrics Workflow***  {#2.6.3.-authorization-&-biometrics-workflow}
 
 ![][image18] 
 
-**Figure 2.6.3: [Consent & Biometrics Workflow](https://drive.google.com/file/d/1QY5MSuISxsNQ58f4TVRaG2KOBaEcQ-vx/view?usp=sharing)** 
+**Figure 2.6.3: Authorization & Biometrics Workflow**
 
 | Step | Step Name | Detailed Description | Role | Note |
 | ----- | ----- | ----- | ----- | ----- |
-| 1 | Submit Consent | **Input:** Consent form submitted by the parent regarding the use of images and/or biometric data. **Activities:** Parent logs into the system, reviews the privacy terms, and confirms submission of the consent form. **Output:** Parent consent status is recorded in the system. | Parent | Start of workflow |
-| 2 | Validate Consent Scope | **Input:** Submitted consent form. **Activities:** The system validates the granted permission scope and verifies account eligibility. **Output:** Consent validation result (**Valid / Invalid**). | System | Automated check |
-| 3 | Consent Approved? | **Input:** Validation result from the Validate Consent Scope step. **Activities:** The system determines whether the parent has approved biometric data collection authorization. **Output:** Decision (**Yes / No**). (If No, the workflow ends.) | System | Decision point |
+| 1 | Submit Authorization | **Input: Authorization form submitted by the parent regarding the use of images and/or biometric data.** **Activities: Parent logs into the system, reviews the privacy terms, and confirms submission of the authorization form.** **Output: Parent authorization status is recorded in the system.** | Parent | Start of workflow |
+| 2 | Validate Authorization Scope | **Input: Submitted authorization form.** **Activities: The system validates the recorded permission scope and verifies account eligibility.** **Output: Authorization validation result (Valid / Invalid).** | System | Automated check |
+| 3 | Authorization Approved? | **Input: Validation result from the Validate Authorization Scope step.** **Activities:** The system determines whether the parent has approved biometric data collection authorization. **Output:** Decision (**Yes / No**). (If No, the workflow ends.) | System | Decision point |
 | 4 | Start Face Enrollment | **Input:** Approval decision (**Yes**) from the system. **Activities:** Teacher receives notification that face enrollment can begin for the student and opens the Face Enrollment function. **Output:** Face enrollment screen is ready for operation. | Teacher | Triggered if approved (**Yes**) |
 | 5 | Capture Face Sample | **Input:** Student facial image captured through a camera. **Activities:** Teacher captures/scans the student’s face to obtain the biometric sample. **Output:** Initial facial image data is generated. | Teacher | Field activity |
 | 6 | Send for Face Comparison | **Input:** Captured facial image data. **Activities:** The system sends the facial sample to the face recognition service (CompreFace) for comparison, analysis, and image quality evaluation. **Output:** Face quality assessment result (clarity, duplication check, validity, etc.). | System | API integration |
 | 7 | Face Sample Valid? | **Input:** Analysis result from the face recognition service. **Activities:** The system evaluates whether the captured sample meets storage quality standards (lighting, image sharpness, acceptable face angle, etc.). **Output:** Decision (**Yes / No**). (If No, the workflow ends and the teacher may need to recapture the sample.) | System | Decision point |
 | 8 | Save Enrollment | **Input:** Valid facial sample (**Yes**). **Activities:** The system encrypts and stores the facial embedding data in the student's biometric database. **Output:** Facial data is successfully stored and the student becomes ready for Face Attendance. | System | End of successful flow |
 
-**Table 2.6.3: Consent & Biometrics Workflow** 
+**Table 2.6.3: Authorization & Biometrics Workflow** 
 
 ##### ***2.6.4. Operation Planning Workflow***  {#2.6.4.-operation-planning-workflow}
 
@@ -3638,8 +3638,8 @@ This group contains 45 use case specifications.
 | ----- | ----- | ----- | ----- | ----- |
 | 1 | Select Activity | **Input:** Daily activity schedule. **Activities:** Tour Guide selects a specific activity in the application (e.g., Gala,  Lunch, Team Building) to initiate media broadcasting/livestreaming. **Output:** Target activity is identified in the system. | Tour Guide | Start of workflow |
 | 2 | Request Livestream Start | **Input:** Selected activity. **Activities:** Tour Guide taps the **"Start Livestream"** action from the mobile application. **Output:** Request to initiate the live broadcast stream is sent to the server. | Tour Guide | Action request |
-| 3 | Validate Media Consent | **Input:** Livestream request and the list of students participating in the activity. **Activities:** The system verifies privacy permissions and checks whether parents have granted **Media / Livestream Consent** for participating students. **Output:** Consent evaluation status for the group/activity. | System | Automated policy check |
-| 4 | Consent Valid? | **Input:** Consent evaluation result. **Activities:** The system determines whether image privacy and consent requirements are satisfied to allow public or restricted-group livestream access. **Output:** Decision (**Yes / No**). | System | Decision point |
+| 3 | Validate Media Authorization | **Input:** Livestream request and the list of students participating in the activity. **Activities: The system verifies privacy permissions and checks whether parents have recorded Media / Livestream Authorization for participating students.** **Output: Authorization evaluation status for the group/activity.** | System | Automated policy check |
+| 4 | Authorization Valid? | **Input: Authorization evaluation result.** **Activities: The system determines whether image privacy and authorization requirements are satisfied to allow public or restricted-group livestream access.** **Output:** Decision (**Yes / No**). | System | Decision point |
 | 5 | Create Live Streaming Session | **Input:** Approved request (**Yes**). **Activities:** The system communicates with the streaming server to create a secure live video session. **Output:** Virtual livestream room is successfully created together with connection tokens. | System | API integration |
 | 6 | Upload Media Stream | **Input:** Session connection token and device camera. **Activities:** Tour Guide records video (or uploads media) and streams content directly into the authorized session. **Output:** Media stream starts transmitting to the system. | Tour Guide | Triggered if **Yes** |
 | 7 | Reject Livestream Request | **Input:** Invalid request due to policy restrictions (**No**). **Activities:** The system rejects livestream creation and returns an error message or privacy policy reminder to the Tour Guide. **Output:** Livestream request is canceled. (Workflow ends.) | System | Triggered if **No** |
@@ -3677,20 +3677,20 @@ This group contains 45 use case specifications.
 | FR-01 | Identity & Access Management | Account registration, login, role-based access, account lock/unlock, profile management and third-party login. Accounts cannot be deleted. |
 | FR-02 | Student Roster & Parent Linking | School Representative imports student roster with student personal identification/CCCD number where available. Parent links child by entering matching CCCD/personal identification number, or approved fallback keys: school internal student code, student date of birth and registered parent phone number. |
 | FR-03 | School Booking & Documents | School Representative requests and confirms tours, defines parent documents, reviews submissions and monitors completion deadlines. |
-| FR-04 | Sales Management | Sales Staff manages school leads, consultation notes, tour recommendations, draft requests and proposal/contract follow-up. |
+| FR-04 | Document & Authorization Record Management | Manage school-collected documents, participation readiness, paper authorization records, and parent-visible status. Dynamic in-app authorization changes by parents are outside MVP scope. |
 | FR-05 | Partner & Tour Package Management | Tour Manager manages transport providers, vehicles, drivers, destination partners, venue rules, capacity and tour packages. |
 | FR-06 | Tour Operation Planning | Tour Manager and Tour Operator Staff prepare itinerary, attendance lists, operation checklist, staff assignment, transport assignment and tracker assignment. |
-| FR-07 | Face Enrollment & Face Attendance Support | Teacher collects face enrollment samples for assigned students with valid consent. CompreFace returns quality/match result. Face attendance is supportive, not the only source of truth. |
+| FR-07 | Face Enrollment & Face Attendance Support | Teacher collects face enrollment samples for assigned students with valid authorization. CompreFace returns quality/match result. Face attendance is supportive, not the only source of truth. |
 | FR-08 | Manual Headcount & Attendance | Teacher/Tour Guide confirms manual headcount at checkpoints, trip start, destination arrival and handover. Missing alerts are generated from mismatch or unconfirmed status. |
-| FR-09 | Hybrid Tracking | Parent consent management is scope-separated. Face attendance consent is handled independently from media and live stream consent. Revocation applies only to the selected consent scope and does not automatically revoke other safety or visibility scopes. |
-| FR-10 | Map Monitoring | TrackAsia/Map Provider displays group/vehicle route progress and selected child location when assigned and authorized. |
+| FR-09 | Vehicle-Based Tracking & Selected Tracker Management | Support vehicle GPS/LBS tracking as the default location layer, selected individual trackers for high-supervision students, QR-based device assignment/replacement, telemetry ingestion, last known location, and tracking alerts. |
+| FR-10 | Map Monitoring | TrackAsia/Map Provider displays vehicle route progress and selected child location when assigned and authorized. |
 | FR-11 | Media Timeline | Tour Guide uploads images/videos; Cloudinary/S3 stores approved media; Parent/School view approved media. Group media is treated as tour-owned operational media and is not automatically deleted by an individual parent anonymization request unless the School Representative/Admin confirms a privacy violation or removal request. |
 | FR-12 | Incident Management | Guide/Teacher/Tour Manager can report or update incidents. System attaches latest available location and evidence where allowed. |
-| FR-13 | Notification | The system sends documents, consent, trip, tracking, incident, media and live stream alerts. Live stream start alerts must be sent as real-time push notifications to authorized linked parents and relevant school/tour roles so parents can join an authorized stream in time. |
+| FR-13 | Notification | The system sends documents, authorization, trip, tracking, incident, media and live stream alerts. Live stream start alerts must be sent as real-time push notifications to authorized linked parents and relevant school/tour roles so parents can join an authorized stream in time. |
 | FR-14 | Admin & Audit | Admin manages roles, policies, audit logs, service status and account locking. |
 | FR-15 | Search & Reporting | Elasticsearch supports authorized search; reports support tour, attendance, tracking, incident, documents and audit evidence. |
-| FR-16 | Paper Consent Import and Audit | Allows School Representative, or delegated Teacher, to record hard-copy consent evidence so face enrollment/tracking-related consent can proceed even when parents have not used the app yet. |
-| FR-17 | Live Stream Support | Allows approved Tour Guide users to start LiveKit sessions and linked parents to watch authorized streams for selected activities. Live streaming is allowed only when the activity/group satisfies media/live stream consent policy for visible participating students or when non-consenting students are excluded from the camera frame. Media/live stream consent is independent from face attendance consent. |
+| FR-16 | Paper Authorization Import and Audit | Allows School Representative, or delegated Teacher, to record hard-copy authorization evidence so face enrollment/tracking-related authorization can proceed even when parents have not used the app yet. |
+| FR-17 | Live Stream Support | Allows approved Tour Guide users to start LiveKit sessions and linked parents to watch authorized streams for selected activities. Live streaming is allowed only when the activity/group satisfies media/live stream authorization policy for visible participating students or when non-authorizationing students are excluded from the camera frame. Media/live stream authorization is independent from face attendance authorization. |
 | FR-18 | Gemini Q\&A Support | Provides controlled AI Q\&A for tour preparation and product support. Personalized context must be injected by the backend only based on the authenticated JWT/session and authorization checks. Gemini may receive static approved tour information and requester-authorized basic assignment data such as linked child group, bus, assigned guide and itinerary. Client-supplied personalized context, realtime GPS/LBS telemetry, health records, biometric data, parent documents and incident details must not be trusted or included. |
 | FR-19 | Emergency Tracker Replacement | Allows Tour Guide to replace a failed/lost tracker in the field and automatically notify Tour Manager with audit history. |
 | FR-20 | Data Anonymization Workflow | Supports privacy-driven anonymization of personal identifiers while preserving non-identifying operational records for legal/audit integrity. |
@@ -3747,7 +3747,7 @@ This group contains 45 use case specifications.
 | 6 | Account Management | Change Password | Allows users to update their account password securely. |
 | 7 | Notification | Notification Center | Displays system notifications, alerts, reminders and operational updates. |
 | 8 | Notification | Notification History | Displays past notifications and delivery status. |
-| 9 | School Management | School Dashboard | Main dashboard for School Representative to manage tour requests, roster, documents, consent and school communication. |
+| 9 | School Management | School Dashboard | Main dashboard for School Representative to manage tour requests, roster, documents, authorization and school communication. |
 | 10 | Sales & Booking | Create Tour Request | Allows School Representative to create a new school-led tour request. |
 | 11 | Sales & Booking | Tour Request List | Displays all tour requests created by the school. |
 | 12 | Sales & Booking | Tour Request Detail | Displays detailed information of a selected tour request. |
@@ -3761,17 +3761,17 @@ This group contains 45 use case specifications.
 | 20 | Roster Management | Edit Student | Allows authorized school users to update student information before operation freeze. |
 | 21 | Roster Management | Student History | Shows previous tour participation and roster update history. |
 | 22 | Parent Management | Parent List | Displays parent accounts linked or related to the school’s students. |
-| 23 | Parent Management | Parent Detail | Displays parent contact information, linked children and document/consent status. |
+| 23 | Parent Management | Parent Detail | Displays parent contact information, linked children and document/authorization status. |
 | 24 | Parent Management | Edit Parent | Allows authorized school users to update school-side parent contact records when permitted. |
 | 25 | Parent Management | Communication History | Shows communication records between school, parent and system. |
 | 26 | Teacher Management | Teacher / Supervisor List | Displays teachers or school supervisors assigned to tours or student groups. |
 | 27 | Teacher Management | Create Supervisor | Allows School Representative to add a teacher/supervisor account or assignment. |
 | 28 | Teacher Management | Edit Supervisor | Allows updating teacher/supervisor assignment details. |
 | 29 | Teacher Management | Teacher / Supervisor Detail | Displays assigned class, group, tour and supervision responsibility. |
-| 30 | Consent Management | Paper Consent Status | Displays status of hard-copy consent forms collected by the school. |
-| 31 | Consent Management | Upload Paper Consent / Mark Consent Received | Allows School Representative to record paper consent evidence. |
-| 32 | Consent Management | Consent Status by Student | Displays consent status for each student by scope: face attendance, media/live stream, selected tracker. |
-| 33 | Consent Management | Consent History | Shows consent grant, revoke, paper import and audit history. |
+| 30 | Authorization Management | Paper Authorization Status | Displays status of hard-copy authorization forms collected by the school. |
+| 31 | Authorization Management | Upload Paper Authorization / Mark Authorization Received | Allows School Representative to record paper authorization evidence. |
+| 32 | Authorization Management | Authorization Status by Student | Displays authorization status for each student by scope: face attendance, media/live stream, selected tracker. |
+| 33 | Authorization Management | Authorization History | Shows authorization record, invalidate, paper import and audit history. |
 | 34 | Documentation | Documents | Main document area for managing required tour-related files. |
 | 35 | Documentation | Document List | Displays submitted documents and their review status. |
 | 36 | Documentation | Document Detail | Displays selected document, metadata, status and review notes. |
@@ -3811,7 +3811,7 @@ This group contains 45 use case specifications.
 | 71 | Parent Mobile | Assigned Guide Info | Displays guide assigned to the child’s group. |
 | 72 | Parent Mobile | Guide Profile | Shows guide name, contact and profile summary. |
 | 73 | Parent Mobile | Emergency Contact | Shows guide or backup emergency contact information. |
-| 74 | Parent Mobile | Live Location / Tracking | Displays authorized real-time group/vehicle or selected tracker location. |
+| 74 | Parent Mobile | Live Location / Tracking | Displays authorized real-time vehicle location or selected tracker location. |
 | 75 | Parent Mobile | Live Tracking Map | Shows current location on map with latest update time. |
 | 76 | Parent Mobile | ETA & Distance | Displays estimated time and distance to next stop. |
 | 77 | Parent Mobile | Location Unavailable After Tour Close | Shows notice when real-time location is disabled after tour closure. |
@@ -3823,10 +3823,10 @@ This group contains 45 use case specifications.
 | 83 | Parent Mobile | Photo Detail | Displays selected photo. |
 | 84 | Parent Mobile | Video Detail | Displays selected video. |
 | 85 | Parent Mobile | Watch Live Stream | Allows authorized Parent to watch active LiveKit stream. |
-| 86 | Parent Mobile | Consent Center | Allows Parent to manage consent scopes for linked child. |
-| 87 | Parent Mobile | Face Attendance Consent | Allows Parent to grant or withdraw face attendance consent. |
-| 88 | Parent Mobile | Media / Live Stream Consent | Allows Parent to grant or withdraw media and live stream consent. |
-| 89 | Parent Mobile | Selected Tracker / Location Consent | Allows Parent to grant or withdraw selected tracker/location consent. |
+| 86 | Parent Mobile | Authorization Status Center | Allows Parent to view school-confirmed authorization scopes for linked child and contact the school for changes. |
+| 87 | Parent Mobile | Face Attendance Authorization | Allows Parent to view school-confirmed face attendance authorization status. |
+| 88 | Parent Mobile | Media / Live Stream Authorization | Allows Parent to view school-confirmed media and live stream authorization status. |
+| 89 | Parent Mobile | Selected Tracker / Location Authorization | Allows Parent to view school-confirmed selected tracker/location authorization status. |
 | 90 | Parent Mobile | AI Q\&A | Allows Parent to ask approved AI questions about tour information. |
 | 91 | Parent Mobile | Ask Question | Allows Parent to type or speak a question. |
 | 92 | Parent Mobile | AI Answer | Displays AI response based on approved context only. |
@@ -3836,11 +3836,11 @@ This group contains 45 use case specifications.
 | 96 | Teacher Mobile | Assigned Tours | Displays tours assigned to the Teacher. |
 | 97 | Teacher Mobile | Student Roster | Displays assigned students by tour/group/class. |
 | 98 | Teacher Mobile | Tour Detail | Displays tour information, itinerary, notes and instructions. |
-| 99 | Teacher Mobile | Face Enrollment Consent Status | Displays whether each student has valid consent for face enrollment. |
+| 99 | Teacher Mobile | Face Enrollment Authorization Status | Displays whether each student has valid authorization for face enrollment. |
 | 100 | Teacher Mobile | Face Capture  | Displays instructions for capturing face samples, allows Teacher to capture student face samples.  |
 | 102 | Teacher Mobile | Face Enrollment Result | Displays success, retry suggestion or failed result. |
 | 103 | Teacher Mobile | Face Attendance  | Allows Teacher to start face attendance, verify student presence using facial recognition, and view missing or unmatched students.  |
-| 105 | Teacher Mobile | Group Status & Alerts | Displays group status, active alerts and alert history. |
+| 105 | Teacher Mobile | Vehicle & Selected Tracker Alerts | Displays group status, active alerts and alert history. |
 | 106 | Teacher Mobile | Attendance Overview | Displays attendance/headcount overview by tour or group. |
 | 107 | Teacher Mobile | Incident Support | Allows Teacher to view or support incident reporting. |
 | 108 | Teacher Mobile | Handover Confirmation | Allows Teacher to confirm student handover. |
@@ -3922,13 +3922,13 @@ This group contains 45 use case specifications.
 | 190 | Admin | Account Detail | Displays user account detail. |
 | 191 | Admin | Edit Account | Allows Admin to edit account information and permissions. |
 | 192 | Admin | Lock Account | Allows Admin to lock user account. |
-| 193 | Admin | Session Management | Allows Admin to view and revoke active sessions. |
+| 193 | Admin | Session Management | Allows Admin to view and invalidate active sessions. |
 | 194 | Admin | Role List | Displays system roles. |
 | 195 | Admin | Create Role | Allows Admin to create a new role. |
 | 196 | Admin | Edit Role | Allows Admin to update a role. |
 | 197 | Admin | Permission List | Displays permissions and access scopes. |
 | 198 | Admin | Permission Matrix | Displays role-permission mapping. |
-| 199 | Admin | Consent & Data Governance | Allows Admin to manage consent records, anonymization requests and retention policies. |
+| 199 | Admin | Authorization & Data Governance | Allows Admin to manage authorization records, anonymization requests and retention policies. |
 | 200 | Admin | Anonymization Requests | Displays user data anonymization requests. |
 | 201 | Admin | Data Retention Settings | Allows Admin to configure retention policies. |
 | 202 | Admin | Audit Log List | Displays immutable audit logs. |
@@ -4025,17 +4025,17 @@ This group contains 45 use case specifications.
 | Upload Parent Document | \- | \- | \- | \- | \- | \- | \- | X |
 | Review Parent Document | X | \- | X | \- | \- | \- | \- | \- |
 | Approve / Reject Parent Document | X | \- | X | \- | \- | \- | \- | \- |
-| **Consent & Biometrics** |  |  |  |  |  |  |  |  |
-| Consent Center | X | \- | V | V | V | \- | \- | X |
-| Consent Status by Student | X | \- | X | M | V | V | M | M |
-| Consent History | X | \- | X | M | V | \- | \- | M |
-| Grant / Revoke Face Attendance Consent | \- | \- | M | \- | \- | \- | \- | X |
-| Grant / Revoke Media Consent | \- | \- | M | \- | \- | \- | \- | X |
-| Grant / Revoke Live Stream Consent | \- | \- | M | \- | \- | \- | \- | X |
-| Grant / Revoke Selected Tracker Consent | \- | \- | M | \- | \- | \- | \- | X |
-| Paper Consent Status | X | \- | X | M | V | \- | \- | M |
-| Upload / Mark Paper Consent Received | X | \- | X | M | \- | \- | \- | \- |
-| Face Enrollment Consent Status | X | \- | X | M | V | \- | M | M |
+| **Authorization & Biometrics** |  |  |  |  |  |  |  |  |
+| Authorization Status Center | X | \- | V | V | V | \- | \- | X |
+| Authorization Status by Student | X | \- | X | M | V | V | M | M |
+| Authorization History | X | \- | X | M | V | \- | \- | M |
+| Record / Invalidate Face Attendance Authorization | \- | \- | M | \- | \- | \- | \- | X |
+| Record / Invalidate Media Authorization | \- | \- | M | \- | \- | \- | \- | X |
+| Record / Invalidate Live Stream Authorization | \- | \- | M | \- | \- | \- | \- | X |
+| Record / Invalidate Selected Tracker Authorization | \- | \- | M | \- | \- | \- | \- | X |
+| Paper Authorization Status | X | \- | X | M | V | \- | \- | M |
+| Upload / Mark Paper Authorization Received | X | \- | X | M | \- | \- | \- | \- |
+| Face Enrollment Authorization Status | X | \- | X | M | V | \- | M | M |
 | Capture Guidance | \- | \- | \- | X | \- | \- | \- | \- |
 | Face Capture Session | \- | \- | \- | X | \- | \- | \- | \- |
 | Face Enrollment Result | X | \- | X | M | V | \- | M | M |
@@ -4073,7 +4073,7 @@ This group contains 45 use case specifications.
 | Headcount Review | X | \- | \- | X | V | \- | X | \- |
 | Attendance Result | X | \- | X | M | V | V | M | M |
 | Attendance Summary | X | \- | X | M | X | V | M | M |
-| Group Status & Alerts | X | \- | X | M | X | V | M | M |
+| Vehicle & Selected Tracker Alerts | X | \- | X | M | X | V | M | M |
 | Live Operations Monitor | X | \- | \- | \- | X | V | \- | \- |
 | Group Monitor | X | \- | X | M | X | V | M | M |
 | Live Tracking Map | X | \- | \- | \- | X | \- | M | M |
@@ -4114,7 +4114,7 @@ This group contains 45 use case specifications.
 | Group Media Review Request | X | \- | X | \- | V | \- | \- | X |
 | Request Media Removal / Obscuring | X | \- | X | \- | V | \- | \- | M |
 | Start Live Stream | X | \- | \- | \- | V | \- | X | \- |
-| Consent Check Result | X | \- | \- | \- | V | \- | X | \- |
+| Authorization Check Result | X | \- | \- | \- | V | \- | X | \- |
 | Live Stream Room | X | \- | X | V | X | \- | X | M |
 | Watch Live Stream | X | \- | X | V | X | \- | X | M |
 | Stream End Summary | X | \- | \- | \- | X | \- | X | \- |
@@ -4166,18 +4166,18 @@ This group contains 45 use case specifications.
 | 15 | Student Roster | Roster Duplicate Detection | Detects duplicated students by CCCD/personal ID or fallback matching fields. |
 | 16 | Student Roster | Sensitive Identifier Masking | Masks CCCD/personal ID in API responses and UI payloads after verification. |
 | 17 | Student Roster | Operation Freeze Validator | Prevents roster, bus/group and tracker assignment changes after operation freeze unless override is approved. |
-| 18 | Document Management | File Upload Service | Uploads parent documents, consent evidence, media and reports to Cloudinary/S3. |
+| 18 | Document Management | File Upload Service | Uploads parent documents, authorization evidence, media and reports to Cloudinary/S3. |
 | 19 | Document Management | File Type Validation | Checks uploaded file type, size and allowed extension before storage. |
 | 20 | Document Management | Secure File URL Generator | Generates temporary signed URL for authorized users to view protected files. |
 | 21 | Document Management | Document Review Status Service | Updates document status such as pending, approved, rejected or re-upload required. |
-| 22 | Consent Management | Consent Scope Evaluation Service | Checks whether a student has valid consent for face attendance, media sharing, live stream or selected tracker. |
-| 23 | Consent Management | Consent Revocation Processor | Applies consent revocation according to scope and tour state. |
-| 24 | Consent Management | Paper Consent Import Service | Records hard-copy consent evidence submitted through school-side workflow. |
-| 25 | Consent Management | Active Tour Consent Safety Guard | Allows safety-required processing during active tour until safe handover when applicable. |
+| 22 | Authorization Management | Authorization Scope Evaluation Service | Checks whether a student has valid authorization for face attendance, media sharing, live stream or selected tracker. |
+| 23 | Authorization Management | Authorization Invalidation Processor | Applies authorization invalidation according to scope and tour state. |
+| 24 | Authorization Management | Paper Authorization Import Service | Records hard-copy authorization evidence submitted through school-side workflow. |
+| 25 | Authorization Management | Active Tour Authorization Safety Guard | Allows safety-required processing during active tour until safe handover when applicable. |
 | 26 | Face Enrollment | Face Sample Quality Request Service | Sends captured face samples to CompreFace for quality checking. |
 | 27 | Face Enrollment | Face Matching Request Service | Sends attendance face image to CompreFace for matching when face attendance is used. |
 | 28 | Face Enrollment | Face Result Confidence Evaluator | Evaluates face recognition confidence score and determines whether manual confirmation is required. |
-| 29 | Face Enrollment | Biometric Retention Processor | Deletes or anonymizes biometric data after retention expiry or valid revocation/anonymization request. |
+| 29 | Face Enrollment | Biometric Retention Processor | Deletes or anonymizes biometric data after retention expiry or valid invalidation/anonymization request. |
 | 30 | Attendance | Manual Headcount Storage Service | Stores manual headcount confirmation with actor, expected count, actual count, location/session and timestamp. |
 | 31 | Attendance | Headcount Mismatch Detector | Detects mismatch between expected student count and actual confirmed headcount. |
 | 32 | Attendance | Attendance Summary Generator | Generates attendance/headcount summary by tour, group, checkpoint or session. |
@@ -4189,7 +4189,7 @@ This group contains 45 use case specifications.
 | 38 | Tracking | Tracker Battery Monitor | Detects low battery condition and creates tracker alert. |
 | 39 | Tracking | Tracker Offline Detector | Detects tracker timeout or missing telemetry update. |
 | 40 | Tracking | Selected Tracker Authorization Filter | Ensures parents can view individual child location only when selected tracker assignment is authorized. |
-| 41 | Tracking | Tracker Assignment Service | Assigns GPS/LBS device to group, vehicle, guide or selected child. |
+| 41 | Tracking | Tracker Assignment Service | Assigns GPS/LBS device to a vehicle or selected child. Student groups and guides are not GPS tracking targets in the MVP.. |
 | 42 | Tracking | Tracker Replacement Service | Processes emergency tracker replacement from Tour Guide. |
 | 43 | Tracking | Tracker Return Confirmation Service | Records tracker return status after tour completion. |
 | 44 | Tracking | Pending Verification Flag Service | Marks field-reported tracker replacement as pending verification until Tour Manager review. |
@@ -4200,7 +4200,7 @@ This group contains 45 use case specifications.
 | 49 | Incident Management | Incident Creation Service | Creates incident record with severity, involved student, evidence and location snapshot. |
 | 50 | Incident Management | Incident Status Workflow Service | Updates incident status such as reported, acknowledged, escalated, resolved or closed. |
 | 51 | Incident Management | Incident Evidence Attachment Service | Attaches image/video/document evidence to incident records. |
-| 52 | Incident Management | Incident Location Snapshot Service | Attaches latest available group/tracker location to incident record when allowed. |
+| 52 | Incident Management | Incident Location Snapshot Service | Attaches latest available vehicle or selected-tracker location to incident record when allowed. |
 | 53 | Emergency | Missing Student Escalation Service | Creates missing student escalation record when student is marked missing or headcount mismatch remains unresolved. |
 | 54 | Emergency | Missing Student Context Collector | Attaches last checkpoint, latest location, attendance status, assigned guide, bus and group to escalation. |
 | 55 | Emergency | Escalation Severity Timer Job | Automatically raises severity if missing student case remains unresolved after configured time. |
@@ -4214,7 +4214,7 @@ This group contains 45 use case specifications.
 | 63 | Notification | Notification Acknowledgement Tracker | Tracks whether critical alerts have been acknowledged. |
 | 64 | Notification | Escalation Log Writer | Writes notification escalation history for audit and reporting. |
 | 65 | Live Stream | LiveKit Room Creation Service | Creates controlled LiveKit room for approved activity stream. |
-| 66 | Live Stream | Live Stream Consent Gate | Verifies media/live stream consent before allowing stream to start. |
+| 66 | Live Stream | Live Stream Authorization Gate | Verifies media/live stream authorization before allowing stream to start. |
 | 67 | Live Stream | Live Stream Access Token Service | Generates viewer token for authorized linked parents and permitted roles. |
 | 68 | Live Stream | Live Stream Viewer Audit Service | Logs viewer access, join time, leave time and role. |
 | 69 | Live Stream | Live Stream Recording Processor | Stores recording metadata when recording is enabled by policy. |
@@ -4269,7 +4269,7 @@ This group contains 45 use case specifications.
 | 3 | Permission | Defines permission actions and access scopes used to control what each role can view or modify. |
 | 4 | UserRole | Junction entity that assigns one or more roles to a user and records the assigning actor and assignment time. |
 | 5 | RolePermission | Junction entity that maps roles to permissions for role-based access control. |
-| 6 | UserSession | Stores user login session or refresh-token metadata, device information, expiry and revocation status. |
+| 6 | UserSession | Stores user login session or refresh-token metadata, device information, expiry and invalidation status. |
 | 7 | PasswordResetToken | Stores password reset token metadata used when a user requests password recovery. |
 | 8 | DataAnonymizationRequest | Tracks user or student data anonymization/erasure requests, including requester, target, status and resolver. |
 | 9 | School | Stores school organization information, contact details and active/inactive status. |
@@ -4287,8 +4287,8 @@ This group contains 45 use case specifications.
 | 21 | TourBooking | Represents a confirmed school tour booking used as the central record for planning, operation, tracking and reporting. |
 | 22 | TourParticipant | Links a student to a confirmed tour booking and stores readiness status or participation notes. |
 | 23 | ParentDocument | Stores parent or school-submitted documents, review status, reviewer, file reference and review notes. |
-| 24 | ConsentRecord | Stores consent records by scope, such as face attendance, media/live stream or selected tracker consent. |
-| 25 | FaceEnrollmentSession | Stores a controlled face enrollment session for a student, including consent, captured-by user and CompreFace/on-device reference. |
+| 24 | AuthorizationRecord | Stores authorization records by scope, such as face attendance, media/live stream or selected tracker authorization. |
+| 25 | FaceEnrollmentSession | Stores a controlled face enrollment session for a student, including authorization, captured-by user and CompreFace/on-device reference. |
 | 26 | FaceSample | Stores metadata for face samples captured during a face enrollment session. |
 | 27 | OperationPlan | Stores operational plan information for a confirmed booking, including preparer, approver, status and freeze time. |
 | 28 | OperationFreezeOverrideRequest | Stores requests to modify frozen operational data after the operation freeze deadline. |
@@ -4301,7 +4301,7 @@ This group contains 45 use case specifications.
 | 35 | AttendanceSession | Stores a checkpoint, start, arrival or handover attendance/headcount session for a booking and group. |
 | 36 | AttendanceDetail | Stores per-participant attendance status within an attendance session. |
 | 37 | TrackingDevice | Stores GPS/LBS tracker device identity, token hash, type, battery status and latest seen status. |
-| 38 | DeviceAssignment | Stores assignment of a tracking device to a booking target such as group, vehicle, guide or selected child. |
+| 38 | DeviceAssignment | Stores assignment of a tracking device to a booking target such as vehicle or selected child. |
 | 39 | LocationUpdate | Stores telemetry/location updates from a tracking device, including source, accuracy, battery and recorded time. |
 | 40 | TrackerReplacementLog | Stores emergency tracker replacement events, old/new device references, reason, actor and verification status. |
 | 41 | Incident | Stores incidents reported during tour operations, including severity, description, location snapshot and resolution status. |
@@ -4314,7 +4314,7 @@ This group contains 45 use case specifications.
 | 48 | LiveStreamSession | Stores LiveKit live stream session metadata for an approved tour activity or group. |
 | 49 | LiveStreamRecording | Stores live stream recording metadata, retention deadline and deletion status when recording is enabled. |
 | 50 | AIAnswerAudit | Stores metadata audit records for Gemini/AI Q\&A requests without storing unnecessary sensitive child data. |
-| 51 | Notification | Stores notifications sent to users for documents, consent, trip updates, tracking alerts, incidents and media events. |
+| 51 | Notification | Stores notifications sent to users for documents, authorization, trip updates, tracking alerts, incidents and media events. |
 | 52 | NotificationEscalationLog | Stores notification retry, fallback delivery and escalation attempts for important or critical alerts. |
 | 53 | TourClosureRecord | Stores official tour closure information including tracker return, finalized incidents, locked attendance and archive status. |
 | 54 | PostTourAccessPolicy | Defines post-tour access windows and disables active monitoring, live stream and real-time tracking after closure. |
@@ -4706,9 +4706,9 @@ This group contains 45 use case specifications.
 | View Tour Button | Opens detailed information about the child’s current or upcoming tour/activity. |
 | Live Tracking Button | Opens real-time location tracking for the child during trips or activities. |
 | Live Stream Button | Opens the live video streaming screen for classroom or trip monitoring. |
-| Consent Button | Opens consent forms, permissions, and authorization records related to the child. |
+| Authorization Button | Opens authorization forms, permissions, and authorization records related to the child. |
 | Document Submission Section | Displays access to submitted documents and required forms. |
-| View Documents Button | Opens uploaded documents, consent forms, medical records, or other child-related files. |
+| View Documents Button | Opens uploaded documents, authorization forms, medical records, or other child-related files. |
 | Bottom Navigation Bar | Provides quick navigation between major parent modules in the application. |
 | Home Tab | Navigates to the Parent Dashboard/Home screen. |
 | Activities Tab | Navigates to activity schedules, tours, and participation details. |
@@ -4779,32 +4779,32 @@ This group contains 45 use case specifications.
 | Back Button | Button for returning to the previous screen. |
 | Bottom Navigation | Main navigation menu including Home, Activities, Explore, and Profile. |
 
-#### ***3.2.17 Consent Center Screen*** {#3.2.17-consent-center-screen}
+#### ***3.2.17 Authorization Status Screen*** {#3.2.17-authorization-status-screen}
 
 ![][image47]
 
-***Figure 3.2.17 \- Consent Center Screen***
+***Figure 3.2.17 \- Authorization Status Screen***
 
 | Field | Description |
 | :---- | :---- |
 | Back Button | Returns the user to the previous screen. |
 | Notification Icon | Opens the notifications center. |
-| Page Title | Displays the page title: Consent Center. |
-| Child Name | Name of the child associated with the consent settings (e.g., Nguyen Van A). |
+| Page Title | Displays the page title: Authorization Status Center. |
+| Child Name | Name of the child associated with the authorization settings (e.g., Nguyen Van A). |
 | School Name | Name of the school the child attends (e.g., FPT Secondary School). |
-| Trip Name | Name of the trip for which consent is being managed (e.g., Science Discovery Trip). |
-| Permissions Section | Section containing all consent and permission settings for the trip. |
-| Face Attendance Permission | Parent consent for using facial recognition/face attendance during the trip. |
+| Trip Name | Name of the trip for which authorization is being managed (e.g., Science Discovery Trip). |
+| Permissions Section | Section containing all authorization and permission settings for the trip. |
+| Face Attendance Permission | Parent authorization for using facial recognition/face attendance during the trip. |
 | Face Attendance Description | Brief explanation of the face attendance feature (e.g., Facial attendance check). |
-| Face Attendance Toggle | Switch to enable or disable consent for facial attendance. |
-| Media / Live Stream Permission | Parent consent for sharing the child's photos, videos, and participation in live streams. |
+| Face Attendance Status | Read-only status showing authorization for facial attendance. |
+| Media / Live Stream Permission | Parent authorization for sharing the child's photos, videos, and participation in live streams. |
 | Media / Live Stream Description | Brief explanation of media sharing permissions (e.g., Allow media sharing). |
-| Media / Live Stream Toggle | Switch to enable or disable consent for media sharing and live streaming. |
-| Location Tracking Permission | Parent consent for GPS-based location tracking during the trip. |
+| Media / Live Stream Status | Read-only status showing authorization for media sharing and live streaming. |
+| Location Tracking Permission | Parent authorization for GPS-based location tracking during the trip. |
 | Location Tracking Description | Brief explanation of the location tracking feature (e.g., GPS during tour). |
-| Location Tracking Toggle | Switch to enable or disable location tracking consent. |
-| Privacy Notice | Informational note indicating that consent settings may be updated before tour departure. |
-| Save Changes Button | Saves all updated consent preferences and permissions. |
+| Location Tracking Status | Switch to enable or disable location tracking authorization. |
+| Privacy Notice | Informational note indicating that authorization settings may be updated before tour departure. |
+| Contact School Button | Provides guidance or contact route for parents who need to request correction through the school. |
 | Bottom Navigation | Main navigation menu containing Home, Activities, Explore, and Profile options. |
 
 #### ***3.2.18 Bus & Group Info Screen*** {#3.2.18-bus-&-group-info-screen}
@@ -5095,8 +5095,8 @@ This group contains 45 use case specifications.
 | Tour Name | Identifies the tour or activity being streamed. |
 | Group | Indicates the participant group associated with the live stream. |
 | Destination / Venue | Shows the current location or venue where the live stream is taking place. |
-| Streaming Approval Status | Confirms that authorization has been granted to conduct the live stream. |
-| Media Consent Status | Confirms that participant media consent requirements have been verified. |
+| Streaming Approval Status | Confirms that authorization has been recorded to conduct the live stream. |
+| Media Authorization Status | Confirms that participant media authorization requirements have been verified. |
 | Camera Preview | Displays a real-time preview of the camera feed before broadcasting. |
 | Recording Timer | Shows the elapsed recording or streaming duration. |
 | Stream Title | Allows the user to enter or edit the title of the live stream. |
@@ -5192,35 +5192,35 @@ This group contains 45 use case specifications.
 | Notification Icon | Allows users to view alerts, reminders, and system notifications. |
 | Bottom Navigation Bar | Enables navigation between primary application modules such as Home, Students, Attendance, and Profile. |
 
-#### ***3.2.32 Face Consent Status Screen*** {#3.2.32-face-consent-status-screen}
+#### ***3.2.32 Face Attendance Authorization Status Screen*** {#3.2.32-face-attendance-authorization-status-screen}
 
 ![][image62]
 
-***Figure 3.2.32 \- Face Consent Status Screen***
+***Figure 3.2.32 \- Face Attendance Authorization Status Screen***
 
 | Field | Description |
 | :---- | :---- |
 | App Header | Provides access to the main navigation menu, displays application branding, and allows users to view notifications. |
-| Face Consent Status Title | Indicates the current screen and provides navigation back to the previous page. |
+| Face Attendance Authorization Status Title | Indicates the current screen and provides navigation back to the previous page. |
 | Grade & Student Count | Displays the class identifier and the total number of students included in the activity. |
 | Trip Information Card | Presents event details and summarizes class participation information. |
-| Information Button | Opens additional details about the trip, activity, or consent requirements. |
-| Class Information | Displays the class associated with the current consent review. |
+| Information Button | Opens additional details about the trip, activity, or authorization requirements. |
+| Class Information | Displays the class associated with the current authorization review. |
 | Total Students | Shows the total number of students assigned to the activity. |
-| Consent Summary | Provides an overview of consent statuses across all students. |
-| Approved Count | Indicates the number of students with valid consent approval. |
-| Pending Count | Indicates the number of students whose consent response is still awaiting completion or review. |
-| Restricted Count | Indicates the number of students who are not authorized for participation due to consent restrictions. |
+| Authorization Summary | Provides an overview of authorization statuses across all students. |
+| Approved Count | Indicates the number of students with valid authorization approval. |
+| Pending Count | Indicates the number of students whose authorization response is still awaiting completion or review. |
+| Restricted Count | Indicates the number of students who are not authorized for participation due to authorization restrictions. |
 | Search Student | Allows users to quickly locate a student by name, ID, or keyword. |
-| Consent Status Filters | Enables users to filter students based on consent categories such as approved, pending, or restricted. |
+| Authorization Status Filters | Enables users to filter students based on authorization categories such as approved, pending, or restricted. |
 | Student List | Displays all students matching the selected search criteria and filters. |
-| Student Card | Provides an individual student's consent information and available actions. |
+| Student Card | Provides an individual student's authorization information and available actions. |
 | Student Name | Identifies the student associated with the record. |
 | Student ID | Displays the unique identifier used for student management and tracking. |
-| Participation Eligibility Status | Indicates whether the student is authorized or restricted from participating in activities requiring consent. |
-| Consent Status | Displays the current consent approval state for the student. |
-| Capture Face Action | Allows authorized users to register or update the student's facial recognition profile when consent requirements are satisfied. |
-| Access Restriction Indicator | Visually indicates that facial registration or related actions are unavailable due to consent limitations. |
+| Participation Eligibility Status | Indicates whether the student is authorized or restricted from participating in activities requiring authorization. |
+| Authorization Status | Displays the current authorization approval state for the student. |
+| Capture Face Action | Allows authorized users to register or update the student's facial recognition profile when authorization requirements are satisfied. |
+| Access Restriction Indicator | Visually indicates that facial registration or related actions are unavailable due to authorization limitations. |
 | Bottom Navigation Bar | Provides quick access to the main application modules, including Home, Students, Attendance, and Profile. |
 
 #### ***3.2.33 Face Attendance Screen*** {#3.2.33-face-attendance-screen}
@@ -5247,11 +5247,11 @@ This group contains 45 use case specifications.
 | Confirm Attendance Button | Finalizes and submits the attendance results after the verification process is complete. |
 | Bottom Navigation Bar | Provides quick access to the main application modules, including Home, Students, Attendance, and Profile. |
 
-#### ***3.2.34 Group Status & Alerts Screen*** {#3.2.34-group-status-&-alerts-screen}
+#### ***3.2.34 Vehicle & Selected Tracker Alerts Screen*** {#3.2.34-vehicle-&-selected-tracker-alerts-screen}
 
 ![][image64]
 
-***Figure 3.2.34 \- Group Status & Alerts Screen***
+***Figure 3.2.34 \- Vehicle & Selected Tracker Alerts Screen***
 
 | Field | Description |
 | :---- | :---- |
@@ -5361,7 +5361,7 @@ This group contains 45 use case specifications.
 
 | Field | Description |
 | :---- | :---- |
-| Group GPS | Dropdown for selecting the GPS tracking group to monitor. |
+| Vehicle GPS | Dropdown for selecting the GPS tracking group to monitor. |
 | Refresh Data | Button to reload the latest tracking and device information. |
 | Group Name | Name of the selected tracking group. |
 | Staff ID | Identifier of the staff member responsible for the group. |
@@ -5405,11 +5405,11 @@ This group contains 45 use case specifications.
 | Activity Registry | Displays a log of recent activities and events related to the emergency case. |
 | Case Information | Displays emergency mode status and the unique case identifier. |
 
-#### ***3.2.40 Group GPS Management***  {#3.2.40-group-gps-management}
+#### ***3.2.40 Vehicle GPS Management***  {#3.2.40-vehicle-gps-management}
 
 ![][image70]
 
-***Figure 3.2.40 \- Group GPS Management***
+***Figure 3.2.40 \- Vehicle GPS Management***
 
 | Field | Description |
 | :---- | :---- |
@@ -5633,7 +5633,7 @@ This group contains 45 use case specifications.
 | Session Metrics | Displays key statistics related to active user sessions and security alerts. |
 | Device Session Management | Displays all active devices and allows administrators to manage access sessions. |
 | Device Information | Shows device details including device name, IP address, location, and session status. |
-| Session Actions | Allows administrators to revoke, terminate, or manage active device sessions. |
+| Session Actions | Allows administrators to invalidate, terminate, or manage active device sessions. |
 | Geospatial Origin Monitoring | Visualizes login locations and identifies suspicious access origins. |
 | Security Log | Displays a chronological record of authentication events and security activities. |
 | Security Policy Management | Provides access to global security policies and access control settings. |
@@ -5652,7 +5652,7 @@ This group contains 45 use case specifications.
 | Role List | Displays all available system roles and their descriptions. |
 | Role Information | Shows details of the selected role and its access level. |
 | Permission Categories | Organizes permissions into functional modules such as Tour Management and User Management. |
-| Permission Settings | Allows administrators to grant or revoke specific permissions for the selected role. |
+| Permission Settings | Allows administrators to record or invalidate specific permissions for the selected role. |
 | Bulk Permission Selection | Allows administrators to enable or disable all permissions within a category. |
 | Role Creation | Enables administrators to create new system roles. |
 | Permission Management Actions | Allows administrators to save or discard permission changes. |
@@ -5695,20 +5695,20 @@ This group contains 45 use case specifications.
 | User Creation | Enables administrators to create new user accounts. |
 | Pagination Control | Allows navigation through multiple pages of user records. |
 
-#### ***3.3.6 Consent & Data Governance*** {#3.3.6-consent-&-data-governance}
+#### ***3.3.6 Authorization & Data Governance*** {#3.3.6-authorization-&-data-governance}
 
 ![][image86]
 
-***Figure 3.3.6 \- Consent & Data Governance***
+***Figure 3.3.6 \- Authorization & Data Governance***
 
 | Field | Description |
 | :---- | :---- |
-| Consent & Data Governance | Provides an interface for managing data collection policies, user consent, and retention rules. |
-| Governance Overview | Displays key metrics related to active policies, pending consents, and retention alerts. |
+| Authorization & Data Governance | Provides an interface for managing data collection policies, user authorization, and retention rules. |
+| Governance Overview | Displays key metrics related to active policies, pending authorizations, and retention alerts. |
 | Data Categories | Defines and manages categories of personal and sensitive data collected by the system. |
-| Data Collection Settings | Configures consent requirements, privacy controls, and data handling policies for each category. |
-| Consent Templates | Manages consent forms and templates used for data collection authorization. |
-| Template Library | Provides access to available consent templates and document resources. |
+| Data Collection Settings | Configures authorization requirements, privacy controls, and data handling policies for each category. |
+| Authorization Templates | Manages authorization forms and templates used for data collection authorization. |
+| Template Library | Provides access to available authorization templates and document resources. |
 | Automated Retention Policies | Defines automated data retention, archiving, anonymization, and deletion rules. |
 | Retention Monitoring | Displays retention events, execution status, and data lifecycle activities. |
 | Policy Management | Allows administrators to create, modify, and manage governance policies. |
@@ -5806,8 +5806,8 @@ This group contains 45 use case specifications.
 | Field | Description |
 | :---- | :---- |
 | Active Tours Summary | Displays the number of tours currently in progress. |
-| Pending Consents Summary | Shows the number of consent forms awaiting guardian approval or signature. |
-| Review Consents | Opens the consent management section to review and process pending consent requests. |
+| Pending Authorizations Summary | Shows the number of authorization forms awaiting guardian approval or signature. |
+| Review Authorizations | Opens the authorization management section to review and process pending authorization requests. |
 | Upcoming Checkpoints | Displays upcoming tour checkpoints and travel milestones. |
 | Tour Name | Identifies the field trip or tour associated with the checkpoint. |
 | Destination | Shows the destination or location of the tour. |
@@ -5818,7 +5818,7 @@ This group contains 45 use case specifications.
 | Activity Tour Reference | Identifies the tour related to the recorded activity. |
 | Activity Timestamp | Indicates when the activity or event occurred. |
 | Delay Notification | Alerts administrators to transportation or schedule delays affecting a tour. |
-| Consent Activity | Records updates related to student consent form submissions and approvals. |
+| Authorization Activity | Records updates related to student authorization form submissions and approvals. |
 | Security Status Update | Displays security clearance and checkpoint verification events. |
 | Student Check-in Activity | Records student attendance and checkpoint check-in events during a tour. |
 
@@ -5871,12 +5871,12 @@ This group contains 45 use case specifications.
 | Student Name | Displays the student's full name and registered email address for identification and communication purposes. |
 | Grade | Shows the student's current grade level within the school system. |
 | Student ID | Displays the unique student identification number used for record management and tracking. |
-| Consent Status | Indicates the current status of required consent forms, such as Completed, Pending Review, or Action Required. |
+| Authorization Status | Indicates the current status of required authorization forms, such as Completed, Pending Review, or Action Required. |
 | Linked Parent/Guardian | Shows the parent or guardian associated with the student record, including contact information when available. |
 | Student Search | Allows administrators to quickly find student records using a student name or ID number. |
 | Filters | Provides filtering options to narrow the student list based on specific criteria and record status. |
 | Add Student | Opens the student registration form to create a new student record in the system. |
-| Actions | Provides additional management options such as viewing details, editing records, managing consent forms, or linking guardians. |
+| Actions | Provides additional management options such as viewing details, editing records, managing authorization forms, or linking guardians. |
 | Pagination | Enables navigation through multiple pages of student records when managing large student populations. |
 
 #### ***3.3.15 School Notifications*** {#3.3.15-school-notifications}
@@ -5929,23 +5929,23 @@ This group contains 45 use case specifications.
 | New Tour | Opens the tour creation form where administrators can register and schedule a new educational trip. |
 | Tour Details Action | Provides access to detailed tour information, schedules, participant records, approvals, and management options. |
 
-#### ***3.3.18 Paper Consent Status*** {#3.3.18-paper-consent-status}
+#### ***3.3.18 Paper Authorization Status*** {#3.3.18-paper-authorization-status}
 
 ![][image98]
 
-***Figure 3.3.18 \- Paper Consent Status***
+***Figure 3.3.18 \- Paper Authorization Status***
 
 | Field | Description |
 | :---- | :---- |
-| Student Name | Displays the name of the student whose consent document is being tracked for a specific trip. |
-| Trip Name | Identifies the educational tour or field trip associated with the submitted consent document. |
+| Student Name | Displays the name of the student whose authorization document is being tracked for a specific trip. |
+| Trip Name | Identifies the educational tour or field trip associated with the submitted authorization document. |
 | Document Type | Specifies the type of required document, such as a Medical Waiver, Liability Release, or Code of Conduct form. |
 | Document Status | Shows the current document status, including Missing, Received, or Verified, helping administrators monitor compliance. |
 | Upload Scan | Allows staff to upload a scanned copy of a signed paper document for digital record keeping and verification. |
 | Review Document | Enables administrators to review uploaded documents before approving and marking them as verified. |
 | View File | Provides access to previously verified documents for inspection, auditing, or reference purposes. |
 | Filter Documents | Allows users to filter records by status categories such as All Documents, Missing, Received, and Verified. |
-| Bulk Upload | Supports uploading multiple consent documents simultaneously, reducing administrative workload and speeding up document processing. |
+| Bulk Upload | Supports uploading multiple authorization documents simultaneously, reducing administrative workload and speeding up document processing. |
 
 #### ***3.3.19 Reports***  {#3.3.19-reports}
 
@@ -6197,8 +6197,8 @@ This group contains 45 use case specifications.
 | Save Draft | Allows users to temporarily save current preparation progress without final approval. |
 | Sign Off | Enables authorized personnel to officially approve and complete the pre-departure checklist. |
 | Total Progress | Displays the overall completion percentage of all pre-departure preparation tasks. |
-| Task Category Tabs | Allows users to switch between preparation categories such as All Tasks, Legal/Consent, Safety Gear, Staff Briefing, and Logistics. |
-| Legal & Consent | Displays legal and authorization-related tasks required before tour departure. |
+| Task Category Tabs | Allows users to switch between preparation categories such as All Tasks, Legal/Authorization, Safety Gear, Staff Briefing, and Logistics. |
+| Legal & Authorization | Displays legal and authorization-related tasks required before tour departure. |
 | Safety Gear | Shows safety equipment inspection and readiness tasks that must be completed. |
 | Staff Briefing | Displays coordination and briefing activities assigned to tour staff and chaperones. |
 | Logistics | Contains operational and transportation preparation tasks before departure. |
@@ -6207,7 +6207,7 @@ This group contains 45 use case specifications.
 | Task Status Indicator | Visually identifies completed, incomplete, or warning-required checklist items. |
 | Meeting Information | Displays scheduled meeting details including time and assigned briefing leader. |
 | Add Task | Enables users to create and append additional preparation tasks within a selected category. |
-| Compliance Verification | Supports validation of consent forms, permits, medical approvals, and operational readiness before departure. |
+| Compliance Verification | Supports validation of authorization forms, permits, medical approvals, and operational readiness before departure. |
 
 #### ***3.3.31 School Calendar*** {#3.3.31-school-calendar}
 
@@ -6712,12 +6712,12 @@ This group contains 45 use case specifications.
 | Web Portal | Used by Admin, Sales Staff, School Representative, Teacher, Tour Manager, Tour Operator Staff and reporting users. Supported browsers: Chrome, Edge and Safari latest stable versions. |
 | Android/PWA Mobile Interface | Used by Parent, Teacher and Tour Guide for monitoring, document upload, face enrollment support, media upload, incident report and notifications. The current scope does not require native iOS. |
 | Biometric Authentication | If mobile biometric lock is implemented, Android-compatible biometric authentication such as BiometricPrompt must be used. iOS-specific FaceID is not a requirement in current scope. |
-| GPS/LBS Device Interface | Independent tracker devices send telemetry via secure API using device token. Devices can represent a group, vehicle, guide or selected child. |
+| GPS/LBS Device Interface | Independent tracker devices send telemetry via secure API using device token. Devices can represent assigned vehicles or selected children requiring higher supervision. |
 | TrackAsia / Map Provider | Receives position data and returns map/route visualization support. |
-| CompreFace | Receives face images/samples and returns quality result, match result and confidence score. Consent is required. |
+| CompreFace | Receives face images/samples and returns quality result, match result and confidence score. Authorization is required. |
 | Cloudinary/S3 | Stores parent documents, media, face samples, incident evidence and reports with restricted access. |
 | Google/Facebook OAuth | Supports optional third-party authentication. |
-| Gmail / Notification Service | Sends OTP, account, document, consent, trip, incident and alert notifications. |
+| Gmail / Notification Service | Sends OTP, account, document, authorization, trip, incident and alert notifications. |
 | Elasticsearch | Indexes authorized search data such as tour packages, trips, students, documents and incidents. |
 | LiveKit | Supports optional live stream input/output if enabled for selected activities. |
 | Gemini | Supports optional controlled Q\&A about VentourKids and tour information. |
@@ -6731,12 +6731,12 @@ This group contains 45 use case specifications.
 | Reliability | Core modules must remain available during active tours. GPS/LBS tracking must support Last Known Location and LBS fallback. Location latency target is under 30 seconds under normal network conditions after the backend receives telemetry; the system must display source and last updated time instead of guaranteeing exact physical accuracy in all environments. |
 | Accuracy | GPS accuracy depends on hardware/network/environment. The UI must display source type (GPS/LBS/Last Known) and accuracy/confidence when available. LBS location is approximate and should not be treated as the exact child position. |
 | Performance | Common page load/search operations should respond within 2 seconds for normal datasets. Telemetry ingestion should handle demo load for multiple active tours and at least 500 simulated telemetry events/minute. Flash-sale style 500 transactions/second is not relevant to the project and is removed. |
-| Security & Privacy | Sensitive data such as child identity, CCCD/personal identification number, fallback linking keys, health notes, documents, biometric data and location data must be encrypted, masked in UI, permission-controlled and audit-logged. Paper consent imports and consent revocations must be traceable. LLM personalized context must be constructed only on the backend based on authenticated identity and authorization. The system must not trust client-provided personalized prompt context because it may lead to prompt injection or IDOR-style data leakage. |
-| Auditability | Sensitive actions must generate immutable audit logs: account lock, role change, roster import, parent-child link, document review, consent change, face enrollment, tracker assignment, location access, incident update and report export. |
+| Security & Privacy | Sensitive data such as child identity, CCCD/personal identification number, fallback linking keys, health notes, documents, biometric data and location data must be encrypted, masked in UI, permission-controlled and audit-logged. Paper authorization imports and authorization invalidations must be traceable. LLM personalized context must be constructed only on the backend based on authenticated identity and authorization. The system must not trust client-provided personalized prompt context because it may lead to prompt injection or IDOR-style data leakage. |
+| Auditability | Sensitive actions must generate immutable audit logs: account lock, role change, roster import, parent-child link, document review, authorization change, face enrollment, tracker assignment, location access, incident update and report export. |
 | Data Retention | Accounts are locked/deactivated during normal operation. When a valid data-erasure request is approved, personal identifiers are anonymized according to ownership boundaries. Parent-owned account data and parent-child links are anonymized for parent requests, while school-managed student roster data is anonymized only by school request, retention expiry or legal basis. |
 | Offline Field Operation | Teacher and Tour Guide mobile/PWA functions for manual headcount, incident reporting and tracker replacement must support offline local persistence and automatic sync when connection returns. Backend alerts are generated when sync succeeds. When offline sync conflicts are rejected by Tour Manager, the mobile app must notify the field user and require correction without leaving parent-facing monitoring in a permanent Pending Verification state. |
 | AI Context Boundary | Gemini/AI prompt context may include static approved tour information, FAQs, preparation guides, policy text and requester-authorized basic assignment data such as linked child group, bus, assigned guide and itinerary. Real-time GPS/LBS telemetry, biometrics, raw face images, health records, parent documents, incident details and unauthorized student data must never be included in AI prompt context. |
-| Media Consent and Group Media | Approved group media is tour-owned operational media and is not automatically deleted by an individual parent anonymization request. Media/live stream visibility must respect consent policy; removal, hiding or obscuring is performed when School Representative/Admin confirms a violation, legal request or serious privacy issue. |
+| Media Authorization and Group Media | Approved group media is tour-owned operational media and is not automatically deleted by an individual parent anonymization request. Media/live stream visibility must respect authorization policy; removal, hiding or obscuring is performed when School Representative/Admin confirms a violation, legal request or serious privacy issue. |
 | Sync Conflict Display | When offline tracker replacement creates a sync-conflict, parent-facing monitoring must prioritize the field-reported replacement tracker with a Pending Verification flag while preserving old-device history and requiring Tour Manager review. |
 | Emergency Escalation Reliability | Missing child alerts must be treated as Critical priority. If unresolved for a configured severity timer, such as 5-10 minutes, the system escalates automatically to Tour Manager and relevant school/tour roles and records the escalation history. |
 | Notification Priority and Fallback | Notifications are classified by severity: Low media updates use in-app notification; Medium tracker low battery uses push; High headcount mismatch uses push and repeated reminder; Critical missing child uses push plus configured fallback email/SMS and escalation logs. |
@@ -6776,21 +6776,21 @@ This group contains 45 use case specifications.
 | **BR-22** | Rejected documents must include a rejection reason and re-upload instruction. |
 | **BR-23** | QR code attendance is removed from current scope and must not appear as a required workflow. |
 | **BR-24** | Attendance is supported by face attendance and manual headcount/manual confirmation. |
-| **BR-25** | Face attendance requires valid parent consent and school approval before processing. Consent may be captured electronically or imported as controlled paper consent evidence by authorized school-side users. |
+| **BR-25** | Face attendance requires valid school-confirmed face attendance authorization before processing. Authorization may be recorded from school-managed paper evidence by authorized school-side users. |
 | **BR-26** | Teachers can perform face enrollment only for students assigned to their class/group/tour. |
-| **BR-27** | Teachers cannot perform face enrollment for a student without valid electronic consent or approved/imported paper consent. Delegated paper consent confirmation must be audit-logged. |
+| **BR-27** | Teachers cannot perform face enrollment for a student without valid school-confirmed face attendance authorization. Delegated paper authorization confirmation must be audit-logged. |
 | **BR-28** | Face enrollment must collect only samples required for attendance/safety purposes. |
 | **BR-29** | Raw face images and biometric templates must not be downloadable by normal users. |
 | **BR-30** | Face recognition results must not be the only source of truth for critical child safety decisions. |
 | **BR-31** | If face recognition is unavailable or uncertain, the Teacher or Tour Guide must use manual confirmation. |
 | **BR-32** | Manual headcount confirmation must record confirmer, checkpoint/session, expected count, actual count and timestamp. |
 | **BR-33** | Missing student alerts can be generated from manual headcount mismatch, unconfirmed attendance, face recognition uncertainty or selected tracker exception. |
-| **BR-34** | Group/vehicle GPS/LBS tracking is the default real-time location layer. |
+| **BR-34** | Vehicle GPS/LBS tracking is the default real-time location layer for transportation visibility. Student groups are not GPS tracking targets in the MVP. |
 | **BR-35** | The system does not require every child to carry an individual GPS/LBS tracker. |
 | **BR-36** | Selected individual tracker can be assigned only to children who require higher supervision. |
 | **BR-37** | Selected tracker assignment must include reason, assigned device, assigned child, assigned by, assigned time and expected return status. |
 | **BR-38** | Valid selected tracker reasons include young age, health condition, special support need, behavior risk, lost history, parent request, school request, high-risk location or incident watchlist. |
-| **BR-39** | Selected individual tracker assignment must respect parent consent and school approval where required. |
+| **BR-39** | Selected individual tracker assignment must respect school-confirmed authorization, valid operational reason, device availability and Tour Manager policy where required. |
 | **BR-40** | Tour Manager is primarily responsible for planned device assignment and device return confirmation. Tour Guide can perform emergency tracker replacement in the field for assigned tours when safety requires immediate action. |
 | **BR-41** | A tracker can be assigned to only one active target at a time. |
 | **BR-42** | Tracker target type must be GROUP, VEHICLE, GUIDE or CHILD. |
@@ -6798,7 +6798,7 @@ This group contains 45 use case specifications.
 | **BR-44** | Location UI must display source as GPS, LBS or Last Known Location. |
 | **BR-45** | Location UI must display last updated time and accuracy/confidence when available. |
 | **BR-46** | LBS location must be treated as approximate location, not exact child location. |
-| **BR-47** | Parent can view group/vehicle location for their linked child tour by default. |
+| **BR-47** | Parent can view assigned vehicle location for their linked child tour by default when authorized for that tour. |
 | **BR-48** | Parent can view individual child location only when their child is assigned a selected tracker and the parent is authorized. |
 | **BR-49** | Sales Staff cannot view individual child GPS/LBS location by default. |
 | **BR-50** | Transport providers, vehicles and drivers can be managed by Tour Manager because the system belongs to one tour company. |
@@ -6812,10 +6812,10 @@ This group contains 45 use case specifications.
 | **BR-58** | Incident records cannot be deleted by normal users after creation. |
 | **BR-59** | Critical incident reports must include reporter, time, severity, affected student(s) if any and latest available location snapshot. |
 | **BR-60** | Parent media visibility must be limited to approved media and authorized tours. |
-| **BR-61** | The system must comply with Vietnamese personal data protection principles such as consent, purpose limitation, data minimization, security protection, auditability and handling of valid data-erasure/anonymization requests. |
+| **BR-61** | The system must comply with Vietnamese personal data protection principles such as authorization, purpose limitation, data minimization, security protection, auditability and handling of valid data-erasure/anonymization requests. |
 | **BR-62** | Children’s personal data, biometric data, health notes, documents and location data must be treated as sensitive data. |
-| **BR-63** | Consent records must store consent scope, consent owner, granted time, revoked time and processing purpose. |
-| **BR-64** | If consent is revoked before a tour starts, the system must stop processing for that consent scope. If consent is revoked during an active tour, safety-required processing may continue until the student is safely handed over; after completion, future processing stops and related biometric data is anonymized/deleted according to policy. |
+| **BR-63** | Authorization records must store authorization scope, student, tour, paper/evidence source, recorded-by actor, confirmed time, invalidated time where applicable, and processing purpose. |
+| **BR-64** | If a school-confirmed authorization scope is marked invalid before a tour starts, the system must stop processing for that scope. If the authorization becomes invalid during an active tour, safety-required processing may continue only until safe handover; after completion, future processing stops and related biometric data follows retention/deletion rules. |
 | **BR-65** | Sensitive data access must follow least-privilege access and be logged. |
 | **BR-66** | External service requests must only send the minimum data needed for the requested service. |
 | **BR-67** | Admin can audit sensitive actions but should not replace school-side business approvals by default. |
@@ -6825,34 +6825,34 @@ This group contains 45 use case specifications.
 | **BR-71** | Account anonymization must remove or replace direct personal identifiers from the requester-owned account scope, such as full name, email, phone number and authentication identifiers, while retaining non-identifying audit references. Parent requests must not automatically remove school-owned student roster identifiers. |
 | **BR-72** | Fallback parent-child linking is allowed when CCCD/personal identification number is unavailable, but it must require at least school internal student code, student date of birth and registered parent phone number. |
 | **BR-73** | Fallback parent-child linking attempts must be rate-limited and logged because the fallback key still contains sensitive child data. |
-| **BR-74** | Live stream can only be started for approved activities and assigned tours by authorized Teacher, Accompanying Parent, schedule, consent and visibility policy. |
+| **BR-74** | Live stream can only be started for approved activities and assigned tours by authorized Teacher, Accompanying Parent or Tour Manager when schedule, school-confirmed media/livestream authorization and visibility policy allow it. |
 | **BR-75** | Live stream viewers must be restricted to authorized linked Parents, School Representatives, Teachers, Observers, Tour Manager and Admin according to tour visibility policy. |
-| **BR-76** | All LiveKit stream sessions must store creator, start time, stop time, tour, group and access log for traceability. |
+| **BR-76** | All LiveKit stream sessions must store creator, start time, stop time, tour, activity/vehicle context and access log for traceability. |
 | **BR-77** | Gemini Q\&A personalized context must be assembled exclusively by the backend using the authenticated user identity, JWT/session and authorization checks. The client may send only the user question and request metadata, not trusted personalized context. Gemini may receive approved static tour information and requester-authorized basic assignment data such as linked child group, bus, assigned guide and itinerary. Gemini must not receive realtime GPS/LBS telemetry, health records, biometric data, parent documents, incident details or raw roster data outside the requester authorization scope. |
 | **BR-78** | Gemini answers are support information only and cannot override official tour plan, school policy, medical advice, incident instructions or emergency procedures. |
-| **BR-79** | Paper consent import must store consent scope, evidence reference, student, parent, tour, recorder, timestamp and approval source. |
-| **BR-80** | A student with imported paper consent may be processed only within the recorded consent scope and tour context. |
-| **BR-81** | Emergency tracker replacement by Tour Guide is allowed only for assigned active tour/group. If a Teacher is explicitly authorized by the operation plan or emergency policy, the same audit, sync and Tour Manager notification rules apply. If online, the replacement is synced immediately and Tour Manager is notified. If offline, it is stored locally and synced later; Tour Manager review is required after sync. |
+| **BR-79** | Paper authorization import must store authorization scope, evidence reference, student, parent/guardian reference where available, tour, recorder, timestamp and approval source. |
+| **BR-80** | A student with imported paper authorization may be processed only within the recorded authorization scope and tour context. |
+| **BR-81** | Emergency tracker replacement by Tour Guide is allowed only for an assigned active tour and for a valid vehicle or selected-student tracker target. If online, the replacement is synced immediately and Tour Manager is notified. If offline, it is stored locally and synced later; Tour Manager review is required after sync. |
 | **BR-82** | When a selected individual tracker is replaced, parent-facing location display must clearly continue from the new device and preserve previous device history for audit. |
 | **BR-83** | Parent data-erasure/anonymization requests apply to the Parent account, authentication identifiers, contact information and ParentChildLink records under that parent account. They do not automatically anonymize the Student roster record imported by the school. |
 | **BR-84** | Student roster data, including CCCD/personal identification number or fallback linking keys, is managed by the School Representative as the school-side data controller and can be anonymized/deleted only by authorized school request, retention expiry, contract termination policy or valid legal basis. |
-| **BR-85** | Manual headcount confirmation, incident reporting and tracker replacement at the field site must not be blocked solely because of temporary network loss. These actions must be stored locally with actor, device time, tour, group and target context. |
+| **BR-85** | Manual headcount confirmation, incident reporting and tracker replacement at the field site must not be blocked solely because of temporary network loss. These actions must be stored locally with actor, device time, tour, vehicle or selected-student target context. |
 | **BR-86** | Offline field operations must be synchronized automatically when connectivity returns. Any alert that could not be sent offline, including tracker replacement alert or incident alert, must be sent when backend synchronization succeeds. |
 | **BR-87** | If offline synchronization creates a conflict with the backend state, the system must preserve the field operation record, mark it as sync-conflict and require Tour Manager/Admin review. For tracker replacement conflicts, the system should temporarily prioritize the field-reported replacement tracker for parent-facing monitoring with a Pending Verification warning. The Tour Manager must be able to approve or reject the conflict. If rejected, the system must stop using the rejected tracker for that target, restore the valid assignment or request correction, remove the pending warning and notify the Tour Guide. |
 | **BR-88** | Starting a LiveKit live stream must trigger a real-time live stream alert to authorized linked Parents and relevant school/tour roles, subject to notification settings and tour visibility policy. |
 | **BR-89** | AI/Gemini prompts and responses must be audit-logged at metadata level, including requester, time, role and tour reference where applicable, but the logs must not store unnecessary sensitive child data. |
-| **BR-90** | Approved group media, including photos/videos containing multiple students, is treated as tour-owned operational media. Parent anonymization or account erasure requests do not automatically delete already approved group media unless the School Representative/Admin confirms a serious privacy violation, legal request or school removal request. |
-| **BR-91** | A parent request related to group media must create a media review request. The system may hide, remove, blur/obscure the child, or keep the media unchanged depending on School Representative/Admin review result, consent scope, legal basis and tour documentation needs. |
-| **BR-92** | An authorized live stream creator may start a LiveKit live stream only when the selected activity/group satisfies media/live stream consent policy for all visible participating students, or when non-consenting students are excluded from the camera frame. |
-| **BR-93** | The system must separate Face Attendance Consent from Media/Live Stream Consent. Face Attendance Consent is a safety/attendance scope; Media Sharing and Live Stream Consent are visibility/communication scopes. Parents must be able to grant or revoke each scope independently. Refusing media/live stream visibility must not automatically disable face attendance if face attendance consent remains valid. |
+| **BR-90** | Approved tour media, including photos/videos containing multiple students, is treated as tour-owned operational media. Parent anonymization or account erasure requests do not automatically delete already approved tour media unless the School Representative/Admin confirms a serious privacy violation, legal request or school removal request. |
+| **BR-91** | A parent request related to approved tour media must create a media review request. The system may hide, remove, blur/obscure the child, or keep the media unchanged depending on School Representative/Admin review result, authorization scope, legal basis and tour documentation needs. |
+| **BR-92** | An authorized live stream creator may start a LiveKit live stream only when the selected activity satisfies media/live stream authorization policy for visible participating students, or when students without media/live stream authorization are excluded from the camera frame. |
+| **BR-93** | The system must separate Face Attendance Authorization from Media/Live Stream Authorization. Face Attendance Authorization is a safety/attendance scope; Media Sharing and Live Stream Authorization are visibility/communication scopes. Parents can view these scopes in the app, while new or changed authorization status is recorded through school-managed paper procedures. |
 | **BR-94** | When tracker replacement is pending verification due to sync conflict, the UI must show a Pending Verification warning near the displayed location so Parents and Tour Manager understand that field-reported data is being used before final review. |
-| **BR-95** | ConsentRecord must store consent\_scope as a mandatory value such as FACE\_ATTENDANCE, MEDIA\_SHARING, LIVE\_STREAM, SELECTED\_TRACKER or PAPER\_CONSENT\_EVIDENCE. Each consent scope must have independent status, source, actor, timestamp and revocation history. |
+| **BR-95** | AuthorizationRecord must store authorization\_scope as a mandatory value such as PARTICIPATION, FACE\_ATTENDANCE, MEDIA\_SHARING, LIVE\_STREAM, SELECTED\_TRACKER or PAPER\_AUTHORIZATION\_EVIDENCE. Each authorization scope must have independent status, source, actor, timestamp and invalidation history. |
 | **BR-96** | Tour Manager must be able to resolve sync-conflict records by approving or rejecting the offline operation. A rejected tracker replacement must generate a correction notification to the Tour Guide and must not leave Parent UI in a permanent Pending Verification state. |
 | **BR-97** | Parent may unlink a child from their own account. Unlinking removes or deactivates the ParentChildLink only and does not delete, anonymize or modify the school-owned Student roster, historical tour records, incident records or audit logs. |
 | **BR-98** | If a child unlink request occurs during an active tour, the system may keep critical safety and handover notifications available until the tour completes, then deactivate parent monitoring access for that child according to school policy and audit requirements. |
 | **BR-99** | The mobile client must never be the authority for LLM personalized context. Any user-supplied prompt, metadata or client-side context must be treated as untrusted input and validated or ignored by the backend before calling Gemini. |
-| **BR-100** | Operation Freeze Rule: At 24 hours before the scheduled tour start time, the system freezes critical operational data including student roster, bus/group assignment and tracker assignment. Changes after freeze require Tour Manager or authorized override, reason input and audit logging. |
-| **BR-101** | Emergency Missing Student Rule: If Teacher or Tour Guide marks a student as missing, or if a headcount mismatch remains unresolved, the system must create a MissingStudentEscalation record with last checkpoint, latest available tracker/group location, last attendance/headcount status, assigned guide, bus and group. |
+| **BR-100** | Operation Freeze Rule: At 24 hours before the scheduled tour start time, the system freezes critical operational data including student roster, bus/student-group assignment and tracker assignment. Changes after freeze require Tour Manager or authorized override, reason input and audit logging. |
+| **BR-101** | Emergency Missing Student Rule: If Teacher or Tour Guide marks a student as missing, or if a headcount mismatch remains unresolved, the system must create a MissingStudentEscalation record with last checkpoint, latest available vehicle location or selected tracker data if applicable, last attendance/headcount status, assigned guide, bus and student group. |
 | **BR-102** | Missing Student Severity Timer Rule: If a missing student escalation is not resolved within the configured timer, normally 5-10 minutes, the system must raise the severity level and trigger repeated/high-priority notifications to Tour Manager and relevant school/tour roles. |
 | **BR-103** | Notification Priority Rule: Notifications must be classified as Low, Medium, High or Critical. Critical events such as missing child escalation must use push notification and configured fallback channels such as email/SMS when push delivery fails or remains unacknowledged. |
 | **BR-104** | Live Stream Recording Retention Rule: Live stream is not recorded by default unless enabled by policy for a specific tour/activity. If recorded, recordings must have restricted access, audit logs and a limited retention period, normally 7-30 days unless extended by school/legal request. |
@@ -6878,7 +6878,7 @@ This group contains 45 use case specifications.
 
 VentourKids processes personal data of children, including identification numbers, health notes, parent documents, biometric face samples and location data. Therefore, the system requirements must follow Vietnamese personal data protection and child protection principles. The SRS uses the following legal references as compliance guidance: Decree No. 13/2023/ND-CP on Personal Data Protection, Law on Children 2016, Law on Cyberinformation Security 2015, Cybersecurity Law 2018, and relevant education/tourism responsibilities referenced in project background. This section is a software requirement alignment note and does not replace formal legal advice.
 
-* Consent and purpose limitation: data must be collected only for explicit tour operation, safety, attendance, communication and legal traceability purposes.
+* Authorization and purpose limitation: data must be collected only for explicit tour operation, safety, attendance, communication and legal traceability purposes.
 
 * Data minimization: only data required for the confirmed tour and safety operation should be collected.
 
@@ -6886,7 +6886,7 @@ VentourKids processes personal data of children, including identification number
 
 * Security measures: sensitive data must be protected by encryption, role-based access, audit logs, masked display and secure storage.
 
-* Consent withdrawal: revocation must stop future processing for the revoked scope and prevent new face/tracking processing unless a different lawful basis is defined by school policy and law.
+* Authorization withdrawal: invalidation must stop future processing for the invalidated scope and prevent new face/tracking processing unless a different lawful basis is defined by school policy and law.
 
 * Auditability: all access to biometric, location, document and child identification data must be logged. 
 
@@ -6906,9 +6906,9 @@ VentourKids processes personal data of children, including identification number
 | 10 | MSG10 | Toast | Document approved | Document has been approved. |
 | 11 | MSG11 | Toast | Document rejected | Document has been rejected. Please review the reason and upload again. |
 | 12 | MSG12 | Warning | Missing document | Some required documents are still missing. |
-| 13 | MSG13 | Toast | Consent granted | Consent has been granted successfully. |
-| 14 | MSG14 | Toast | Consent revoked | Consent has been revoked. If an active tour is in progress, safety-required processing may continue until handover, then future processing will stop according to policy. |
-| 15 | MSG15 | Inline error | Face consent missing | Face enrollment cannot start because valid consent is missing. |
+| 13 | MSG13 | Toast | Authorization recorded | Authorization status has been recorded successfully. |
+| 14 | MSG14 | Toast | Authorization invalidated | Authorization status has been invalidated. If an active tour is in progress, safety-required processing may continue until handover, then future processing will stop according to policy. |
+| 15 | MSG15 | Inline error | Face authorization missing | Face enrollment cannot start because valid school-confirmed face authorization is missing. |
 | 16 | MSG16 | Toast | Face sample submitted | Face sample has been submitted for quality checking. |
 | 17 | MSG17 | Warning | Face quality failed | Face sample quality is insufficient. Please recapture the sample. |
 | 18 | MSG18 | Toast | Attendance confirmed | Attendance/headcount has been confirmed successfully. |
@@ -6925,8 +6925,8 @@ VentourKids processes personal data of children, including identification number
 | 29 | MSG29 | Warning | Unauthorized access | You are not authorized to access this information. |
 | 30 | MSG30 | Inline error | Max length | The value exceeds the maximum length of {max\_length}. |
 | 31 | MSG31 | Inline error | Fallback child linking failed | No matching student was found using the fallback verification information. Please check the student code, date of birth and registered phone number. |
-| 32 | MSG32 | Toast | Paper consent imported | Paper consent has been recorded successfully and will be reviewed in the audit log. |
-| 33 | MSG33 | Inline error | Paper consent missing | Face enrollment cannot start because neither electronic consent nor approved paper consent exists. |
+| 32 | MSG32 | Toast | Paper authorization imported | Paper authorization has been recorded successfully and will be reviewed in the audit log. |
+| 33 | MSG33 | Inline error | Paper authorization missing | Face enrollment cannot start because neither electronic authorization nor approved paper authorization exists. |
 | 34 | MSG34 | Toast | Live stream started | Live stream has started for this activity. Authorized parents have been notified. |
 | 35 | MSG35 | Toast | Live stream ended | Live stream has ended successfully. |
 | 36 | MSG36 | Inline error | Live stream unauthorized | You are not authorized to view this live stream. |
@@ -6938,13 +6938,13 @@ VentourKids processes personal data of children, including identification number
 | 42 | MSG42 | Toast | Offline sync success | Offline field operations have been synchronized successfully. |
 | 43 | MSG43 | Warning | Sync conflict | Some offline field operations need Tour Manager review. For tracker replacement conflict, the latest field-reported tracker will be displayed with Pending Verification until review is completed. |
 | 44 | MSG44 | Inline error | AI context restricted | This information cannot be sent to AI because it may contain sensitive child, biometric or real-time tracking data. |
-| 45 | MSG45 | Warning | Media/live stream consent missing | Live stream cannot start because one or more visible students do not have valid media/live stream consent. Adjust the group or camera frame and try again. |
+| 45 | MSG45 | Warning | Media/live stream authorization missing | Live stream cannot start because one or more visible students do not have valid media/live stream authorization. Adjust the camera frame and try again. |
 | 46 | MSG46 | Toast | Group media review request | Your group media review request has been submitted to the school/system administrator. |
 | 47 | MSG47 | Warning | Pending tracker verification | Location is currently based on a field-reported replacement tracker and is pending Tour Manager verification. |
 | 48 | MSG48 | Inline error | AI sensitive context blocked | This request cannot be sent to AI because it may include realtime location, health, biometric, document or unauthorized child data. |
 | 49 | MSG49 | Warning | Tracker replacement rejected | Your tracker replacement request was rejected by Tour Manager because the device code or assignment target was invalid. Please check the spare tracker code and submit the correction. |
 | 50 | MSG50 | Toast | Child unlinked | Student link has been removed successfully. |
-| 51 | MSG51 | Warning | Consent scope missing | This action requires valid consent for the selected scope: {consent\_scope}. |
+| 51 | MSG51 | Warning | Authorization scope missing | This action requires valid authorization for the selected scope: {authorization\_scope}. |
 | 52 | MSG52 | Critical alert | Missing student escalation | Missing student escalation has been created for {student\_name}. Last known checkpoint: {checkpoint\_name}. |
 | 53 | MSG53 | Warning | Operation freeze violation | This tour is already frozen. Changes require authorized override and audit reason. |
 | 54 | MSG54 | Critical alert | Notification fallback | Push notification was not acknowledged. Fallback notification has been triggered. |
@@ -6985,7 +6985,7 @@ VentourKids processes personal data of children, including identification number
 
 **Electronic Field Operation Guides**: A comprehensive, offline-accessible digital user manual must be integrated into the mobile app to guide Teachers and Tour Guides through high-priority field routines, including capturing 5-angle face enrollment samples (front, left, right, up, down) and handling missing child escalation workflows.
 
-**Parent Privacy and Consent Onboarding Documentation**: A concise electronic onboarding walkthrough must be supplied to Parent users, clearly detailing how the application segregates data scopes so they understand how to independently grant or revoke biometric, media sharing, or individual tracker consents.
+**Parent Privacy and Authorization Onboarding Documentation: A concise electronic onboarding walkthrough must be supplied to Parent users, clearly detailing how the application segregates data scopes so they understand how to independently record or invalidate biometric, media sharing, or individual tracker authorizations.**
 
 **AI Chatbot Grounding Disclaimer Notice**: Visible documentation and interface tooltips must clearly declare that the generative AI assistant operates strictly within a backend-controlled source boundary. Users must be informed that the assistant will refuse to answer or hallucinate details regarding real-time GPS coordinates, medical records, or active incident logs, and will instead dynamically redirect queries to official human coordinators.
 
