@@ -42,7 +42,6 @@ coverage/
 
 # BMad method
 _bmad/
-_bmad-output/
 design-artifacts/
 A-Product-Brief/
 B-Trigger-Map/
@@ -54,6 +53,12 @@ E-Development/
 .agent/
 .codex-logs/
 .claude/data/
+
+# Python virtual environment
+.venv/
+
+# Node.js
+node_modules/
 
 # .venv
 .venv
