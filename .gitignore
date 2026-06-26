@@ -53,8 +53,9 @@ E-Development/
 .codex-logs/
 .claude/data/
 
-# Python virtual environment
-.venv/
+# .venv
+.venv
+.venv-headroom
 
-# Node.js
-node_modules/
+# node_modules
+node_modules
