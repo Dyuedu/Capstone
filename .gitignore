@@ -53,3 +53,10 @@ E-Development/
 .agent/
 .codex-logs/
 .claude/data/
+
+# .venv
+.venv
+.venv-headroom
+
+# node_modules
+node_modules
