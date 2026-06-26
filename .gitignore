@@ -56,6 +56,7 @@ E-Development/
 
 # Python virtual environment
 .venv/
+.venv-headroom/
 
 # Node.js
 node_modules/
