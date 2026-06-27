@@ -1,19 +1,20 @@
-﻿# ENGINEERING DOCUMENTATION STANDARD (EDS) v2.0
+# ENGINEERING DOCUMENTATION STANDARD (EDS) v2.0
+
 # Đặc tả Kỹ thuật — Tracking Product Integration
 
-| Field | Value |
-|-------|-------|
-| **Document ID** | `VTK-TRK-PROD-IMP-001` |
-| **Version** | `1.0` |
-| **Date** | `2026-06-25` |
-| **Status** | `Draft` |
-| **Document Owner** | `DuyHV — Tech Lead` |
-| **Author** | `AI Agent — Engineering Spec Generator` |
-| **Reviewed by** | `[ ] Pending — Tech Lead` |
-| **DPO Sign-off** | `[ ] Pending` *(bắt buộc — module xử lý GPS/LBS PII, dữ liệu vị trí trẻ em)* |
-| **Approved by** | `[ ] Pending — Principal Architect` |
-| **Last Review** | `2026-06-25` |
-| **Based on EDS** | `v2.0` |
+| Field                    | Value                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------ |
+| **Document ID**    | `VTK-TRK-PROD-IMP-001`                                                                   |
+| **Version**        | `1.0`                                                                                    |
+| **Date**           | `2026-06-25`                                                                             |
+| **Status**         | `Approved`                                                                               |
+| **Document Owner** | `DuyHV — Tech Lead`                                                                     |
+| **Author**         | `AI Agent — Engineering Spec Generator`                                                 |
+| **Reviewed by**    | `[ ] Pending — Tech Lead`                                                               |
+| **DPO Sign-off**   | `[ ] Pending` *(bắt buộc — module xử lý GPS/LBS PII, dữ liệu vị trí trẻ em)* |
+| **Approved by**    | `[ ] Pending — Principal Architect`                                                     |
+| **Last Review**    | `2026-06-25`                                                                             |
+| **Based on EDS**   | `v2.0`                                                                                   |
 
 ---
 
@@ -21,13 +22,13 @@
 
 > **Policy 4.4 — Immutable History:** Không bao giờ xóa thông tin cũ.
 
-| Ngày | Người thực hiện | Nội dung thay đổi |
-|------|-----------------|-------------------|
-| 2026-06-25 | AI Agent | Tạo tài liệu lần đầu — EDS cho Tracking Product Integration |
-| 2026-06-26 | AI Agent | Align Traceability Matrix and tracking scope with new SRS; replace incorrect FR/UC/BR mappings; update vehicle-based tracking, selected individual tracker, MQTT/device auth, NFR, API, test scenarios. |
-| 2026-06-26 | AI Agent | Resolve second review blockers: remove raw deviceSecret from telemetry payloads, separate device telemetry from JWT user roles, defer phone-as-tracker, standardize error codes, add HMAC/replay protection, clarify school-confirmed authorization, mark geofence as optional/future, tighten role-based DTO visibility and authorization scope. |
-| 2026-06-26 | AI Agent | Final cleanup: fix REST telemetry PlantUML actor, separate POST telemetry and GET location API samples, propagate resolved Open Questions into ADR/NFR/Data Structure, align gps_devices creation plan, mark geofence consistently as Optional/Future, and clean remaining implementation wording. |
-| 2026-06-26 | AI Agent | Final consistency cleanup: clarify geofence as Optional/Future in ADR and mobile flow, standardize TIMESTAMPTZ in migration, align telemetry dedup logic with eventId/sequenceNo, update gps_devices assumption, mark GeofenceService interface optional, and split 401 no-JWT from 403 scope-denied samples. |
+| Ngày      | Người thực hiện | Nội dung thay đổi                                                                                                                                                                                                                                                                                                                              |
+| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-25 | AI Agent            | Tạo tài liệu lần đầu — EDS cho Tracking Product Integration                                                                                                                                                                                                                                                                                |
+| 2026-06-26 | AI Agent            | Align Traceability Matrix and tracking scope with new SRS; replace incorrect FR/UC/BR mappings; update vehicle-based tracking, selected individual tracker, MQTT/device auth, NFR, API, test scenarios.                                                                                                                                           |
+| 2026-06-26 | AI Agent            | Resolve second review blockers: remove raw deviceSecret from telemetry payloads, separate device telemetry from JWT user roles, defer phone-as-tracker, standardize error codes, add HMAC/replay protection, clarify school-confirmed authorization, mark geofence as optional/future, tighten role-based DTO visibility and authorization scope. |
+| 2026-06-26 | AI Agent            | Final cleanup: fix REST telemetry PlantUML actor, separate POST telemetry and GET location API samples, propagate resolved Open Questions into ADR/NFR/Data Structure, align gps_devices creation plan, mark geofence consistently as Optional/Future, and clean remaining implementation wording.                                                |
+| 2026-06-26 | AI Agent            | Final consistency cleanup: clarify geofence as Optional/Future in ADR and mobile flow, standardize TIMESTAMPTZ in migration, align telemetry dedup logic with eventId/sequenceNo, update gps_devices assumption, mark GeofenceService interface optional, and split 401 no-JWT from 403 scope-denied samples.                                     |
 
 ---
 
@@ -36,7 +37,7 @@
 1. [Tổng quan Module](#1-tổng-quan-module)
 2. [Ma trận Truy vết (Traceability Matrix)](#2-ma-trận-truy-vết-traceability-matrix)
 3. [Architecture Decision Records (ADR)](#3-architecture-decision-records-adr)
-4. [Non-Functional Requirements & SLA](#4-non-functional-requirements--sla)
+4. [Non-Functional Requirements &amp; SLA](#4-non-functional-requirements--sla)
 5. [Static Modeling (Mô hình Tĩnh)](#5-static-modeling-mô-hình-tĩnh)
 6. [Dynamic Modeling (Mô hình Động)](#6-dynamic-modeling-mô-hình-động)
 7. [Domain Event Catalog](#7-domain-event-catalog)
@@ -47,7 +48,7 @@
 12. [Mobile TrackAsia Rendering Contract](#12-mobile-trackasia-rendering-contract)
 13. [Bảng mã lỗi (Error Codes)](#13-bảng-mã-lỗi-error-codes)
 14. [Quy trình Triển khai (Step-by-Step)](#14-quy-trình-triển-khai-step-by-step)
-15. [Rollback & Incident Runbook](#15-rollback--incident-runbook)
+15. [Rollback &amp; Incident Runbook](#15-rollback--incident-runbook)
 16. [Kịch bản Kiểm thử Chi tiết](#16-kịch-bản-kiểm-thử-chi-tiết)
 17. [Mẫu thử thực tế (API Verification Samples)](#17-mẫu-thử-thực-tế-api-verification-samples)
 18. [Bảng tổng hợp phân quyền (Authorization Matrix)](#18-bảng-tổng-hợp-phân-quyền-authorization-matrix)
@@ -59,47 +60,46 @@
 
 > Module Tracking Product Integration xử lý vehicle GPS/LBS tracking như lớp vị trí mặc định cho tour, selected individual tracker cho học sinh cần giám sát cao, telemetry ingestion từ thiết bị GPS/LBS, tracker assignment/replacement bằng QR/device code, last known location, tracker status, và dữ liệu map đã được lọc theo quyền. Student groups không phải GPS tracking targets trong MVP; group chỉ là cấu trúc nghiệp vụ để phân công học sinh/giáo viên/hướng dẫn viên.
 
-| Field | Value |
-|-------|-------|
-| **Module Name** | `Tracking Product Integration` |
-| **Bounded Context** | `Tracking` |
-| **Data Classification** | `Sensitive-PII` |
-| **Compliance Scope** | `Vietnamese personal data protection principles — school-confirmed authorization/authorization, purpose limitation, data minimization, access control, auditability. Specific legal references: TBD / DPO verification required.` |
-| **Upstream Dependencies** | `Identity (auth/JWT), Operation (operation_plans, tour_groups, vehicles), School (students, authorization), Tracker Device (gps_devices, tracker_assignments)` |
-| **Downstream Consumers** | `Web Tracking Dashboard, Mobile Tracking Map, Incident Module, Notification Module, Report Module` |
+| Field                           | Value                                                                                                                                                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Module Name**           | `Tracking Product Integration`                                                                                                                                                                                                     |
+| **Bounded Context**       | `Tracking`                                                                                                                                                                                                                         |
+| **Data Classification**   | `Sensitive-PII`                                                                                                                                                                                                                    |
+| **Compliance Scope**      | `Vietnamese personal data protection principles — school-confirmed authorization/authorization, purpose limitation, data minimization, access control, auditability. Specific legal references: TBD / DPO verification required.` |
+| **Upstream Dependencies** | `Identity (auth/JWT), Operation (operation_plans, tour_groups, vehicles), School (students, authorization), Tracker Device (gps_devices, tracker_assignments)`                                                                     |
+| **Downstream Consumers**  | `Web Tracking Dashboard, Mobile Tracking Map, Incident Module, Notification Module, Report Module`                                                                                                                                 |
 
 ---
 
 ## 2. Ma trận Truy vết (Traceability Matrix)
 
-| Requirement ID            | Loại | Mô tả yêu cầu theo SRS mới                                                                                                                                                                                     | Thành phần Code                                                                                                                                     | Compliance Target                         | ADR liên quan                               |
-| ------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------- |
-| `FR-09`                   | FR   | Vehicle-Based Tracking & Selected Tracker Management: vehicle GPS/LBS tracking, selected individual tracker, QR-based device assignment/replacement, telemetry ingestion, last known location, tracking alerts | `TelemetryService`, `TrackerAssignmentService`, `DeviceRegistryService`, `TrackerStateService`, `LastKnownLocationService`, `TrackingAlertService` | Sensitive-PII / child location data       | ADR-001, ADR-004, ADR-005, ADR-009, ADR-010 |
-| `FR-10`                   | FR   | Map Monitoring: TrackAsia/Map Provider displays vehicle route progress and selected child location when assigned and authorized                                                                                | `LocationSnapshotController`, `TrackingVisibilityService`, `TrackAsiaAdapter`, `RouteEtaService`                                                    | Sensitive-PII / child location visibility | ADR-001, ADR-006, ADR-009                   |
-| `FR-19`                   | FR   | Emergency Tracker Replacement: Tour Guide replaces failed/lost tracker in the field and Tour Manager is notified with audit history                                                                            | `TrackerReplacementService`, `QrDeviceValidationService`, `AuditLogService`, `NotificationService`                                                  | Auditability / child safety               | ADR-001, ADR-010                            |
-| `FR-21`                   | FR   | Offline Field Operation Sync: offline field data and tracker replacement are saved locally and synchronized later                                                                                              | `OfflineOperationQueue`, `OfflineSyncService`, `SyncConflictService`                                                                                | Reliability / auditability                | ADR-001                                     |
-| `FR-22`                   | FR   | Emergency / Lost Child Escalation: missing student workflow uses latest tracker data if available, attendance/headcount, guide/bus/group info                                                                  | `MissingStudentEscalationService`, `IncidentLocationSnapshotService`, `NotificationService`                                                         | Child safety / emergency response         | ADR-001, ADR-009                            |
-| `UC-TRK-01`               | UC   | Register Tracker Device                                                                                                                                                                                        | `DeviceRegistryService`, `GpsDeviceRepository`                                                                                                      | Device governance                         | ADR-005                                     |
-| `UC-OPS-06`               | UC   | Assign Vehicle Tracker                                                                                                                                                                                         | `TrackerAssignmentService`, `OperationPlanService`                                                                                                  | Operational control                       | ADR-001, ADR-005                            |
-| `UC-OPS-07`               | UC   | Prepare Selected Individual Tracker Plan                                                                                                                                                                       | `TrackerAssignmentService`, `AuthorizationScopeService`, `DeviceAvailabilityService`                                                                | Authorization / child safety              | ADR-010                                     |
-| `UC-TRK-02`               | UC   | Pair Tracker with Vehicle or Selected Student                                                                                                                                                                  | `TrackerPairingService`, `QrDeviceValidationService`, `TrackerAssignmentRepository`                                                                 | Assignment auditability                   | ADR-005, ADR-010                            |
-| `UC-TRK-03`               | UC   | Ingest Telemetry                                                                                                                                                                                               | `TelemetryIngestionService`, `TelemetryController`, `MqttTelemetryListener`                                                                         | Telemetry integrity                       | ADR-004, ADR-005                            |
-| `UC-TRK-04`               | UC   | View Tracker Battery and Signal Status                                                                                                                                                                         | `TrackerStateService`, `LocationSnapshotController`                                                                                                | Operational visibility                    | ADR-009                                     |
-| `UC-TRK-05`               | UC   | View Last Known Location                                                                                                                                                                                       | `LastKnownLocationService`, `LocationSnapshotController`, `TrackingVisibilityService`                                                               | Role-based visibility                     | ADR-001, ADR-009                            |
-| `UC-TRK-06`               | UC   | Deactivate or Retire Tracker                                                                                                                                                                                   | `DeviceRegistryService`, `GpsDeviceRepository`, `AuditLogService`                                                                                   | Device lifecycle audit                    | ADR-005                                     |
-| `UC-TEA-04`               | UC   | View Vehicle Tracking                                                                                                                                                                                          | `LocationSnapshotController`, `TrackingVisibilityService`                                                                                           | Assigned tour/class visibility            | ADR-001, ADR-009                            |
-| `UC-TM-05`                | UC   | Monitor Live Operations Dashboard                                                                                                                                                                              | `LiveOperationsDashboardController`, `TrackingVisibilityService`, `TrackerStateService`                                                            | Operational visibility                    | ADR-001, ADR-009                            |
-| `UC-OBS-01`               | UC   | View Tour Progress                                                                                                                                                                                             | `TourProgressController`, `TrackingVisibilityService`                                                                                               | Read-only observer visibility             | ADR-001, ADR-009                            |
-| `UC-PAR-08`               | UC   | View Trip Information                                                                                                                                                                                          | `ParentTripController`, `TrackingVisibilityService`, `LocationSnapshotController`                                                                   | Linked-child visibility                   | ADR-001, ADR-009                            |
-| `UC-GUI-06`               | UC   | Replace or Swap Tracker by QR Scan                                                                                                                                                                             | `TrackerReplacementService`, `QrDeviceValidationService`, `NotificationService`                                                                     | Field safety / audit                      | ADR-010                                     |
-| `BR-34`                   | BR   | Vehicle GPS/LBS tracking is the default real-time location layer; student groups are not GPS tracking targets in MVP                                                                                           | `TrackingVisibilityService`, `TrackerAssignmentService`                                                                                             | Scope control                             | ADR-001                                     |
-| `BR-35`                   | BR   | The system does not require every child to carry an individual tracker                                                                                                                                         | `TrackerAssignmentService`                                                                                                                          | Data minimization                         | ADR-010                                     |
-| `BR-36` → `BR-39`         | BR   | Selected individual tracker requires high-supervision need, reason, device, child, authorization, policy                                                                                                       | `TrackerAssignmentService`, `AuthorizationScopeService`                                                                                             | Child location protection                 | ADR-010                                     |
-| `BR-40` → `BR-43`         | BR   | Tracker assignment/replacement/one-active-target/audit rules                                                                                                                                                   | `TrackerAssignmentService`, `TrackerReplacementService`, `AuditLogService`                                                                          | Auditability                              | ADR-005, ADR-010                            |
-| `BR-44` → `BR-46`         | BR   | Location UI must display source, last updated time, accuracy/confidence; LBS is approximate                                                                                                                    | `LocationSnapshotController`, `LocationDtoMapper`                                                                                                   | Transparency                              | ADR-009                                     |
-| `BR-47` → `BR-49`         | BR   | Parent can view assigned vehicle location; parent can view individual child location only when authorized; Sales cannot view individual child GPS/LBS by default                                               | `TrackingVisibilityService`, `AccessControlService`                                                                                                 | Least privilege                           | ADR-001, ADR-009                            |
-| `BR-61`, `BR-62`, `BR-65` | BR   | Personal data protection, purpose limitation, sensitive child/location data protection, least privilege/audit                                                                                                  | `AuditLogService`, `AccessControlService`, `TrackingVisibilityService`                                                                              | Privacy & security                        | ADR-001, ADR-009                            |
-
+| Requirement ID                  | Loại | Mô tả yêu cầu theo SRS mới                                                                                                                                                                                | Thành phần Code                                                                                                                                              | Compliance Target                         | ADR liên quan                              |
+| ------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------- |
+| `FR-09`                       | FR    | Vehicle-Based Tracking & Selected Tracker Management: vehicle GPS/LBS tracking, selected individual tracker, QR-based device assignment/replacement, telemetry ingestion, last known location, tracking alerts | `TelemetryService`, `TrackerAssignmentService`, `DeviceRegistryService`, `TrackerStateService`, `LastKnownLocationService`, `TrackingAlertService` | Sensitive-PII / child location data       | ADR-001, ADR-004, ADR-005, ADR-009, ADR-010 |
+| `FR-10`                       | FR    | Map Monitoring: TrackAsia/Map Provider displays vehicle route progress and selected child location when assigned and authorized                                                                                | `LocationSnapshotController`, `TrackingVisibilityService`, `TrackAsiaAdapter`, `RouteEtaService`                                                       | Sensitive-PII / child location visibility | ADR-001, ADR-006, ADR-009                   |
+| `FR-19`                       | FR    | Emergency Tracker Replacement: Tour Guide replaces failed/lost tracker in the field and Tour Manager is notified with audit history                                                                            | `TrackerReplacementService`, `QrDeviceValidationService`, `AuditLogService`, `NotificationService`                                                     | Auditability / child safety               | ADR-001, ADR-010                            |
+| `FR-21`                       | FR    | Offline Field Operation Sync: offline field data and tracker replacement are saved locally and synchronized later                                                                                              | `OfflineOperationQueue`, `OfflineSyncService`, `SyncConflictService`                                                                                     | Reliability / auditability                | ADR-001                                     |
+| `FR-22`                       | FR    | Emergency / Lost Child Escalation: missing student workflow uses latest tracker data if available, attendance/headcount, guide/bus/group info                                                                  | `MissingStudentEscalationService`, `IncidentLocationSnapshotService`, `NotificationService`                                                              | Child safety / emergency response         | ADR-001, ADR-009                            |
+| `UC-TRK-01`                   | UC    | Register Tracker Device                                                                                                                                                                                        | `DeviceRegistryService`, `GpsDeviceRepository`                                                                                                             | Device governance                         | ADR-005                                     |
+| `UC-OPS-06`                   | UC    | Assign Vehicle Tracker                                                                                                                                                                                         | `TrackerAssignmentService`, `OperationPlanService`                                                                                                         | Operational control                       | ADR-001, ADR-005                            |
+| `UC-OPS-07`                   | UC    | Prepare Selected Individual Tracker Plan                                                                                                                                                                       | `TrackerAssignmentService`, `AuthorizationScopeService`, `DeviceAvailabilityService`                                                                     | Authorization / child safety              | ADR-010                                     |
+| `UC-TRK-02`                   | UC    | Pair Tracker with Vehicle or Selected Student                                                                                                                                                                  | `TrackerPairingService`, `QrDeviceValidationService`, `TrackerAssignmentRepository`                                                                      | Assignment auditability                   | ADR-005, ADR-010                            |
+| `UC-TRK-03`                   | UC    | Ingest Telemetry                                                                                                                                                                                               | `TelemetryIngestionService`, `TelemetryController`, `MqttTelemetryListener`                                                                              | Telemetry integrity                       | ADR-004, ADR-005                            |
+| `UC-TRK-04`                   | UC    | View Tracker Battery and Signal Status                                                                                                                                                                         | `TrackerStateService`, `LocationSnapshotController`                                                                                                        | Operational visibility                    | ADR-009                                     |
+| `UC-TRK-05`                   | UC    | View Last Known Location                                                                                                                                                                                       | `LastKnownLocationService`, `LocationSnapshotController`, `TrackingVisibilityService`                                                                    | Role-based visibility                     | ADR-001, ADR-009                            |
+| `UC-TRK-06`                   | UC    | Deactivate or Retire Tracker                                                                                                                                                                                   | `DeviceRegistryService`, `GpsDeviceRepository`, `AuditLogService`                                                                                        | Device lifecycle audit                    | ADR-005                                     |
+| `UC-TEA-04`                   | UC    | View Vehicle Tracking                                                                                                                                                                                          | `LocationSnapshotController`, `TrackingVisibilityService`                                                                                                  | Assigned tour/class visibility            | ADR-001, ADR-009                            |
+| `UC-TM-05`                    | UC    | Monitor Live Operations Dashboard                                                                                                                                                                              | `LiveOperationsDashboardController`, `TrackingVisibilityService`, `TrackerStateService`                                                                  | Operational visibility                    | ADR-001, ADR-009                            |
+| `UC-OBS-01`                   | UC    | View Tour Progress                                                                                                                                                                                             | `TourProgressController`, `TrackingVisibilityService`                                                                                                      | Read-only observer visibility             | ADR-001, ADR-009                            |
+| `UC-PAR-08`                   | UC    | View Trip Information                                                                                                                                                                                          | `ParentTripController`, `TrackingVisibilityService`, `LocationSnapshotController`                                                                        | Linked-child visibility                   | ADR-001, ADR-009                            |
+| `UC-GUI-06`                   | UC    | Replace or Swap Tracker by QR Scan                                                                                                                                                                             | `TrackerReplacementService`, `QrDeviceValidationService`, `NotificationService`                                                                          | Field safety / audit                      | ADR-010                                     |
+| `BR-34`                       | BR    | Vehicle GPS/LBS tracking is the default real-time location layer; student groups are not GPS tracking targets in MVP                                                                                           | `TrackingVisibilityService`, `TrackerAssignmentService`                                                                                                    | Scope control                             | ADR-001                                     |
+| `BR-35`                       | BR    | The system does not require every child to carry an individual tracker                                                                                                                                         | `TrackerAssignmentService`                                                                                                                                   | Data minimization                         | ADR-010                                     |
+| `BR-36` → `BR-39`          | BR    | Selected individual tracker requires high-supervision need, reason, device, child, authorization, policy                                                                                                       | `TrackerAssignmentService`, `AuthorizationScopeService`                                                                                                    | Child location protection                 | ADR-010                                     |
+| `BR-40` → `BR-43`          | BR    | Tracker assignment/replacement/one-active-target/audit rules                                                                                                                                                   | `TrackerAssignmentService`, `TrackerReplacementService`, `AuditLogService`                                                                               | Auditability                              | ADR-005, ADR-010                            |
+| `BR-44` → `BR-46`          | BR    | Location UI must display source, last updated time, accuracy/confidence; LBS is approximate                                                                                                                    | `LocationSnapshotController`, `LocationDtoMapper`                                                                                                          | Transparency                              | ADR-009                                     |
+| `BR-47` → `BR-49`          | BR    | Parent can view assigned vehicle location; parent can view individual child location only when authorized; Sales cannot view individual child GPS/LBS by default                                               | `TrackingVisibilityService`, `AccessControlService`                                                                                                        | Least privilege                           | ADR-001, ADR-009                            |
+| `BR-61`, `BR-62`, `BR-65` | BR    | Personal data protection, purpose limitation, sensitive child/location data protection, least privilege/audit                                                                                                  | `AuditLogService`, `AccessControlService`, `TrackingVisibilityService`                                                                                   | Privacy & security                        | ADR-001, ADR-009                            |
 
 ---
 
@@ -107,26 +107,29 @@
 
 ### ADR-001 — Backend là Source of Truth cho Tracking Visibility
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Accepted` |
+| Field              | Value                              |
+| ------------------ | ---------------------------------- |
+| **Status**   | `Accepted`                       |
 | **Deciders** | `Tech Lead, Principal Architect` |
-| **Date** | `2026-06-25` |
+| **Date**     | `2026-06-25`                     |
 
 #### Bối cảnh
+
 Tracking data chứa vị trí trẻ em, là dữ liệu nhạy cảm. Cần một điểm kiểm soát tập trung cho visibility.
 
 #### Các phương án đã xem xét
 
-| Phương án | Mô tả | Ưu điểm | Nhược điểm |
-|-----------|-------|----------|------------|
-| A | Backend kiểm soát mọi visibility | + Tập trung, audit được, bảo mật | - Latency cao hơn |
-| B | Client tự lọc dữ liệu | + Nhanh hơn | - Dễ bypass, không audit được |
+| Phương án | Mô tả                             | Ưu điểm                             | Nhược điểm                     |
+| ------------ | ----------------------------------- | -------------------------------------- | ---------------------------------- |
+| A            | Backend kiểm soát mọi visibility | + Tập trung, audit được, bảo mật | - Latency cao hơn                 |
+| B            | Client tự lọc dữ liệu           | + Nhanh hơn                           | - Dễ bypass, không audit được |
 
 #### Quyết định
+
 Chọn **Phương án A** — Backend quyết định dữ liệu tracking nào được trả về cho từng role/scope.
 
 #### Hệ quả
+
 **Tích cực:** Audit trail đầy đủ, bảo mật tập trung.
 **Tiêu cực:** Client phải chờ backend response, không có client-side filtering.
 **Compliance Impact:** Tuân thủ Vietnamese personal data protection principles / DPO verification required về bảo vệ dữ liệu vị trí trẻ em.
@@ -135,19 +138,22 @@ Chọn **Phương án A** — Backend quyết định dữ liệu tracking nào 
 
 ### ADR-002 — Mobile Không Subscribe Trực Tiếp Mosquitto Trong Production
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Accepted` |
-| **Deciders** | `Tech Lead` |
-| **Date** | `2026-06-25` |
+| Field              | Value          |
+| ------------------ | -------------- |
+| **Status**   | `Accepted`   |
+| **Deciders** | `Tech Lead`  |
+| **Date**     | `2026-06-25` |
 
 #### Bối cảnh
+
 MQTT broker chứa raw telemetry từ tất cả thiết bị. Nếu mobile subscribe trực tiếp, có thể leak dữ liệu của tracker không thuộc quyền xem.
 
 #### Quyết định
+
 Mobile **KHÔNG** subscribe Mosquitto trong production. Mobile lấy dữ liệu tracking qua backend REST API đã sanitized.
 
 #### Hệ quả
+
 **Tích cực:** Không leak raw telemetry; backend kiểm soát visibility.
 **Tiêu cực:** Không có realtime push từ MQTT; cần polling hoặc SSE/WebSocket từ backend nếu muốn gần-realtime.
 
@@ -155,35 +161,40 @@ Mobile **KHÔNG** subscribe Mosquitto trong production. Mobile lấy dữ liệu
 
 ### ADR-003 — Web Không Subscribe Trực Tiếp Mosquitto Trong Production
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Accepted` |
-| **Deciders** | `Tech Lead` |
-| **Date** | `2026-06-25` |
+| Field              | Value          |
+| ------------------ | -------------- |
+| **Status**   | `Accepted`   |
+| **Deciders** | `Tech Lead`  |
+| **Date**     | `2026-06-25` |
 
 #### Bối cảnh
+
 Tương tự ADR-002, web portal cũng không được truy cập trực tiếp raw MQTT data.
 
 #### Quyết định
+
 Web **KHÔNG** subscribe Mosquitto trong production. Web lấy tracking data từ backend API.
 
 ---
 
 ### ADR-004 — Phone-as-Tracker Is Deferred
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Deferred` |
+| Field              | Value                         |
+| ------------------ | ----------------------------- |
+| **Status**   | `Deferred`                  |
 | **Deciders** | `Tech Lead, Architect, DPO` |
-| **Date** | `2026-06-26` |
+| **Date**     | `2026-06-26`                |
 
 #### Bối cảnh
+
 Phone-as-tracker có thể dùng điện thoại Tour Guide để gửi vị trí, nhưng chức năng này không nằm trong MVP hiện tại theo SRS mới. MVP sử dụng GPS/LBS device cho vehicle tracking và selected individual trackers.
 
 #### Quyết định
+
 Phone-as-tracker is not part of the current MVP. It must not be implemented unless approved by SRS/SDD change request.
 
 #### Hệ quả
+
 - Không thiết kế phone telemetry như core API trong MVP.
 - Không yêu cầu mobile app thu GPS nền cho phone-as-tracker trong MVP.
 - Nếu được phê duyệt sau này, phone-as-tracker phải dùng endpoint riêng, JWT-based user auth, explicit enablement per tour/guide, audit log, và privacy notice.
@@ -192,19 +203,22 @@ Phone-as-tracker is not part of the current MVP. It must not be implemented unle
 
 ### ADR-005 — Dùng MQTT/Mosquitto cho IoT Tracker
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Accepted` |
-| **Deciders** | `Tech Lead` |
-| **Date** | `2026-06-25` |
+| Field              | Value          |
+| ------------------ | -------------- |
+| **Status**   | `Accepted`   |
+| **Deciders** | `Tech Lead`  |
+| **Date**     | `2026-06-25` |
 
 #### Bối cảnh
+
 Thiết bị IoT GPS/LBS cần giao thức nhẹ, persistent connection, phù hợp với băng thông thấp.
 
 #### Quyết định
+
 IoT tracker gửi telemetry qua **MQTT** đến Mosquitto broker. Backend Spring Boot subscribe MQTT topic và ingest vào tracking pipeline.
 
 #### Hệ quả
+
 **Tích cực:** Lightweight, persistent, phù hợp IoT.
 **Tiêu cực:** Cần thêm infrastructure cho Mosquitto broker, cần device credential / HMAC signature validation riêng.
 
@@ -212,19 +226,22 @@ IoT tracker gửi telemetry qua **MQTT** đến Mosquitto broker. Backend Spring
 
 ### ADR-006 — Backend TrackAsia Adapter cho Geocoding/Route/ETA
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Accepted` |
-| **Deciders** | `Tech Lead` |
-| **Date** | `2026-06-25` |
+| Field              | Value          |
+| ------------------ | -------------- |
+| **Status**   | `Accepted`   |
+| **Deciders** | `Tech Lead`  |
+| **Date**     | `2026-06-25` |
 
 #### Bối cảnh
+
 Cần geocoding (tọa độ ↔ địa chỉ), route calculation và ETA cho tracking map. Geofence check là Optional/Future nếu được bật sau MVP. Web/Mobile có thể gọi trực tiếp hoặc qua backend.
 
 #### Quyết định
+
 Backend đóng vai trò **TrackAsia adapter** duy nhất. Web/Mobile **không** gọi trực tiếp TrackAsia API. Backend cache result khi phù hợp.
 
 #### Hệ quả
+
 **Tích cực:** API key bảo mật, centralized caching, audit, fallback xử lý tập trung.
 **Tiêu cực:** Backend thêm latency cho route/geocoding request.
 
@@ -232,35 +249,40 @@ Backend đóng vai trò **TrackAsia adapter** duy nhất. Web/Mobile **không** 
 
 ### ADR-007 — Mobile Dùng `trackasia_gl` Để Render Map
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Accepted` |
-| **Deciders** | `Tech Lead` |
-| **Date** | `2026-06-25` |
+| Field              | Value          |
+| ------------------ | -------------- |
+| **Status**   | `Accepted`   |
+| **Deciders** | `Tech Lead`  |
+| **Date**     | `2026-06-25` |
 
 #### Bối cảnh
+
 Mobile cần hiển thị bản đồ tracking với marker, polyline và ETA. Geofence overlay là Optional/Future.
 
 #### Quyết định
+
 Mobile dùng **`trackasia_gl`** (Flutter plugin) để render map. Dữ liệu marker/route/ETA đến từ backend API, `trackasia_gl` chỉ render.
 
 ---
 
 ### ADR-008 — Web Dùng `trackasia-gl` Để Render Tracking Dashboard
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Accepted` |
+| Field              | Value                        |
+| ------------------ | ---------------------------- |
+| **Status**   | `Accepted`                 |
 | **Deciders** | `Tech Lead, Frontend Lead` |
-| **Date** | `2026-06-26` |
+| **Date**     | `2026-06-26`               |
 
 #### Bối cảnh
+
 Web cần hiển thị tracking dashboard với marker, route polyline, ETA và trạng thái tracking. Team đã xác nhận MVP dùng `trackasia-gl` cho Web Tracking Dashboard.
 
 #### Quyết định
+
 Web sử dụng **`trackasia-gl`** để render Tracking Dashboard trong MVP. Web chỉ render dữ liệu đã được backend trả về, không gọi trực tiếp TrackAsia API key-protected endpoint.
 
 #### Hệ quả
+
 **Tích cực:** Thống nhất map rendering với provider đã chọn, dễ tích hợp marker/route/ETA.
 **Tiêu cực:** Cần cấu hình dependency `trackasia-gl`, map style URL và kiểm thử tương thích trình duyệt.
 **Security Impact:** TrackAsia API key protected endpoint phải đi qua backend adapter hoặc cơ chế config an toàn; không hardcode secret trong frontend.
@@ -269,67 +291,75 @@ Web sử dụng **`trackasia-gl`** để render Tracking Dashboard trong MVP. We
 
 ### ADR-009 — Bảo Vệ Raw GPS/LBS, Chỉ Trả Sanitized Location
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Accepted` |
+| Field              | Value              |
+| ------------------ | ------------------ |
+| **Status**   | `Accepted`       |
 | **Deciders** | `Tech Lead, DPO` |
-| **Date** | `2026-06-25` |
+| **Date**     | `2026-06-25`     |
 
 #### Bối cảnh
+
 Raw GPS/LBS telemetry chứa tọa độ chính xác, device metadata, signal data. Không phải mọi role đều cần xem.
 
 #### Quyết định
+
 Backend chỉ trả **sanitized location** (tọa độ, trạng thái, thời gian, địa chỉ nếu có) cho viewer. Raw telemetry chỉ accessible cho role Admin/Tour Manager khi cần.
 
 ---
 
 ### ADR-010 — Selected Individual Tracker Chỉ Hiển Thị Khi Có Scope, Reason, school-confirmed authorization
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Accepted` |
+| Field              | Value              |
+| ------------------ | ------------------ |
+| **Status**   | `Accepted`       |
 | **Deciders** | `Tech Lead, DPO` |
-| **Date** | `2026-06-25` |
+| **Date**     | `2026-06-25`     |
 
 #### Bối cảnh
+
 Selected individual tracker theo dõi vị trí cá nhân trẻ em — cần school-confirmed authorization và lý do vận hành hợp lệ.
 
 #### Quyết định
+
 Selected individual tracker location is visible only when the student is assigned a selected tracker, the assignment has a valid operational reason, school-confirmed authorization, device availability, and the viewer has role/tour/linked-child scope.
 
 #### Hệ quả
+
 **Compliance Impact:** Bắt buộc theo Vietnamese personal data protection principles / DPO verification required — dữ liệu vị trí cá nhân trẻ em phải có school-confirmed authorization.
 
 ---
-
 
 ---
 
 ### ADR-011 — Near-real-time Location Delivery Strategy
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Accepted for MVP` |
+| Field              | Value                    |
+| ------------------ | ------------------------ |
+| **Status**   | `Accepted for MVP`     |
 | **Deciders** | `Tech Lead, Architect` |
-| **Date** | `2026-06-26` |
+| **Date**     | `2026-06-26`           |
 
 #### Bối cảnh
+
 Dashboard và mobile map cần cập nhật vị trí gần thời gian thực, nhưng MVP không yêu cầu realtime push phức tạp.
 
 #### Quyết định
+
 MVP sử dụng **REST polling** để refresh location snapshot từ backend. SSE/WebSocket được deferred cho future optimization nếu cần realtime push tốt hơn.
 
 #### Polling Interval Guideline
-| Screen / Role | Recommended Interval |
-|---------------|---------------------|
-| Tour Manager live dashboard | 5 seconds |
-| Tour Guide active tour map | 5–10 seconds |
-| Teacher / School Representative view | 10–15 seconds |
-| Parent trip view | 15–30 seconds |
-| Inactive tab / background app | Pause or exponential backoff |
-| Closed tour | Stop polling |
+
+| Screen / Role                        | Recommended Interval         |
+| ------------------------------------ | ---------------------------- |
+| Tour Manager live dashboard          | 5 seconds                    |
+| Tour Guide active tour map           | 5–10 seconds                |
+| Teacher / School Representative view | 10–15 seconds               |
+| Parent trip view                     | 15–30 seconds               |
+| Inactive tab / background app        | Pause or exponential backoff |
+| Closed tour                          | Stop polling                 |
 
 #### Hệ quả
+
 **Tích cực:** Đơn giản, dễ implement, dễ test, ít rủi ro hơn SSE/WebSocket trong MVP.
 **Tiêu cực:** Có overhead request lặp lại và không realtime bằng push channel.
 
@@ -337,16 +367,18 @@ MVP sử dụng **REST polling** để refresh location snapshot từ backend. S
 
 ### ADR-012 — Device Authentication and Replay Protection
 
-| Field | Value |
-|-------|-------|
-| **Status** | `Accepted` |
+| Field              | Value                   |
+| ------------------ | ----------------------- |
+| **Status**   | `Accepted`            |
 | **Deciders** | `Tech Lead, Security` |
-| **Date** | `2026-06-26` |
+| **Date**     | `2026-06-26`          |
 
 #### Bối cảnh
+
 Thiết bị IoT gửi telemetry cần được xác thực an toàn và chống tấn công replay.
 
 #### Quyết định
+
 - Không gửi `deviceSecret` thô trong payload nếu có thể tránh.
 - Ưu tiên HMAC signature hoặc MQTT credential per-device.
 - Secret phải hash/rotate/revoke được.
@@ -358,6 +390,7 @@ Thiết bị IoT gửi telemetry cần được xác thực an toàn và chống
 ### 4.1. Performance & Availability
 
 #### MVP Target
+
 - Telemetry accepted event processing: practical demo target.
 - Map refresh: REST polling every 5–30 seconds depending on role/screen, following ADR-011.
 - Last known location must be shown when realtime GPS unavailable.
@@ -366,46 +399,47 @@ Thiết bị IoT gửi telemetry cần được xác thực an toàn và chống
 - At least basic load test with simulated telemetry events.
 
 #### Future / Production Target
-| Category | Requirement | Target SLA | Measurement Method | Compliance Basis |
-|----------|-------------|------------|---------------------|------------------|
-| Latency | REST telemetry ingestion (p99) | `< 500ms` | Load test (k6/JMeter) | — |
-| Latency | MQTT telemetry ingestion (p99) | `< 300ms` | Broker metric + service log | — |
-| Latency | Location snapshot API (p99) | `< 400ms` | Load test | — |
-| Latency | TrackAsia geocoding (p99) | `< 2000ms` (incl. external) | API timing | — |
-| Latency | TrackAsia route calculation (p99) | `< 3000ms` (incl. external) | API timing | — |
-| Availability | Tracking service uptime (monthly) | `99.5%` | Health check monitor | — |
-| Throughput | Concurrent telemetry ingestion | `200 events/s` | Load test | — |
+
+| Category     | Requirement                       | Target SLA                    | Measurement Method          | Compliance Basis |
+| ------------ | --------------------------------- | ----------------------------- | --------------------------- | ---------------- |
+| Latency      | REST telemetry ingestion (p99)    | `< 500ms`                   | Load test (k6/JMeter)       | —               |
+| Latency      | MQTT telemetry ingestion (p99)    | `< 300ms`                   | Broker metric + service log | —               |
+| Latency      | Location snapshot API (p99)       | `< 400ms`                   | Load test                   | —               |
+| Latency      | TrackAsia geocoding (p99)         | `< 2000ms` (incl. external) | API timing                  | —               |
+| Latency      | TrackAsia route calculation (p99) | `< 3000ms` (incl. external) | API timing                  | —               |
+| Availability | Tracking service uptime (monthly) | `99.5%`                     | Health check monitor        | —               |
+| Throughput   | Concurrent telemetry ingestion    | `200 events/s`              | Load test                   | —               |
 
 ### 4.2. Data Integrity & Retention
 
-| Category | Requirement | Target | Verification Method | Compliance Basis |
-|----------|-------------|--------|---------------------|------------------|
-| Durability | No accepted-and-committed telemetry event should be lost. Duplicate, delayed, or out-of-order events must be handled idempotently. | RPO = 0 | Transaction log | Vietnamese personal data protection principles / DPO verification required |
-| Retention | Raw telemetry | 180 ngày | DB retention policy | PRD §6 |
-| Retention | Summarized route/event | 12 tháng | DB retention policy | PRD §6 |
-| Retention | Audit log (tracking view) | 24 tháng | DB retention policy | PRD §6 |
-| Consistency | Telemetry ↔ Location history | 100% | Reconciliation check | — |
+| Category    | Requirement                                                                                                                        | Target    | Verification Method  | Compliance Basis                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------- | -------------------------------------------------------------------------- |
+| Durability  | No accepted-and-committed telemetry event should be lost. Duplicate, delayed, or out-of-order events must be handled idempotently. | RPO = 0   | Transaction log      | Vietnamese personal data protection principles / DPO verification required |
+| Retention   | Raw telemetry                                                                                                                      | 180 ngày | DB retention policy  | PRD §6                                                                    |
+| Retention   | Summarized route/event                                                                                                             | 12 tháng | DB retention policy  | PRD §6                                                                    |
+| Retention   | Audit log (tracking view)                                                                                                          | 24 tháng | DB retention policy  | PRD §6                                                                    |
+| Consistency | Telemetry ↔ Location history                                                                                                      | 100%      | Reconciliation check | —                                                                         |
 
 ### 4.3. Security
 
-| Category | Requirement | Target | Verification Method | Compliance Basis |
-|----------|-------------|--------|---------------------|------------------|
-| Encryption in transit | All tracking endpoints | TLS 1.2+ | SSL scan | Vietnamese personal data protection principles / DPO verification required |
-| Access control | Role-based visibility | Least privilege | Auth Matrix (§18) | Vietnamese personal data protection principles / DPO verification required |
-| Device auth | HMAC signature / device credential validation | Per-request | Unit test | — |
-| Secret management | TrackAsia API key | Env/Vault, no hardcode | Code review | — |
-| Log sanitization | No PII/token/device secret in logs | 0 occurrences | Log audit | Vietnamese personal data protection principles / DPO verification required |
+| Category              | Requirement                                   | Target                 | Verification Method | Compliance Basis                                                           |
+| --------------------- | --------------------------------------------- | ---------------------- | ------------------- | -------------------------------------------------------------------------- |
+| Encryption in transit | All tracking endpoints                        | TLS 1.2+               | SSL scan            | Vietnamese personal data protection principles / DPO verification required |
+| Access control        | Role-based visibility                         | Least privilege        | Auth Matrix (§18)  | Vietnamese personal data protection principles / DPO verification required |
+| Device auth           | HMAC signature / device credential validation | Per-request            | Unit test           | —                                                                         |
+| Secret management     | TrackAsia API key                             | Env/Vault, no hardcode | Code review         | —                                                                         |
+| Log sanitization      | No PII/token/device secret in logs            | 0 occurrences          | Log audit           | Vietnamese personal data protection principles / DPO verification required |
 
 ### 4.4. Scalability & External Service
 
-| Category | Requirement | Target | Notes |
-|----------|-------------|--------|-------|
-| TrackAsia timeout | Geocoding/Route | `5000ms` max | Fallback: return location-only response without address/route |
-| TrackAsia retry | Transient failures | 2 retries, exponential backoff | — |
-| MQTT reliability | Message delivery | QoS 1 (at least once) | Dedup by `device_id + event_id` first; fallback by `device_id + recorded_at + sequence_no`. |
-| Geocoding cache | Repeated coordinates | TTL 30 min | Redis or in-memory |
-| Route cache | Same origin-destination pair | TTL 10 min | Redis or in-memory |
-| Map rendering freshness | Location data age | `< 30s` for active tracker | Polling interval guidance for web/mobile |
+| Category                | Requirement                  | Target                         | Notes                                                                                          |
+| ----------------------- | ---------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| TrackAsia timeout       | Geocoding/Route              | `5000ms` max                 | Fallback: return location-only response without address/route                                  |
+| TrackAsia retry         | Transient failures           | 2 retries, exponential backoff | —                                                                                             |
+| MQTT reliability        | Message delivery             | QoS 1 (at least once)          | Dedup by`device_id + event_id` first; fallback by `device_id + recorded_at + sequence_no`. |
+| Geocoding cache         | Repeated coordinates         | TTL 30 min                     | Redis or in-memory                                                                             |
+| Route cache             | Same origin-destination pair | TTL 10 min                     | Redis or in-memory                                                                             |
+| Map rendering freshness | Location data age            | `< 30s` for active tracker   | Polling interval guidance for web/mobile                                                       |
 
 ---
 
@@ -900,6 +934,7 @@ end
 ### 6.6. Error Path Sequence Diagrams
 
 **Invalid Device Credential / Signature:**
+
 ```plantuml
 @startuml TrackingProduct_ErrorPath_InvalidSecret
 actor "GPS/LBS Device or Synthetic Device Client" as Device
@@ -984,14 +1019,14 @@ stop
 
 ### 6.9. UI State Flow — Web/Mobile
 
-| State | Điều kiện | Hiển thị |
-|-------|-----------|----------|
-| `Loading` | Đang gọi API | Spinner/skeleton |
-| `Loaded` | API trả về dữ liệu hợp lệ | Map + markers + status |
-| `Empty` | API trả về mảng rỗng | "Không có tracker nào đang hoạt động" |
-| `AccessDenied` | API trả 401 hoặc 403 | Thông báo lỗi quyền truy cập |
-| `Error` | API lỗi 500 hoặc network error | Thông báo lỗi hệ thống |
-| `Stale/Offline` | Tracker state là STALE hoặc OFFLINE | Badge cảnh báo + "Last Known" |
+| State             | Điều kiện                          | Hiển thị                                   |
+| ----------------- | ------------------------------------- | -------------------------------------------- |
+| `Loading`       | Đang gọi API                        | Spinner/skeleton                             |
+| `Loaded`        | API trả về dữ liệu hợp lệ       | Map + markers + status                       |
+| `Empty`         | API trả về mảng rỗng              | "Không có tracker nào đang hoạt động" |
+| `AccessDenied`  | API trả 401 hoặc 403                | Thông báo lỗi quyền truy cập            |
+| `Error`         | API lỗi 500 hoặc network error      | Thông báo lỗi hệ thống                  |
+| `Stale/Offline` | Tracker state là STALE hoặc OFFLINE | Badge cảnh báo + "Last Known"              |
 
 ---
 
@@ -999,30 +1034,30 @@ stop
 
 ### 7.1. Events Published
 
-| Event Name | Trigger | Publisher | Subscriber(s) | Async? |
-|------------|---------|-----------|---------------|--------|
-| `RestTelemetryReceived` | REST telemetry ingested | `TelemetryService` | `TrackerStateService`; `[Optional/Future] GeofenceService` | Yes |
-| `MqttTelemetryReceived` | MQTT telemetry ingested | `MqttTelemetryListener` → `TelemetryService` | `TrackerStateService`; `[Optional/Future] GeofenceService` | Yes |
-| `TelemetryReceived` | Any telemetry processed | `TelemetryService` | Internal pipeline | Yes |
-| `LocationUpdated` | New valid location stored | `TelemetryService` | `TrackAsiaAdapter`; `[Optional/Future] GeofenceService` | Yes |
-| `TrackerStateChanged` | State transition detected | `TrackerStateService` | `TrackingAlertService`, `NotificationService` | Yes |
-| `LowBatteryDetected` | Battery < 20% | `TrackerStateService` | `TrackingAlertService` | Yes |
-| `TrackerBecameStale` | No heartbeat > 5 min | `TrackerStateService` | `TrackingAlertService` | Yes |
-| `TrackerBecameOffline` | No heartbeat > 15 min | `TrackerStateService` | `TrackingAlertService` | Yes |
-| `[Optional/Future] GeofenceEntered` | Tracker enters zone | `GeofenceService` | `TrackingAlertService` | Yes |
-| `[Optional/Future] GeofenceExited` | Tracker exits zone | `GeofenceService` | `TrackingAlertService` | Yes |
-| `[Optional/Future] GeofenceViolationDetected` | Tracker exits safe zone unexpectedly | `GeofenceService` | `TrackingAlertService` | Yes |
-| `RouteEtaUpdated` | Route/ETA recalculated | `TrackAsiaAdapter` | Location response | Yes |
-| `TrackingViewed` | Viewer accesses location | `LocationSnapshotController` | `AuditLogService` | Yes |
-| `RawLocationAccessDenied` | Unauthorized raw GPS access attempt | `TrackingVisibilityService` | `AuditLogService` | Yes |
+| Event Name                                      | Trigger                              | Publisher                                         | Subscriber(s)                                                  | Async? |
+| ----------------------------------------------- | ------------------------------------ | ------------------------------------------------- | -------------------------------------------------------------- | ------ |
+| `RestTelemetryReceived`                       | REST telemetry ingested              | `TelemetryService`                              | `TrackerStateService`; `[Optional/Future] GeofenceService` | Yes    |
+| `MqttTelemetryReceived`                       | MQTT telemetry ingested              | `MqttTelemetryListener` → `TelemetryService` | `TrackerStateService`; `[Optional/Future] GeofenceService` | Yes    |
+| `TelemetryReceived`                           | Any telemetry processed              | `TelemetryService`                              | Internal pipeline                                              | Yes    |
+| `LocationUpdated`                             | New valid location stored            | `TelemetryService`                              | `TrackAsiaAdapter`; `[Optional/Future] GeofenceService`    | Yes    |
+| `TrackerStateChanged`                         | State transition detected            | `TrackerStateService`                           | `TrackingAlertService`, `NotificationService`              | Yes    |
+| `LowBatteryDetected`                          | Battery < 20%                        | `TrackerStateService`                           | `TrackingAlertService`                                       | Yes    |
+| `TrackerBecameStale`                          | No heartbeat > 5 min                 | `TrackerStateService`                           | `TrackingAlertService`                                       | Yes    |
+| `TrackerBecameOffline`                        | No heartbeat > 15 min                | `TrackerStateService`                           | `TrackingAlertService`                                       | Yes    |
+| `[Optional/Future] GeofenceEntered`           | Tracker enters zone                  | `GeofenceService`                               | `TrackingAlertService`                                       | Yes    |
+| `[Optional/Future] GeofenceExited`            | Tracker exits zone                   | `GeofenceService`                               | `TrackingAlertService`                                       | Yes    |
+| `[Optional/Future] GeofenceViolationDetected` | Tracker exits safe zone unexpectedly | `GeofenceService`                               | `TrackingAlertService`                                       | Yes    |
+| `RouteEtaUpdated`                             | Route/ETA recalculated               | `TrackAsiaAdapter`                              | Location response                                              | Yes    |
+| `TrackingViewed`                              | Viewer accesses location             | `LocationSnapshotController`                    | `AuditLogService`                                            | Yes    |
+| `RawLocationAccessDenied`                     | Unauthorized raw GPS access attempt  | `TrackingVisibilityService`                     | `AuditLogService`                                            | Yes    |
 
 ### 7.2. Events Consumed
 
-| Event Name | Source | Handler | Action |
-|------------|--------|---------|--------|
-| `TrackerAssigned` | `TrackerAssignmentService` | `TelemetryService` | Start accepting telemetry for new assignment |
-| `TrackerUnassigned` | `TrackerAssignmentService` | `TelemetryService` | Stop accepting telemetry for unassigned device |
-| `TourClosed` | `OperationPlanService` | `TelemetryService` | Stop accepting telemetry for all assignments in plan |
+| Event Name            | Source                       | Handler              | Action                                               |
+| --------------------- | ---------------------------- | -------------------- | ---------------------------------------------------- |
+| `TrackerAssigned`   | `TrackerAssignmentService` | `TelemetryService` | Start accepting telemetry for new assignment         |
+| `TrackerUnassigned` | `TrackerAssignmentService` | `TelemetryService` | Stop accepting telemetry for unassigned device       |
+| `TourClosed`        | `OperationPlanService`     | `TelemetryService` | Stop accepting telemetry for all assignments in plan |
 
 ### 7.3. Event Payload Schema (Java)
 
@@ -1233,20 +1268,21 @@ public record MqttTelemetryPayload(
 
 ### 9.1. Endpoints Table
 
-| Method | Path | Auth Level | Required Roles | Rate Limit | Idempotent? |
-|--------|------|------------|----------------|------------|-------------|
-| POST | /api/v1/tracking/device-telemetry | Device credential / HMAC signature / MQTT authenticated device identity | N/A | 60/min per device | No |
-| GET | /api/v1/tracking/locations | JWT Bearer | TOUR_MANAGER, ADMIN, TOUR_GUIDE, TEACHER, SCHOOL_REPRESENTATIVE, PARENT | 120/min | Yes |
-| GET | /api/v1/tracking/locations/{assignmentId} | JWT Bearer | Visibility check | 120/min | Yes |
-| GET | /api/v1/tracking/route | JWT Bearer | TOUR_MANAGER, ADMIN, TOUR_GUIDE, TEACHER | 30/min | Yes |
-| GET | [Optional/Future] /api/v1/tracking/geofence-status | JWT Bearer | TOUR_MANAGER, ADMIN, TOUR_GUIDE, TEACHER | 60/min | Yes |
-| GET | /api/v1/tracking/raw-telemetry | JWT Bearer | ADMIN, TOUR_MANAGER with justified and audited access | 10/min | Yes |
+| Method | Path                                               | Auth Level                                                              | Required Roles                                                          | Rate Limit        | Idempotent? |
+| ------ | -------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------- | ----------- |
+| POST   | /api/v1/tracking/device-telemetry                  | Device credential / HMAC signature / MQTT authenticated device identity | N/A                                                                     | 60/min per device | No          |
+| GET    | /api/v1/tracking/locations                         | JWT Bearer                                                              | TOUR_MANAGER, ADMIN, TOUR_GUIDE, TEACHER, SCHOOL_REPRESENTATIVE, PARENT | 120/min           | Yes         |
+| GET    | /api/v1/tracking/locations/{assignmentId}          | JWT Bearer                                                              | Visibility check                                                        | 120/min           | Yes         |
+| GET    | /api/v1/tracking/route                             | JWT Bearer                                                              | TOUR_MANAGER, ADMIN, TOUR_GUIDE, TEACHER                                | 30/min            | Yes         |
+| GET    | [Optional/Future] /api/v1/tracking/geofence-status | JWT Bearer                                                              | TOUR_MANAGER, ADMIN, TOUR_GUIDE, TEACHER                                | 60/min            | Yes         |
+| GET    | /api/v1/tracking/raw-telemetry                     | JWT Bearer                                                              | ADMIN, TOUR_MANAGER with justified and audited access                   | 10/min            | Yes         |
 
 ### 9.2. Request / Response Schemas
 
 #### `POST /api/v1/tracking/device-telemetry` — REST Telemetry Ingestion
 
 **Request Body:**
+
 ```json
 {
   "deviceCode": "VTK-GPS-001",
@@ -1265,6 +1301,7 @@ public record MqttTelemetryPayload(
 ```
 
 **Response — 200 OK:**
+
 ```json
 {
   "success": true,
@@ -1276,6 +1313,7 @@ public record MqttTelemetryPayload(
 ```
 
 **Response — 400 Bad Request:**
+
 ```json
 {
   "success": false,
@@ -1293,6 +1331,7 @@ public record MqttTelemetryPayload(
 ```
 
 **Response — 401 Unauthorized:**
+
 ```json
 {
   "success": false,
@@ -1308,6 +1347,7 @@ public record MqttTelemetryPayload(
 > Note: `deviceId` is returned only for internal operational roles such as Tour Manager/Admin when justified and audited. Parent/Teacher responses must omit `deviceId` and use `assignmentRef` / `vehicleRef` instead.
 
 **Response — 200 OK, internal operational role example:**
+
 ```json
 {
   "success": true,
@@ -1336,6 +1376,7 @@ public record MqttTelemetryPayload(
 ```
 
 **Response — 200 OK, Parent/Teacher sanitized example:**
+
 ```json
 {
   "success": true,
@@ -1355,6 +1396,7 @@ public record MqttTelemetryPayload(
   ]
 }
 ```
+
 ---
 
 ## 10. MQTT Specification
@@ -1405,13 +1447,13 @@ Ví dụ: `ventourkids/tracking/devices/VTK-GPS-001/telemetry`
 
 ### 10.5. Invalid Payload Handling
 
-| Tình huống | Hành vi |
-|-----------|---------|
-| Payload không phải JSON | Log error, discard, increment metric |
-| JSON nhưng thiếu required fields | Log warning, discard |
-| `signature` hoặc credential không hợp lệ | Log security event, discard |
-| `deviceCode` không tồn tại | Log warning, discard |
-| Tọa độ ngoài range | Log validation error, discard |
+| Tình huống                                   | Hành vi                             |
+| ---------------------------------------------- | ------------------------------------ |
+| Payload không phải JSON                      | Log error, discard, increment metric |
+| JSON nhưng thiếu required fields             | Log warning, discard                 |
+| `signature` hoặc credential không hợp lệ | Log security event, discard          |
+| `deviceCode` không tồn tại                | Log warning, discard                 |
+| Tọa độ ngoài range                         | Log validation error, discard        |
 
 ### 10.6. Retry / Dead-letter Strategy
 
@@ -1423,6 +1465,7 @@ Ví dụ: `ventourkids/tracking/devices/VTK-GPS-001/telemetry`
 ### 10.7. Synthetic MQTT Payload Examples
 
 **Valid payload:**
+
 ```json
 {
   "deviceCode": "VTK-GPS-TEST-001",
@@ -1441,6 +1484,7 @@ Ví dụ: `ventourkids/tracking/devices/VTK-GPS-001/telemetry`
 ```
 
 **Low battery payload:**
+
 ```json
 {
   "deviceCode": "VTK-GPS-TEST-002",
@@ -1463,10 +1507,10 @@ Ví dụ: `ventourkids/tracking/devices/VTK-GPS-001/telemetry`
 
 ### 11.1. Web Route / Page Purpose
 
-| Route | Purpose | Roles |
-|-------|---------|-------|
-| `/tracking/dashboard` | Hiển thị tất cả tracker theo operation plan | Tour Manager, Admin |
-| `/tracking/tour/{operationPlanId}` | Tracking cho tour cụ thể | Tour Manager, Admin, School Rep, Tour Guide |
+| Route                                | Purpose                                         | Roles                                       |
+| ------------------------------------ | ----------------------------------------------- | ------------------------------------------- |
+| `/tracking/dashboard`              | Hiển thị tất cả tracker theo operation plan | Tour Manager, Admin                         |
+| `/tracking/tour/{operationPlanId}` | Tracking cho tour cụ thể                      | Tour Manager, Admin, School Rep, Tour Guide |
 
 ### 11.2. Role-Based Tracking Visibility
 
@@ -1478,18 +1522,18 @@ Ví dụ: `ventourkids/tracking/devices/VTK-GPS-001/telemetry`
 
 ### 11.3. Rendering Contract
 
-| Element | Data Source | Render |
-|---------|------------|--------|
-| Vehicle marker | `TrackerLocationDto.targetType == VEHICLE` | Marker tại (lat, lng) |
-| Selected tracker marker | `TrackerLocationDto.targetType == SELECTED_STUDENT` chỉ khi backend trả về | Marker khác icon |
-| Tracker state badge | `TrackerLocationDto.state` | Color badge (green=ACTIVE, yellow=STALE, red=OFFLINE, orange=LOW_BATTERY) |
-| Battery/Signal display | `TrackerLocationDto.batteryLevel`, `signalQuality` | Icon + percentage |
-| Last known time | `TrackerLocationDto.lastKnownAt` | Relative time |
-| Route polyline | `TrackerLocationDto.routeSummary.polylineEncoded` nếu có | Decoded polyline trên map |
-| ETA display | `TrackerLocationDto.routeSummary.estimatedArrival` nếu có | Text/badge |
-| `[Optional/Future] Geofence zone` | `GeofenceStatusDto` nếu feature được bật | Circle overlay trên map |
-| 401 error | API trả 401 | Redirect login |
-| 403 error | API trả 403 | Banner "Bạn không có quyền xem dữ liệu tracking này" |
+| Element                             | Data Source                                                                     | Render                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Vehicle marker                      | `TrackerLocationDto.targetType == VEHICLE`                                    | Marker tại (lat, lng)                                                    |
+| Selected tracker marker             | `TrackerLocationDto.targetType == SELECTED_STUDENT` chỉ khi backend trả về | Marker khác icon                                                         |
+| Tracker state badge                 | `TrackerLocationDto.state`                                                    | Color badge (green=ACTIVE, yellow=STALE, red=OFFLINE, orange=LOW_BATTERY) |
+| Battery/Signal display              | `TrackerLocationDto.batteryLevel`, `signalQuality`                          | Icon + percentage                                                         |
+| Last known time                     | `TrackerLocationDto.lastKnownAt`                                              | Relative time                                                             |
+| Route polyline                      | `TrackerLocationDto.routeSummary.polylineEncoded` nếu có                    | Decoded polyline trên map                                                |
+| ETA display                         | `TrackerLocationDto.routeSummary.estimatedArrival` nếu có                   | Text/badge                                                                |
+| `[Optional/Future] Geofence zone` | `GeofenceStatusDto` nếu feature được bật                                 | Circle overlay trên map                                                  |
+| 401 error                           | API trả 401                                                                    | Redirect login                                                            |
+| 403 error                           | API trả 403                                                                    | Banner "Bạn không có quyền xem dữ liệu tracking này"               |
 
 ### 11.4. Security
 
@@ -1518,18 +1562,17 @@ Hiển thị bản đồ tracking với vị trí vehicle/vehicle tracking và s
 
 ### 12.3. Rendering Contract
 
-| Element | Data Source | Render |
-|---------|------------|--------|
-| Tracker marker | `TrackerLocationDto` | Marker icon tại (lat, lng) |
-| Marker update | Backend API re-fetch | Move marker to new position |
-| Route polyline | `routeSummary.polylineEncoded` | Decode + render polyline |
-| ETA display | `routeSummary.estimatedArrival` | Text overlay / bottom sheet |
-| `[Optional/Future] Geofence status` | `geofenceStatus` nếu feature được bật | Circle overlay / status text |
-| Tracker state | `state` field | Icon color / badge |
-| 401 display | API 401 | Navigate to login |
-| 403 display | API 403 | Show access denied message |
-| No visibility | Backend returns empty array | "Không có tracker nào khả dụng" |
-
+| Element                               | Data Source                                  | Render                               |
+| ------------------------------------- | -------------------------------------------- | ------------------------------------ |
+| Tracker marker                        | `TrackerLocationDto`                       | Marker icon tại (lat, lng)          |
+| Marker update                         | Backend API re-fetch                         | Move marker to new position          |
+| Route polyline                        | `routeSummary.polylineEncoded`             | Decode + render polyline             |
+| ETA display                           | `routeSummary.estimatedArrival`            | Text overlay / bottom sheet          |
+| `[Optional/Future] Geofence status` | `geofenceStatus` nếu feature được bật | Circle overlay / status text         |
+| Tracker state                         | `state` field                              | Icon color / badge                   |
+| 401 display                           | API 401                                      | Navigate to login                    |
+| 403 display                           | API 403                                      | Show access denied message           |
+| No visibility                         | Backend returns empty array                  | "Không có tracker nào khả dụng" |
 
 ### 12.4. Role-Based Visibility on Mobile
 
@@ -1575,26 +1618,25 @@ Actor: Tour Guide mobile app
 
 ## 13. Bảng mã lỗi (Error Codes)
 
-| Code | HTTP Status | Meaning |
-|------|------------:|---------|
-| TRK_TELEMETRY_VALIDATION_FAILED | 400 | Telemetry validation failed |
-| TRK_DEVICE_NOT_FOUND | 404 | Device not found |
-| TRK_DEVICE_INACTIVE | 400 | Device inactive |
-| TRK_DEVICE_ALREADY_ASSIGNED | 400 | Device already assigned |
-| TRK_ASSIGNMENT_NOT_FOUND | 404 | Assignment not found |
-| TRK_TARGET_NOT_AUTHORIZED | 403 | Target not authorized |
-| TRK_SELECTED_TRACKER_AUTHORIZATION_REQUIRED | 403 | School-confirmed authorization required |
-| TRK_SELECTED_TRACKER_REASON_REQUIRED | 400 | Operational reason required |
-| TRK_INVALID_DEVICE_CREDENTIAL | 401 | Invalid device credential/signature |
-| TRK_TELEMETRY_DUPLICATE | 409 | Duplicate telemetry |
-| TRK_TELEMETRY_OUT_OF_ORDER | 409 | Out-of-order telemetry |
-| TRK_REPLAY_DETECTED | 401 | Replay attack detected |
-| TRK_LOCATION_NOT_AVAILABLE | 404 | Location not available |
-| TRK_LOCATION_SCOPE_DENIED | 403 | Scope denied |
-| TRK_REPLACEMENT_DEVICE_UNAVAILABLE | 400 | Replacement device unavailable |
-| TRK_QR_DEVICE_CODE_INVALID | 400 | Invalid QR device code |
-| TRK_MQTT_PAYLOAD_INVALID | 400 | MQTT payload invalid |
-
+| Code                                        | HTTP Status | Meaning                                 |
+| ------------------------------------------- | ----------: | --------------------------------------- |
+| TRK_TELEMETRY_VALIDATION_FAILED             |         400 | Telemetry validation failed             |
+| TRK_DEVICE_NOT_FOUND                        |         404 | Device not found                        |
+| TRK_DEVICE_INACTIVE                         |         400 | Device inactive                         |
+| TRK_DEVICE_ALREADY_ASSIGNED                 |         400 | Device already assigned                 |
+| TRK_ASSIGNMENT_NOT_FOUND                    |         404 | Assignment not found                    |
+| TRK_TARGET_NOT_AUTHORIZED                   |         403 | Target not authorized                   |
+| TRK_SELECTED_TRACKER_AUTHORIZATION_REQUIRED |         403 | School-confirmed authorization required |
+| TRK_SELECTED_TRACKER_REASON_REQUIRED        |         400 | Operational reason required             |
+| TRK_INVALID_DEVICE_CREDENTIAL               |         401 | Invalid device credential/signature     |
+| TRK_TELEMETRY_DUPLICATE                     |         409 | Duplicate telemetry                     |
+| TRK_TELEMETRY_OUT_OF_ORDER                  |         409 | Out-of-order telemetry                  |
+| TRK_REPLAY_DETECTED                         |         401 | Replay attack detected                  |
+| TRK_LOCATION_NOT_AVAILABLE                  |         404 | Location not available                  |
+| TRK_LOCATION_SCOPE_DENIED                   |         403 | Scope denied                            |
+| TRK_REPLACEMENT_DEVICE_UNAVAILABLE          |         400 | Replacement device unavailable          |
+| TRK_QR_DEVICE_CODE_INVALID                  |         400 | Invalid QR device code                  |
+| TRK_MQTT_PAYLOAD_INVALID                    |         400 | MQTT payload invalid                    |
 
 ## 14. Quy trình Triển khai (Step-by-Step)
 
@@ -1608,6 +1650,7 @@ Actor: Tour Guide mobile app
 ### 14.2. Implementation Steps
 
 #### Chặng 1 — Database Migration
+
 ```bash
 # Tạo Flyway migration files cho location_geocode_cache, route_cache
 # [Optional/Future] Tạo migration cho geofence_zones, geofence_events nếu geofence được bật
@@ -1617,6 +1660,7 @@ Actor: Tour Guide mobile app
 ```
 
 #### Chặng 2 — Backend Core
+
 1. JPA Entities cho bảng mới: LocationGeocodeCache, RouteCache
    [Optional/Future] GeofenceZone, GeofenceEvent nếu geofence được bật
 2. Spring Data JPA Repositories
@@ -1625,32 +1669,38 @@ Actor: Tour Guide mobile app
 5. TrackingVisibilityService (role-based filtering)
 
 #### Chặng 3 — MQTT Integration
+
 1. Spring MQTT configuration cho Mosquitto
 2. MqttTelemetryListener
 3. HMAC signature / device credential validation
 
 #### Chặng 4 — TrackAsia Integration
+
 1. TrackAsiaAdapter (HTTP client, retry, timeout, cache)
 2. [Optional/Future] GeofenceService
 3. Route/ETA calculation
 
 #### Chặng 5 — REST API
+
 1. TelemetryController
 2. LocationSnapshotController
 3. TrackingAdminController (raw telemetry cho Admin)
 
 #### Chặng 6 — Web Dashboard
+
 1. Tracking page component
 2. Map rendering với `trackasia-gl`
 3. API client integration
 
 #### Chặng 7 — Mobile Map
+
 1. trackasia_gl widget setup
 2. Tracking screen với marker/route/ETA
    [Optional/Future] Render geofence overlay/status nếu feature được bật
 3. [Deferred/Future] Phone-as-tracker mode — not implemented in MVP
 
 #### Chặng 8 — Verification
+
 ```bash
 # Health check
 curl -X GET https://{host}/api/v1/health
@@ -1673,12 +1723,12 @@ curl -X POST https://{host}/api/v1/tracking/device-telemetry -H "Content-Type: a
 
 ### 15.1. Điều kiện kích hoạt Rollback
 
-| Điều kiện | Ngưỡng | Người quyết định |
-|-----------|--------|------------------|
-| Telemetry ingestion error rate | > 10% trong 5 phút | On-call Engineer |
-| TrackAsia adapter liên tục timeout | > 5 phút | On-call Engineer |
-| MQTT listener crash loop | > 3 restarts | On-call Engineer |
-| Dữ liệu không nhất quán | Bất kỳ case nào | Tech Lead |
+| Điều kiện                         | Ngưỡng            | Người quyết định |
+| ------------------------------------ | ------------------- | --------------------- |
+| Telemetry ingestion error rate       | > 10% trong 5 phút | On-call Engineer      |
+| TrackAsia adapter liên tục timeout | > 5 phút           | On-call Engineer      |
+| MQTT listener crash loop             | > 3 restarts        | On-call Engineer      |
+| Dữ liệu không nhất quán         | Bất kỳ case nào  | Tech Lead             |
 
 ### 15.2. Rollback Procedure
 
@@ -1707,10 +1757,10 @@ curl -X GET https://{host}/api/v1/health
 
 ### 15.3. Notification Protocol
 
-| Thời điểm | Người nhận | Kênh |
-|-----------|------------|------|
-| Ngay khi phát hiện | On-call team | Slack `#incident` |
-| Trong 30 phút | DPO | Email *(bắt buộc — PII GPS/LBS)* |
+| Thời điểm         | Người nhận | Kênh                                |
+| -------------------- | ------------- | ------------------------------------ |
+| Ngay khi phát hiện | On-call team  | Slack`#incident`                   |
+| Trong 30 phút       | DPO           | Email*(bắt buộc — PII GPS/LBS)* |
 
 ---
 
@@ -1810,19 +1860,20 @@ curl -X GET "https://{host}/api/v1/tracking/locations?operationPlanId=uuid-plan-
 
 ## 18. Bảng tổng hợp phân quyền (Authorization Matrix)
 
-| Action | Parent | Teacher | Tour Guide | Tour Manager | School Rep | Admin | System/IoT Device |
-|--------|--------|---------|------------|-------------|------------|-------|-------------------|
-| Xem assigned vehicle location | ✅ (linked tour) | ✅ (assigned) | ✅ (assigned) | ✅ managed tours only | ✅ (school scope) | ✅ managed tours only | ❌ |
-| Xem selected tracker | ✅ (own child, authorized) | ✅ (assigned, need-to-know) | ✅ (assigned, authorized) | ✅ managed tours only | ✅ (school scope, authorized) | ✅ managed tours only | ❌ |
-| Xem raw GPS/LBS | ❌ | ❌ | ❌ | ✅ managed tours only, justified and audited | ❌ | ✅ audit/support/security purpose only, logged | ❌ |
-| [Deferred] Gửi phone-as-tracker telemetry | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Gửi IoT telemetry | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ (DEV) |
-| Xem route/ETA | ✅ (linked tour) | ✅ (assigned) | ✅ (assigned) | ✅ managed tours only | ✅ (school scope) | ✅ managed tours only | ❌ |
-| [Optional/Future] Xem geofence status | ✅ (linked tour, if enabled) | ✅ (assigned, if enabled) | ✅ (assigned, if enabled) | ✅ managed tours only, if enabled | ✅ (school scope, if enabled) | ✅ managed tours only, if enabled | ❌ |
-| Truy cập web dashboard | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ |
-| Truy cập mobile map | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Action                                     | Parent                       | Teacher                     | Tour Guide                | Tour Manager                                 | School Rep                    | Admin                                          | System/IoT Device |
+| ------------------------------------------ | ---------------------------- | --------------------------- | ------------------------- | -------------------------------------------- | ----------------------------- | ---------------------------------------------- | ----------------- |
+| Xem assigned vehicle location              | ✅ (linked tour)             | ✅ (assigned)               | ✅ (assigned)             | ✅ managed tours only                        | ✅ (school scope)             | ✅ managed tours only                          | ❌                |
+| Xem selected tracker                       | ✅ (own child, authorized)   | ✅ (assigned, need-to-know) | ✅ (assigned, authorized) | ✅ managed tours only                        | ✅ (school scope, authorized) | ✅ managed tours only                          | ❌                |
+| Xem raw GPS/LBS                            | ❌                           | ❌                          | ❌                        | ✅ managed tours only, justified and audited | ❌                            | ✅ audit/support/security purpose only, logged | ❌                |
+| [Deferred] Gửi phone-as-tracker telemetry | ❌                           | ❌                          | ❌                        | ❌                                           | ❌                            | ❌                                             | ❌                |
+| Gửi IoT telemetry                         | ❌                           | ❌                          | ❌                        | ❌                                           | ❌                            | ❌                                             | ✅ (DEV)          |
+| Xem route/ETA                              | ✅ (linked tour)             | ✅ (assigned)               | ✅ (assigned)             | ✅ managed tours only                        | ✅ (school scope)             | ✅ managed tours only                          | ❌                |
+| [Optional/Future] Xem geofence status      | ✅ (linked tour, if enabled) | ✅ (assigned, if enabled)   | ✅ (assigned, if enabled) | ✅ managed tours only, if enabled            | ✅ (school scope, if enabled) | ✅ managed tours only, if enabled              | ❌                |
+| Truy cập web dashboard                    | ❌                           | ❌                          | ❌                        | ✅                                           | ✅                            | ✅                                             | ❌                |
+| Truy cập mobile map                       | ✅                           | ✅                          | ✅                        | ❌                                           | ❌                            | ❌                                             | ❌                |
 
 **Chú thích:**
+
 - ✅ = Được phép (với scope constraint nếu ghi)
 - ❌ = Bị từ chối (403)
 - `linked tour` = chỉ tour mà con mình tham gia
@@ -1836,21 +1887,21 @@ curl -X GET "https://{host}/api/v1/tracking/locations?operationPlanId=uuid-plan-
 
 ### 19.1 Constraint Summary Table
 
-| # | Constraint | Source (ADR/BR) | Last Verified |
-|---|-----------|-----------------|---------------|
-| C1 | Backend là source of truth duy nhất cho tracking visibility — web/mobile chỉ render dữ liệu backend trả về | ADR-001, BR-61, BR-62, BR-65 | 2026-06-26 |
-| C2 | Web và Mobile KHÔNG subscribe trực tiếp Mosquitto trong production | ADR-002, ADR-003, BR-61, BR-62, BR-65 | 2026-06-26 |
-| C3 | Raw GPS/LBS chỉ accessible cho Admin và Tour Manager | ADR-009, BR-47, BR-48, BR-49, BR-61, BR-62, BR-65 | 2026-06-26 |
-| C4 | Selected individual tracker chỉ hiển thị khi có scope, reason, và school-confirmed authorization hợp lệ | ADR-010, BR-36, BR-37, BR-38, BR-39, BR-48 | 2026-06-26 |
-| C5 | TrackAsia API key KHÔNG hardcode — lấy từ env/vault | ADR-006 | 2026-06-26 |
-| C6 | Dùng ApiResponse wrapper và AppException pattern hiện có — không tự bịa error body | Project Context §3.4, §3.5 | 2026-06-26 |
-| C7 | DTO validation dùng Jakarta Validation — không duplicate validation trong controller | Project Context §3.6 | 2026-06-26 |
-| C8 | Không log PII, token, device secret | Project Context §6 | 2026-06-26 |
-| C9 | Flyway migration cho mọi DB change — không ad-hoc schema change | Project Context §3.10 | 2026-06-26 |
-| C10 | LBS must be shown as approximate | BR-46 | 2026-06-26 |
-| C11 | Vehicle tracking is the default real-time location layer | BR-34 | 2026-06-26 |
-| C12 | Parent can view assigned vehicle location | BR-47 | 2026-06-26 |
-| C13 | Sales restriction: no individual child GPS/LBS | BR-49 | 2026-06-26 |
+| #   | Constraint                                                                                                         | Source (ADR/BR)                                   | Last Verified |
+| --- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | ------------- |
+| C1  | Backend là source of truth duy nhất cho tracking visibility — web/mobile chỉ render dữ liệu backend trả về | ADR-001, BR-61, BR-62, BR-65                      | 2026-06-26    |
+| C2  | Web và Mobile KHÔNG subscribe trực tiếp Mosquitto trong production                                             | ADR-002, ADR-003, BR-61, BR-62, BR-65             | 2026-06-26    |
+| C3  | Raw GPS/LBS chỉ accessible cho Admin và Tour Manager                                                             | ADR-009, BR-47, BR-48, BR-49, BR-61, BR-62, BR-65 | 2026-06-26    |
+| C4  | Selected individual tracker chỉ hiển thị khi có scope, reason, và school-confirmed authorization hợp lệ     | ADR-010, BR-36, BR-37, BR-38, BR-39, BR-48        | 2026-06-26    |
+| C5  | TrackAsia API key KHÔNG hardcode — lấy từ env/vault                                                            | ADR-006                                           | 2026-06-26    |
+| C6  | Dùng ApiResponse wrapper và AppException pattern hiện có — không tự bịa error body                         | Project Context §3.4, §3.5                      | 2026-06-26    |
+| C7  | DTO validation dùng Jakarta Validation — không duplicate validation trong controller                            | Project Context §3.6                             | 2026-06-26    |
+| C8  | Không log PII, token, device secret                                                                               | Project Context §6                               | 2026-06-26    |
+| C9  | Flyway migration cho mọi DB change — không ad-hoc schema change                                                 | Project Context §3.10                            | 2026-06-26    |
+| C10 | LBS must be shown as approximate                                                                                   | BR-46                                             | 2026-06-26    |
+| C11 | Vehicle tracking is the default real-time location layer                                                           | BR-34                                             | 2026-06-26    |
+| C12 | Parent can view assigned vehicle location                                                                          | BR-47                                             | 2026-06-26    |
+| C13 | Sales restriction: no individual child GPS/LBS                                                                     | BR-49                                             | 2026-06-26    |
 
 ### 19.2 Constraint Injection Block
 
@@ -1871,12 +1922,12 @@ Theo VTK-TRK-PROD-IMP-001 và các ADR/BR liên quan:
 
 ### 19.3 Constraint Quality Checklist
 
-- [x] Mỗi constraint traceable về ADR hoặc BR cụ thể
-- [x] Không có constraint generic
-- [x] Mỗi constraint có Last Verified date
-- [x] Constraint block có ≥ 3 constraints cụ thể (12 constraints)
-- [x] Constraint block reference §8 Interface
-- [x] Constraint block reference §18 Auth Matrix
+- [X] Mỗi constraint traceable về ADR hoặc BR cụ thể
+- [X] Không có constraint generic
+- [X] Mỗi constraint có Last Verified date
+- [X] Constraint block có ≥ 3 constraints cụ thể (12 constraints)
+- [X] Constraint block reference §8 Interface
+- [X] Constraint block reference §18 Auth Matrix
 
 ---
 
@@ -1884,19 +1935,20 @@ Theo VTK-TRK-PROD-IMP-001 và các ADR/BR liên quan:
 
 ### A. Glossary
 
-| Thuật ngữ | Định nghĩa |
-|-----------|------------|
-| Telemetry | Dữ liệu GPS/LBS từ thiết bị gồm tọa độ, battery, signal, timestamp |
-| Tracker State | Trạng thái hiện tại của tracker: ACTIVE, STALE, OFFLINE, LOW_BATTERY, REPLACED |
-| Sanitized Location | Dữ liệu vị trí đã được lọc theo role — không chứa raw telemetry metadata |
-| [Optional/Future] Geofence | Vùng địa lý ảo (checkpoint/safe zone) dùng để phát hiện tracker vào/ra nếu feature được bật |
-| ETA | Estimated Time of Arrival — thời gian dự kiến đến đích |
-| [Deferred] Phone-as-Tracker | Chế độ tương lai cho phép mobile app gửi location qua endpoint riêng `/api/v1/tracking/phone-telemetry`; không thuộc MVP hiện tại. |
-| Ingestion Source | Nguồn nhận telemetry: REST device endpoint hoặc MQTT IoT device. Phone-as-tracker is Deferred/Future. |
+| Thuật ngữ                 | Định nghĩa                                                                                                                                   |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Telemetry                   | Dữ liệu GPS/LBS từ thiết bị gồm tọa độ, battery, signal, timestamp                                                                     |
+| Tracker State               | Trạng thái hiện tại của tracker: ACTIVE, STALE, OFFLINE, LOW_BATTERY, REPLACED                                                             |
+| Sanitized Location          | Dữ liệu vị trí đã được lọc theo role — không chứa raw telemetry metadata                                                           |
+| [Optional/Future] Geofence  | Vùng địa lý ảo (checkpoint/safe zone) dùng để phát hiện tracker vào/ra nếu feature được bật                                     |
+| ETA                         | Estimated Time of Arrival — thời gian dự kiến đến đích                                                                                  |
+| [Deferred] Phone-as-Tracker | Chế độ tương lai cho phép mobile app gửi location qua endpoint riêng`/api/v1/tracking/phone-telemetry`; không thuộc MVP hiện tại. |
+| Ingestion Source            | Nguồn nhận telemetry: REST device endpoint hoặc MQTT IoT device. Phone-as-tracker is Deferred/Future.                                        |
 
 ### B. Assumptions & Open Questions
 
 **Assumptions:**
+
 1. Bảng `gps_devices` sẽ được tạo trong tracking implementation và phải có credential metadata cho xác thực.
 2. Mosquitto broker được deploy cùng infrastructure (Docker Compose).
 3. TrackAsia API key sẽ được cung cấp qua environment variable.
@@ -1905,11 +1957,11 @@ Theo VTK-TRK-PROD-IMP-001 và các ADR/BR liên quan:
 
 **Open Questions:**
 
-| # | Question | Current Status | Owner | Decision / Answer |
-|---|----------|----------------|-------|-------------------|
-| 1 | Web hiện đã có TrackAsia web dependency (`trackasia-gl` npm) hoặc map component chưa? | Resolved | Frontend Lead | Dùng `trackasia-gl` cho Web Tracking Dashboard. Client chỉ render dữ liệu từ backend, không gọi trực tiếp TrackAsia API key-protected endpoint. |
-| 2 | Backend nên dùng Polling, SSE hay WebSocket cho near-real-time location push? | Resolved | Tech Lead / Architect | Quyết định dùng polling. |
-| 3 | `gps_devices` table hiện có cột credential / authentication metadata chưa? | Resolved | Backend Lead | Hiện chưa có bảng `gps_devices` nên cũng chưa có authentication_secret. Sẽ tạo kèm theo khi implement. |
-| 4 | Geofence zones được tạo từ đâu: itinerary_items/checkpoints hay cấu hình riêng? | Optional/Future | Tech Lead / Product Owner | TBD |
-| 5 | Phone-as-tracker mode có cần trong tương lai không, và Tour Guide nào có quyền bật? | Deferred/Future | Product Owner / DPO | TBD |
-| 6 | TrackAsia forward geocoding cần dùng cho trường hợp nào? | Pending product confirmation | Product Owner | TBD |
+| # | Question                                                                                      | Current Status               | Owner                     | Decision / Answer                                                                                                                                         |
+| - | --------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 | Web hiện đã có TrackAsia web dependency (`trackasia-gl` npm) hoặc map component chưa? | Resolved                     | Frontend Lead             | Dùng`trackasia-gl` cho Web Tracking Dashboard. Client chỉ render dữ liệu từ backend, không gọi trực tiếp TrackAsia API key-protected endpoint. |
+| 2 | Backend nên dùng Polling, SSE hay WebSocket cho near-real-time location push?               | Resolved                     | Tech Lead / Architect     | Quyết định dùng polling.                                                                                                                              |
+| 3 | `gps_devices` table hiện có cột credential / authentication metadata chưa?              | Resolved                     | Backend Lead              | Hiện chưa có bảng`gps_devices` nên cũng chưa có authentication_secret. Sẽ tạo kèm theo khi implement.                                        |
+| 4 | Geofence zones được tạo từ đâu: itinerary_items/checkpoints hay cấu hình riêng?     | Optional/Future              | Tech Lead / Product Owner | TBD                                                                                                                                                       |
+| 5 | Phone-as-tracker mode có cần trong tương lai không, và Tour Guide nào có quyền bật? | Deferred/Future              | Product Owner / DPO       | TBD                                                                                                                                                       |
+| 6 | TrackAsia forward geocoding cần dùng cho trường hợp nào?                                | Pending product confirmation | Product Owner             | TBD                                                                                                                                                       |
