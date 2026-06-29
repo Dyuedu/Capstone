@@ -3,10 +3,10 @@
 | Field            | Value                                                |
 | ---------------- | ---------------------------------------------------- |
 | Document ID      | `KTBMS-AUTH-BASIC-IMP-001`                           |
-| Version          | `1.3`                                                |
-| Date             | `2026-06-19`                                         |
+| Version          | `1.4`                                                |
+| Date             | `2026-06-21`                                         |
 | Status           | `Revised`                                            |
-| Scope            | `ventourkid-api` auth basic                          |
+| Scope            | API, Web va Mobile auth session lifecycle            |
 | Runtime          | `Java 17`, `Spring Boot 3.5.15`, `Spring Security 6` |
 | Storage          | `PostgreSQL`, `Redis 7`                              |
 | SMS Provider     | `HTTP SMS Gateway via Termux + Cloudflare Tunnel`    |
@@ -57,6 +57,10 @@ Login:
 - Login chi can `identifier + password`, trong do `identifier` co the la so dien thoai hoac email.
 - Login khong gui OTP de tranh tang chi phi SMS va lam UX phien.
 - Login thanh cong tra access token va refresh token.
+- Access token mac dinh het han sau 900 giay. Client phai refresh va retry request dung mot lan khi nhan `401`.
+- Nhieu request `401` dong thoi phai dung chung mot refresh request de tranh rotate cung refresh token nhieu lan.
+- Client khong duoc chi dua vao user cache hoac su ton tai cua token; session phai duoc API xac nhan.
+- Permission duoc doc dong tu `account_roles -> role_permissions -> permissions`, khong hardcode theo role o client.
 
 SMS:
 
@@ -206,6 +210,8 @@ Rules:
 - Khong gui OTP khi login.
 - Refresh token chi tra plaintext mot lan cho client qua JSON body (cho Mobile) hoac HttpOnly Cookie (cho Web); database chi luu hash.
 - Login thanh cong tao `RefreshSession` moi voi `deviceId`, `ipAddress`, `userAgent`, `expiresAt`.
+- JWT gom `sub`, `jti`, `phoneNumber`, `roles`, `permissions`, `iat`, `exp`.
+- Mobile sinh mot installation ID ngau nhien va luu ben vung; khong dung chung mot `deviceId` cho moi may.
 
 ### 3.4 Refresh
 
@@ -280,6 +286,58 @@ Rules:
 - Revoke (thu hoi) `refreshToken` trong PostgreSQL bang cach set `revoked_at`.
 - Clear HttpOnly cookies tren trinh duyet bang cach set `Max-Age=0`.
 
+### 3.6 Current Session
+
+`GET /api/v1/auth/session`
+
+Request:
+
+- Web gui HttpOnly `accessToken` cookie.
+- Mobile gui `Authorization: Bearer <accessToken>`.
+
+Response `200 OK`:
+
+```json
+{
+  "success": true,
+  "message": "Session retrieved successfully",
+  "data": {
+    "accountId": "uuid",
+    "phoneNumber": "+84901234567",
+    "email": "parent@example.com",
+    "fullName": "Nguyen Van A",
+    "role": "PARENT",
+    "permissions": ["TOUR_VIEW"]
+  }
+}
+```
+
+Rules:
+
+- Endpoint duoc bao ve boi JWT filter, do do server kiem tra chu ky, `exp` va Redis blacklist.
+- Account phai con ton tai va co status `ACTIVE`.
+- Permission duoc query lai tu PostgreSQL de bootstrap client bang du lieu hien tai.
+- Web khong decode JWT de tu gan role/permission.
+
+### 3.7 Client Session Lifecycle
+
+Web:
+
+1. Login gui `identifier`, `password`, installation `deviceId`; browser nhan HttpOnly cookies.
+2. Web goi `/auth/session` va chi luu user presentation data trong `localStorage` hoac `sessionStorage`.
+3. Khi khoi dong, web goi `/auth/session`; user cache khong duoc xem la bang chung xac thuc.
+4. Khi request tra `401`, Axios chi tao mot `/auth/refresh`, sau do retry request cu mot lan.
+5. Sau refresh, web doc lai session de dong bo permission moi.
+6. Logout goi `/auth/logout`, sau do moi xoa user cache trong moi truong hop.
+
+Mobile:
+
+1. Repository lay installation `deviceId` tu `PersistentDeviceIdProvider` va login qua data source.
+2. Access/refresh token duoc luu bang `flutter_secure_storage` voi key `ventourkid.accessToken` va `ventourkid.refreshToken`.
+3. Route guard goi `/auth/session`; server xac nhan token thay vi chi kiem tra chuoi token co ton tai.
+4. Khi request tra `401`, Dio dung mot refresh request chung, luu cap token rotated va retry request cu mot lan.
+5. Logout gui Bearer access token va refresh token den server, sau do luon xoa secure storage ke ca khi mat mang.
+
 ## 4. Register Flow
 
 ```text
@@ -344,6 +402,7 @@ Quy uoc module:
 - `features.identity.service.OtpService`: tao OTP, hash OTP, verify OTP, quan ly TTL trong Redis.
 - `features.identity.service.RateLimitService`: rate limit bang Redis counter TTL.
 - `features.identity.service.RefreshTokenService`: tao, hash, luu, rotate refresh token.
+- `features.identity.repository.AccountPermissionRepository`: resolve permission dong cua account.
 - `features.identity.entity.Account`: user/account dang nhap bang phone hoac email.
 - `features.identity.entity.RefreshSession`: refresh token session luu hash de audit va revoke.
 - `security.jwt.JwtTokenProvider`: generate/validate access JWT.
@@ -498,6 +557,12 @@ refresh_sessions
 - expires_at timestamptz not null
 - created_at timestamptz not null
 - rotated_from_session_id uuid null
+
+roles / permissions / account_roles / role_permissions
+- luu role va permission dong
+- `account_roles` lien ket account-role
+- `role_permissions` lien ket role-permission
+- migration V6 seed permission ban dau; thay doi grant trong database khong can sua client
 ```
 
 Khong luu plaintext OTP, password, refresh token.
@@ -517,6 +582,11 @@ Public endpoints:
 - `POST /api/v1/auth/register`
 - `POST /api/v1/auth/login`
 - `POST /api/v1/auth/refresh`
+- `POST /api/v1/auth/logout` (permit public de van revoke refresh token khi access token vua het han)
+
+Protected session endpoint:
+
+- `GET /api/v1/auth/session`
 
 Spring Security permit:
 
@@ -538,13 +608,16 @@ Spring Security permit:
 - Password hash bang BCrypt.
 - OTP sinh bang `SecureRandom`.
 - OTP hash bang SHA-256 cua `phoneNumber + ":" + otpCode`.
-- JWT access token co `sub`, `jti`, `phoneNumber`, `roles`, `iat`, `exp`.
+- JWT access token co `sub`, `jti`, `phoneNumber`, `roles`, `permissions`, `iat`, `exp`.
 - Access token TTL ngan: default 900 seconds.
 - Refresh token la opaque random 256-bit, khong phai JWT.
 - Refresh token TTL dai: default 30 ngay.
 - Redis blacklist chi dung cho access token bi revoke/rotate/logout sau nay.
 - Rate limit phai ap dung truoc khi xu ly password/OTP de giam brute force.
 - Logs khong in OTP, password, refresh token, JWT full value, SMS gateway token.
+- Web khong luu access/refresh token trong Web Storage; JavaScript chi luu user presentation data.
+- Mobile luu token trong secure storage va khong luu token trong SharedPreferences.
+- `deviceId` la installation identifier ngau nhien, khong phai hardware identifier va khong phai secret.
 
 ## 12. Error Codes
 
@@ -562,6 +635,8 @@ Spring Security permit:
 | `AUTH_OTP_SEND_FAILED`        | 502  | SMS provider request failed              |
 | `AUTH_BAD_CREDENTIALS`        | 401  | Incorrect phone/email or password        |
 | `AUTH_ACCOUNT_INACTIVE`       | 403  | Account is not active                    |
+| `AUTH_SESSION_INVALID`        | 401  | Session account no longer exists         |
+| `AUTH_ROLE_CONFIG_MISSING`    | 500  | Required system role is not configured   |
 | `AUTH_REFRESH_INVALID`        | 401  | Refresh token invalid or expired         |
 | `AUTH_REFRESH_REUSE_DETECTED` | 401  | Refresh token reuse detected             |
 | `AUTH_RATE_LIMITED`           | 429  | Too many requests                        |
@@ -578,6 +653,7 @@ Unit tests:
 - Rate limiter increments counter and returns blocked after configured threshold.
 - GatewaySmsClient sends `to` and `message` to `/sms/send` with bearer token.
 - JWT provider generates token with `jti` and validates expiry.
+- JWT provider embeds permissions resolved from PostgreSQL.
 - Refresh service rotates token and rejects reused token.
 
 Integration tests:
@@ -595,6 +671,11 @@ Integration tests:
 - Refresh success rotates token.
 - Reusing an old refresh token returns `AUTH_REFRESH_REUSE_DETECTED`.
 - Logout success revokes refresh token and blacklists access token, returns cleared Set-Cookie headers.
+- Session endpoint rejects expired, malformed or blacklisted access tokens.
+- Web/mobile coalesces concurrent `401` responses into one refresh rotation and retries once.
+- Web bootstrap validates cookie with `/auth/session` instead of trusting cached user.
+- Mobile route guard validates the server session instead of checking token presence only.
+- Mobile logout calls server before clearing secure storage and uses a stable per-installation device ID.
 - Blacklisted JWT ID is rejected by auth filter.
 - Swagger docs expose the Auth tag and 5 public auth endpoints.
 
@@ -618,9 +699,11 @@ curl -X POST https://sms.ventourkidsms.io.vn/sms/send \
 7. Implement `RateLimitService` using Redis counters and TTL.
 8. Implement `JwtTokenProvider`, `JwtBlacklistService`, and security filter.
 9. Implement `RefreshTokenService` with PostgreSQL hash storage and rotation.
-10. Implement `AuthService` and `AuthController`.
-11. Add Swagger/OpenAPI annotations and config.
-12. Add unit and integration tests.
+10. Implement dynamic role-permission lookup and JWT permission claims.
+11. Implement `AuthService`, `AuthController` and current-session endpoint.
+12. Implement Web/Mobile refresh, retry, bootstrap and server logout.
+13. Add Swagger/OpenAPI annotations and config.
+14. Add unit and integration tests.
 
 ## 15. References
 
