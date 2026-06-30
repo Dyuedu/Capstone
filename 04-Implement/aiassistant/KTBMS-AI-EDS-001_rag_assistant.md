@@ -1,0 +1,563 @@
+# ENGINEERING DOCUMENTATION STANDARD (EDS) v2.0
+# VTK-AI-EDS-001 — AI Assistant RAG Query Module
+
+| Field | Value |
+|-------|-------|
+| **Document ID** | `VTK-AI-EDS-001` |
+| **Version** | `1.2` |
+| **Date** | `2026-06-29` |
+| **Status** | `Draft` |
+| **Document Owner** | `AI Assistant Module Team` |
+| **Author** | `Cursor Agent — Technical Assistant` |
+| **Reviewed by** | `[ ] Tech Lead — Pending` |
+| **DPO Sign-off** | `[ ] Pending` |
+| **Approved by** | `[ ] Principal Architect — Pending` |
+| **Last Review** | `2026-06-29` |
+| **Based on EDS** | `v2.0` |
+
+---
+
+## CHANGELOG
+
+| Ngày | Người thực hiện | Nội dung thay đổi |
+|------|-----------------|-------------------|
+| 2026-06-29 | Cursor Agent | v1.2 — Module 8 Web UI (`ventourkid-web` chat screen, public + dashboard routes) |
+| 2026-06-29 | Cursor Agent | v1.1 — OpenAI thay Gemini; embedding snapshot cache; UC-AI-03 response boundary |
+| 2026-06-29 | Cursor Agent | Tạo tài liệu lần đầu — RAG AI Assistant |
+
+---
+
+## 1. Tổng quan Module
+
+> Module AI Assistant (RAG) cho phép Guest và User đặt câu hỏi về nền tảng VentourKids. Hệ thống chỉ trả lời dựa trên knowledge base đã được phê duyệt, không truy cập dữ liệu học sinh/PII và không hallucinate.
+
+| Field | Value |
+|-------|-------|
+| **Module Name** | `AI Assistant — RAG Query` |
+| **Bounded Context** | `features.aiassistant` |
+| **Data Classification** | `Public` / `Internal` |
+| **Compliance Scope** | `BR-66`, `BR-77`, `BR-78`, `BR-89`, `BR-99`, `BR-106` |
+| **Upstream Dependencies** | `VentourKids_AI_Knowledge_Base.md`, `OpenAI API` |
+| **Downstream Consumers** | `ventourkid-web` (AI Assistant Screen), `ventourkid-mobile` |
+
+---
+
+## 2. Ma trận Truy vết (Traceability Matrix)
+
+| Requirement ID | Loại | Mô tả yêu cầu | Thành phần Code | Compliance Target | ADR liên quan |
+|----------------|------|---------------|-----------------|-------------------|---------------|
+| UC-AI-01 | User Story | Ask AI Assistant | `AiQueryController`, `AiQueryService` | Approved context only | ADR-AI-001 |
+| UC-AI-02 | User Story | Build Authorized AI Context | `RagContextBuilder`, `KnowledgeChunkingService` | BR-77 | ADR-AI-002 |
+| UC-AI-03 | User Story | Show AI Answer Source Boundary | `AiQueryResponse.grounded`, `sourceDisclaimer`, `sources` | BR-106 | ADR-AI-003 |
+| BR-66 | Business Rule | Minimum data to external service | `OpenAiChatClient` — chỉ gửi question + retrieved chunks | Data minimization | ADR-AI-001 |
+| BR-77 | Business Rule | Backend assembles context | `RagRetrievalService` | No client-trusted context | ADR-AI-002 |
+| BR-78 | Business Rule | AI cannot override official policy | System prompt constraints | Support info only | ADR-AI-003 |
+| BR-89 | Business Rule | Audit metadata | `AiQueryAuditLogger` (phase 2) | No sensitive child data | — |
+| BR-99 | Business Rule | Client context untrusted | Chỉ nhận `question` từ client | Input validation | ADR-AI-002 |
+| BR-106 | Business Rule | Source disclaimer / fallback | `AiConstants.FALLBACK_MESSAGE` | User guidance | ADR-AI-003 |
+| Epic 03 | Epic | AI Q&A with answer boundary | Toàn module | Approved sources only | — |
+
+---
+
+## 3. Architecture Decision Records (ADR)
+
+### ADR-AI-001 — RAG với Local In-Memory Vector Store
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Deciders** | `Tech Lead` |
+| **Date** | `2026-06-29` |
+
+#### Bối cảnh (Context)
+Knowledge base hiện tại là FAQ markdown (~28 câu hỏi thực + placeholder). Cần retrieval chính xác, triển khai đơn giản, không phụ thuộc vector DB bên ngoài.
+
+#### Các phương án đã xem xét
+
+| Phương án | Mô tả | Ưu điểm | Nhược điểm |
+|-----------|-------|---------|------------|
+| A | In-memory vector store + cosine similarity | Đơn giản, nhanh, phù hợp quy mô FAQ | Không scale cho corpus lớn |
+| B | PostgreSQL pgvector | Tích hợp DB hiện có | Over-engineering cho phase 1 |
+| C | Pinecone / external vector DB | Managed scale | Thêm dependency, chi phí |
+
+#### Quyết định (Decision)
+Chọn **Phương án A**: index embeddings vào `InMemoryVectorStore` khi startup; persist snapshot JSON tùy chọn.
+
+#### Hệ quả (Consequences)
+**Tích cực:** Triển khai nhanh, test dễ, phù hợp FAQ.
+**Tiêu cực:** Re-index khi restart; cần migrate sang pgvector nếu KB > 10k chunks.
+
+---
+
+### ADR-AI-002 — Semantic Chunking: 1 Q&A = 1 Chunk
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Deciders** | `Tech Lead` |
+| **Date** | `2026-06-29` |
+
+#### Quyết định (Decision)
+Parse markdown theo pattern `## Q:` / `## Qn:`; mỗi cặp Q&A là một chunk. Loại trừ Extended FAQ placeholder (`is_placeholder=true`). Thêm section/audience prefix vào nội dung embed.
+
+---
+
+### ADR-AI-003 — Anti-Hallucination: Threshold + Strict Prompt + Fallback
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Deciders** | `Tech Lead` |
+| **Date** | `2026-06-29` |
+
+#### Quyết định (Decision)
+1. Nếu `topScore < similarityThreshold` → trả fallback, **không** gọi LLM.
+2. System prompt bắt buộc chỉ dùng retrieved context.
+3. Fallback cố định: `Sorry, I cannot find this information in the VentourKids knowledge base.`
+
+---
+
+### ADR-AI-004 — OpenAI cho Embedding và Generation
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Deciders** | `Tech Lead` |
+| **Date** | `2026-06-29` |
+
+#### Quyết định (Decision)
+Dùng OpenAI REST API (`text-embedding-3-small`, `gpt-4o-mini`) qua `integration.openai` package, pattern `RestClient` giống `GatewaySmsClient`.
+
+---
+
+### ADR-AI-005 — Local Embedding Snapshot Cache
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Deciders** | `Tech Lead` |
+| **Date** | `2026-06-29` |
+
+#### Bối cảnh (Context)
+Mỗi lần restart API gọi OpenAI embed ~27 chunk, tốn quota và chậm. User đã gặp `insufficient_quota` khi index.
+
+#### Quyết định (Decision)
+Lưu snapshot JSON tại `./data/ai-knowledge-vectors.json` với `contentHash` + `embeddingModel`. Nếu KB không đổi → load cache, bỏ qua embed API.
+
+#### Hệ quả (Consequences)
+**Tích cực:** Restart nhanh, tiết kiệm quota.
+**Tiêu cực:** File local cần invalidate khi đổi KB hoặc embedding model; file được gitignore.
+
+---
+
+## 4. Non-Functional Requirements & SLA
+
+### 4.1. Performance & Availability
+
+| Category | Requirement | Target SLA | Measurement Method |
+|----------|-------------|------------|---------------------|
+| Latency | `POST /api/v1/ai/query` (p99) | `< 3000ms` | APM (Gemini network bound) |
+| Availability | API uptime | `99.5%` | Health check |
+
+### 4.2. Security
+
+| Category | Requirement | Target | Verification Method |
+|----------|-------------|--------|---------------------|
+| Access control | Public endpoint (Guest + User) | `permitAll` | SecurityConfig |
+| Data minimization | Không gửi PII tới Gemini | 100% | Code review + prompt audit |
+| Input validation | `question` 3–500 chars | Bean Validation | Unit test |
+
+---
+
+## 5. Static Modeling (Mô hình Tĩnh)
+
+### 5.1. Class Diagram (PlantUML)
+
+```plantuml
+@startuml AiAssistant_ClassDiagram
+skinparam classAttributeIconSize 0
+
+class AiQueryController {
+  - aiQueryService: AiQueryService
+  + query(request: AiQueryRequest): AiQueryResponse
+}
+
+class AiQueryService {
+  - ragRetrievalService: RagRetrievalService
+  - geminiChatClient: GeminiChatClient
+  + answerQuestion(question: String): String
+}
+
+class KnowledgeChunkingService {
+  + loadApprovedChunks(): List<KnowledgeChunk>
+}
+
+class RagRetrievalService {
+  - vectorStore: VectorStore
+  - embeddingClient: GeminiEmbeddingClient
+  + retrieve(question: String): List<ScoredChunk>
+}
+
+class InMemoryVectorStore {
+  - entries: List<VectorEntry>
+  + search(queryEmbedding, topK, minScore): List<ScoredChunk>
+  + upsertAll(chunks): void
+}
+
+class GeminiEmbeddingClient {
+  + embed(text: String): float[]
+}
+
+class GeminiChatClient {
+  + generate(systemPrompt, userPrompt): String
+}
+
+record KnowledgeChunk {
+  + chunkId: String
+  + section: String
+  + audience: List<String>
+  + question: String
+  + answer: String
+  + content: String
+  + placeholder: boolean
+}
+
+record AiQueryRequest {
+  + question: String
+}
+
+record AiQueryResponse {
+  + answer: String
+}
+
+AiQueryController --> AiQueryService
+AiQueryService --> RagRetrievalService
+AiQueryService --> GeminiChatClient
+RagRetrievalService --> InMemoryVectorStore
+RagRetrievalService --> GeminiEmbeddingClient
+KnowledgeChunkingService ..> KnowledgeChunk
+@enduml
+```
+
+### 5.2. Data Structure (JPA — không bắt buộc phase 1)
+
+Phase 1 không lưu vectors vào PostgreSQL. Vector snapshot (optional):
+
+```json
+{
+  "version": "2026-06-29",
+  "chunks": [
+    {
+      "chunkId": "about-001",
+      "embedding": [0.01, 0.02],
+      "metadata": { "section": "About VentourKids", "audience": ["guest","parent","school_representative"] }
+    }
+  ]
+}
+```
+
+---
+
+## 6. Dynamic Modeling (Mô hình Động)
+
+### 6.1. Sequence Diagram — Happy Path
+
+```plantuml
+@startuml AiQuery_HappyPath
+actor Client
+participant AiQueryController
+participant AiQueryService
+participant RagRetrievalService
+participant GeminiEmbeddingClient
+participant InMemoryVectorStore
+participant GeminiChatClient
+
+Client -> AiQueryController : POST /api/v1/ai/query\n{ "question": "..." }
+AiQueryController -> AiQueryService : answerQuestion(question)
+AiQueryService -> RagRetrievalService : retrieve(question)
+RagRetrievalService -> GeminiEmbeddingClient : embed(question)
+GeminiEmbeddingClient --> RagRetrievalService : queryEmbedding
+RagRetrievalService -> InMemoryVectorStore : search(embedding, topK, threshold)
+InMemoryVectorStore --> RagRetrievalService : scoredChunks
+alt score >= threshold
+  RagRetrievalService --> AiQueryService : context
+  AiQueryService -> GeminiChatClient : generate(system, context+question)
+  GeminiChatClient --> AiQueryService : answer
+else score < threshold
+  RagRetrievalService --> AiQueryService : empty
+  AiQueryService --> AiQueryService : return FALLBACK_MESSAGE
+end
+AiQueryService --> AiQueryController : answer
+AiQueryController --> Client : 200 { "answer": "..." }
+@enduml
+```
+
+### 6.2. Sequence Diagram — Error Path
+
+```plantuml
+@startuml AiQuery_ErrorPath
+Client -> AiQueryController : POST /api/v1/ai/query\n{ "question": "" }
+AiQueryController --> Client : 400 VALIDATION_FAILED
+
+Client -> AiQueryController : POST /api/v1/ai/query\n{ "question": "..." }
+AiQueryController -> AiQueryService : answerQuestion
+AiQueryService -> GeminiChatClient : generate(...)
+GeminiChatClient --> AiQueryService : AppException AI_SERVICE_UNAVAILABLE
+AiQueryService --> Client : 503 AI_SERVICE_UNAVAILABLE
+@enduml
+```
+
+---
+
+## 7. Domain Event Catalog
+
+Phase 1: không publish domain events. Audit metadata (BR-89) planned phase 2.
+
+---
+
+## 8. Interface Specification
+
+### 8.1. Service Interface
+
+```java
+// AiQueryService.java — @version 1.0
+public interface AiQueryService {
+    /**
+     * @throws AppException AI_VALIDATION_FAILED when question invalid
+     * @throws AppException AI_SERVICE_UNAVAILABLE when Gemini unreachable
+     */
+    String answerQuestion(String question);
+}
+```
+
+### 8.2. VectorStore Interface
+
+```java
+// VectorStore.java — @version 1.0
+public interface VectorStore {
+    void upsertAll(List<IndexedChunk> chunks);
+    List<ScoredChunk> search(float[] queryEmbedding, int topK, double minScore);
+    int size();
+}
+```
+
+---
+
+## 9. API Specification
+
+### 9.1. Endpoints Table
+
+| Method | Path | Auth Level | Required Roles | Rate Limit | Idempotent? |
+|--------|------|------------|----------------|------------|-------------|
+| `POST` | `/api/v1/ai/query` | Public | Guest, User (optional JWT) | 30/min | Yes |
+
+### 9.2. Request / Response Schemas
+
+#### `POST /api/v1/ai/query`
+
+**Request Body:**
+```json
+{
+  "question": "Can parents buy tours directly?"
+}
+```
+
+**Response — 200 OK:**
+```json
+{
+  "answer": "No. Tours are organized through schools.",
+  "grounded": true,
+  "sourceDisclaimer": "This answer is based on approved VentourKids knowledge base content only.",
+  "sources": [
+    { "section": "About VentourKids", "question": "Can parents buy tours directly?" }
+  ]
+}
+```
+
+**Response — 200 OK (no knowledge match):**
+```json
+{
+  "answer": "Sorry, I cannot find this information in the VentourKids knowledge base.",
+  "grounded": false,
+  "sourceDisclaimer": "If you need further assistance, please contact your School Representative, Sales Staff, Tour Guide, or Tour Manager.",
+  "sources": []
+}
+```
+
+**Response — 400 Bad Request:**
+```json
+{
+  "success": false,
+  "code": "VALIDATION_FAILED",
+  "message": "Question is required",
+  "timestamp": "2026-06-29T10:00:00Z"
+}
+```
+
+---
+
+## 10. Bảng mã lỗi (Error Codes)
+
+| Code | HTTP Status | Message (EN) | Trigger Condition |
+|------|-------------|--------------|-------------------|
+| `VALIDATION_FAILED` | 400 | Validation failed | `question` blank or > 500 chars |
+| `AI_SERVICE_UNAVAILABLE` | 503 | AI service is temporarily unavailable | Gemini API error / not configured |
+| `AI_KB_NOT_LOADED` | 503 | Knowledge base is not ready | Startup indexing failed |
+| `INTERNAL_ERROR` | 500 | Unexpected server error | Unhandled exception |
+
+---
+
+## 11. Quy trình Triển khai (Step-by-Step)
+
+### 11.1. Prerequisites
+
+- [ ] `GEMINI_API_KEY` configured in `.env`
+- [ ] Knowledge base file at `src/main/resources/ai/VentourKids_AI_Knowledge_Base.md`
+- [ ] EDS approved
+
+### 11.2. Implementation Steps
+
+#### Chặng 1 — Core RAG (phase 1)
+
+1. Config: `AiProperties`, `GeminiProperties`
+2. Chunking: `KnowledgeChunkingService`
+3. Integration: `GeminiEmbeddingClient`, `GeminiChatClient`
+4. Vector store: `InMemoryVectorStore`, `KnowledgeBaseIndexer` (startup)
+5. Service: `RagRetrievalService`, `AiQueryService`
+6. API: `AiQueryController`
+7. Security: permit `POST /api/v1/ai/query`
+
+#### Chặng 2 — Verification
+
+```bash
+curl -X POST http://localhost:8080/api/v1/ai/query \
+  -H "Content-Type: application/json" \
+  -d '{"question":"What is VentourKids?"}'
+```
+
+#### Chặng 3 — Web UI (Module 8)
+
+| Route | Đối tượng | Mô tả |
+|-------|-----------|-------|
+| `/ai-assistant` | Guest (public) | Chat standalone, không cần đăng nhập |
+| `/assistant` | User (dashboard) | Chat trong `DashboardLayout`, menu **Trợ lý AI** |
+
+**Cấu trúc `ventourkid-web/src/features/ai-assistant/`:**
+
+| File | Vai trò |
+|------|---------|
+| `api/aiAssistantApi.js` | `POST /v1/ai/query`, `skipAuthRefresh: true`, timeout 60s |
+| `hooks/useAiChat.js` | State hội thoại, gửi câu hỏi, toast lỗi |
+| `components/ChatMessageList.jsx` | Danh sách tin nhắn + gợi ý câu hỏi |
+| `components/ChatComposer.jsx` | Input, validate Zod, Enter gửi |
+| `components/AiSourceMeta.jsx` | Hiển thị `sourceDisclaimer` + `sources` (UC-AI-03) |
+| `pages/AiAssistantPage.jsx` | Màn chat trong portal |
+| `pages/AiAssistantPublicPage.jsx` | Màn chat public |
+
+---
+
+## 12. Rollback & Incident Runbook
+
+### 12.1. Trigger Conditions
+
+| Điều kiện | Ngưỡng | Hành động |
+|-----------|--------|----------|
+| Gemini API error rate | > 10% trong 5 phút | Disable endpoint / return 503 |
+| Hallucination report | Any confirmed | Tăng similarity threshold |
+
+### 12.2. Rollback
+
+```bash
+git checkout -- 05-Development/ventourkid-api/src/main/java/com/ventourkids/features/aiassistant
+git checkout -- 05-Development/ventourkid-api/src/main/java/com/ventourkids/integration/gemini
+```
+
+---
+
+## 13. Kịch bản Kiểm thử Chi tiết
+
+Xem `KTBMS-AI-TDD-001_rag_assistant.md`.
+
+---
+
+## 14. Phương pháp Xác minh
+
+```bash
+# Verify KB indexed
+curl http://localhost:8080/actuator/health
+
+# Verify fallback for unknown question
+curl -X POST http://localhost:8080/api/v1/ai/query \
+  -H "Content-Type: application/json" \
+  -d '{"question":"What is the stock price of Apple?"}'
+# Expected: fallback message
+```
+
+---
+
+## 15. Mẫu thử thực tế (API Verification Samples)
+
+```bash
+curl -X POST http://localhost:8080/api/v1/ai/query \
+  -H "Content-Type: application/json" \
+  -d '{"question":"How do I link my child?"}'
+```
+
+---
+
+## 16. Bảng tổng hợp phân quyền (Authorization Matrix)
+
+| Endpoint | `GUEST` | `USER` (authenticated) | `ADMIN` |
+|----------|---------|------------------------|---------|
+| `POST /api/v1/ai/query` | ✅ | ✅ | ✅ |
+
+> Phase 1: cùng knowledge base public FAQ cho mọi role. Phase 2: filter chunks theo `audience` từ JWT.
+
+---
+
+## 17. AI Prompt Constraints (CASE 2.0)
+
+### 17.1 Constraint Summary Table
+
+| # | Constraint | Source | Last Verified |
+|---|-----------|--------|---------------|
+| C1 | Chỉ trả lời từ retrieved context | BR-77, ADR-AI-003 | 2026-06-29 |
+| C2 | Không hallucinate — dùng fallback khi score thấp | BR-106, ADR-AI-003 | 2026-06-29 |
+| C3 | Client chỉ gửi `question`, không gửi context | BR-99 | 2026-06-29 |
+| C4 | Dùng `RestClient` + constructor injection + Lombok `@RequiredArgsConstructor` | Project convention | 2026-06-29 |
+| C5 | Response body `{ "answer": "..." }` theo contract API | VTK-AI-EDS-001 §9 | 2026-06-29 |
+
+### 17.2 Constraint Injection Block
+
+```
+[CONSTRAINT BLOCK — Module: AI Assistant RAG]
+1. Answer ONLY from retrieved knowledge base chunks.
+2. If similarity < threshold, return FALLBACK_MESSAGE without calling Gemini.
+3. Never access student PII, GPS, roster, or booking data in phase 1.
+4. Package: com.ventourkids.features.aiassistant.*
+5. Integration: com.ventourkids.integration.gemini.*
+```
+
+---
+
+## PHỤ LỤC
+
+### A. Glossary
+
+| Thuật ngữ | Định nghĩa |
+|-----------|------------|
+| RAG | Retrieval-Augmented Generation |
+| Chunk | Một cặp Q&A semantic unit từ knowledge base |
+| Fallback | Câu trả lời khi không tìm thấy trong KB |
+
+### B. Tài liệu tham chiếu
+
+| Document | Path |
+|----------|------|
+| SRS UC-AI-01 → UC-AI-03 | `02-Requirement/Report3_Software_Requirement_Specification.docx.md` |
+| Knowledge Base | `src/main/resources/ai/VentourKids_AI_Knowledge_Base.md` |
+| TDD Spec | `04-Implement/aiassistant/KTBMS-AI-TDD-001_rag_assistant.md` |
+
+---
+
+*VTK-AI-EDS-001 — AI Assistant RAG Module*
