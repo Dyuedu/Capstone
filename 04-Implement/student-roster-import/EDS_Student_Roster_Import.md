@@ -386,7 +386,7 @@ Implementation constraints:
 | Category | Requirement | Target SLA | Measurement Method |
 |----------|-------------|------------|---------------------|
 | Latency | Parse + validate file <= 1MB | `< 2s` | Integration test / APM |
-| Latency | Parse + validate file <= 5MB or <= 2,000 rows | `< 10s` | Integration/performance test |
+| Latency | Parse + validate file <= 50MB or <= 2,000 rows | `< 10s` | Integration/performance test |
 | Memory | Parser memory overhead | Bounded; no full DOM for large files | Profiling / unit instrumentation |
 | Batch insert | DB write efficiency | 100–500 rows/batch | Repository integration test |
 | Availability | Uptime monthly | `99.9%` | Uptime monitor |
@@ -1307,7 +1307,7 @@ Template rules:
 | Code | HTTP Status | Message (EN) | Message (VI) | Trigger Condition |
 |------|-------------|--------------|--------------|-------------------|
 | `ROSTER_INVALID_FILE_FORMAT` | 400 | Invalid file format | Định dạng file không hợp lệ | File không phải xlsx/csv |
-| `ROSTER_FILE_SIZE_EXCEEDED` | 413 | File size limit exceeded | Kích thước file vượt mức cho phép | File > 5MB |
+| `ROSTER_FILE_SIZE_EXCEEDED` | 413 | File size limit exceeded | Kích thước file vượt mức cho phép | File > 50MB |
 | `ROSTER_TEMPLATE_MISMATCH` | 400 | Roster template mismatch | File không đúng mẫu danh sách | Header thiếu/sai |
 | `ROSTER_ROW_VALIDATION_FAILED` | 200/400 | Row validation failed | Có dòng dữ liệu không hợp lệ | Một hoặc nhiều dòng lỗi |
 | `ROSTER_ALL_ROWS_INVALID` | 400 | All rows invalid | Tất cả dòng đều không hợp lệ | Không có dòng nào import được |

@@ -62,7 +62,7 @@
 
 | # | Spec issue / Risk | Correct Decision | Fix áp dụng trong test |
 |---|-------------------|------------------|------------------------|
-| L1 | File size limit chưa test đầy đủ | File > 5MB bị reject | Add `ROSTER-TC-004` |
+| L1 | File size limit chưa test đầy đủ | File > 50MB bị reject | Add `ROSTER-TC-004` |
 | L2 | Partial success chưa rõ | Valid rows persisted, invalid rows returned as row-level errors | Add `ROSTER-TC-015`, `ROSTER-TC-016` |
 | L3 | Upload file có nguy cơ macro/formula injection | Unsafe file/cell rejected or sanitized | Add `ROSTER-TC-007`, `ROSTER-TC-008` |
 | L4 | PII encryption chưa có test | DB must not store plaintext parent phone/safety notes | Add `ROSTER-TC-SEC-005`, `ROSTER-TC-INT-002` |
@@ -121,7 +121,7 @@ Security: Spring Security / @PreAuthorize / authorization service
 | TC-COND-002 | File with invalid rows returns row-level errors | `RosterImportService` | `ROSTER-TC-002`, `ROSTER-TC-015` |
 | TC-COND-003 | School Rep from another school denied | `RosterAuthorizationService` | `ROSTER-TC-SEC-001` |
 | TC-COND-004 | Unsupported file extension rejected | `FileUploadSecurityValidator` | `ROSTER-TC-003` |
-| TC-COND-005 | File > 5MB rejected | `FileUploadSecurityValidator` | `ROSTER-TC-004` |
+| TC-COND-005 | File > 50MB rejected | `FileUploadSecurityValidator` | `ROSTER-TC-004` |
 | TC-COND-006 | Empty file rejected | `RosterTemplateValidator` | `ROSTER-TC-005` |
 | TC-COND-007 | Header mismatch rejected | `RosterTemplateValidator` | `ROSTER-TC-006` |
 | TC-COND-008 | Macro file rejected | `FileUploadSecurityValidator` | `ROSTER-TC-007` |
@@ -171,7 +171,7 @@ Security: Spring Security / @PreAuthorize / authorization service
 | Technique | Applied To | Rationale |
 |----------|------------|-----------|
 | Equivalence Partitioning | valid/invalid file, valid/invalid row, existing/missing class | Cover normal and invalid inputs |
-| Boundary Value Analysis | 5MB file limit, max row count, phone length | Verify boundaries |
+| Boundary Value Analysis | 50MB file limit, max row count, phone length | Verify boundaries |
 | Decision Table Testing | role + booking ownership, student identity matching | Authorization and upsert logic |
 | Error Guessing | malformed Excel, empty file, formula injection | Security and parser robustness |
 | State Transition Testing | import batch status, class membership status | VALIDATING → SUCCESS/PARTIAL_SUCCESS/FAILED |
@@ -191,7 +191,7 @@ Security: Spring Security / @PreAuthorize / authorization service
 | `FX-ROSTER-006` | Mock file | `partial_invalid_rows.xlsx` | Partial success |
 | `FX-ROSTER-007` | Mock file | `duplicate_rows.xlsx` | Duplicate in file |
 | `FX-ROSTER-008` | Mock file | `all_invalid_rows.xlsx` | All invalid |
-| `FX-ROSTER-009` | Mock file | `oversized_5mb_plus.xlsx` | File size limit |
+| `FX-ROSTER-009` | Mock file | `oversized_50mb_plus.xlsx` | File size limit |
 | `FX-ROSTER-010` | JWT | `SCHOOL_REP` school A | Authorized user |
 | `FX-ROSTER-011` | JWT | `SCHOOL_REP` school B | Unauthorized school |
 | `FX-ROSTER-012` | JWT | `PARENT` | Forbidden |
@@ -271,7 +271,7 @@ Expected:
 | TC ID | Title | Severity | Feature Under Test | Test File | Expected Result |
 |-------|-------|----------|--------------------|-----------|-----------------|
 | `ROSTER-TC-003` | Reject unsupported file extension | HIGH | `FileUploadSecurityValidator` | `FileUploadSecurityValidatorTest.java` | 400 `ROSTER_INVALID_FILE_FORMAT` |
-| `ROSTER-TC-004` | Reject file size > 5MB | HIGH | `FileUploadSecurityValidator` | `FileUploadSecurityValidatorTest.java` | 413 `ROSTER_FILE_SIZE_EXCEEDED` |
+| `ROSTER-TC-004` | Reject file size > 50MB | HIGH | `FileUploadSecurityValidator` | `FileUploadSecurityValidatorTest.java` | 413 `ROSTER_FILE_SIZE_EXCEEDED` |
 | `ROSTER-TC-005` | Reject empty file | MEDIUM | `RosterTemplateValidator` | `RosterTemplateValidatorTest.java` | 400 `ROSTER_TEMPLATE_MISMATCH` |
 | `ROSTER-TC-006` | Reject template header mismatch | HIGH | `RosterTemplateValidator` | `RosterTemplateValidatorTest.java` | 400 `ROSTER_TEMPLATE_MISMATCH` |
 | `ROSTER-TC-007` | Reject macro-enabled Excel file | HIGH | `FileUploadSecurityValidator` | `FileUploadSecurityValidatorTest.java` | 400 `ROSTER_UPLOAD_SECURITY_REJECTED` |
@@ -341,7 +341,7 @@ Expected:
 | TC ID | Title | Severity | Expected Result |
 |-------|-------|----------|-----------------|
 | `ROSTER-TC-PERF-001` | Parser uses streaming mode for file > 1MB | MEDIUM | Parser chooses streaming strategy for files >1MB |
-| `ROSTER-TC-PERF-002` | 5MB or max-row file does not exceed memory threshold | MEDIUM | File <=5MB or <=2,000 rows completes within target and memory threshold |
+| `ROSTER-TC-PERF-002` | 50MB or max-row file does not exceed memory threshold | MEDIUM | File <=50MB or <=2,000 rows completes within target and memory threshold |
 | `ROSTER-TC-PERF-003` | Batch insert is used instead of one insert per row | MEDIUM | Repository batch save is called once or in configured chunks, not once per row |
 | `ROSTER-TC-INT-001` | Multipart upload E2E saves valid rows | CRITICAL | HTTP 201, import batch exists, booking roster rows exist |
 | `ROSTER-TC-INT-002` | DB stores encrypted fields, not plaintext | CRITICAL | Raw DB query does not return plaintext parent phone/notes |
