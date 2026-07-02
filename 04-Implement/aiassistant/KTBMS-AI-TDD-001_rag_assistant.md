@@ -1,0 +1,336 @@
+# TEST-DRIVEN DEVELOPMENT SPECIFICATION
+# KTBMS-AI-TDD-001 — AI Assistant RAG Query
+
+**Document ID:** `KTBMS-AI-TDD-001`  
+**Version:** `1.2`  
+**Date:** `2026-06-29`  
+**Status:** `Draft`  
+**Standard:** `ISO/IEC/IEEE 29119-3:2021 — Software Testing Part 3: Test Documentation`  
+**Author:** `Cursor Agent — Technical Assistant`  
+**Reviewed by:** `[ ] Tech Lead — Pending`  
+**DPO Sign-off:** `[ ] Pending`  
+**Approved by:** `[ ] Principal Architect — Pending`  
+**Classification:** `Internal`  
+**Tech Stack:** `Spring Boot 3.5 + JUnit 5 + Mockito`, `Java 17`
+
+**References:**
+
+- `02-Requirement/Report3_Software_Requirement_Specification.docx.md` — UC-AI-01, UC-AI-02, UC-AI-03, BR-66, BR-77, BR-78, BR-89, BR-99, BR-106
+- `04-Implement/aiassistant/KTBMS-AI-EDS-001_rag_assistant.md` — Engineering Design Specification
+- `00-Policy/PHASE-4_Test-Spec.md` — TDD template
+- `00-Policy/PHASE-3_EDS.md` — EDS template
+
+> **Quy ước TDD:** Test cases mô tả trước production code. Thứ tự: viết test → FAIL 🔴 → implement → PASS 🟢 → refactor 🔵. Test data dùng câu hỏi giả, không dùng PII thật.
+
+---
+
+## CHANGELOG
+
+| Ngày | Người thực hiện | Nội dung thay đổi |
+|------|-----------------|-------------------|
+| 2026-06-29 | Cursor Agent | v1.2 — Manual UI test cases cho Module 8 Web |
+| 2026-06-29 | Cursor Agent | v1.1 — snapshot cache tests, UC-AI-03 response fields, OpenAI |
+| 2026-06-29 | Cursor Agent | Khởi tạo TDD spec cho AI Assistant RAG module |
+
+---
+
+## 1. Thông tin Module
+
+| Field | Value |
+|-------|-------|
+| **Feature / Gap ID** | `GAP-AI-RAG-001` |
+| **Module** | `AI Assistant — RAG Query` |
+| **Spec gốc** | `KTBMS-AI-EDS-001` |
+| **Priority** | 🔴 P0 |
+| **Sprint** | `S2 — 2026-06-29 → 2026-07-12` |
+| **Milestone** | `M3 Alpha — 2026-07-11` |
+| **Data Classification** | `Public` |
+| **Compliance Scope** | `BR-66`, `BR-77`, `BR-78`, `BR-99`, `BR-106` |
+| **Upstream Dependencies** | `VentourKids_AI_Knowledge_Base.md`, `Gemini API` |
+| **Downstream Consumers** | `ventourkid-web` AI Assistant Screen |
+
+### 1.1 AI Generation Context (CASE 2.0)
+
+| Field | Value |
+|-------|-------|
+| **AI Assisted?** | `Yes` |
+| **Constraint Source** | `KTBMS-AI-EDS-001 §17`, `ADR-AI-001` → `ADR-AI-004` |
+| **Constraints Injected** | No hallucination; fallback message exact; 1 Q&A = 1 chunk; exclude placeholder Extended FAQ; public endpoint; response `{ answer }` only |
+| **Model** | `Composer` |
+| **Trust Level** | `T2 → T3 pending Red Gate` |
+
+---
+
+## 2. Logic Issues Resolved
+
+| # | Spec gốc / Thiếu sót | Thực tế / Policy | Fix áp dụng trong test |
+|---|----------------------|------------------|------------------------|
+| L1 | UC-AI-01 preconditions nói cần auth cho booking data | Phase 1 chỉ dùng public FAQ KB | Test public `POST /api/v1/ai/query` không cần JWT |
+| L2 | KB có 150 placeholder Q&A | Chỉ index `is_placeholder=false` | Test chunk count ≈ 28 (preamble + 27 Q&A) |
+| L3 | BR-106 yêu cầu disclaimer khi uncertain | Phase 1 dùng fallback message cố định | Test unknown question → exact fallback string |
+| L4 | SRS dùng Gemini | Embedding + chat qua Gemini REST | Mock `GeminiEmbeddingClient` / `GeminiChatClient` trong unit test |
+| L5 | Response format trong EDS là `{ answer }` | Không bọc `ApiResponse` cho endpoint này | Test JSON body chỉ có field `answer` |
+
+---
+
+## 3. Test Design Specification (TDS)
+
+### TDS-01 — Scope / Phạm vi
+
+```text
+AI Assistant RAG bao gồm:
+├── features/aiassistant
+│   ├── config — AiProperties
+│   ├── dto — AiQueryRequest, AiQueryResponse
+│   ├── service — KnowledgeChunkingService, RagRetrievalService, AiQueryService
+│   ├── store — InMemoryVectorStore, KnowledgeBaseIndexer
+│   └── controller — AiQueryController
+└── integration/gemini
+    ├── GeminiProperties
+    ├── GeminiEmbeddingClient
+    └── GeminiChatClient
+```
+
+### TDS-02 — Test Basis
+
+| Source | Items Derived |
+|--------|---------------|
+| `UC-AI-01` | User asks question, gets answer from approved KB |
+| `UC-AI-02` | Backend builds context from KB chunks |
+| `UC-AI-03` | Fallback when no sufficient context |
+| `BR-77` | Backend-only context assembly |
+| `BR-99` | Only `question` accepted from client |
+| `BR-106` | Fallback + no hallucination |
+| `ADR-AI-001` | In-memory vector store |
+| `ADR-AI-002` | 1 Q&A per chunk |
+| `ADR-AI-003` | Similarity threshold gate |
+
+### TDS-03 — Test Conditions
+
+| Condition ID | Test Condition | Coverage Item | Test Cases |
+|--------------|----------------|---------------|------------|
+| `TC-COND-001` | Parse KB thành approved chunks | `KnowledgeChunkingService` | `AI-TC-001`, `AI-TC-002` |
+| `TC-COND-002` | Exclude placeholder Extended FAQ | `KnowledgeChunkingService` | `AI-TC-002` |
+| `TC-COND-003` | Cosine search returns top-K | `InMemoryVectorStore` | `AI-TC-003` |
+| `TC-COND-004` | Low similarity → no LLM call | `AiQueryService` | `AI-TC-004` |
+| `TC-COND-005` | High similarity → Gemini with context | `AiQueryService` | `AI-TC-005` |
+| `TC-COND-006` | Validation blank question → 400 | `AiQueryController` | `AI-TC-006` |
+| `TC-COND-007` | Public access without JWT | `SecurityConfig` | `AI-TC-007` |
+| `TC-COND-008` | Gemini failure → 503 | `AiQueryService` | `AI-TC-008` |
+
+### TDS-04 — Test Techniques
+
+| Technique | Applied To | Rationale |
+|-----------|------------|-----------|
+| Equivalence Partitioning | `question` length 0, 3-500, >500 | Validation boundaries |
+| Boundary Value Analysis | `similarityThreshold` | RAG gate |
+| Error Guessing | Off-topic questions | Anti-hallucination |
+
+### TDS-05 — Test Data Requirements
+
+| Fixture ID | Type | Value | Mục đích |
+|-----------|------|-------|----------|
+| `FX-KB-001` | Resource | `classpath:ai/test-knowledge-base.md` | Minimal KB for unit tests |
+| `FX-Q-001` | Question | `What is VentourKids?` | Happy path |
+| `FX-Q-002` | Question | `What is the weather on Mars?` | Fallback path |
+| `FX-EMB-001` | float[] | `[1.0f, 0.0f, 0.0f]` | Mock embedding |
+
+---
+
+## 4. Test Case Specification
+
+### AI-TC-001 — Parse markdown into Q&A chunks
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `KnowledgeChunkingService.loadApprovedChunks()`  
+**Test File:** `KnowledgeChunkingServiceTest.java`  
+**TDD Phase:** 🔴 RED  
+**Oracle Source:** `ADR-AI-002`
+
+**Preconditions:**
+- Test KB file with 2 sections, 3 Q&A pairs
+
+**Expected Result (PASS):**
+- Returns 3 chunks
+- Each chunk has non-blank `question`, `answer`, `content`
+- `placeholder=false`
+
+**Current Status:** 🔴 Not written
+
+---
+
+### AI-TC-002 — Exclude Extended FAQ placeholders
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `KnowledgeChunkingService`  
+**Test File:** `KnowledgeChunkingServiceTest.java`  
+**Oracle Source:** `KTBMS-AI-EDS-001 §ADR-AI-002`
+
+**Expected Result (PASS):**
+- Chunks with answer containing `placeholder answer representing approved` are excluded
+- Production KB yields ~27 approved FAQ chunks (+ optional preamble chunk)
+
+**Current Status:** 🔴 Not written
+
+---
+
+### AI-TC-003 — Vector store cosine similarity ranking
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `InMemoryVectorStore.search()`  
+**Test File:** `InMemoryVectorStoreTest.java`  
+**Oracle Source:** `ADR-AI-001`
+
+**Expected Result (PASS):**
+- Query embedding closest to chunk A returns A as rank 1
+- Results below `minScore` filtered out
+
+**Current Status:** 🔴 Not written
+
+---
+
+### AI-TC-004 — Fallback when similarity below threshold
+
+**Severity:** `CRITICAL`  
+**Feature Under Test:** `AiQueryService.answerQuestion()`  
+**Test File:** `AiQueryServiceTest.java`  
+**Oracle Source:** `BR-106`, `ADR-AI-003`
+
+**Preconditions:**
+- Mock retrieval returns empty or score < threshold
+
+**Expected Result (PASS):**
+- Returns exactly: `Sorry, I cannot find this information in the VentourKids knowledge base.`
+- `GeminiChatClient` never called
+
+**Current Status:** 🔴 Not written
+
+---
+
+### AI-TC-005 — Answer from retrieved context via Gemini
+
+**Severity:** `CRITICAL`  
+**Feature Under Test:** `AiQueryService.answerQuestion()`  
+**Test File:** `AiQueryServiceTest.java`  
+**Oracle Source:** `UC-AI-01`, `BR-77`
+
+**Preconditions:**
+- Mock retrieval returns chunk with answer about VentourKids
+- Mock Gemini returns synthesized answer
+
+**Expected Result (PASS):**
+- `GeminiChatClient.generate()` called with system prompt containing "only"
+- User prompt contains retrieved chunk text
+
+**Current Status:** 🔴 Not written
+
+---
+
+### AI-TC-006 — Validation error for blank question
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `POST /api/v1/ai/query`  
+**Test File:** `AiQueryControllerTest.java`  
+**Oracle Source:** `KTBMS-AI-EDS-001 §10`
+
+**Expected Result (PASS):**
+- HTTP 400, code `VALIDATION_FAILED`
+
+**Current Status:** 🔴 Not written
+
+---
+
+### AI-TC-007 — Public access without authentication
+
+**Severity:** `MEDIUM`  
+**Feature Under Test:** `SecurityConfig`  
+**Test File:** `AiQueryControllerTest.java`  
+**Oracle Source:** `UC-AI-01` (Guest actor)
+
+**Expected Result (PASS):**
+- POST without Authorization → 200 (when service mocked)
+
+**Current Status:** 🔴 Not written
+
+---
+
+### AI-TC-008 — Gemini unavailable returns 503
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `AiQueryService`  
+**Test File:** `AiQueryServiceTest.java`  
+**Oracle Source:** `KTBMS-AI-EDS-001 §10 AI_SERVICE_UNAVAILABLE`
+
+**Expected Result (PASS):**
+- `AppException` with code `AI_SERVICE_UNAVAILABLE`, HTTP 503
+
+**Current Status:** 🔴 Not written
+
+---
+
+## 5. Red-Green-Refactor Tracker
+
+| TC ID | Test File | 🔴 RED | 🟢 GREEN | 🔵 REFACTOR |
+|-------|-----------|--------|----------|-------------|
+| `AI-TC-001` | `KnowledgeChunkingServiceTest.java` | `[ ]` | `[ ]` | |
+| `AI-TC-002` | `KnowledgeChunkingServiceTest.java` | `[ ]` | `[ ]` | |
+| `AI-TC-003` | `InMemoryVectorStoreTest.java` | `[ ]` | `[ ]` | |
+| `AI-TC-004` | `AiQueryServiceTest.java` | `[ ]` | `[ ]` | |
+| `AI-TC-005` | `AiQueryServiceTest.java` | `[ ]` | `[ ]` | |
+| `AI-TC-006` | `AiQueryControllerTest.java` | `[ ]` | `[ ]` | |
+| `AI-TC-007` | `AiQueryControllerTest.java` | `[ ]` | `[ ]` | |
+| `AI-TC-008` | `AiQueryServiceTest.java` | `[ ]` | `[ ]` | |
+
+---
+
+## 6. Entry / Exit Criteria
+
+### Entry Criteria
+
+- [x] `KTBMS-AI-EDS-001` drafted
+- [ ] Logic Issues (Section 2) confirmed
+- [ ] `GEMINI_API_KEY` documented in `.env.example`
+
+### Exit Criteria (DoD)
+
+- [ ] `mvn test` — all AI module tests green
+- [ ] Fallback message exact match verified
+- [ ] Placeholder FAQ excluded from index
+- [ ] No PII in Gemini request payload
+- [ ] `POST /api/v1/ai/query` documented in Swagger
+
+---
+
+## 7. Manual UI Tests (Module 8 — Web)
+
+| TC ID | Bước | Kỳ vọng |
+|-------|------|---------|
+| `AI-UI-001` | Mở `/ai-assistant` (chưa đăng nhập), gửi "VentourKids là gì?" | Hiển thị câu trả lời, `sourceDisclaimer`, danh sách `sources` |
+| `AI-UI-002` | Gửi câu hỏi ngoài KB (vd. giá cổ phiếu) | Fallback message + hướng dẫn liên hệ |
+| `AI-UI-003` | Đăng nhập → menu **Trợ lý AI** → `/assistant` | Chat hoạt động trong dashboard layout |
+| `AI-UI-004` | Gửi câu hỏi rỗng / > 500 ký tự | Toast validation, không gọi API |
+| `AI-UI-005` | Click chip gợi ý câu hỏi | Tự động gửi và hiển thị phản hồi |
+
+---
+
+## 8. Rollback Plan
+
+```bash
+git checkout -- 05-Development/ventourkid-api/src/main/java/com/ventourkids/features/aiassistant
+git checkout -- 05-Development/ventourkid-api/src/main/java/com/ventourkids/integration/gemini
+git checkout -- 05-Development/ventourkid-api/src/main/resources/ai
+```
+
+---
+
+## 9. CASE 2.0 Anti-Pattern Detection
+
+| AP-ID | Check | Status |
+|-------|-------|--------|
+| AP-AI-001 | TC references ADR/BR | ☐ |
+| AP-AI-002 | Red gate before implement | ☐ |
+| AP-AI-005 | No hallucinated imports | ☐ |
+
+---
+
+*KTBMS-AI-TDD-001 — AI Assistant RAG Query*
