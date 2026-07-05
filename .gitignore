@@ -6,7 +6,6 @@ Desktop.ini
 # IDE and editor settings
 .idea/
 .vscode/
-.codex/
 *.iml
 *.suo
 *.user
@@ -40,3 +39,24 @@ temp/
 # Test output
 coverage/
 
+# BMad method
+_bmad/
+_bmad-output/
+design-artifacts/
+A-Product-Brief/
+B-Trigger-Map/
+C-UX-Scenarios/
+D-Design-System/
+E-Development/
+.claude/
+.agents/
+.agent/
+.codex-logs/
+.claude/data/
+
+# .venv
+.venv
+.venv-headroom
+
+# node_modules
+node_modules
