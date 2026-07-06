@@ -1,8 +1,6 @@
 --
 -- PostgreSQL database dump
---
-
-\restrict qWEFA4ddNaqTfOrCSUtoy4rqU9W5Vw2kbH89tVY0KmvGdFewk6eLnp5uVLaGJsi
+---- \restrict qWEFA4ddNaqTfOrCSUtoy4rqU9W5Vw2kbH89tVY0KmvGdFewk6eLnp5uVLaGJsi
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.10 (Debian 17.10-1.pgdg13+1)
