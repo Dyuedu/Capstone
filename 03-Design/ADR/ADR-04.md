@@ -96,4 +96,24 @@ Quyết định ở §4 vẫn giữ nguyên (Contract dùng file scan đã ký, 
 Không phát sinh ADR mới vì đây là chi tiết triển khai (storage reference mechanism), không phải quyết định kiến trúc mới; đã cập nhật đồng bộ tại `04-Implement/booking/KTBMS-BOOKING-EDS-001_Backend.md` §5.2.1, §8.2, §9.
 
 ---
+
+## Amendment 2 (2026-07-06, sau khi test thật) — tách `upload()` thành `createDraft()` + `attachSignedFile()`
+
+**Phát hiện khi test với DB thật:** implementation ban đầu của endpoint `POST /booking-versions/:id/contracts` **bắt buộc phải có file PDF đã ký ngay từ đầu** mới tạo được `Contract` — tham số `contractTemplateId` được nhận nhưng không dùng, field `content` không bao giờ được set. Điều này **mâu thuẫn với chính mục tiêu §1 của ADR này và với ERD** (cả `erd_v0.drawio.html` lẫn `erd_v1.drawio.html` đều model `contracts.content` tách biệt với `contracts.signed_image_url`/`signedDocumentId`) — quy trình thật của Sales Staff là: **sinh nội dung hợp đồng từ thông tin booking/đề xuất đã chấp nhận → in ra → mang đi ký tay với nhà trường → scan → đính kèm bản đã ký**, tức file chỉ xuất hiện ở BƯỚC SAU, không phải cùng lúc tạo Contract. Bản thân `submit()` vẫn giữ nguyên check BR-11 (`signedDocumentId == null → BKG_CONTRACT_MISSING_FILE`) từ đầu — dấu vết cho thấy thiết kế gốc đã dự tính đúng trạng thái "Contract DRAFT chưa có file", chỉ là `upload()` chưa từng cho phép trạng thái đó tồn tại.
+
+**Thêm phát hiện:** `AwsS3ContractStorageService.generatePresignedGetUrl()` tồn tại từ đầu nhưng **chưa từng được gọi ở đâu** — file lên S3 thành công nhưng không có endpoint/field nào trả URL xem file về cho frontend; `ContractReviewPage.tsx` (Tour Manager) chỉ có khung xem trước PDF dạng placeholder tĩnh (giữ nguyên từ `ui_prototype`, chưa nối logic thật).
+
+**Quyết định sửa (không đổi ý định kiến trúc §4, chỉ tách lại API thành đúng 2 bước theo ERD):**
+1. `POST /booking-versions/:id/contracts` đổi từ `multipart/form-data` bắt buộc file → nhận JSON `{contractTemplateId?, content?}`, tạo `Contract` DRAFT **không cần file**. Nội dung ưu tiên: `contractTemplateId` (copy `ContractTemplate.content`) → `content` tường minh do Sales Staff nhập → tự sinh từ `BookingVersion`/`Booking` (số học sinh, đơn giá, hạn thanh toán...) nếu cả 2 đều thiếu.
+2. Thêm `PATCH /contracts/:id/signed-file` (multipart) — đính kèm/thay `signedDocumentId` cho một Contract đang ở DRAFT; gọi được nhiều lần (redo scan lỗi) trước khi `submit()`. Mã lỗi mới: `BKG_CONTRACT_NOT_DRAFT` (409) nếu gọi khi Contract không còn DRAFT.
+3. `ContractResponse` bổ sung `content` và `signedFileUrl` (sinh mới mỗi lần đọc qua `generatePresignedGetUrl()`, không lưu — vẫn giữ đúng lý do hết hạn 15 phút ở Amendment 1); `findById()`/`findByStatus()` đã có `@Transactional(readOnly = true)` cần thiết cho việc này (xem mục riêng bên dưới).
+4. Thêm `ContractTemplateRepository` (trước đó `ContractTemplate` tồn tại trên giấy, không có repository nào cả).
+
+**Không xây** màn hình chọn/quản lý `ContractTemplate` (CRUD, seed data) — giữ đúng ghi chú Risk gốc của ADR này ("MVP có thể chỉ cần 1 template mặc định", không có màn hình chọn template trong `ui_prototype`); `contractTemplateId` vẫn optional, nhánh tự-sinh-nội-dung là mặc định thực tế cho MVP.
+
+**Bug liên quan phát hiện cùng lúc (đã sửa, không phải phần của amendment kiến trúc này nhưng đáng ghi lại):** `ContractServiceImpl.findById()`/`findByStatus()` thiếu `@Transactional`, khiến `toResponse()` (truy cập `contract.getBookingVersion().getBooking()` — lazy 2 tầng) ném `LazyInitializationException` ngoài môi trường test Mockito (mock không mô phỏng session Hibernate thật, nên 40+ unit test không hề bắt được lỗi này). Đã thêm `@Transactional(readOnly = true)`.
+
+Đã cập nhật đồng bộ `KTBMS-BOOKING-EDS-001_Backend.md` §8, §9 và `KTBMS-BOOKING-TDD-001_Backend.md` §4.
+
+---
 *Tài liệu này được tạo ngày 2026-07-02, dựa trên phân tích `erd_v0.drawio.html`, `business_rule.md` BR-11/12/13, `workflow_booking.md`, và các trang `UploadContract.tsx`/`SubmitApproval.tsx`/`PendingContracts.tsx`/`ContractReview.tsx`/`ConfirmTourInstance.tsx` trong `ui_prototype` — SEP490 G70.*

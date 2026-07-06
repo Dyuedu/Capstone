@@ -99,8 +99,11 @@ Hint hiển thị (giữ nguyên từ prototype): "Chỉ 1 đề xuất active t
 
 ### 4.4. `UploadContractPage` → `SubmitApprovalPage`
 
-- `UploadContractPage`: dropzone PDF, max 10MB (giữ nguyên từ prototype, khớp BR-61). Validate MIME `application/pdf` phía client trước khi gọi `POST /booking-versions/:id/contracts` (multipart). Lỗi `BKG_CONTRACT_INVALID_FILE_TYPE` → hiển thị dưới dropzone.
-- `SubmitApprovalPage`: hiển thị file đã upload (tên, size) + nút "Gửi cho Tour Manager" → `PATCH /contracts/:id/submit`. Note giữ nguyên: "Sales Staff không thể tự duyệt hợp đồng (BR-12)."
+> **⚠ SUPERSEDED (2026-07-06, ADR-04 Amendment 2) — không còn chỉ là 1 dropzone.** Phát hiện khi test với DB thật: bắt buộc có file ngay từ đầu không khớp quy trình thật (sinh nội dung → in → ký tay với nhà trường → scan → đính kèm). `UploadContractPage` nay là **2 bước trên cùng 1 trang**:
+> - **Bước 1:** textarea nội dung hợp đồng (để trống → backend tự sinh từ `BookingVersion`/`Booking`) → nút "Tạo hợp đồng nháp" → `POST /booking-versions/:id/contracts` (JSON `{contractTemplateId?, content?}`, **không phải multipart**) → hiện `content` trả về + nút "In hợp đồng" (`window.print()`).
+> - **Bước 2** (chỉ hiện sau khi có draft): dropzone PDF max 10MB (giữ nguyên hành vi cũ, khớp BR-61) → nút "Đính kèm & tiếp tục" → `PATCH /contracts/:id/signed-file` (multipart) → điều hướng `SubmitApprovalPage`. Gọi lại được nhiều lần khi còn DRAFT (redo scan lỗi) — lỗi `BKG_CONTRACT_INVALID_FILE_TYPE`/`BKG_CONTRACT_NOT_DRAFT` hiển thị qua toast.
+>
+> `SubmitApprovalPage` không đổi: hiển thị `contract.id` + nút "Gửi cho Tour Manager" → `PATCH /contracts/:id/submit`. Note giữ nguyên: "Sales Staff không thể tự duyệt hợp đồng (BR-12)."
 
 ### 4.5. `SalesPerformancePage`
 

@@ -473,16 +473,27 @@ participant "BookingStateMachine" as SM
 participant "Cloudinary/S3" as Storage
 database "PostgreSQL" as DB
 
-== Phase 4: Upload Contract ==
-Sales -> CCtrl ++ : POST /api/v1/booking-versions/:id/contracts\n(multipart: contractTemplateId?, file)
-CCtrl -> CService ++ : upload(versionId, file, salesProfileId)
+== Phase 4a: Create Contract Draft (ADR-04 Amendment 2 — KHÔNG cần file) ==
+Sales -> CCtrl ++ : POST /api/v1/booking-versions/:id/contracts\n(JSON: contractTemplateId?, content?)
+CCtrl -> CService ++ : createDraft(versionId, templateId, content, salesProfileId)
 CService -> CService : validate no active contract exists [ADR-04 §4]
-CService -> Storage ++ : upload file [BR-61]
-Storage --> CService -- : documentId (DocumentMetadata, presigned URL hết hạn 15 phút — xem §5.2.1)
-CService -> DB ++ : INSERT contracts (status=DRAFT, signedDocumentId)
+CService -> CService : resolve content: template -> explicit content -> auto-generate từ BookingVersion/Booking
+CService -> DB ++ : INSERT contracts (status=DRAFT, content, signedDocumentId=null)
 DB --> CService -- : ok
 CService --> CCtrl -- : ContractResponse
-CCtrl --> Sales -- : 201 Created {status: DRAFT}
+CCtrl --> Sales -- : 201 Created {status: DRAFT, content}
+note right of Sales : Sales Staff in nội dung, mang đi ký tay với nhà trường, scan lại
+
+== Phase 4b: Attach Signed File (gọi lại được để redo scan lỗi, chỉ khi còn DRAFT) ==
+Sales -> CCtrl ++ : PATCH /api/v1/contracts/:id/signed-file\n(multipart: file)
+CCtrl -> CService ++ : attachSignedFile(contractId, file, salesProfileId)
+CService -> CService : validate PDF/10MB [BR-61] + status==DRAFT [BKG_CONTRACT_NOT_DRAFT]
+CService -> Storage ++ : upload file [BR-61]
+Storage --> CService -- : documentId (DocumentMetadata, presigned URL hết hạn 15 phút — xem §5.2.1)
+CService -> DB ++ : UPDATE contracts SET signedDocumentId
+DB --> CService -- : ok
+CService --> CCtrl -- : ContractResponse
+CCtrl --> Sales -- : 200 OK {status: DRAFT, signedDocumentId}
 
 == Phase 4: Submit for Approval ==
 Sales -> CCtrl ++ : PATCH /api/v1/contracts/:id/submit
@@ -596,7 +607,18 @@ public interface BookingVersionService {
 }
 
 public interface ContractService {
-    ContractResponse upload(UUID bookingVersionId, MultipartFile file, UUID contractTemplateId, UUID salesProfileId, UUID actorAccountId); // BR-61
+    /**
+     * Bổ sung/sửa sau khi test thật (ADR-04 Amendment 2) — thay thế upload() cũ (bắt buộc file
+     * ngay từ đầu, không khớp quy trình thật "sinh nội dung -> in -> ký tay -> scan -> đính kèm").
+     * Tạo Contract DRAFT KHÔNG cần file. Nội dung ưu tiên: contractTemplateId -> content tường
+     * minh -> tự sinh từ BookingVersion/Booking nếu cả 2 đều thiếu.
+     */
+    ContractResponse createDraft(UUID bookingVersionId, UUID contractTemplateId, String content,
+            UUID salesProfileId, UUID actorAccountId); // BR-61, ADR-04 §4
+
+    /** Bổ sung — đính kèm/thay signedDocumentId cho Contract đang DRAFT; gọi lại được để redo scan lỗi. */
+    ContractResponse attachSignedFile(UUID contractId, MultipartFile file, UUID salesProfileId, UUID actorAccountId);
+
     ContractResponse submit(UUID contractId, UUID salesProfileId, UUID actorAccountId); // BR-11
     ContractResponse approve(UUID contractId, UUID tourManagerProfileId, UUID actorAccountId); // BR-12
     ContractResponse reject(UUID contractId, String reason, UUID tourManagerProfileId, UUID actorAccountId); // BR-12
@@ -657,7 +679,9 @@ public record BookingVersionResponse(
 
 public record ContractResponse(
     UUID id, UUID bookingVersionId, UUID bookingId, ContractStatus status,   // bookingId bổ sung sau — cần cho ConfirmTourInstancePage đi từ contract ngược lên booking
-    UUID signedDocumentId, String rejectionReason,                          // đổi từ signedImageUrl — xem §5.2.1
+    String content,                                                         // bổ sung (ADR-04 Amendment 2) — nội dung để in/ký tay
+    UUID signedDocumentId, String signedFileUrl,                            // signedFileUrl: presigned URL sinh mới mỗi lần đọc, hết hạn 15 phút — KHÔNG lưu (xem §5.2.1)
+    String rejectionReason,
     Instant submittedAt, Instant reviewedAt, Instant createdAt, Instant updatedAt
 ) {}
 ```
@@ -714,7 +738,8 @@ public interface BookingStatusHistoryRepository extends JpaRepository<BookingSta
 | `POST`  | `/api/v1/bookings/:id/versions`          | `PROPOSAL_MANAGE`  | `SALES_STAFF`                                                         |
 | `PATCH` | `/api/v1/booking-versions/:id/accept`    | `PROPOSAL_DECIDE`  | `SCHOOL_REPRESENTATIVE`                                               |
 | `PATCH` | `/api/v1/booking-versions/:id/reject`    | `PROPOSAL_DECIDE`  | `SCHOOL_REPRESENTATIVE`                                               |
-| `POST`  | `/api/v1/booking-versions/:id/contracts` | `CONTRACT_MANAGE`  | `SALES_STAFF`                                                         |
+| `POST`  | `/api/v1/booking-versions/:id/contracts` | `CONTRACT_MANAGE`  | `SALES_STAFF`  — tạo Contract DRAFT (JSON `{contractTemplateId?, content?}`), KHÔNG cần file (ADR-04 Amendment 2, đổi từ `multipart/form-data` bắt buộc file ban đầu) |
+| `PATCH` | `/api/v1/contracts/:id/signed-file`      | `CONTRACT_MANAGE`  | `SALES_STAFF` — bổ sung (ADR-04 Amendment 2); đính kèm/thay file scan đã ký (multipart), chỉ khi Contract đang DRAFT (`BKG_CONTRACT_NOT_DRAFT` nếu không) |
 | `PATCH` | `/api/v1/contracts/:id/submit`           | `CONTRACT_MANAGE`  | `SALES_STAFF`                                                         |
 | `PATCH` | `/api/v1/contracts/:id/approve`          | `CONTRACT_APPROVE` | `TOUR_MANAGER`                                                        |
 | `PATCH` | `/api/v1/contracts/:id/reject`           | `CONTRACT_APPROVE` | `TOUR_MANAGER`                                                        |
@@ -814,6 +839,22 @@ public interface BookingStatusHistoryRepository extends JpaRepository<BookingSta
 - [x] Bổ sung 3 GET endpoint còn thiếu so với đặc tả ban đầu (phát hiện khi build UI thật): `GET /bookings/:id/history` (BR-118 timeline), `GET /bookings/:id/versions/active` (`findActiveOrLatest`), `GET /contracts?status=` (Tour Manager "Pending Contracts" queue) — xem §9.1.
 - [x] `ContractResponse` bổ sung field `bookingId` (cần cho `ConfirmTourInstancePage` đi từ Contract ngược lên Booking mà không cần thêm 1 round-trip API).
 - [ ] `CreateBookingRequest.schoolRepresentativeProfileId` (dùng khi Sales Staff tạo booking thay mặt trường, UC-SAL-01) hiện là UUID nhập tay ở FE do module Tour Package/School Management chưa có UI chọn trường — cần theo dõi khi module đó hoàn thiện.
+- [x] **Redesign quan trọng — tách `upload()` thành `createDraft()` + `attachSignedFile()` (ADR-04 Amendment 2), phát hiện khi test với DB thật:** `upload()` ban đầu bắt buộc có file PDF ngay từ đầu, không khớp quy trình thật "sinh nội dung → in → ký tay → scan → đính kèm" (mục tiêu gốc của `Contract.content`/`ContractTemplate` theo ADR-04 §4 và cả 2 bản ERD `erd_v0`/`erd_v1`). Đã tách API thành 2 bước — xem ADR-04 Amendment 2, §6.3, §8.1, §9.1.
+- [x] Nối `AwsS3ContractStorageService.generatePresignedGetUrl()` (tồn tại từ đầu nhưng chưa từng được gọi) vào `ContractResponse.signedFileUrl` — trước đó file lên S3 thành công nhưng không có cách nào cho FE xem/tải lại (`ContractReviewPage` chỉ có khung xem trước PDF dạng placeholder tĩnh từ `ui_prototype`, chưa nối logic thật). Đã sửa cả 2 phía.
+- [x] **Bug fix quan trọng — `LazyInitializationException` khi xem Contract:** `ContractServiceImpl.findById()`/`findByStatus()` thiếu `@Transactional`, trong khi `toResponse()` cần truy cập `contract.getBookingVersion().getBooking()` (lazy 2 tầng) — ném exception ngoài môi trường test Mockito (mock không mô phỏng session Hibernate thật nên 40+ unit test không bắt được). Đã thêm `@Transactional(readOnly = true)`.
+- [x] Thêm mã lỗi thứ 15, 16: `BKG_CONTRACT_NOT_DRAFT` (409), `BKG_TEMPLATE_NOT_FOUND` (404) — xem EDS-000 §10.
+
+**Đợt cải tiến 2 (2026-07-06, theo phản hồi khi test thật):**
+
+- [x] **Redesign đề xuất (BookingVersion):** bỏ `paymentDueDate`/`proposalValidUntil` (không có trong `erd_v1`), đổi `paymentTerms` → `otherInfo` ("thông tin khác" — giá bao gồm/không bao gồm...), thêm `depositPercent` (đặt cọc nhập theo %, `depositAmount` tính server-side = giá × số HS × %/100), thêm `numberOfVehicles`/`vehicleType`. Bỏ scheduled job `expireOverdueProposals` (phụ thuộc `proposalValidUntil` đã bỏ) + repo method tương ứng. Migration reference `V19__proposal_redesign_drop_legacy_version_columns.sql` (drop cột NOT NULL cũ — ddl-auto không tự drop).
+- [x] **Activity trong đề xuất:** `CreateProposalRequest.itineraryItems` (activityId + startDatetime optional) → lưu `BookingItineraryItem`; `BookingVersionResponse.itineraryItems` resolve tên activity + destination (đọc cross-context vào `management.activity`). FE `CreateProposalPage` cho phép chọn activity có sẵn HOẶC tạo mới inline (`POST /activities`, chọn destination), prefill số HS từ booking, ô auto-tính tiền cọc.
+- [x] **Xem lại các phiên bản đề xuất đã gửi:** `GET /api/v1/bookings/:id/versions` (tất cả version, mới nhất trước) + hiển thị trong tab Đề xuất (Sales).
+- [x] **`Booking.displayName`** (BookingResponse): tên trường + tối đa 2 destination nổi bật từ đề xuất mới nhất (null-safe: chỉ tên trường khi chưa có đề xuất). `findById`/`findAll` chuyển `@Transactional(readOnly=true)` để đọc lazy School.
+- [x] **Bug hiển thị hợp đồng:** thêm `GET /api/v1/booking-versions/:id/contract` (hợp đồng active của version) — tab Hợp đồng giờ hiển thị hợp đồng thật thay vì đoán theo status.
+- [x] **TẠM THỜI skip duyệt Tour Manager + tạo Operation Plan:** thêm `PATCH /api/v1/contracts/:id/finalize` — sau khi đính kèm bản đã ký, Sales Staff hoàn tất: contract → APPROVED, booking `ACCEPTED → CONFIRMED` (rule state-machine riêng cho SALES_STAFF, không đụng rule TOUR_MANAGER cũ), tạo `OperationPlan` stub (`management/operationplan`, bảng `operation_plans`) để module Tour Operations sau này hook vào (BR-30/31). Bỏ rule tạm này = khôi phục duyệt của TM.
+- [x] Thêm mã lỗi FE grade tự do (bỏ giới hạn Khối 1-5); bỏ toàn bộ note BR hiển thị trên UI; sắp xếp danh sách booking theo `createdAt` giảm dần; nhãn trạng thái tiếng Việt trong tab Lịch sử.
+
+> **⚠ Cần chạy trên DB dev:** `V18` (dọn cột `tour_request_id`/`school_id`/`academic_year` + CHECK cũ) và `V19` (drop `payment_due_date`/`proposal_valid_until`/`payment_terms`) — ddl-auto:update KHÔNG tự drop cột/constraint cũ.
 
 ### 11.2. Package Structure
 

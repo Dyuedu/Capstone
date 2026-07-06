@@ -43,7 +43,7 @@ Data: `GET /api/v1/contracts?status=SUBMITTED`.
 
 ### 3.2. `ContractReviewPage` (`/tour-manager/contracts/:id/review`)
 
-- File preview (PDF, từ presigned URL sinh tại thời điểm hiển thị dựa trên `signedDocumentId` — đổi từ `signedImageUrl`, xem EDS-001 §5.2.1).
+- Nội dung hợp đồng (`contract.content`, sinh từ booking hoặc template — xem ADR-04 Amendment 2) hiển thị dạng text; link "Xem file đã ký" mở `contract.signedFileUrl` (presigned URL sinh mới mỗi lần đọc, hết hạn 15 phút) ở tab mới — **đã nối logic thật (2026-07-06)**, trước đó khung này chỉ là placeholder tĩnh (icon + chữ), không có file/URL nào thật, dù `AwsS3ContractStorageService.generatePresignedGetUrl()` đã tồn tại từ đầu nhưng chưa từng được gọi.
 - Checklist thông tin (hiển thị, không phải checkbox tương tác — theo prototype): proposal đã accepted ✓, file hợp lệ/đã ký ✓.
 - 2 hành động:
   - "Duyệt hợp đồng" → `PATCH /contracts/:id/approve` → điều hướng `ConfirmTourInstancePage`.

@@ -220,6 +220,8 @@ public record BookingConfirmedEvent(
 | `BKG_CONTRACT_NOT_APPROVED`       | 409         | Contract must be approved before confirming tour instance  | Vi phạm BR-13                                                    |
 | `BKG_STATUS_HISTORY_WRITE_FAILED` | 500         | Failed to record booking status history                    | Lỗi ghi`BookingStatusHistory` (vi phạm BR-118)                |
 | `BKG_PROFILE_NOT_FOUND`           | 409         | No matching profile found for this account's role          | Account bị đổi role thủ công trong DB nhưng không có profile tương ứng (`SchoolRepresentativeProfile`/`SalesStaffProfile`/`TourManagerProfile`) — `BookingActorResolver` chặn sớm thay vì để NPE lan xuống tầng dưới. Không phải lỗi của booking feature, xảy ra khi dữ liệu identity không nhất quán. |
+| `BKG_CONTRACT_NOT_DRAFT`          | 409         | Signed file can only be attached while the contract is still a draft | Gọi `PATCH /contracts/:id/signed-file` khi Contract không còn ở trạng thái DRAFT (đã SUBMITTED/APPROVED/REJECTED) — bổ sung cùng ADR-04 Amendment 2 |
+| `BKG_TEMPLATE_NOT_FOUND`          | 404         | Contract template not found                                 | `contractTemplateId` được truyền vào `createDraft()` nhưng không tồn tại trong `contract_templates` |
 
 ---
 

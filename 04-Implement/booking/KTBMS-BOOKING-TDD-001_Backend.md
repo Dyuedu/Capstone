@@ -235,6 +235,22 @@ void create_withSchoolRepresentativeRole_shouldPersistAndSubmit() {
 
 **Severity:** HIGH · **Oracle Source:** BR-49
 
+**Bug phát hiện sau khi implement (bổ sung, không có ở bản gốc):** `assertOwnership()` ban đầu chỉ coi actor là chủ sở hữu khi `actorProfileId` khớp `salesStaffProfileId` — với booking **chưa ai claim** (`salesStaffProfileId == null`), điều kiện này luôn `false` với MỌI Sales Staff, kể cả người sắp claim nó. Hệ quả: Sales Staff thấy booking trong `findAll()` (hàng đợi, BKG-TC-SVC-006) nhưng bấm vào xem chi tiết lại bị `BKG_ACCESS_DENIED` — mâu thuẫn ngay trong luồng "xem hàng đợi → mở chi tiết → quyết định claim". Đã sửa: Sales Staff được xem (không phải sửa) booking nếu `salesStaffProfileId == null` HOẶC `== actorProfileId`; vẫn bị chặn nếu booking đã bị Sales Staff KHÁC claim.
+
+```java
+@Test
+void findById_withSalesStaffOnUnclaimedBooking_shouldReturnBooking() {
+    Booking booking = bookingWithStatus(BookingStatus.PENDING);
+    booking.setSalesStaffProfileId(null);
+    when(bookingRepository.findById(BOOKING_ID)).thenReturn(Optional.of(booking));
+
+    BookingResponse response = bookingService.findById(BOOKING_ID, OTHER_SALES_STAFF_PROFILE_ID,
+            Set.of("SALES_STAFF"));
+
+    assertThat(response.id()).isEqualTo(BOOKING_ID);
+}
+```
+
 ### BKG-TC-SVC-006 — `findAll()` với role `SALES_STAFF` → phải query hàng đợi (claimed-by-me + unclaimed), KHÔNG được chỉ query `salesStaffProfileId = actorProfileId`
 
 **Severity:** CRITICAL · **Oracle Source:** BR-49 (xem ghi chú "hàng đợi Sales Staff" trong `KTBMS-BOOKING-EDS-000_Overview.md` §2). Bug đã phát hiện khi implement: dùng `findBySalesStaffProfileId(actorProfileId)` (query cũ) sẽ không bao giờ match booking mới (`salesStaffProfileId IS NULL`), khiến không Sales Staff nào thấy được booking `PENDING` nào để claim. Test này khoá lại hành vi đúng.
@@ -363,22 +379,66 @@ void expireOverdueProposals_whenValidUntilToday_shouldNotExpireYet() {
 
 ## 4. Unit Tests — `ContractServiceImpl`
 
-### BKG-TC-018 — `upload()` khi đã có contract active (DRAFT/SUBMITTED/APPROVED) cho cùng version → `BKG_CONTRACT_ALREADY_ACTIVE`
+> **Sửa lại sau khi test với DB thật (ADR-04 Amendment 2):** `upload()` (bắt buộc file ngay từ đầu) đã bị bỏ, thay bằng `createDraft()` (không cần file, sinh `content`) + `attachSignedFile()` (đính kèm/thay file, chỉ khi DRAFT). Các case dưới đây khớp `ContractServiceImplTest.java` thật.
+
+### BKG-TC-018 — `createDraft()` khi đã có contract active (DRAFT/SUBMITTED/APPROVED) cho cùng version → `BKG_CONTRACT_ALREADY_ACTIVE`
 
 **Severity:** CRITICAL · **Oracle Source:** ADR-04 §4
 
 ```java
 @Test
-void upload_whenActiveContractExists_shouldThrow() {
+void createDraft_whenActiveContractExists_shouldThrow() {
     BookingVersion version = BookingTestFixtures.acceptedVersion(BookingTestFixtures.acceptedBooking());
     when(contractRepository.existsByBookingVersion_IdAndStatusIn(version.getId(),
         List.of(ContractStatus.DRAFT, ContractStatus.SUBMITTED, ContractStatus.APPROVED)))
         .thenReturn(true);
 
     AppException ex = assertThrows(AppException.class, () ->
-        contractService.upload(version.getId(), mockFile(), null, SALES_STAFF_PROFILE_ID));
+        contractService.createDraft(version.getId(), null, null, SALES_STAFF_PROFILE_ID, ACTOR_ACCOUNT_ID));
 
     assertThat(ex.getCode()).isEqualTo("BKG_CONTRACT_ALREADY_ACTIVE");
+}
+```
+
+### BKG-TC-018b — `createDraft()` không có `contractTemplateId`/`content` → tự sinh nội dung từ `BookingVersion`/`Booking`
+
+**Severity:** HIGH · **Oracle Source:** ADR-04 Amendment 2 — mục tiêu "sinh nội dung từ booking → in → ký tay → scan"
+
+```java
+@Test
+void createDraft_withoutContentOrTemplate_shouldAutoGenerateFromBookingAndVersion() {
+    Booking booking = bookingWithStatus(BookingStatus.ACCEPTED);
+    booking.setTargetGrade("Khối 4");
+    BookingVersion version = versionOf(booking);
+    version.setNumberOfStudents(80);
+    version.setPricePerStudent(BigDecimal.valueOf(850000));
+    when(bookingVersionRepository.findById(BOOKING_VERSION_ID)).thenReturn(Optional.of(version));
+    when(contractRepository.existsByBookingVersion_IdAndStatusIn(any(), any())).thenReturn(false);
+    when(contractRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+
+    ContractResponse response = contractService.createDraft(BOOKING_VERSION_ID, null, null,
+            SALES_STAFF_PROFILE_ID, ACTOR_ACCOUNT_ID);
+
+    assertThat(response.content()).contains("Khối 4").contains("80").contains("850000");
+}
+```
+
+### BKG-TC-018c — `attachSignedFile()` khi Contract không còn DRAFT → `BKG_CONTRACT_NOT_DRAFT`
+
+**Severity:** HIGH · **Oracle Source:** ADR-04 Amendment 2 — chỉ cho phép đính kèm/thay file khi còn DRAFT
+
+```java
+@Test
+void attachSignedFile_whenContractNotDraft_shouldThrow() {
+    Contract contract = new Contract();
+    contract.setId(CONTRACT_ID);
+    contract.setStatus(ContractStatus.SUBMITTED);
+    when(contractRepository.findById(CONTRACT_ID)).thenReturn(Optional.of(contract));
+
+    AppException ex = assertThrows(AppException.class, () ->
+        contractService.attachSignedFile(CONTRACT_ID, pdfFile(), SALES_STAFF_PROFILE_ID, ACTOR_ACCOUNT_ID));
+
+    assertThat(ex.getCode()).isEqualTo("BKG_CONTRACT_NOT_DRAFT");
 }
 ```
 
