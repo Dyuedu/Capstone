@@ -1,0 +1,555 @@
+{
+    "__inputs":  [
+
+                 ],
+    "__requires":  [
+
+                   ],
+    "annotations":  {
+                        "list":  [
+
+                                 ]
+                    },
+    "editable":  true,
+    "fiscalYearStartMonth":  0,
+    "graphTooltip":  1,
+    "id":  null,
+    "links":  [
+
+              ],
+    "panels":  [
+                   {
+                       "collapsed":  false,
+                       "gridPos":  {
+                                       "h":  1,
+                                       "w":  24,
+                                       "x":  0,
+                                       "y":  0
+                                   },
+                       "id":  100,
+                       "title":  "System Health",
+                       "type":  "row"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "color":  {
+                                                                          "mode":  "thresholds"
+                                                                      },
+                                                            "thresholds":  {
+                                                                               "mode":  "absolute",
+                                                                               "steps":  [
+                                                                                             {
+                                                                                                 "color":  "red",
+                                                                                                 "value":  null
+                                                                                             },
+                                                                                             {
+                                                                                                 "color":  "green",
+                                                                                                 "value":  1
+                                                                                             }
+                                                                                         ]
+                                                                           },
+                                                            "mappings":  [
+                                                                             {
+                                                                                 "options":  {
+                                                                                                 "0":  {
+                                                                                                           "text":  "DOWN"
+                                                                                                       },
+                                                                                                 "1":  {
+                                                                                                           "text":  "UP"
+                                                                                                       }
+                                                                                             },
+                                                                                 "type":  "value"
+                                                                             }
+                                                                         ]
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  4,
+                                       "w":  4,
+                                       "x":  0,
+                                       "y":  1
+                                   },
+                       "id":  1,
+                       "options":  {
+                                       "colorMode":  "background",
+                                       "graphMode":  "none",
+                                       "justifyMode":  "center",
+                                       "orientation":  "auto",
+                                       "reduceOptions":  {
+                                                             "calcs":  [
+                                                                           "lastNotNull"
+                                                                       ]
+                                                         }
+                                   },
+                       "title":  "API Status",
+                       "type":  "stat",
+                       "targets":  [
+                                       {
+                                           "expr":  "up{job=\"ventourkid-api\"}",
+                                           "legendFormat":  "API"
+                                       }
+                                   ]
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "reqps",
+                                                            "color":  {
+                                                                          "mode":  "palette-classic"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  10,
+                                       "x":  4,
+                                       "y":  1
+                                   },
+                       "id":  2,
+                       "options":  {
+                                       "legend":  {
+                                                      "calcs":  [
+                                                                    "mean",
+                                                                    "max"
+                                                                ],
+                                                      "displayMode":  "table",
+                                                      "placement":  "bottom"
+                                                  }
+                                   },
+                       "title":  "HTTP Request Rate (req/s)",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "rate(http_server_requests_seconds_count{job=\"ventourkid-api\"}[1m])",
+                                           "legendFormat":  "{{method}} {{uri}} {{status}}"
+                                       }
+                                   ]
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "s",
+                                                            "color":  {
+                                                                          "mode":  "palette-classic"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  10,
+                                       "x":  14,
+                                       "y":  1
+                                   },
+                       "id":  3,
+                       "options":  {
+                                       "legend":  {
+                                                      "calcs":  [
+                                                                    "mean",
+                                                                    "p99"
+                                                                ],
+                                                      "displayMode":  "table",
+                                                      "placement":  "bottom"
+                                                  }
+                                   },
+                       "title":  "HTTP Response Time (p95)",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "histogram_quantile(0.95, rate(http_server_requests_seconds_bucket{job=\"ventourkid-api\"}[5m]))",
+                                           "legendFormat":  "p95 {{uri}}"
+                                       }
+                                   ]
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "reqps",
+                                                            "color":  {
+                                                                          "fixedColor":  "red",
+                                                                          "mode":  "fixed"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  8,
+                                       "x":  0,
+                                       "y":  9
+                                   },
+                       "id":  4,
+                       "title":  "HTTP Error Rate (4xx + 5xx)",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "rate(http_server_requests_seconds_count{job=\"ventourkid-api\",status=~\"4..|5..\"}[1m])",
+                                           "legendFormat":  "{{status}} {{uri}}"
+                                       }
+                                   ]
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "bytes",
+                                                            "color":  {
+                                                                          "mode":  "palette-classic"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  8,
+                                       "x":  8,
+                                       "y":  9
+                                   },
+                       "id":  5,
+                       "title":  "JVM Memory Usage",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "jvm_memory_used_bytes{job=\"ventourkid-api\",area=\"heap\"}",
+                                           "legendFormat":  "Heap Used"
+                                       },
+                                       {
+                                           "expr":  "jvm_memory_max_bytes{job=\"ventourkid-api\",area=\"heap\"}",
+                                           "legendFormat":  "Heap Max"
+                                       }
+                                   ]
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short",
+                                                            "color":  {
+                                                                          "mode":  "palette-classic"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  8,
+                                       "x":  16,
+                                       "y":  9
+                                   },
+                       "id":  6,
+                       "title":  "HikariCP Connection Pool",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "hikaricp_connections_active{job=\"ventourkid-api\"}",
+                                           "legendFormat":  "Active"
+                                       },
+                                       {
+                                           "expr":  "hikaricp_connections_idle{job=\"ventourkid-api\"}",
+                                           "legendFormat":  "Idle"
+                                       },
+                                       {
+                                           "expr":  "hikaricp_connections_pending{job=\"ventourkid-api\"}",
+                                           "legendFormat":  "Pending"
+                                       },
+                                       {
+                                           "expr":  "hikaricp_connections_max{job=\"ventourkid-api\"}",
+                                           "legendFormat":  "Max"
+                                       }
+                                   ]
+                   },
+                   {
+                       "collapsed":  false,
+                       "gridPos":  {
+                                       "h":  1,
+                                       "w":  24,
+                                       "x":  0,
+                                       "y":  17
+                                   },
+                       "id":  101,
+                       "title":  "Kafka Events",
+                       "type":  "row"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short",
+                                                            "color":  {
+                                                                          "mode":  "palette-classic"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  0,
+                                       "y":  18
+                                   },
+                       "id":  7,
+                       "title":  "Kafka Producer - Records Sent (rate/s)",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "rate(kafka_producer_topic_record_send_total{job=\"ventourkid-api\"}[1m])",
+                                           "legendFormat":  "{{topic}}"
+                                       }
+                                   ]
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short",
+                                                            "color":  {
+                                                                          "mode":  "palette-classic"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  12,
+                                       "y":  18
+                                   },
+                       "id":  8,
+                       "title":  "Kafka Producer - Error Rate",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "rate(kafka_producer_topic_record_error_total{job=\"ventourkid-api\"}[1m])",
+                                           "legendFormat":  "errors {{topic}}"
+                                       }
+                                   ]
+                   },
+                   {
+                       "collapsed":  false,
+                       "gridPos":  {
+                                       "h":  1,
+                                       "w":  24,
+                                       "x":  0,
+                                       "y":  26
+                                   },
+                       "id":  102,
+                       "title":  "Face Attendance \u0026 Media",
+                       "type":  "row"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short",
+                                                            "color":  {
+                                                                          "mode":  "palette-classic"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  8,
+                                       "x":  0,
+                                       "y":  27
+                                   },
+                       "id":  9,
+                       "title":  "Media Upload Rate",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "rate(ventourkids_media_upload_total[1m])",
+                                           "legendFormat":  "uploads/s"
+                                       }
+                                   ]
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "s",
+                                                            "color":  {
+                                                                          "mode":  "palette-classic"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  8,
+                                       "x":  8,
+                                       "y":  27
+                                   },
+                       "id":  10,
+                       "title":  "Face Processing Time (p95)",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "histogram_quantile(0.95, rate(ventourkids_face_processing_seconds_bucket[5m]))",
+                                           "legendFormat":  "p95 face processing"
+                                       }
+                                   ]
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short",
+                                                            "color":  {
+                                                                          "mode":  "palette-classic"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  8,
+                                       "x":  16,
+                                       "y":  27
+                                   },
+                       "id":  11,
+                       "title":  "Face Match Results",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "rate(ventourkids_face_match_total{status=\"MATCHED\"}[1m])",
+                                           "legendFormat":  "matched"
+                                       },
+                                       {
+                                           "expr":  "rate(ventourkids_face_match_total{status=\"UNKNOWN\"}[1m])",
+                                           "legendFormat":  "unknown"
+                                       },
+                                       {
+                                           "expr":  "rate(ventourkids_face_match_total{status=\"LOW_CONFIDENCE\"}[1m])",
+                                           "legendFormat":  "low confidence"
+                                       }
+                                   ]
+                   },
+                   {
+                       "collapsed":  false,
+                       "gridPos":  {
+                                       "h":  1,
+                                       "w":  24,
+                                       "x":  0,
+                                       "y":  35
+                                   },
+                       "id":  103,
+                       "title":  "Redis Cache",
+                       "type":  "row"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short",
+                                                            "color":  {
+                                                                          "mode":  "palette-classic"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  0,
+                                       "y":  36
+                                   },
+                       "id":  12,
+                       "title":  "Redis - Cache Hit/Miss Rate",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "rate(cache_gets_total{job=\"ventourkid-api\",result=\"hit\"}[1m])",
+                                           "legendFormat":  "hit {{name}}"
+                                       },
+                                       {
+                                           "expr":  "rate(cache_gets_total{job=\"ventourkid-api\",result=\"miss\"}[1m])",
+                                           "legendFormat":  "miss {{name}}"
+                                       }
+                                   ]
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "ventourkids-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short",
+                                                            "color":  {
+                                                                          "mode":  "palette-classic"
+                                                                      }
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  12,
+                                       "y":  36
+                                   },
+                       "id":  13,
+                       "title":  "JVM GC Pause Time",
+                       "type":  "timeseries",
+                       "targets":  [
+                                       {
+                                           "expr":  "rate(jvm_gc_pause_seconds_sum{job=\"ventourkid-api\"}[1m])",
+                                           "legendFormat":  "{{action}} {{cause}}"
+                                       }
+                                   ]
+                   }
+               ],
+    "refresh":  "30s",
+    "schemaVersion":  39,
+    "tags":  [
+                 "ventourkids",
+                 "spring-boot",
+                 "kafka"
+             ],
+    "templating":  {
+                       "list":  [
+
+                                ]
+                   },
+    "time":  {
+                 "from":  "now-1h",
+                 "to":  "now"
+             },
+    "timepicker":  {
+
+                   },
+    "timezone":  "browser",
+    "title":  "VentourKids - System Health",
+    "uid":  "ventourkids-system-health",
+    "version":  2
+}
