@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict HIsEhJkghVt76pZiWe5THIwU0nai8QVFVO02HcTbPbsDJF3BPVAEZpVPdLZT2YL
+\restrict qWEFA4ddNaqTfOrCSUtoy4rqU9W5Vw2kbH89tVY0KmvGdFewk6eLnp5uVLaGJsi
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.10 (Debian 17.10-1.pgdg13+1)
@@ -36,6 +36,15 @@ CREATE SCHEMA extensions;
 
 
 ALTER SCHEMA extensions OWNER TO postgres;
+
+--
+-- Name: face_vector; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA face_vector;
+
+
+ALTER SCHEMA face_vector OWNER TO postgres;
 
 --
 -- Name: graphql; Type: SCHEMA; Schema: -; Owner: supabase_admin
@@ -145,6 +154,20 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions;
 --
 
 COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
+
+
+--
+-- Name: vector; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions;
+
+
+--
+-- Name: EXTENSION vector; Type: COMMENT; Schema: -; Owner: 
+--
+
+COMMENT ON EXTENSION vector IS 'vector data type and ivfflat and hnsw access methods';
 
 
 --
@@ -307,7 +330,8 @@ ALTER TYPE realtime.equality_op OWNER TO supabase_admin;
 CREATE TYPE realtime.user_defined_filter AS (
 	column_name text,
 	op realtime.equality_op,
-	value text
+	value text,
+	negate boolean
 );
 
 
@@ -1296,39 +1320,107 @@ $$;
 ALTER FUNCTION realtime.check_equality_op(op realtime.equality_op, type_ regtype, val_1 text, val_2 text) OWNER TO supabase_admin;
 
 --
+-- Name: check_equality_op(realtime.equality_op, regtype, text, text, boolean); Type: FUNCTION; Schema: realtime; Owner: supabase_admin
+--
+
+CREATE FUNCTION realtime.check_equality_op(op realtime.equality_op, type_ regtype, val_1 text, val_2 text, negate boolean) RETURNS boolean
+    LANGUAGE plpgsql STABLE
+    AS $$
+declare
+    op_symbol text;
+    res boolean;
+begin
+    -- IS DISTINCT FROM / IS NOT DISTINCT FROM: infix, both sides typed literals
+    if op = 'isdistinct' then
+        execute format(
+            'select %L::%s %s %L::%s',
+            val_1,
+            type_::text,
+            case when negate then 'IS NOT DISTINCT FROM' else 'IS DISTINCT FROM' end,
+            val_2,
+            type_::text
+        ) into res;
+        return res;
+    end if;
+
+    -- IS requires a keyword RHS (NULL, TRUE, FALSE, UNKNOWN), not a typed literal
+    if op = 'is' then
+        if val_2 not in ('null', 'true', 'false', 'unknown') then
+            raise exception 'invalid value for is filter: must be null, true, false, or unknown';
+        end if;
+        execute format(
+            'select %L::%s %s %s',
+            val_1,
+            type_::text,
+            case when negate then 'IS NOT' else 'IS' end,
+            upper(val_2)
+        ) into res;
+        return res;
+    end if;
+
+    op_symbol = case
+        when op = 'eq'    then '='
+        when op = 'neq'   then '!='
+        when op = 'lt'    then '<'
+        when op = 'lte'   then '<='
+        when op = 'gt'    then '>'
+        when op = 'gte'   then '>='
+        when op = 'in'    then '= any'
+        when op = 'like'   then 'LIKE'
+        when op = 'ilike'  then 'ILIKE'
+        when op = 'match'  then '~'
+        when op = 'imatch' then '~*'
+        else null
+    end;
+
+    if op_symbol is null then
+        raise exception 'unsupported equality operator: %', op::text;
+    end if;
+
+    execute format(
+        'select %L::%s %s (%L::%s)',
+        val_1,
+        type_::text,
+        op_symbol,
+        val_2,
+        case when op = 'in' then type_::text || '[]' else type_::text end
+    ) into res;
+
+    return case when negate then not res else res end;
+end;
+$$;
+
+
+ALTER FUNCTION realtime.check_equality_op(op realtime.equality_op, type_ regtype, val_1 text, val_2 text, negate boolean) OWNER TO supabase_admin;
+
+--
 -- Name: is_visible_through_filters(realtime.wal_column[], realtime.user_defined_filter[]); Type: FUNCTION; Schema: realtime; Owner: supabase_admin
 --
 
 CREATE FUNCTION realtime.is_visible_through_filters(columns realtime.wal_column[], filters realtime.user_defined_filter[]) RETURNS boolean
-    LANGUAGE sql IMMUTABLE
-    AS $_$
-/*
-Should the record be visible (true) or filtered out (false) after *filters* are applied
-*/
+    LANGUAGE sql STABLE
+    AS $$
     select
-        -- Default to allowed when no filters present
-        $2 is null -- no filters. this should not happen because subscriptions has a default
-        or array_length($2, 1) is null -- array length of an empty array is null
-        or bool_and(
-            coalesce(
+        filters is null
+        or array_length(filters, 1) is null
+        or coalesce(
+            count(col.name) = count(1)
+            and sum(
                 realtime.check_equality_op(
                     op:=f.op,
-                    type_:=coalesce(
-                        col.type_oid::regtype, -- null when wal2json version <= 2.4
-                        col.type_name::regtype
-                    ),
-                    -- cast jsonb to text
+                    type_:=coalesce(col.type_oid::regtype, col.type_name::regtype),
                     val_1:=col.value #>> '{}',
-                    val_2:=f.value
-                ),
-                false -- if null, filter does not match
-            )
+                    val_2:=f.value,
+                    negate:=coalesce(f.negate, false)
+                )::int
+            ) filter (where col.name is not null) = count(col.name),
+            false
         )
     from
         unnest(filters) f
-        join unnest(columns) col
+        left join unnest(columns) col
             on f.column_name = col.name;
-$_$;
+$$;
 
 
 ALTER FUNCTION realtime.is_visible_through_filters(columns realtime.wal_column[], filters realtime.user_defined_filter[]) OWNER TO supabase_admin;
@@ -1536,7 +1628,48 @@ begin
             if coalesce(jsonb_array_length(in_val), 0) > 100 then
                 raise exception 'too many values for `in` filter. Maximum 100';
             end if;
+        elsif filter.op = 'is'::realtime.equality_op then
+            -- `is` requires a keyword RHS rather than a typed literal
+            if filter.value not in ('null', 'true', 'false', 'unknown') then
+                raise exception 'invalid value for is filter: must be null, true, false, or unknown';
+            end if;
+            -- IS NULL works for any type, but IS TRUE/FALSE/UNKNOWN require a boolean
+            -- operand. Reject the non-null keywords on non-boolean columns here so they
+            -- don't abort apply_rls at WAL time.
+            if filter.value <> 'null' and col_type <> 'boolean'::regtype then
+                raise exception 'is % filter requires a boolean column, got %', filter.value, col_type::text;
+            end if;
+        elsif filter.op in ('like'::realtime.equality_op, 'ilike'::realtime.equality_op) then
+            -- like/ilike apply the text pattern operator (~~); reject column types that
+            -- have no such operator instead of failing at WAL time
+            if not exists (
+                select 1 from pg_catalog.pg_operator
+                where oprname = '~~' and oprleft = col_type
+            ) then
+                raise exception 'operator % requires a text-compatible column type, got %', filter.op::text, col_type::text;
+            end if;
+        elsif filter.op in ('match'::realtime.equality_op, 'imatch'::realtime.equality_op) then
+            -- match/imatch apply the regex operators ~ / ~*; reject column types that have
+            -- no such operator (e.g. integer) instead of failing at WAL time, mirroring the
+            -- like/ilike guard above.
+            if not exists (
+                select 1 from pg_catalog.pg_operator
+                where oprname = case when filter.op = 'imatch'::realtime.equality_op then '~*' else '~' end
+                  and oprleft = col_type
+                  and oprright = col_type
+                  and oprresult = 'boolean'::regtype
+            ) then
+                raise exception 'operator % requires a text-compatible column type, got %', filter.op::text, col_type::text;
+            end if;
+            -- validate the regex eagerly so a bad pattern is rejected here, not inside
+            -- apply_rls where it would abort the WAL stream for the entity
+            begin
+                perform '' ~ filter.value;
+            exception when others then
+                raise exception 'invalid regular expression for % filter: %', filter.op::text, sqlerrm;
+            end;
         else
+            -- eq/neq/lt/lte/gt/gte: value must be coercable to the type
             perform realtime.cast(filter.value, col_type);
         end if;
     end loop;
@@ -1549,8 +1682,10 @@ begin
         end loop;
     end if;
 
+    -- Apply consistent order to filters so the unique constraint can't be tricked by a
+    -- different filter order. negate is part of the sort key.
     new.filters = coalesce(
-        array_agg(f order by f.column_name, f.op, f.value),
+        array_agg(f order by f.column_name, f.op, f.value, f.negate),
         '{}'
     ) from unnest(new.filters) f;
 
@@ -3246,6 +3381,189 @@ CREATE TABLE auth.webauthn_credentials (
 ALTER TABLE auth.webauthn_credentials OWNER TO supabase_auth_admin;
 
 --
+-- Name: elasticsearch_sync_outbox; Type: TABLE; Schema: face_vector; Owner: postgres
+--
+
+CREATE TABLE face_vector.elasticsearch_sync_outbox (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    event_type character varying(50) NOT NULL,
+    aggregate_type character varying(50) NOT NULL,
+    aggregate_id uuid NOT NULL,
+    payload jsonb NOT NULL,
+    sync_status character varying(30) DEFAULT 'PENDING'::character varying NOT NULL,
+    retry_count integer DEFAULT 0 NOT NULL,
+    last_error text,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    synced_at timestamp without time zone,
+    CONSTRAINT chk_es_sync_status CHECK (((sync_status)::text = ANY ((ARRAY['PENDING'::character varying, 'PROCESSING'::character varying, 'SYNCED'::character varying, 'FAILED'::character varying])::text[])))
+);
+
+
+ALTER TABLE face_vector.elasticsearch_sync_outbox OWNER TO postgres;
+
+--
+-- Name: face_attendance_match_log; Type: TABLE; Schema: face_vector; Owner: postgres
+--
+
+CREATE TABLE face_vector.face_attendance_match_log (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    tour_id uuid NOT NULL,
+    school_id uuid NOT NULL,
+    checkpoint_id uuid,
+    attendance_session_id uuid,
+    input_image_url text,
+    detected_student_id uuid,
+    matched_face_profile_id uuid,
+    confidence numeric(8,6),
+    result character varying(30) NOT NULL,
+    processed_by uuid,
+    processing_time_ms integer,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    CONSTRAINT chk_attendance_match_result CHECK (((result)::text = ANY ((ARRAY['MATCHED'::character varying, 'NOT_MATCHED'::character varying, 'LOW_CONFIDENCE'::character varying, 'MANUAL_REQUIRED'::character varying])::text[])))
+);
+
+
+ALTER TABLE face_vector.face_attendance_match_log OWNER TO postgres;
+
+--
+-- Name: face_embedding; Type: TABLE; Schema: face_vector; Owner: postgres
+--
+
+CREATE TABLE face_vector.face_embedding (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    face_profile_id uuid NOT NULL,
+    face_sample_id uuid,
+    model_id uuid NOT NULL,
+    embedding extensions.vector(512) NOT NULL,
+    quality_score numeric(5,4),
+    is_primary boolean DEFAULT false NOT NULL,
+    status character varying(30) DEFAULT 'ACTIVE'::character varying NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE face_vector.face_embedding OWNER TO postgres;
+
+--
+-- Name: face_model; Type: TABLE; Schema: face_vector; Owner: postgres
+--
+
+CREATE TABLE face_vector.face_model (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    model_name character varying(100) NOT NULL,
+    model_version character varying(50) NOT NULL,
+    embedding_dimension integer DEFAULT 512 NOT NULL,
+    distance_metric character varying(30) DEFAULT 'cosine'::character varying NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE face_vector.face_model OWNER TO postgres;
+
+--
+-- Name: face_profile; Type: TABLE; Schema: face_vector; Owner: postgres
+--
+
+CREATE TABLE face_vector.face_profile (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    student_id uuid NOT NULL,
+    school_id uuid NOT NULL,
+    status character varying(30) DEFAULT 'ACTIVE'::character varying NOT NULL,
+    consent_scope character varying(50) DEFAULT 'FACE_ATTENDANCE'::character varying NOT NULL,
+    consent_record_id uuid,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE face_vector.face_profile OWNER TO postgres;
+
+--
+-- Name: face_sample; Type: TABLE; Schema: face_vector; Owner: postgres
+--
+
+CREATE TABLE face_vector.face_sample (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    face_profile_id uuid NOT NULL,
+    image_url text NOT NULL,
+    storage_provider character varying(50) DEFAULT 'CLOUDINARY'::character varying NOT NULL,
+    pose character varying(30),
+    quality_score numeric(8,4),
+    blur_score numeric(8,4),
+    brightness_score numeric(8,4),
+    is_accepted boolean DEFAULT false NOT NULL,
+    captured_by uuid,
+    captured_at timestamp without time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE face_vector.face_sample OWNER TO postgres;
+
+--
+-- Name: media_asset; Type: TABLE; Schema: face_vector; Owner: postgres
+--
+
+CREATE TABLE face_vector.media_asset (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    tour_id uuid NOT NULL,
+    school_id uuid NOT NULL,
+    group_id uuid,
+    checkpoint_id uuid,
+    uploaded_by uuid NOT NULL,
+    media_type character varying(20) NOT NULL,
+    media_url text NOT NULL,
+    thumbnail_url text,
+    storage_provider character varying(50) DEFAULT 'CLOUDINARY'::character varying NOT NULL,
+    status character varying(30) DEFAULT 'PENDING'::character varying NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    CONSTRAINT chk_media_status CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'HIDDEN'::character varying])::text[]))),
+    CONSTRAINT chk_media_type CHECK (((media_type)::text = ANY ((ARRAY['IMAGE'::character varying, 'VIDEO'::character varying])::text[])))
+);
+
+
+ALTER TABLE face_vector.media_asset OWNER TO postgres;
+
+--
+-- Name: media_face_detection; Type: TABLE; Schema: face_vector; Owner: postgres
+--
+
+CREATE TABLE face_vector.media_face_detection (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    media_asset_id uuid NOT NULL,
+    face_crop_url text,
+    bounding_box jsonb NOT NULL,
+    detection_confidence numeric(5,4),
+    embedding extensions.vector(512),
+    processed_at timestamp without time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE face_vector.media_face_detection OWNER TO postgres;
+
+--
+-- Name: media_student_match; Type: TABLE; Schema: face_vector; Owner: postgres
+--
+
+CREATE TABLE face_vector.media_student_match (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    media_asset_id uuid NOT NULL,
+    media_face_detection_id uuid NOT NULL,
+    student_id uuid NOT NULL,
+    face_profile_id uuid,
+    confidence numeric(5,4) NOT NULL,
+    match_status character varying(30) DEFAULT 'AUTO_MATCHED'::character varying NOT NULL,
+    reviewed_by uuid,
+    reviewed_at timestamp without time zone,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    CONSTRAINT chk_match_status CHECK (((match_status)::text = ANY ((ARRAY['AUTO_MATCHED'::character varying, 'NEED_REVIEW'::character varying, 'CONFIRMED'::character varying, 'REJECTED'::character varying])::text[])))
+);
+
+
+ALTER TABLE face_vector.media_student_match OWNER TO postgres;
+
+--
 -- Name: account_audit_events; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -3297,6 +3615,24 @@ CREATE TABLE public.accounts (
 
 
 ALTER TABLE public.accounts OWNER TO postgres;
+
+--
+-- Name: activity_templates; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.activity_templates (
+    id uuid NOT NULL,
+    created_at timestamp(6) with time zone NOT NULL,
+    detail text,
+    name character varying(200) NOT NULL,
+    status character varying(20) NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL,
+    destination_id uuid NOT NULL,
+    CONSTRAINT activity_templates_status_check CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying])::text[])))
+);
+
+
+ALTER TABLE public.activity_templates OWNER TO postgres;
 
 --
 -- Name: admin_profiles; Type: TABLE; Schema: public; Owner: postgres
@@ -3356,7 +3692,8 @@ CREATE TABLE public.booking_roster_students (
     class_id uuid NOT NULL,
     import_batch_id uuid NOT NULL,
     row_number integer NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    notes_encrypted character varying(255)
 );
 
 
@@ -3392,17 +3729,18 @@ CREATE TABLE public.booking_versions (
     number_of_students integer NOT NULL,
     number_of_tour_guides integer,
     number_of_trackers integer,
-    payment_due_date date NOT NULL,
-    payment_terms character varying(2000),
     position_title character varying(100),
     price_per_student numeric(14,2) NOT NULL,
-    proposal_valid_until date NOT NULL,
     representative_full_name character varying(200),
     representative_gender character varying(20),
     status character varying(40) NOT NULL,
     updated_at timestamp(6) with time zone NOT NULL,
     version_no integer NOT NULL,
     booking_id uuid NOT NULL,
+    deposit_percent numeric(5,2),
+    number_of_vehicles integer DEFAULT 0 NOT NULL,
+    other_info character varying(2000),
+    vehicle_type character varying(100),
     CONSTRAINT booking_versions_status_check CHECK (((status)::text = ANY ((ARRAY['SENT'::character varying, 'ACCEPTED'::character varying, 'VOID'::character varying])::text[])))
 );
 
@@ -3415,22 +3753,19 @@ ALTER TABLE public.booking_versions OWNER TO postgres;
 
 CREATE TABLE public.bookings (
     id uuid NOT NULL,
-    tour_request_id uuid NOT NULL,
     confirmed_by_profile_id uuid,
     status character varying(40) DEFAULT 'DRAFT'::character varying NOT NULL,
     confirmed_at timestamp with time zone,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    academic_year character varying(20) DEFAULT '2026-2027'::character varying NOT NULL,
     desired_tour_date date NOT NULL,
     expected_student_count integer NOT NULL,
     sales_staff_profile_id uuid,
     school_representative_profile_id uuid NOT NULL,
     special_requirements character varying(2000),
     target_grade character varying(40),
-    tour_package_id uuid NOT NULL,
-    version bigint NOT NULL,
-    CONSTRAINT ck_bookings_status CHECK (((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'PROPOSAL'::character varying, 'CHANGES_REQUESTED'::character varying, 'CONFIRMED'::character varying, 'CANCELLED'::character varying])::text[])))
+    tour_package_id uuid,
+    version bigint NOT NULL
 );
 
 
@@ -3455,10 +3790,6 @@ ALTER TABLE public.contract_templates OWNER TO postgres;
 
 CREATE TABLE public.contracts (
     id uuid NOT NULL,
-    booking_id uuid NOT NULL,
-    uploaded_by_sales_profile_id uuid NOT NULL,
-    contract_no character varying(40) NOT NULL,
-    contract_type character varying(40) DEFAULT 'SERVICE_AGREEMENT'::character varying NOT NULL,
     status character varying(40) DEFAULT 'DRAFT'::character varying NOT NULL,
     signed_file_id uuid,
     signed_file_name character varying(255),
@@ -3473,9 +3804,7 @@ CREATE TABLE public.contracts (
     signed_document_id uuid,
     submitted_at timestamp(6) with time zone,
     booking_version_id uuid NOT NULL,
-    contract_template_id uuid,
-    CONSTRAINT ck_contracts_status CHECK (((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'IN_REVIEW'::character varying, 'PENDING_SIGNATURE'::character varying, 'SIGNED'::character varying, 'CANCELLED'::character varying])::text[]))),
-    CONSTRAINT ck_contracts_type CHECK (((contract_type)::text = ANY ((ARRAY['SERVICE_AGREEMENT'::character varying, 'ADDENDUM'::character varying])::text[])))
+    contract_template_id uuid
 );
 
 
@@ -3499,6 +3828,49 @@ CREATE TABLE public.data_anonymization_requests (
 
 
 ALTER TABLE public.data_anonymization_requests OWNER TO postgres;
+
+--
+-- Name: data_retention_policies; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.data_retention_policies (
+    id uuid NOT NULL,
+    code character varying(80) NOT NULL,
+    created_at timestamp(6) with time zone NOT NULL,
+    description character varying(500),
+    expiration_action character varying(40) NOT NULL,
+    name character varying(150) NOT NULL,
+    retention_days integer NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL,
+    updated_by uuid,
+    CONSTRAINT data_retention_policies_expiration_action_check CHECK (((expiration_action)::text = ANY ((ARRAY['ARCHIVE'::character varying, 'ANONYMIZE'::character varying, 'HARD_DELETE'::character varying])::text[])))
+);
+
+
+ALTER TABLE public.data_retention_policies OWNER TO postgres;
+
+--
+-- Name: destinations; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.destinations (
+    id uuid NOT NULL,
+    address character varying(500),
+    contact_full_name character varying(200),
+    created_at timestamp(6) with time zone NOT NULL,
+    email character varying(254),
+    last_updated_price numeric(14,2),
+    latitude double precision,
+    longitude double precision,
+    destination_name character varying(200) NOT NULL,
+    phone character varying(20),
+    status character varying(20) NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL,
+    CONSTRAINT destinations_status_check CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying])::text[])))
+);
+
+
+ALTER TABLE public.destinations OWNER TO postgres;
 
 --
 -- Name: device_replacement_logs; Type: TABLE; Schema: public; Owner: postgres
@@ -3605,6 +3977,60 @@ CREATE TABLE public.livestream_sessions (
 ALTER TABLE public.livestream_sessions OWNER TO postgres;
 
 --
+-- Name: media_audit_events; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.media_audit_events (
+    id uuid NOT NULL,
+    action character varying(64) NOT NULL,
+    actor_account_id uuid NOT NULL,
+    created_at timestamp(6) with time zone NOT NULL,
+    detail character varying(1000),
+    media_id uuid NOT NULL
+);
+
+
+ALTER TABLE public.media_audit_events OWNER TO postgres;
+
+--
+-- Name: media_face_matches; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.media_face_matches (
+    id uuid NOT NULL,
+    bounding_box text,
+    confidence numeric(6,5) NOT NULL,
+    created_at timestamp(6) with time zone NOT NULL,
+    match_status character varying(32) NOT NULL,
+    provider character varying(64) NOT NULL,
+    provider_face_id character varying(255),
+    student_display_name character varying(255),
+    student_id uuid,
+    media_id uuid NOT NULL,
+    CONSTRAINT media_face_matches_match_status_check CHECK (((match_status)::text = ANY ((ARRAY['MATCHED'::character varying, 'UNKNOWN'::character varying, 'LOW_CONFIDENCE'::character varying])::text[])))
+);
+
+
+ALTER TABLE public.media_face_matches OWNER TO postgres;
+
+--
+-- Name: operation_plans; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.operation_plans (
+    id uuid NOT NULL,
+    booking_id uuid NOT NULL,
+    booking_version_id uuid,
+    created_at timestamp(6) with time zone NOT NULL,
+    status character varying(40) NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL,
+    CONSTRAINT operation_plans_status_check CHECK (((status)::text = ANY ((ARRAY['PENDING_PLANNING'::character varying, 'IN_REVIEW'::character varying, 'APPROVED'::character varying, 'LOCKED'::character varying])::text[])))
+);
+
+
+ALTER TABLE public.operation_plans OWNER TO postgres;
+
+--
 -- Name: parent_profiles; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -3633,6 +4059,20 @@ CREATE TABLE public.permissions (
 
 
 ALTER TABLE public.permissions OWNER TO postgres;
+
+--
+-- Name: raw_telemetry; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.raw_telemetry (
+    id character varying(255) NOT NULL,
+    device_code character varying(255),
+    payload character varying(255),
+    received_at timestamp(6) with time zone
+);
+
+
+ALTER TABLE public.raw_telemetry OWNER TO postgres;
 
 --
 -- Name: refresh_sessions; Type: TABLE; Schema: public; Owner: postgres
@@ -3929,7 +4369,7 @@ CREATE TABLE public.students (
     date_of_birth date,
     gender character varying(20),
     parent_name character varying(160),
-    parent_phone_encrypted text,
+    parent_phone_encrypted character varying(255),
     parent_phone_masked character varying(32),
     identity_hash character varying(128) NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
@@ -3938,6 +4378,56 @@ CREATE TABLE public.students (
 
 
 ALTER TABLE public.students OWNER TO postgres;
+
+--
+-- Name: system_alert; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.system_alert (
+    id character varying(255) NOT NULL,
+    created_at timestamp(6) with time zone,
+    message character varying(255),
+    related_entity_id character varying(255),
+    severity character varying(255),
+    type character varying(255)
+);
+
+
+ALTER TABLE public.system_alert OWNER TO postgres;
+
+--
+-- Name: system_policies; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.system_policies (
+    id uuid NOT NULL,
+    category character varying(80) NOT NULL,
+    code character varying(80) NOT NULL,
+    created_at timestamp(6) with time zone NOT NULL,
+    description character varying(500),
+    name character varying(150) NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL,
+    updated_by uuid,
+    value_text character varying(500) NOT NULL
+);
+
+
+ALTER TABLE public.system_policies OWNER TO postgres;
+
+--
+-- Name: tags; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.tags (
+    id uuid NOT NULL,
+    created_at timestamp(6) with time zone NOT NULL,
+    description character varying(500),
+    name character varying(100) NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL
+);
+
+
+ALTER TABLE public.tags OWNER TO postgres;
 
 --
 -- Name: teacher_profiles; Type: TABLE; Schema: public; Owner: postgres
@@ -4010,6 +4500,38 @@ CREATE TABLE public.tour_manager_profiles (
 ALTER TABLE public.tour_manager_profiles OWNER TO postgres;
 
 --
+-- Name: tour_media; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.tour_media (
+    id uuid NOT NULL,
+    activity_id uuid,
+    caption character varying(500),
+    captured_at timestamp(6) with time zone,
+    checkpoint_id uuid,
+    created_at timestamp(6) with time zone NOT NULL,
+    document_metadata_id uuid NOT NULL,
+    face_processing_error character varying(500),
+    face_processing_status character varying(32) NOT NULL,
+    group_id uuid,
+    media_type character varying(16) NOT NULL,
+    rejection_reason character varying(500),
+    reviewed_at timestamp(6) with time zone,
+    reviewed_by_account_id uuid,
+    status character varying(32) NOT NULL,
+    tour_id uuid NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL,
+    uploader_account_id uuid NOT NULL,
+    uploader_role character varying(64) NOT NULL,
+    CONSTRAINT tour_media_face_processing_status_check CHECK (((face_processing_status)::text = ANY ((ARRAY['NOT_REQUIRED'::character varying, 'PROCESSING'::character varying, 'COMPLETED'::character varying, 'FAILED'::character varying])::text[]))),
+    CONSTRAINT tour_media_media_type_check CHECK (((media_type)::text = ANY ((ARRAY['IMAGE'::character varying, 'VIDEO'::character varying])::text[]))),
+    CONSTRAINT tour_media_status_check CHECK (((status)::text = ANY ((ARRAY['PENDING_REVIEW'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'HIDDEN'::character varying, 'DELETED'::character varying])::text[])))
+);
+
+
+ALTER TABLE public.tour_media OWNER TO postgres;
+
+--
 -- Name: tour_operator_staff_profiles; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -4024,47 +4546,57 @@ CREATE TABLE public.tour_operator_staff_profiles (
 ALTER TABLE public.tour_operator_staff_profiles OWNER TO postgres;
 
 --
--- Name: tour_request_items; Type: TABLE; Schema: public; Owner: postgres
+-- Name: tour_package_itinerary_item; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public.tour_request_items (
+CREATE TABLE public.tour_package_itinerary_item (
     id uuid NOT NULL,
-    tour_request_id uuid NOT NULL,
-    destination_id uuid NOT NULL,
-    activity_id uuid,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL
+    created_at timestamp(6) with time zone NOT NULL,
+    start_time timestamp(6) with time zone NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL,
+    activity_id uuid NOT NULL,
+    tour_package_id uuid NOT NULL
 );
 
 
-ALTER TABLE public.tour_request_items OWNER TO postgres;
+ALTER TABLE public.tour_package_itinerary_item OWNER TO postgres;
 
 --
--- Name: tour_requests; Type: TABLE; Schema: public; Owner: postgres
+-- Name: tour_package_tags; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public.tour_requests (
-    id uuid NOT NULL,
-    requested_by_profile_id uuid NOT NULL,
-    created_by_sales_profile_id uuid,
-    reviewed_by_sales_profile_id uuid,
-    package_id uuid,
-    request_type character varying(40) DEFAULT 'SCHOOL_INITIATED'::character varying NOT NULL,
-    expected_student_count integer NOT NULL,
-    desired_date date NOT NULL,
-    status character varying(40) DEFAULT 'PENDING'::character varying NOT NULL,
-    notes character varying(2000),
-    rejection_reason character varying(500),
-    reviewed_at timestamp with time zone,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT ck_tour_requests_request_type CHECK (((request_type)::text = ANY ((ARRAY['SCHOOL_INITIATED'::character varying, 'SALES_DRAFT'::character varying])::text[]))),
-    CONSTRAINT ck_tour_requests_status CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'ACCEPTED'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying])::text[]))),
-    CONSTRAINT tour_requests_expected_student_count_check CHECK ((expected_student_count > 0))
+CREATE TABLE public.tour_package_tags (
+    updated_at timestamp(6) with time zone NOT NULL,
+    tag_id uuid NOT NULL,
+    tour_package_id uuid NOT NULL
 );
 
 
-ALTER TABLE public.tour_requests OWNER TO postgres;
+ALTER TABLE public.tour_package_tags OWNER TO postgres;
+
+--
+-- Name: tour_packages; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.tour_packages (
+    id uuid NOT NULL,
+    base_price numeric(14,2),
+    created_at timestamp(6) with time zone NOT NULL,
+    created_by_staff_profile_id uuid NOT NULL,
+    description text,
+    duration_days integer,
+    max_capacity integer,
+    min_capacity integer,
+    name character varying(200) NOT NULL,
+    status character varying(20) NOT NULL,
+    target_grade character varying(100),
+    updated_at timestamp(6) with time zone NOT NULL,
+    updated_by_staff_profile_id uuid,
+    CONSTRAINT tour_packages_status_check CHECK (((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'PUBLISHED'::character varying, 'ARCHIVED'::character varying, 'DEACTIVATED'::character varying])::text[])))
+);
+
+
+ALTER TABLE public.tour_packages OWNER TO postgres;
 
 --
 -- Name: tracker_assignments; Type: TABLE; Schema: public; Owner: postgres
@@ -4664,6 +5196,78 @@ COPY auth.webauthn_credentials (id, user_id, credential_id, public_key, attestat
 
 
 --
+-- Data for Name: elasticsearch_sync_outbox; Type: TABLE DATA; Schema: face_vector; Owner: postgres
+--
+
+COPY face_vector.elasticsearch_sync_outbox (id, event_type, aggregate_type, aggregate_id, payload, sync_status, retry_count, last_error, created_at, synced_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: face_attendance_match_log; Type: TABLE DATA; Schema: face_vector; Owner: postgres
+--
+
+COPY face_vector.face_attendance_match_log (id, tour_id, school_id, checkpoint_id, attendance_session_id, input_image_url, detected_student_id, matched_face_profile_id, confidence, result, processed_by, processing_time_ms, created_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: face_embedding; Type: TABLE DATA; Schema: face_vector; Owner: postgres
+--
+
+COPY face_vector.face_embedding (id, face_profile_id, face_sample_id, model_id, embedding, quality_score, is_primary, status, created_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: face_model; Type: TABLE DATA; Schema: face_vector; Owner: postgres
+--
+
+COPY face_vector.face_model (id, model_name, model_version, embedding_dimension, distance_metric, is_active, created_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: face_profile; Type: TABLE DATA; Schema: face_vector; Owner: postgres
+--
+
+COPY face_vector.face_profile (id, student_id, school_id, status, consent_scope, consent_record_id, created_at, updated_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: face_sample; Type: TABLE DATA; Schema: face_vector; Owner: postgres
+--
+
+COPY face_vector.face_sample (id, face_profile_id, image_url, storage_provider, pose, quality_score, blur_score, brightness_score, is_accepted, captured_by, captured_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: media_asset; Type: TABLE DATA; Schema: face_vector; Owner: postgres
+--
+
+COPY face_vector.media_asset (id, tour_id, school_id, group_id, checkpoint_id, uploaded_by, media_type, media_url, thumbnail_url, storage_provider, status, created_at, updated_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: media_face_detection; Type: TABLE DATA; Schema: face_vector; Owner: postgres
+--
+
+COPY face_vector.media_face_detection (id, media_asset_id, face_crop_url, bounding_box, detection_confidence, embedding, processed_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: media_student_match; Type: TABLE DATA; Schema: face_vector; Owner: postgres
+--
+
+COPY face_vector.media_student_match (id, media_asset_id, media_face_detection_id, student_id, face_profile_id, confidence, match_status, reviewed_by, reviewed_at, created_at) FROM stdin;
+\.
+
+
+--
 -- Data for Name: account_audit_events; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
@@ -4673,6 +5277,23 @@ f3012a1d-b619-41d3-a5a0-a8bd72e64664	b9a9329d-7b23-44e3-b9a1-a9dbdd63fca3	9baaef
 18afb501-4ca7-4d30-9d22-137d69272744	b9a9329d-7b23-44e3-b9a1-a9dbdd63fca3	d0eedadf-546c-4cfd-9684-5495b49755ed	ACCOUNT_LOCKED	test khóa tài khoản	2026-06-28 22:13:18.390791+00
 32a80fbf-e670-4aa0-bd15-8cce59ece0d6	27281913-9f97-4a5e-8b37-af036422f02b	d0eedadf-546c-4cfd-9684-5495b49755ed	ACCOUNT_UNLOCKED	postman cleanup	2026-06-29 09:03:15.315973+00
 9c24d5ed-8207-4f53-89b3-d41a9c26d716	a013f090-41c2-4442-beed-d525c2277eee	7b29bf58-0a1b-4741-adbf-a1c595f37b33	ROLE_CHANGED	TOUR_OPERATOR_STAFF	2026-07-02 08:12:48.315913+00
+f607fae7-6508-42f1-965d-00e2d2cffa4c	b9a9329d-7b23-44e3-b9a1-a9dbdd63fca3	d0eedadf-546c-4cfd-9684-5495b49755ed	ROLE_CHANGED	SCHOOL_REPRESENTATIVE	2026-07-02 10:41:44.749901+00
+7865109d-0300-435b-b4cf-2372cbb89614	a013f090-41c2-4442-beed-d525c2277eee	7b29bf58-0a1b-4741-adbf-a1c595f37b33	ROLE_CHANGED	SALES_STAFF	2026-07-02 11:54:44.940701+00
+4c35cd24-157b-4c52-ae86-13c00354612a	27281913-9f97-4a5e-8b37-af036422f02b	688f939f-9c95-42d8-b980-cdc980d7fad4	ROLE_CHANGED	ADMIN	2026-07-02 14:56:17.264239+00
+4dbe715a-f8a1-457d-8e9e-147d6af23afb	a013f090-41c2-4442-beed-d525c2277eee	0962c18a-7cdd-4460-adab-e88d5a9fcb24	ROLE_CHANGED	PARENT	2026-07-05 14:09:09.76723+00
+cc15ed48-0294-4505-bd3e-1feccf73d63f	a013f090-41c2-4442-beed-d525c2277eee	0962c18a-7cdd-4460-adab-e88d5a9fcb24	ROLE_CHANGED	SCHOOL_REPRESENTATIVE	2026-07-05 14:09:18.118669+00
+eff176ba-6c2f-437f-948a-174693e1d68e	a013f090-41c2-4442-beed-d525c2277eee	7b29bf58-0a1b-4741-adbf-a1c595f37b33	ROLE_CHANGED	TOUR_MANAGER	2026-07-05 14:09:37.548401+00
+0826876c-235b-4bd3-a48f-dc72d28aa70d	a013f090-41c2-4442-beed-d525c2277eee	7b29bf58-0a1b-4741-adbf-a1c595f37b33	ROLE_CHANGED	SALES_STAFF	2026-07-05 14:09:43.163902+00
+957505f3-41c1-43de-b715-1d5c656086e9	a013f090-41c2-4442-beed-d525c2277eee	a013f090-41c2-4442-beed-d525c2277eee	ROLE_PERMISSIONS_UPDATED	SCHOOL_REPRESENTATIVE: No reason provided	2026-07-05 14:12:43.282676+00
+e91147d5-ff91-4771-b43b-b80133419d0d	a013f090-41c2-4442-beed-d525c2277eee	0962c18a-7cdd-4460-adab-e88d5a9fcb24	ROLE_CHANGED	PARENT	2026-07-05 14:15:27.338705+00
+4427b772-9628-46fe-8f09-915a15d391c5	a013f090-41c2-4442-beed-d525c2277eee	0962c18a-7cdd-4460-adab-e88d5a9fcb24	ROLE_CHANGED	SCHOOL_REPRESENTATIVE	2026-07-05 14:16:01.288426+00
+47c1cbb4-ade8-4fb1-97ab-1ca141a6da18	688f939f-9c95-42d8-b980-cdc980d7fad4	27281913-9f97-4a5e-8b37-af036422f02b	ROLE_CHANGED	PARENT	2026-07-05 15:58:14.859193+00
+72531638-08b9-458e-91cb-187f1ad93d9b	688f939f-9c95-42d8-b980-cdc980d7fad4	27281913-9f97-4a5e-8b37-af036422f02b	ROLE_CHANGED	ADMIN	2026-07-05 16:02:54.106291+00
+fd3e434a-3f84-4c25-8673-6df68c67e8ee	a013f090-41c2-4442-beed-d525c2277eee	0962c18a-7cdd-4460-adab-e88d5a9fcb24	ROLE_CHANGED	PARENT	2026-07-05 16:45:54.122835+00
+aa865ad4-d0ab-4541-a589-7beff91c2f18	a013f090-41c2-4442-beed-d525c2277eee	0962c18a-7cdd-4460-adab-e88d5a9fcb24	ROLE_CHANGED	SCHOOL_REPRESENTATIVE	2026-07-05 16:45:59.496503+00
+44c84f12-af62-4eb5-9ed5-c70f93e64c8d	a013f090-41c2-4442-beed-d525c2277eee	7b29bf58-0a1b-4741-adbf-a1c595f37b33	ROLE_CHANGED	SCHOOL_REPRESENTATIVE	2026-07-05 16:48:50.73278+00
+0e03d2e6-bdf6-4261-81ee-68c256606ab9	a013f090-41c2-4442-beed-d525c2277eee	7b29bf58-0a1b-4741-adbf-a1c595f37b33	ROLE_CHANGED	SALES_STAFF	2026-07-05 16:48:55.110829+00
+73de070e-1b11-4fec-aab1-9ceabe376731	a013f090-41c2-4442-beed-d525c2277eee	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	ROLE_CHANGED	SCHOOL_REPRESENTATIVE	2026-07-05 17:09:44.869935+00
 \.
 
 
@@ -4682,18 +5303,20 @@ f3012a1d-b619-41d3-a5a0-a8bd72e64664	b9a9329d-7b23-44e3-b9a1-a9dbdd63fca3	9baaef
 
 COPY public.account_roles (account_id, role_id, assigned_at) FROM stdin;
 54f06fb0-0e6e-434c-a41d-f344653f021d	7961db58-631b-41f8-b530-225ca25efd53	2026-06-26 08:51:54.322292+00
-688f939f-9c95-42d8-b980-cdc980d7fad4	3cabd595-6bb5-4e42-8efb-5222d00ee3c4	2026-06-26 12:03:15.99406+00
 9baaefba-91a7-4b06-9075-e738bb3e5334	a8b5b33b-55da-44f7-b11b-173667434869	2026-06-27 08:00:04.654321+00
 d1ddb32b-b6f8-4f67-a7f9-37fe2f3c842c	3cabd595-6bb5-4e42-8efb-5222d00ee3c4	2026-06-27 09:32:27.101815+00
-27281913-9f97-4a5e-8b37-af036422f02b	a8b5b33b-55da-44f7-b11b-173667434869	2026-06-27 10:14:57.979556+00
 04f3ced9-8084-40f9-81d2-402e4ceed0b2	7961db58-631b-41f8-b530-225ca25efd53	2026-06-27 11:22:44.780246+00
 b9a9329d-7b23-44e3-b9a1-a9dbdd63fca3	a8b5b33b-55da-44f7-b11b-173667434869	2026-06-26 08:21:58.256938+00
-d0eedadf-546c-4cfd-9684-5495b49755ed	7c413715-7e44-4707-ae44-4fb7fcdcb96a	2026-06-28 21:54:25.12757+00
 d0abbfdf-f255-49bc-a7c7-4de65bfc5d10	3cabd595-6bb5-4e42-8efb-5222d00ee3c4	2026-06-29 10:04:15.068678+00
 a013f090-41c2-4442-beed-d525c2277eee	a8b5b33b-55da-44f7-b11b-173667434869	2026-06-30 14:51:30.842259+00
-0962c18a-7cdd-4460-adab-e88d5a9fcb24	2c36e2f7-467d-445b-838c-5361f771e4cf	2026-06-30 14:50:24.517989+00
-7b29bf58-0a1b-4741-adbf-a1c595f37b33	7c413715-7e44-4707-ae44-4fb7fcdcb96a	2026-07-02 08:12:48.311905+00
 f35ad8d0-c91c-43f6-b109-75d06b9fdeb3	a8b5b33b-55da-44f7-b11b-173667434869	2026-07-02 09:19:55.681469+00
+d0eedadf-546c-4cfd-9684-5495b49755ed	2c36e2f7-467d-445b-838c-5361f771e4cf	2026-07-02 10:41:44.742516+00
+688f939f-9c95-42d8-b980-cdc980d7fad4	a8b5b33b-55da-44f7-b11b-173667434869	2026-07-02 14:56:17.256258+00
+27281913-9f97-4a5e-8b37-af036422f02b	a8b5b33b-55da-44f7-b11b-173667434869	2026-07-05 16:02:54.096784+00
+7b29bf58-0a1b-4741-adbf-a1c595f37b33	b745a0cb-0cc2-48de-8106-0cc6f2b30513	2026-07-05 16:48:55.110829+00
+c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	2c36e2f7-467d-445b-838c-5361f771e4cf	2026-07-05 17:09:44.869935+00
+c33b3099-01f1-48eb-8591-64ac8897993d	3cabd595-6bb5-4e42-8efb-5222d00ee3c4	2026-07-05 17:43:28.984524+00
+56029f49-b9db-4bb0-b418-7a9546a6e0ac	3cabd595-6bb5-4e42-8efb-5222d00ee3c4	2026-07-06 16:01:23.598264+00
 \.
 
 
@@ -4702,20 +5325,34 @@ f35ad8d0-c91c-43f6-b109-75d06b9fdeb3	a8b5b33b-55da-44f7-b11b-173667434869	2026-0
 --
 
 COPY public.accounts (id, phone_number, password_hash, full_name, status, created_at, updated_at, username, email, terms_accepted_at, terms_version, auth_provider) FROM stdin;
+c33b3099-01f1-48eb-8591-64ac8897993d	+84382458534	$2a$10$WeyonHozKbxgdvLNgH8.cOxF57JL.9ongRxxa3YhVacWFgIlhcVRO	Hoàng Văn Duy	ACTIVE	2026-07-05 17:43:28.891913+00	2026-07-05 17:43:28.891913+00	\N	\N	2026-07-05 17:43:28.891569+00	2026-06-22-v1	LOCAL
 b9a9329d-7b23-44e3-b9a1-a9dbdd63fca3	\N	$2a$10$VH0ZtJ2XIdbbzSMsTt7PaeI2R/iZmqqunM.tAfZ6MgUFp1qBY7uTa	Hoang Van Duy (K18 HL)	ACTIVE	2026-06-26 08:21:58.027982+00	2026-06-26 08:21:58.027982+00	\N	duyhvhe180050@fpt.edu.vn	2026-06-26 08:21:58.015663+00	2026-06-22-v1	GOOGLE
 54f06fb0-0e6e-434c-a41d-f344653f021d	\N	$2a$10$RFM7UZ4g5hb7UZ7.hjC6k.2ml3WmFPl/KhjkIMxnY8nhVrXAYO.LK	merg	ACTIVE	2026-06-26 08:51:54.127461+00	2026-06-26 08:51:54.127461+00	\N	chientx24@gmail.com	2026-06-26 08:51:54.122468+00	2026-06-22-v1	GOOGLE
 d1ddb32b-b6f8-4f67-a7f9-37fe2f3c842c	\N	\N	Duy Hoàng	ACTIVE	2026-06-27 09:32:26.974805+00	2026-06-27 09:32:26.974805+00	\N	01687911232.fhd@gmail.com	2026-06-27 09:32:26.96781+00	2026-06-22-v1	GOOGLE
 27281913-9f97-4a5e-8b37-af036422f02b	\N	$2a$10$ybHQmo76ZLvRpUtQSCNqYu6zclrbdZGxPW2Zsl3xYo1Nt9HHl6hse	Dao Hoang	ACTIVE	2026-06-27 10:14:57.723762+00	2026-06-27 10:14:57.723762+00	\N	unichim1@gmail.com	2026-06-27 10:14:57.701033+00	2026-06-22-v1	LOCAL
 04f3ced9-8084-40f9-81d2-402e4ceed0b2	\N	\N	Cao Phan Tuan Anh (K18 HL)	ACTIVE	2026-06-27 11:22:44.621987+00	2026-06-27 11:22:44.621987+00	\N	anhcpthe186751@fpt.edu.vn	2026-06-27 11:22:44.603965+00	2026-06-22-v1	GOOGLE
-b9c5849c-1c69-4ea5-9e0b-81ed1f47c73b	+84382458534	$2a$10$/GX1IS1UvtYSeZm9193eP.P/PZXgsTSRxc71bScvx7dEFcVTNOaOe	Hoàng Văn Duy	ADMIN_APPROVAL_PENDING	2026-06-27 20:38:04.835107+00	2026-06-27 20:38:26.001938+00	\N	hoangduy20407@gmail.com	\N	\N	LOCAL
+56029f49-b9db-4bb0-b418-7a9546a6e0ac	\N	\N	H. Duy (Đốm)	ACTIVE	2026-07-06 16:01:23.484916+00	2026-07-06 16:01:23.484916+00	\N	hoangduy20407@gmail.com	2026-07-06 16:01:23.476908+00	2026-06-22-v1	GOOGLE
 9baaefba-91a7-4b06-9075-e738bb3e5334	\N	\N	Chiến Trần Xuân (HE186184)	ACTIVE	2026-06-27 08:00:04.452919+00	2026-06-28 22:12:37.512419+00	\N	he186184tranxuanchien@gmail.com	2026-06-27 08:00:04.44337+00	2026-06-22-v1	GOOGLE
 d0eedadf-546c-4cfd-9684-5495b49755ed	\N	\N	Thị Thu Thảo Bùi	ACTIVE	2026-06-27 10:16:20.744665+00	2026-06-29 09:03:15.383293+00	\N	thuthaox7@gmail.com	2026-06-27 10:16:20.715658+00	2026-06-22-v1	GOOGLE
 688f939f-9c95-42d8-b980-cdc980d7fad4	\N	$2a$10$ybHQmo76ZLvRpUtQSCNqYu6zclrbdZGxPW2Zsl3xYo1Nt9HHl6hse	Hoàng Đào	ACTIVE	2026-06-26 12:03:15.890893+00	2026-06-26 12:03:15.890893+00	\N	daohoang2911@gmail.com	2026-06-26 12:03:15.890893+00	2026-06-22-v1	GOOGLE
 d0abbfdf-f255-49bc-a7c7-4de65bfc5d10	\N	\N	Tran Xuan Chien	ACTIVE	2026-06-29 10:04:14.915814+00	2026-06-29 10:04:14.915814+00	\N	chientxhe186184@fpt.edu.vn	2026-06-29 10:04:14.906798+00	2026-06-22-v1	GOOGLE
-0962c18a-7cdd-4460-adab-e88d5a9fcb24	\N	\N	Giáp Phan Quang	ACTIVE	2026-06-30 14:50:24.408325+00	2026-06-30 14:50:24.408325+00	\N	giapphan244@gmail.com	2026-06-30 14:50:24.400335+00	2026-06-22-v1	GOOGLE
 a013f090-41c2-4442-beed-d525c2277eee	\N	\N	Phan Quang Giap (K18 HL)	ACTIVE	2026-06-30 14:51:30.759525+00	2026-06-30 14:51:30.759525+00	\N	giappqhe186239@fpt.edu.vn	2026-06-30 14:51:30.759525+00	2026-06-22-v1	GOOGLE
 7b29bf58-0a1b-4741-adbf-a1c595f37b33	\N	$2a$10$c1fA7hCK1LxjvlS2aqcrSuZV9wm3hS4tQ2eKnQ0FNLLJEzWFQ.ebW	Giáp Phan Quang	ACTIVE	2026-06-26 07:56:46.472079+00	2026-06-26 07:56:46.472079+00	\N	giaphotboycp123@gmail.com	2026-06-26 07:56:46.465535+00	2026-06-22-v1	GOOGLE
 f35ad8d0-c91c-43f6-b109-75d06b9fdeb3	\N	$2a$10$3sPuA1IKYbz2UQV8QX2YYuIsFnrERhIwD8l1cZLdI77arMvPPLzpC	System Administrator	ACTIVE	2026-07-02 09:19:55.681469+00	2026-07-02 09:19:55.681469+00	\N	admin@ventourkids.com	2026-07-02 09:19:55.681469+00	v1	LOCAL
+c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	+84855619621	$2a$10$svJuRFu1B2zowzFztgbgve2b7GJ1CCyqd6XQ/s4Ul1vEnwqo1KDy2	Giap Phan	ACTIVE	2026-07-05 16:53:40.139988+00	2026-07-05 16:53:40.139988+00	\N	giapphan244@gmail.com	2026-07-05 17:08:15+00	2026-06-22-v1	GOOGLE
+\.
+
+
+--
+-- Data for Name: activity_templates; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.activity_templates (id, created_at, detail, name, status, updated_at, destination_id) FROM stdin;
+f7611fa8-163f-4075-84dc-72b338ff63d8	2026-07-05 17:26:04.02184+00	Đến Lăng Bác, xuống xe tập trung	Đến Lăng Bác	ACTIVE	2026-07-05 17:26:04.02184+00	e0ada62d-419e-4d69-8349-8463ba7d1b4f
+08788774-6606-42ae-909a-d8a4f403fb66	2026-07-05 17:35:31.730654+00	Nghe thuyết minh ở sân quảng trường	Nghe thuyết minh	ACTIVE	2026-07-05 17:35:31.730654+00	e0ada62d-419e-4d69-8349-8463ba7d1b4f
+0426edbe-65b9-4d52-9e3d-37439bfeb61a	2026-07-05 17:37:11.429071+00	Xếp hàng đi thăm Bác, sau đó thắp hương	Đi vào viếng Lăng Bác	ACTIVE	2026-07-05 17:37:11.429071+00	e0ada62d-419e-4d69-8349-8463ba7d1b4f
+00211553-a701-4123-940b-28e7b1e1c3e9	2026-07-05 17:38:05.405079+00	Tập trung điểm danh lên xe, chào tạm biệt Lăng Bác.	Lên xe rời Lăng Bác	ACTIVE	2026-07-05 17:38:05.405079+00	e0ada62d-419e-4d69-8349-8463ba7d1b4f
+94f38fc6-6a61-493e-862c-c731f335caa7	2026-07-06 10:53:14.621405+00	\N	Di choi vuon thu	ACTIVE	2026-07-06 10:53:14.621405+00	374ac6c0-12b3-42d1-b5e0-2270532efc7d
 \.
 
 
@@ -4741,6 +5378,15 @@ COPY public.booking_additional_items (id, created_at, name, quantity, unit_price
 --
 
 COPY public.booking_itinerary_items (id, activity_id, created_at, start_datetime, updated_at, booking_version_id) FROM stdin;
+5e160b77-13a1-4baf-85e4-fd9aa4c66f8b	f7611fa8-163f-4075-84dc-72b338ff63d8	2026-07-06 10:44:21.152711+00	2026-07-06 10:44:21.152711+00	2026-07-06 10:44:21.152711+00	65bf493a-d21a-4a00-91e3-cc12d7e17351
+20bddf29-5edd-454b-b0e5-bc584dc14cb1	0426edbe-65b9-4d52-9e3d-37439bfeb61a	2026-07-06 10:44:21.152711+00	2026-07-06 10:44:21.152711+00	2026-07-06 10:44:21.152711+00	65bf493a-d21a-4a00-91e3-cc12d7e17351
+4b7cb779-a759-4b19-b551-65795b4ae0cc	08788774-6606-42ae-909a-d8a4f403fb66	2026-07-06 10:44:21.152711+00	2026-07-06 10:44:21.152711+00	2026-07-06 10:44:21.152711+00	65bf493a-d21a-4a00-91e3-cc12d7e17351
+c70701f1-9eb4-4fd4-bff1-4a287ed4e1c7	00211553-a701-4123-940b-28e7b1e1c3e9	2026-07-06 10:44:21.152711+00	2026-07-06 10:44:21.152711+00	2026-07-06 10:44:21.152711+00	65bf493a-d21a-4a00-91e3-cc12d7e17351
+42639f3b-1010-4b46-928c-e076d52afa7e	f7611fa8-163f-4075-84dc-72b338ff63d8	2026-07-06 10:53:32.483017+00	2026-07-06 10:53:32.483017+00	2026-07-06 10:53:32.483017+00	1a079a96-cf3d-4202-8499-391cb86339f1
+a895ea91-ba93-4f4d-97ea-8a2845bdb912	0426edbe-65b9-4d52-9e3d-37439bfeb61a	2026-07-06 10:53:32.483017+00	2026-07-06 10:53:32.483017+00	2026-07-06 10:53:32.483017+00	1a079a96-cf3d-4202-8499-391cb86339f1
+f873d65b-bee6-47e5-84a1-95997d589ad5	00211553-a701-4123-940b-28e7b1e1c3e9	2026-07-06 10:53:32.483017+00	2026-07-06 10:53:32.483017+00	2026-07-06 10:53:32.483017+00	1a079a96-cf3d-4202-8499-391cb86339f1
+684ecd9c-dd94-49b5-a3d0-573bbf606842	08788774-6606-42ae-909a-d8a4f403fb66	2026-07-06 10:53:32.483017+00	2026-07-06 10:53:32.483017+00	2026-07-06 10:53:32.483017+00	1a079a96-cf3d-4202-8499-391cb86339f1
+6a289483-d217-4c60-9d8d-febfd3e1bd5c	94f38fc6-6a61-493e-862c-c731f335caa7	2026-07-06 10:53:32.483017+00	2026-07-06 10:53:32.483017+00	2026-07-06 10:53:32.483017+00	1a079a96-cf3d-4202-8499-391cb86339f1
 \.
 
 
@@ -4748,7 +5394,7 @@ COPY public.booking_itinerary_items (id, activity_id, created_at, start_datetime
 -- Data for Name: booking_roster_students; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.booking_roster_students (id, booking_id, student_id, class_id, import_batch_id, row_number, created_at) FROM stdin;
+COPY public.booking_roster_students (id, booking_id, student_id, class_id, import_batch_id, row_number, created_at, notes_encrypted) FROM stdin;
 \.
 
 
@@ -4757,6 +5403,29 @@ COPY public.booking_roster_students (id, booking_id, student_id, class_id, impor
 --
 
 COPY public.booking_status_history (id, actor_account_id, from_status, occurred_at, reason, to_status, booking_id) FROM stdin;
+e7f08394-7456-43be-b692-8d953c335cb5	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	DRAFT	2026-07-06 02:38:41.471224+00	\N	PENDING	8f59d93c-4318-4721-a97b-45ea9d61514e
+5cc05ce2-0f03-4a05-94b0-95ebfb865135	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	DRAFT	2026-07-06 03:03:07.379501+00	\N	PENDING	b1251288-5e8f-40df-92d9-44edd028dfbd
+2c67ebe9-1a1d-469f-bc6e-7ad87ebaf93f	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	DRAFT	2026-07-06 03:20:34.928891+00	\N	PENDING	be2b5c4f-f5e0-4153-acc7-b6b5a9a0bcfb
+654f04db-fc9b-4ec3-8ab9-313a3677dae4	7b29bf58-0a1b-4741-adbf-a1c595f37b33	PENDING	2026-07-06 03:21:08.883391+00	\N	IN_CONSULTATION	be2b5c4f-f5e0-4153-acc7-b6b5a9a0bcfb
+b4e3747c-b16f-4866-9047-f0c01ac4fbf7	7b29bf58-0a1b-4741-adbf-a1c595f37b33	IN_CONSULTATION	2026-07-06 03:23:48.385081+00	\N	PROPOSAL_SENT	be2b5c4f-f5e0-4153-acc7-b6b5a9a0bcfb
+c13d3628-f5b1-4ecd-a377-653941f6d38f	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	PROPOSAL_SENT	2026-07-06 03:24:47.783832+00	\N	ACCEPTED	be2b5c4f-f5e0-4153-acc7-b6b5a9a0bcfb
+eff3162a-aed4-4567-95eb-fb7cec77e6f3	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	DRAFT	2026-07-06 08:46:56.617704+00	\N	PENDING	fed54275-451c-403a-9aab-d0c526e5d500
+1731dfd4-2cc8-4288-a666-0efb0686348c	7b29bf58-0a1b-4741-adbf-a1c595f37b33	PENDING	2026-07-06 08:48:24.82493+00	\N	IN_CONSULTATION	fed54275-451c-403a-9aab-d0c526e5d500
+a22c2111-8af5-4220-b3b5-ccf551e43531	7b29bf58-0a1b-4741-adbf-a1c595f37b33	IN_CONSULTATION	2026-07-06 08:48:42.533205+00	\N	PROPOSAL_SENT	fed54275-451c-403a-9aab-d0c526e5d500
+7dbfeb6f-2764-4c6d-ae95-706b30568d2c	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	PROPOSAL_SENT	2026-07-06 08:49:11.361401+00	\N	ACCEPTED	fed54275-451c-403a-9aab-d0c526e5d500
+f501c9ab-f9ff-472d-ac5c-421e592e7bc3	7b29bf58-0a1b-4741-adbf-a1c595f37b33	ACCEPTED	2026-07-06 08:50:43.046519+00	\N	CONTRACT_UPLOADED	fed54275-451c-403a-9aab-d0c526e5d500
+b9e01db7-187e-49ec-b02b-0d61a9bc9842	7b29bf58-0a1b-4741-adbf-a1c595f37b33	PENDING	2026-07-06 09:13:12.572396+00	\N	IN_CONSULTATION	8f59d93c-4318-4721-a97b-45ea9d61514e
+86d3b459-f1b4-4f4e-9350-3312c574bb93	7b29bf58-0a1b-4741-adbf-a1c595f37b33	IN_CONSULTATION	2026-07-06 09:13:26.129509+00	\N	PROPOSAL_SENT	8f59d93c-4318-4721-a97b-45ea9d61514e
+805c705c-123f-4f58-9f6a-2e2ecd731c07	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	DRAFT	2026-07-06 10:38:12.415415+00	\N	PENDING	c3b643f8-9290-48f8-8135-2e20ed7af816
+81e11175-7b22-4b24-b1ac-4a7e07ef7713	7b29bf58-0a1b-4741-adbf-a1c595f37b33	PENDING	2026-07-06 10:42:43.197749+00	\N	IN_CONSULTATION	c3b643f8-9290-48f8-8135-2e20ed7af816
+e1e57ff8-11b5-4279-a11c-629c0def8d52	7b29bf58-0a1b-4741-adbf-a1c595f37b33	IN_CONSULTATION	2026-07-06 10:44:21.152711+00	\N	PROPOSAL_SENT	c3b643f8-9290-48f8-8135-2e20ed7af816
+bd2b029a-7976-447f-8af1-f9a59374f0b5	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	PROPOSAL_SENT	2026-07-06 10:45:14.804763+00	\N	ACCEPTED	c3b643f8-9290-48f8-8135-2e20ed7af816
+43099387-47b2-4c4f-9208-d115c3dfbcd8	7b29bf58-0a1b-4741-adbf-a1c595f37b33	ACCEPTED	2026-07-06 10:46:37.063672+00	\N	CONFIRMED	c3b643f8-9290-48f8-8135-2e20ed7af816
+aafb70a2-039d-4f1a-90dd-571c55054b2f	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	DRAFT	2026-07-06 10:52:20.902209+00	\N	PENDING	b3460e82-119f-4634-a81f-28d0975a2d64
+cd58c6d7-b2e8-430b-8fe4-ab55c206d012	7b29bf58-0a1b-4741-adbf-a1c595f37b33	PENDING	2026-07-06 10:52:46.211105+00	\N	IN_CONSULTATION	b3460e82-119f-4634-a81f-28d0975a2d64
+581ba020-39aa-4b84-bbfe-a313343facc2	7b29bf58-0a1b-4741-adbf-a1c595f37b33	IN_CONSULTATION	2026-07-06 10:53:32.483017+00	\N	PROPOSAL_SENT	b3460e82-119f-4634-a81f-28d0975a2d64
+460817dc-1c4d-4c10-9f74-19403007c797	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	PROPOSAL_SENT	2026-07-06 10:54:14.766893+00	\N	ACCEPTED	b3460e82-119f-4634-a81f-28d0975a2d64
+0ddda3b6-5abe-4191-a8da-96fd8f571134	7b29bf58-0a1b-4741-adbf-a1c595f37b33	ACCEPTED	2026-07-06 10:54:47.07022+00	\N	CONFIRMED	b3460e82-119f-4634-a81f-28d0975a2d64
 \.
 
 
@@ -4764,7 +5433,12 @@ COPY public.booking_status_history (id, actor_account_id, from_status, occurred_
 -- Data for Name: booking_versions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.booking_versions (id, created_at, deposit_amount, number_of_students, number_of_tour_guides, number_of_trackers, payment_due_date, payment_terms, position_title, price_per_student, proposal_valid_until, representative_full_name, representative_gender, status, updated_at, version_no, booking_id) FROM stdin;
+COPY public.booking_versions (id, created_at, deposit_amount, number_of_students, number_of_tour_guides, number_of_trackers, position_title, price_per_student, representative_full_name, representative_gender, status, updated_at, version_no, booking_id, deposit_percent, number_of_vehicles, other_info, vehicle_type) FROM stdin;
+90eaf3f3-d37d-4ab3-bc26-2b56c7d782a2	2026-07-06 03:23:48.385081+00	9000000.00	120	4	0	\N	250000.00	\N	\N	ACCEPTED	2026-07-06 03:24:47.784913+00	1	be2b5c4f-f5e0-4153-acc7-b6b5a9a0bcfb	\N	0	\N	\N
+4f3d8e81-a9ac-4e66-b932-d397d4cbfbc4	2026-07-06 08:48:42.533205+00	1000000.00	130	7	0	\N	123456.00	\N	\N	ACCEPTED	2026-07-06 08:49:11.361401+00	1	fed54275-451c-403a-9aab-d0c526e5d500	\N	0	\N	\N
+d09ac894-78a1-4b8e-9a91-ad33962df924	2026-07-06 09:13:26.129509+00	1000000.00	123	0	0	\N	123456.00	\N	\N	SENT	2026-07-06 09:13:26.129509+00	1	8f59d93c-4318-4721-a97b-45ea9d61514e	\N	0	\N	\N
+65bf493a-d21a-4a00-91e3-cc12d7e17351	2026-07-06 10:44:21.152711+00	4050000.00	90	2	0	\N	150000.00	\N	\N	ACCEPTED	2026-07-06 10:45:14.804763+00	1	c3b643f8-9290-48f8-8135-2e20ed7af816	30.00	2		Xe 45 cho
+1a079a96-cf3d-4202-8499-391cb86339f1	2026-07-06 10:53:32.483017+00	4500000.00	36	1	0	\N	250000.00	\N	\N	ACCEPTED	2026-07-06 10:54:14.766893+00	1	b3460e82-119f-4634-a81f-28d0975a2d64	50.00	1		Xe 39 cho
 \.
 
 
@@ -4772,7 +5446,13 @@ COPY public.booking_versions (id, created_at, deposit_amount, number_of_students
 -- Data for Name: bookings; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.bookings (id, tour_request_id, confirmed_by_profile_id, status, confirmed_at, created_at, updated_at, academic_year, desired_tour_date, expected_student_count, sales_staff_profile_id, school_representative_profile_id, special_requirements, target_grade, tour_package_id, version) FROM stdin;
+COPY public.bookings (id, confirmed_by_profile_id, status, confirmed_at, created_at, updated_at, desired_tour_date, expected_student_count, sales_staff_profile_id, school_representative_profile_id, special_requirements, target_grade, tour_package_id, version) FROM stdin;
+b1251288-5e8f-40df-92d9-44edd028dfbd	\N	PENDING	\N	2026-07-06 03:03:07.3785+00	2026-07-06 03:03:07.379501+00	2026-07-26	130	\N	496b3010-c537-4023-ae67-697dd9f103fb		Khối 5	\N	1
+be2b5c4f-f5e0-4153-acc7-b6b5a9a0bcfb	\N	ACCEPTED	\N	2026-07-06 03:20:34.918377+00	2026-07-06 03:24:47.784913+00	2026-07-26	120	58830783-0c8e-4a36-be57-3af76be0610e	496b3010-c537-4023-ae67-697dd9f103fb		Khối 4	\N	4
+fed54275-451c-403a-9aab-d0c526e5d500	\N	CONTRACT_UPLOADED	\N	2026-07-06 08:46:56.612127+00	2026-07-06 08:50:43.098222+00	2026-07-19	130	58830783-0c8e-4a36-be57-3af76be0610e	496b3010-c537-4023-ae67-697dd9f103fb		Khối 4	\N	5
+8f59d93c-4318-4721-a97b-45ea9d61514e	\N	PROPOSAL_SENT	\N	2026-07-06 02:38:41.46423+00	2026-07-06 09:13:26.130776+00	2026-07-19	145	58830783-0c8e-4a36-be57-3af76be0610e	496b3010-c537-4023-ae67-697dd9f103fb		Khối 4	\N	3
+c3b643f8-9290-48f8-8135-2e20ed7af816	\N	CONFIRMED	\N	2026-07-06 10:38:12.407172+00	2026-07-06 10:46:37.206587+00	2026-07-26	90	58830783-0c8e-4a36-be57-3af76be0610e	496b3010-c537-4023-ae67-697dd9f103fb		Khối 1-9	\N	5
+b3460e82-119f-4634-a81f-28d0975a2d64	\N	CONFIRMED	\N	2026-07-06 10:52:20.896362+00	2026-07-06 10:54:47.173874+00	2026-07-23	36	58830783-0c8e-4a36-be57-3af76be0610e	496b3010-c537-4023-ae67-697dd9f103fb		Khối 1-9	\N	5
 \.
 
 
@@ -4788,7 +5468,11 @@ COPY public.contract_templates (id, content, name) FROM stdin;
 -- Data for Name: contracts; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.contracts (id, booking_id, uploaded_by_sales_profile_id, contract_no, contract_type, status, signed_file_id, signed_file_name, signed_file_url, signed_at, created_at, updated_at, content, rejection_reason, reviewed_at, reviewed_by_tour_manager_profile_id, signed_document_id, submitted_at, booking_version_id, contract_template_id) FROM stdin;
+COPY public.contracts (id, status, signed_file_id, signed_file_name, signed_file_url, signed_at, created_at, updated_at, content, rejection_reason, reviewed_at, reviewed_by_tour_manager_profile_id, signed_document_id, submitted_at, booking_version_id, contract_template_id) FROM stdin;
+0ceb3eb9-553a-45b9-a383-46716f16d6e4	DRAFT	\N	\N	\N	\N	2026-07-06 03:26:08.180385+00	2026-07-06 03:26:08.180385+00	\N	\N	\N	\N	0f7ae57a-dafc-47d7-9263-6dec35c1f62a	\N	90eaf3f3-d37d-4ab3-bc26-2b56c7d782a2	\N
+5030d921-5a9b-4668-9950-2ea9ff2355a8	SUBMITTED	\N	\N	\N	\N	2026-07-06 08:49:38.027306+00	2026-07-06 08:50:43.098222+00	HỢP ĐỒNG DỊCH VỤ THAM QUAN\n\nKhối lớp: Khối 4\nSố học sinh dự kiến: 130\nSố hướng dẫn viên: 7\nSố người theo dõi (tracker): 0\nĐơn giá / học sinh: 123456.00 VNĐ\nTiền đặt cọc: 1000000.00 VNĐ\nHạn thanh toán: 2026-07-19\nHiệu lực đề xuất tới: 2026-07-19\nĐiều khoản thanh toán: sdfdsgfdg\n\n(Nội dung này được sinh tự động từ đề xuất đã được nhà trường chấp nhận —\nSales Staff có thể chỉnh sửa trước khi in.)\n	\N	\N	\N	9ce5a7e4-b6b7-4594-b541-6d24435b254e	2026-07-06 08:50:42.964409+00	4f3d8e81-a9ac-4e66-b932-d397d4cbfbc4	\N
+87b2f298-102c-43f4-acee-adf00bb7f715	APPROVED	\N	\N	\N	\N	2026-07-06 10:46:25.720875+00	2026-07-06 10:46:37.206587+00	HỢP ĐỒNG DỊCH VỤ THAM QUAN\n\nKhối lớp: Khối 1-9\nSố học sinh dự kiến: 90\nSố hướng dẫn viên: 2\nSố xe (Xe 45 cho): 2\nĐơn giá / học sinh: 150000.00 VNĐ\nTiền đặt cọc (30.00%): 4050000.00 VNĐ\nThông tin khác: \n\n(Nội dung này được sinh tự động từ đề xuất đã được nhà trường chấp nhận —\nSales Staff có thể chỉnh sửa trước khi in.)\n	\N	2026-07-06 10:46:36.927269+00	\N	aac0a0a0-fd64-4fb5-9306-0942eee12321	\N	65bf493a-d21a-4a00-91e3-cc12d7e17351	\N
+c4256323-f421-4ce1-a52c-5a324ec11910	APPROVED	\N	\N	\N	\N	2026-07-06 10:54:37.944948+00	2026-07-06 10:54:47.173874+00	HỢP ĐỒNG DỊCH VỤ THAM QUAN\n\nKhối lớp: Khối 1-9\nSố học sinh dự kiến: 36\nSố hướng dẫn viên: 1\nSố xe (Xe 39 cho): 1\nĐơn giá / học sinh: 250000.00 VNĐ\nTiền đặt cọc (50.00%): 4500000.00 VNĐ\nThông tin khác: \n\n(Nội dung này được sinh tự động từ đề xuất đã được nhà trường chấp nhận —\nSales Staff có thể chỉnh sửa trước khi in.)\n	\N	2026-07-06 10:54:46.986183+00	\N	d0ea91cb-4a32-4f65-b3df-940403c75b41	\N	1a079a96-cf3d-4202-8499-391cb86339f1	\N
 \.
 
 
@@ -4797,6 +5481,24 @@ COPY public.contracts (id, booking_id, uploaded_by_sales_profile_id, contract_no
 --
 
 COPY public.data_anonymization_requests (id, requester_account_id, target_account_id, status, reason, resolved_by, resolved_at, created_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: data_retention_policies; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.data_retention_policies (id, code, created_at, description, expiration_action, name, retention_days, updated_at, updated_by) FROM stdin;
+\.
+
+
+--
+-- Data for Name: destinations; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.destinations (id, address, contact_full_name, created_at, email, last_updated_price, latitude, longitude, destination_name, phone, status, updated_at) FROM stdin;
+e0ada62d-419e-4d69-8349-8463ba7d1b4f	1 Hùng Vương, Điện Biên, Ba Đình, Hà Nội	Anh Long	2026-07-05 17:24:45.000715+00	along@gmail.com	\N	21.036977410002894	105.83463451349247	Lăng Bác	0987654321	ACTIVE	2026-07-05 17:24:45.000715+00
+374ac6c0-12b3-42d1-b5e0-2270532efc7d	Đ. Bưởi, Giảng Võ, Hà Nội 100000	Chi Hoa	2026-07-05 17:33:10.375551+00	chihoa@gmail.com	20000.00	21.031248840352912	105.80385048835848	Vườn Thú Hà Nội	0129834765	ACTIVE	2026-07-05 17:33:10.375551+00
 \.
 
 
@@ -4814,6 +5516,12 @@ COPY public.device_replacement_logs (id, actor_account_id, new_assignment_id, ol
 
 COPY public.document_metadata (id, bucket_name, checksum_sha256, created_at, etag, mime_type, object_key, original_filename, size_bytes, storage_provider, version_id, visibility) FROM stdin;
 e3bc7f1e-218d-45ac-991f-1117d42662c0	ventourkids-330201062977-ap-southeast-1-an	\N	2026-06-27 20:38:04.739091+00	\N	image/png	school-proofs/b68101d9-e3fc-46b8-9ba0-4966b1b5c775-fresher.png	fresher.png	85645	S3	\N	PRIVATE
+55c3e91d-29f5-4fbc-8770-33533f50a5c2	ventourkids-330201062977-ap-southeast-1-an	\N	2026-07-05 16:53:40.051446+00	\N	image/png	school-proofs/82045e45-1ced-45b7-bdc6-3905db1a447b-Screenshot 2026-05-29 104823.png	Screenshot 2026-05-29 104823.png	252495	S3	\N	PRIVATE
+16a00205-2bc8-42c3-b968-356e8704118a	ventourkids-330201062977-ap-southeast-1-an	\N	2026-07-05 17:16:23.153479+00	\N	image/jpeg	school-proofs/6eed9dba-94d1-4bf7-bb27-baa951923ae7-DSCF5902.JPG	DSCF5902.JPG	6637921	S3	\N	PRIVATE
+0f7ae57a-dafc-47d7-9263-6dec35c1f62a	ventourkids-330201062977-ap-southeast-1-an	\N	2026-07-06 03:26:08.180385+00	\N	application/pdf	booking-contracts/8e324330-eb4b-4752-83e8-66231f1598fa-Software Modeling and Design UML, Use Cases, Patterns, and Software Architectures by Hassan Gomaa.pdf	Software Modeling and Design UML, Use Cases, Patterns, and Software Architectures by Hassan Gomaa.pdf	3129444	S3	\N	PRIVATE
+9ce5a7e4-b6b7-4594-b541-6d24435b254e	ventourkids-330201062977-ap-southeast-1-an	\N	2026-07-06 08:49:51.318304+00	\N	application/pdf	booking-contracts/66c4f9de-1e4a-40af-942f-fab6fb33f099-Software Modeling and Design UML, Use Cases, Patterns, and Software Architectures by Hassan Gomaa.pdf	Software Modeling and Design UML, Use Cases, Patterns, and Software Architectures by Hassan Gomaa.pdf	3129444	S3	\N	PRIVATE
+aac0a0a0-fd64-4fb5-9306-0942eee12321	ventourkids-330201062977-ap-southeast-1-an	\N	2026-07-06 10:46:33.24163+00	\N	application/pdf	booking-contracts/269a85a1-f621-4cf9-b3aa-45ca39e8bee3-Software Modeling and Design UML, Use Cases, Patterns, and Software Architectures by Hassan Gomaa.pdf	Software Modeling and Design UML, Use Cases, Patterns, and Software Architectures by Hassan Gomaa.pdf	3129444	S3	\N	PRIVATE
+d0ea91cb-4a32-4f65-b3df-940403c75b41	ventourkids-330201062977-ap-southeast-1-an	\N	2026-07-06 10:54:44.810218+00	\N	application/pdf	booking-contracts/a461fb79-8a9e-4215-9301-839d4f739b48-Software Modeling and Design UML, Use Cases, Patterns, and Software Architectures by Hassan Gomaa.pdf	Software Modeling and Design UML, Use Cases, Patterns, and Software Architectures by Hassan Gomaa.pdf	3129444	S3	\N	PRIVATE
 \.
 
 
@@ -4944,6 +5652,32 @@ e96881a8-f6a6-4210-8650-b18a0d250dc5	00000000-0000-0000-0000-000000000000	54f06f
 
 
 --
+-- Data for Name: media_audit_events; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.media_audit_events (id, action, actor_account_id, created_at, detail, media_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: media_face_matches; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.media_face_matches (id, bounding_box, confidence, created_at, match_status, provider, provider_face_id, student_display_name, student_id, media_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: operation_plans; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.operation_plans (id, booking_id, booking_version_id, created_at, status, updated_at) FROM stdin;
+1a5f7f33-292c-4799-b73a-9bb01a808f7c	c3b643f8-9290-48f8-8135-2e20ed7af816	65bf493a-d21a-4a00-91e3-cc12d7e17351	2026-07-06 10:46:37.126387+00	PENDING_PLANNING	2026-07-06 10:46:37.126387+00
+670ad7f1-9978-484f-9b68-6c1d6ec26828	b3460e82-119f-4634-a81f-28d0975a2d64	1a079a96-cf3d-4202-8499-391cb86339f1	2026-07-06 10:54:47.121261+00	PENDING_PLANNING	2026-07-06 10:54:47.121261+00
+\.
+
+
+--
 -- Data for Name: parent_profiles; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
@@ -4985,6 +5719,20 @@ COPY public.permissions (id, code, name, description, created_at, updated_at) FR
 10000000-0000-4000-8000-000000000027	BOOKING_CONFIRM	Confirm bookings	Confirm a booking proposal or request changes	2026-06-26 07:50:38.480966+00	2026-06-26 07:50:38.480966+00
 10000000-0000-4000-8000-000000000028	CONTRACT_VIEW	View contracts	View contract tracking status	2026-06-26 07:50:38.480966+00	2026-06-26 07:50:38.480966+00
 10000000-0000-4000-8000-000000000029	CONTRACT_MANAGE	Manage contracts	Create/review/send/upload-signed/cancel a contract	2026-06-26 07:50:38.480966+00	2026-06-26 07:50:38.480966+00
+a67c997f-f7a6-45b1-8d62-9f6ab3479134	DESTINATION_VIEW	View destinations	Allows viewing destination partner catalog entries.	2026-07-05 14:08:01.663556+00	2026-07-05 14:08:01.663556+00
+8ab6db1e-fa56-46d1-a290-d3ee9f928b5d	DESTINATION_MANAGE	Manage destinations	Allows creating, updating, activating and deactivating destination partners.	2026-07-05 14:08:01.79842+00	2026-07-05 14:08:01.79842+00
+7207502a-9536-478f-b7e2-80699df40a79	ACTIVITY_VIEW	View activities	Allows viewing activity catalog entries.	2026-07-05 14:08:01.907344+00	2026-07-05 14:08:01.907344+00
+a5424b7b-e0f5-4fae-9661-ee029bcb8040	ACTIVITY_MANAGE	Manage activities	Allows creating, updating, activating and deactivating activities.	2026-07-05 14:08:02.033723+00	2026-07-05 14:08:02.033723+00
+da9a26b1-2098-4285-af38-1617934614ed	TOURPACKAGE_VIEW	View tour packages	Allows viewing tour package catalog entries.	2026-07-05 14:08:02.197164+00	2026-07-05 14:08:02.197164+00
+215eb1f0-2e41-41a7-b8d4-873ed9a8aeb1	TOURPACKAGE_MANAGE	Manage tour packages	Allows creating, updating and changing status of tour packages.	2026-07-05 14:08:02.328598+00	2026-07-05 14:08:02.328598+00
+\.
+
+
+--
+-- Data for Name: raw_telemetry; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.raw_telemetry (id, device_code, payload, received_at) FROM stdin;
 \.
 
 
@@ -5022,14 +5770,6 @@ a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000006	2026-0
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000005	2026-06-26 07:50:30.87719+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000004	2026-06-26 07:50:30.87719+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000001	2026-06-26 07:50:30.87719+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000015	2026-06-26 07:50:30.87719+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000014	2026-06-26 07:50:30.87719+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000013	2026-06-26 07:50:30.87719+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000012	2026-06-26 07:50:30.87719+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000011	2026-06-26 07:50:30.87719+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000010	2026-06-26 07:50:30.87719+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000009	2026-06-26 07:50:30.87719+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000002	2026-06-26 07:50:30.87719+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000011	2026-06-26 07:50:30.87719+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000009	2026-06-26 07:50:30.87719+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000003	2026-06-26 07:50:30.87719+00
@@ -5052,9 +5792,6 @@ b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000003	2026-0
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000016	2026-06-26 07:50:34.410278+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000017	2026-06-26 07:50:34.410278+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000018	2026-06-26 07:50:34.410278+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000016	2026-06-26 07:50:34.410278+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000017	2026-06-26 07:50:34.410278+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000018	2026-06-26 07:50:34.410278+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000016	2026-06-26 07:50:34.410278+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000017	2026-06-26 07:50:34.410278+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000018	2026-06-26 07:50:34.410278+00
@@ -5073,9 +5810,7 @@ b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000018	2026-0
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000019	2026-06-26 07:50:34.410278+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000020	2026-06-26 07:50:34.410278+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000021	2026-06-26 07:50:38.480966+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000021	2026-06-26 07:50:38.480966+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000021	2026-06-26 07:50:38.480966+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000022	2026-06-26 07:50:38.480966+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000022	2026-06-26 07:50:38.480966+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000023	2026-06-26 07:50:38.480966+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000023	2026-06-26 07:50:38.480966+00
@@ -5083,18 +5818,44 @@ b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000024	2026-0
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000024	2026-06-26 07:50:38.480966+00
 4169e714-cddd-4b10-9e71-da732fc8f261	10000000-0000-4000-8000-000000000025	2026-06-26 07:50:38.480966+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000025	2026-06-26 07:50:38.480966+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000025	2026-06-26 07:50:38.480966+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000025	2026-06-26 07:50:38.480966+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000026	2026-06-26 07:50:38.480966+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000026	2026-06-26 07:50:38.480966+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000027	2026-06-26 07:50:38.480966+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000027	2026-06-26 07:50:38.480966+00
 4169e714-cddd-4b10-9e71-da732fc8f261	10000000-0000-4000-8000-000000000028	2026-06-26 07:50:38.480966+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000028	2026-06-26 07:50:38.480966+00
-2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000028	2026-06-26 07:50:38.480966+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000028	2026-06-26 07:50:38.480966+00
 b745a0cb-0cc2-48de-8106-0cc6f2b30513	10000000-0000-4000-8000-000000000029	2026-06-26 07:50:38.480966+00
 a8b5b33b-55da-44f7-b11b-173667434869	10000000-0000-4000-8000-000000000029	2026-06-26 07:50:38.480966+00
+4169e714-cddd-4b10-9e71-da732fc8f261	a67c997f-f7a6-45b1-8d62-9f6ab3479134	2026-07-05 14:08:02.536554+00
+4169e714-cddd-4b10-9e71-da732fc8f261	8ab6db1e-fa56-46d1-a290-d3ee9f928b5d	2026-07-05 14:08:02.85343+00
+4169e714-cddd-4b10-9e71-da732fc8f261	7207502a-9536-478f-b7e2-80699df40a79	2026-07-05 14:08:03.091234+00
+4169e714-cddd-4b10-9e71-da732fc8f261	a5424b7b-e0f5-4fae-9661-ee029bcb8040	2026-07-05 14:08:03.222848+00
+7c413715-7e44-4707-ae44-4fb7fcdcb96a	da9a26b1-2098-4285-af38-1617934614ed	2026-07-05 14:08:03.407284+00
+7c413715-7e44-4707-ae44-4fb7fcdcb96a	215eb1f0-2e41-41a7-b8d4-873ed9a8aeb1	2026-07-05 14:08:03.534397+00
+a8b5b33b-55da-44f7-b11b-173667434869	a67c997f-f7a6-45b1-8d62-9f6ab3479134	2026-07-05 14:08:03.710308+00
+a8b5b33b-55da-44f7-b11b-173667434869	8ab6db1e-fa56-46d1-a290-d3ee9f928b5d	2026-07-05 14:08:03.839722+00
+a8b5b33b-55da-44f7-b11b-173667434869	7207502a-9536-478f-b7e2-80699df40a79	2026-07-05 14:08:03.970336+00
+a8b5b33b-55da-44f7-b11b-173667434869	a5424b7b-e0f5-4fae-9661-ee029bcb8040	2026-07-05 14:08:04.107094+00
+a8b5b33b-55da-44f7-b11b-173667434869	da9a26b1-2098-4285-af38-1617934614ed	2026-07-05 14:08:04.294478+00
+a8b5b33b-55da-44f7-b11b-173667434869	215eb1f0-2e41-41a7-b8d4-873ed9a8aeb1	2026-07-05 14:08:04.442861+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000002	2026-07-05 14:12:41.838343+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000009	2026-07-05 14:12:42.589129+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000010	2026-07-05 14:12:42.633201+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000011	2026-07-05 14:12:42.671213+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000012	2026-07-05 14:12:42.74202+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000013	2026-07-05 14:12:42.784453+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000014	2026-07-05 14:12:42.833729+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000015	2026-07-05 14:12:42.884489+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000016	2026-07-05 14:12:42.919538+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000017	2026-07-05 14:12:42.968947+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000018	2026-07-05 14:12:43.005867+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000021	2026-07-05 14:12:43.053452+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000022	2026-07-05 14:12:43.096834+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000025	2026-07-05 14:12:43.138288+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000026	2026-07-05 14:12:43.186762+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000027	2026-07-05 14:12:43.233248+00
+2c36e2f7-467d-445b-838c-5361f771e4cf	10000000-0000-4000-8000-000000000028	2026-07-05 14:12:43.282098+00
 \.
 
 
@@ -5143,6 +5904,7 @@ COPY public.route_cache (id, origin_latitude, origin_longitude, destination_lati
 --
 
 COPY public.sales_staff_profiles (id, account_id, created_at, updated_at) FROM stdin;
+58830783-0c8e-4a36-be57-3af76be0610e	7b29bf58-0a1b-4741-adbf-a1c595f37b33	2026-07-06 02:59:14+00	2026-07-06 02:59:20+00
 \.
 
 
@@ -5159,9 +5921,12 @@ COPY public.school_classes (id, school_id, academic_year, class_name, normalized
 --
 
 COPY public.school_dedupe_keys (id, created_at, key_type, key_value, school_id) FROM stdin;
-58fc8ed4-8b30-41d8-ae08-e2399b4cbb43	2026-06-27 20:38:05.259542+00	NORMALIZED_NAME	ung hoe	d0bcfe41-faf0-462f-9598-e31e24641d0e
-1e19d7bb-9c9c-41fe-9b5e-9bc1650b1076	2026-06-27 20:38:05.260541+00	EMAIL_DOMAIN	school.edu.vn	d0bcfe41-faf0-462f-9598-e31e24641d0e
-07e0d369-b34c-423a-843c-9e8d9a69ca70	2026-06-27 20:38:05.260541+00	PHONE_CLEANED	387911232	d0bcfe41-faf0-462f-9598-e31e24641d0e
+f4ae58d0-d78a-4371-9889-0c71aac9265f	2026-07-05 16:53:40.548563+00	NORMALIZED_NAME	cao phong	36566a18-16f3-4230-90a2-a048115a01eb
+320ab359-eacd-4cb4-8e59-1ca08603b33f	2026-07-05 16:53:40.548563+00	EMAIL_DOMAIN	gmail.com	36566a18-16f3-4230-90a2-a048115a01eb
+34475e12-5b78-452b-9374-b6f6d3b862cf	2026-07-05 16:53:40.548563+00	PHONE_CLEANED	855619621	36566a18-16f3-4230-90a2-a048115a01eb
+1e4b0f60-e18c-4327-b5d8-095fa723a3d1	2026-07-05 17:16:23.600092+00	NORMALIZED_NAME	ung hoe	ca791432-5aa6-41e5-9582-4cd0b906d03d
+9dc31daf-0bf7-491c-89db-d520981e0b45	2026-07-05 17:16:23.600234+00	EMAIL_DOMAIN	school.edu.vn	ca791432-5aa6-41e5-9582-4cd0b906d03d
+65dd7a92-9f61-4d92-af11-8f0f65896bf4	2026-07-05 17:16:23.600301+00	PHONE_CLEANED	387911232	ca791432-5aa6-41e5-9582-4cd0b906d03d
 \.
 
 
@@ -5178,7 +5943,7 @@ COPY public.school_merge_records (id, merged_at, reason, merged_by_account_id, s
 --
 
 COPY public.school_representative_profiles (id, contact_email, contact_phone, created_at, department, full_name, position_title, updated_at, account_id, school_id, participation_reason) FROM stdin;
-57af8457-902f-4da3-8ed7-771ebb0a4330	hoangduy20407@gmail.com	+84382458534	2026-06-27 20:38:04.839119+00	\N	Hoàng Văn Duy	Hiệu trưởng	2026-06-27 20:38:04.839119+00	b9c5849c-1c69-4ea5-9e0b-81ed1f47c73b	d0bcfe41-faf0-462f-9598-e31e24641d0e	\N
+496b3010-c537-4023-ae67-697dd9f103fb	giapphan244@gmail.com	+84855619621	2026-07-05 16:53:40.139988+00	\N	Giap Phan	President	2026-07-05 16:53:40.139988+00	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	36566a18-16f3-4230-90a2-a048115a01eb	\N
 \.
 
 
@@ -5187,7 +5952,7 @@ COPY public.school_representative_profiles (id, contact_email, contact_phone, cr
 --
 
 COPY public.school_representative_registration_requests (id, created_at, duplicate_review_required, final_rejection_reason, last_resubmitted_at, last_revision_email_sent_at, last_revision_requested_at, reviewed_at, reviewed_by_account_id, revision_count, revision_reason, status, updated_at, version, account_id, candidate_school_id, profile_id, proof_document_id, school_id) FROM stdin;
-79a6fd20-6e16-4e37-b41d-4d69cba4fb01	2026-06-27 20:38:04.965104+00	f	\N	\N	\N	\N	\N	\N	0	\N	PENDING_ADMIN_APPROVAL	2026-06-27 20:38:25.999935+00	1	b9c5849c-1c69-4ea5-9e0b-81ed1f47c73b	\N	57af8457-902f-4da3-8ed7-771ebb0a4330	e3bc7f1e-218d-45ac-991f-1117d42662c0	d0bcfe41-faf0-462f-9598-e31e24641d0e
+45b64683-4993-4347-b0da-e18199e2ef7e	2026-07-05 16:53:40.241056+00	f	\N	\N	\N	\N	\N	\N	0	\N	PENDING_PHONE_VERIFICATION	2026-07-05 16:53:40.241056+00	0	c66ada0a-6235-4979-8a4e-6ebf1b6fd9fb	\N	496b3010-c537-4023-ae67-697dd9f103fb	55c3e91d-29f5-4fbc-8770-33533f50a5c2	36566a18-16f3-4230-90a2-a048115a01eb
 \.
 
 
@@ -5197,6 +5962,8 @@ COPY public.school_representative_registration_requests (id, created_at, duplica
 
 COPY public.schools (id, address_line, created_at, email, name, phone, status, updated_at, website_url) FROM stdin;
 d0bcfe41-faf0-462f-9598-e31e24641d0e	Vĩnh Lại, Hải Phòng	2026-06-27 20:38:04.837097+00	unghoe@school.edu.vn	THCS Ứng Hòe	0387911232	PENDING_VERIFICATION	2026-06-27 20:38:04.837097+00	\N
+36566a18-16f3-4230-90a2-a048115a01eb	Xa Cao Phong, Tinh Phu Tho	2026-07-05 16:53:40.139988+00	giapphan244@gmail.com	THPT Cao Phong	0855619621	PENDING_VERIFICATION	2026-07-05 16:53:40.139988+00	\N
+ca791432-5aa6-41e5-9582-4cd0b906d03d	Ứng Hòe, Ninh Giang, Hải Dương	2026-07-05 17:16:23.22982+00	unghoe@school.edu.vn	Trường THCS Ứng Hòe	0387911232	PENDING_VERIFICATION	2026-07-05 17:16:23.22982+00	\N
 \.
 
 
@@ -5213,6 +5980,30 @@ COPY public.student_class_memberships (id, school_id, student_id, class_id, acad
 --
 
 COPY public.students (id, school_id, student_code, full_name, date_of_birth, gender, parent_name, parent_phone_encrypted, parent_phone_masked, identity_hash, created_at, updated_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: system_alert; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.system_alert (id, created_at, message, related_entity_id, severity, type) FROM stdin;
+\.
+
+
+--
+-- Data for Name: system_policies; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.system_policies (id, category, code, created_at, description, name, updated_at, updated_by, value_text) FROM stdin;
+\.
+
+
+--
+-- Data for Name: tags; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.tags (id, created_at, description, name, updated_at) FROM stdin;
 \.
 
 
@@ -5252,6 +6043,14 @@ COPY public.tour_manager_profiles (id, account_id, created_at, updated_at) FROM 
 
 
 --
+-- Data for Name: tour_media; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.tour_media (id, activity_id, caption, captured_at, checkpoint_id, created_at, document_metadata_id, face_processing_error, face_processing_status, group_id, media_type, rejection_reason, reviewed_at, reviewed_by_account_id, status, tour_id, updated_at, uploader_account_id, uploader_role) FROM stdin;
+\.
+
+
+--
 -- Data for Name: tour_operator_staff_profiles; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
@@ -5260,18 +6059,26 @@ COPY public.tour_operator_staff_profiles (id, account_id, created_at, updated_at
 
 
 --
--- Data for Name: tour_request_items; Type: TABLE DATA; Schema: public; Owner: postgres
+-- Data for Name: tour_package_itinerary_item; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.tour_request_items (id, tour_request_id, destination_id, activity_id, created_at, updated_at) FROM stdin;
+COPY public.tour_package_itinerary_item (id, created_at, start_time, updated_at, activity_id, tour_package_id) FROM stdin;
 \.
 
 
 --
--- Data for Name: tour_requests; Type: TABLE DATA; Schema: public; Owner: postgres
+-- Data for Name: tour_package_tags; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.tour_requests (id, requested_by_profile_id, created_by_sales_profile_id, reviewed_by_sales_profile_id, package_id, request_type, expected_student_count, desired_date, status, notes, rejection_reason, reviewed_at, created_at, updated_at) FROM stdin;
+COPY public.tour_package_tags (updated_at, tag_id, tour_package_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: tour_packages; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.tour_packages (id, base_price, created_at, created_by_staff_profile_id, description, duration_days, max_capacity, min_capacity, name, status, target_grade, updated_at, updated_by_staff_profile_id) FROM stdin;
 \.
 
 
@@ -5384,6 +6191,7 @@ COPY realtime.schema_migrations (version, inserted_at) FROM stdin;
 20260606110000	2026-06-16 05:30:58
 20260616120000	2026-06-25 07:42:20
 20260624120000	2026-06-25 07:42:20
+20260626120000	2026-07-02 14:54:30
 \.
 
 
@@ -5807,6 +6615,94 @@ ALTER TABLE ONLY auth.webauthn_credentials
 
 
 --
+-- Name: elasticsearch_sync_outbox elasticsearch_sync_outbox_pkey; Type: CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.elasticsearch_sync_outbox
+    ADD CONSTRAINT elasticsearch_sync_outbox_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: face_attendance_match_log face_attendance_match_log_pkey; Type: CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_attendance_match_log
+    ADD CONSTRAINT face_attendance_match_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: face_embedding face_embedding_pkey; Type: CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_embedding
+    ADD CONSTRAINT face_embedding_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: face_model face_model_pkey; Type: CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_model
+    ADD CONSTRAINT face_model_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: face_profile face_profile_pkey; Type: CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_profile
+    ADD CONSTRAINT face_profile_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: face_sample face_sample_pkey; Type: CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_sample
+    ADD CONSTRAINT face_sample_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: media_asset media_asset_pkey; Type: CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.media_asset
+    ADD CONSTRAINT media_asset_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: media_face_detection media_face_detection_pkey; Type: CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.media_face_detection
+    ADD CONSTRAINT media_face_detection_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: media_student_match media_student_match_pkey; Type: CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.media_student_match
+    ADD CONSTRAINT media_student_match_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: face_model uq_face_model; Type: CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_model
+    ADD CONSTRAINT uq_face_model UNIQUE (model_name, model_version);
+
+
+--
+-- Name: face_profile uq_face_profile_student; Type: CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_profile
+    ADD CONSTRAINT uq_face_profile_student UNIQUE (student_id);
+
+
+--
 -- Name: account_audit_events account_audit_events_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -5836,6 +6732,14 @@ ALTER TABLE ONLY public.accounts
 
 ALTER TABLE ONLY public.accounts
     ADD CONSTRAINT accounts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: activity_templates activity_templates_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.activity_templates
+    ADD CONSTRAINT activity_templates_pkey PRIMARY KEY (id);
 
 
 --
@@ -5903,27 +6807,11 @@ ALTER TABLE ONLY public.bookings
 
 
 --
--- Name: bookings bookings_tour_request_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.bookings
-    ADD CONSTRAINT bookings_tour_request_id_key UNIQUE (tour_request_id);
-
-
---
 -- Name: contract_templates contract_templates_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.contract_templates
     ADD CONSTRAINT contract_templates_pkey PRIMARY KEY (id);
-
-
---
--- Name: contracts contracts_contract_no_key; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.contracts
-    ADD CONSTRAINT contracts_contract_no_key UNIQUE (contract_no);
 
 
 --
@@ -5940,6 +6828,22 @@ ALTER TABLE ONLY public.contracts
 
 ALTER TABLE ONLY public.data_anonymization_requests
     ADD CONSTRAINT data_anonymization_requests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: data_retention_policies data_retention_policies_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.data_retention_policies
+    ADD CONSTRAINT data_retention_policies_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: destinations destinations_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.destinations
+    ADD CONSTRAINT destinations_pkey PRIMARY KEY (id);
 
 
 --
@@ -5991,6 +6895,30 @@ ALTER TABLE ONLY public.livestream_sessions
 
 
 --
+-- Name: media_audit_events media_audit_events_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.media_audit_events
+    ADD CONSTRAINT media_audit_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: media_face_matches media_face_matches_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.media_face_matches
+    ADD CONSTRAINT media_face_matches_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: operation_plans operation_plans_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.operation_plans
+    ADD CONSTRAINT operation_plans_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: parent_profiles parent_profiles_account_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -6020,6 +6948,14 @@ ALTER TABLE ONLY public.permissions
 
 ALTER TABLE ONLY public.permissions
     ADD CONSTRAINT permissions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: raw_telemetry raw_telemetry_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.raw_telemetry
+    ADD CONSTRAINT raw_telemetry_pkey PRIMARY KEY (id);
 
 
 --
@@ -6175,6 +7111,30 @@ ALTER TABLE ONLY public.students
 
 
 --
+-- Name: system_alert system_alert_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.system_alert
+    ADD CONSTRAINT system_alert_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: system_policies system_policies_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.system_policies
+    ADD CONSTRAINT system_policies_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: tags tags_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tags
+    ADD CONSTRAINT tags_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: teacher_profiles teacher_profiles_account_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -6231,6 +7191,14 @@ ALTER TABLE ONLY public.tour_manager_profiles
 
 
 --
+-- Name: tour_media tour_media_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tour_media
+    ADD CONSTRAINT tour_media_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: tour_operator_staff_profiles tour_operator_staff_profiles_account_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -6247,19 +7215,27 @@ ALTER TABLE ONLY public.tour_operator_staff_profiles
 
 
 --
--- Name: tour_request_items tour_request_items_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: tour_package_itinerary_item tour_package_itinerary_item_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.tour_request_items
-    ADD CONSTRAINT tour_request_items_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.tour_package_itinerary_item
+    ADD CONSTRAINT tour_package_itinerary_item_pkey PRIMARY KEY (id);
 
 
 --
--- Name: tour_requests tour_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: tour_package_tags tour_package_tags_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.tour_requests
-    ADD CONSTRAINT tour_requests_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.tour_package_tags
+    ADD CONSTRAINT tour_package_tags_pkey PRIMARY KEY (tag_id, tour_package_id);
+
+
+--
+-- Name: tour_packages tour_packages_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tour_packages
+    ADD CONSTRAINT tour_packages_pkey PRIMARY KEY (id);
 
 
 --
@@ -6292,6 +7268,22 @@ ALTER TABLE ONLY public.trb_audit_events
 
 ALTER TABLE ONLY public.school_representative_profiles
     ADD CONSTRAINT uk58fvtgpua332pb0naus1tes4k UNIQUE (account_id);
+
+
+--
+-- Name: operation_plans uk9593dchdh4u4ks3xkssm7wxi1; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.operation_plans
+    ADD CONSTRAINT uk9593dchdh4u4ks3xkssm7wxi1 UNIQUE (booking_id);
+
+
+--
+-- Name: system_policies uk9rdigplmq13424cldfgls5vuh; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.system_policies
+    ADD CONSTRAINT uk9rdigplmq13424cldfgls5vuh UNIQUE (code);
 
 
 --
@@ -6359,11 +7351,27 @@ ALTER TABLE ONLY public.gps_devices
 
 
 --
+-- Name: data_retention_policies ukja86bknn8g4pf32pnwyshfjbc; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.data_retention_policies
+    ADD CONSTRAINT ukja86bknn8g4pf32pnwyshfjbc UNIQUE (code);
+
+
+--
 -- Name: school_representative_registration_requests uks4hqcgxl52cijeix8yo9cdgkj; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.school_representative_registration_requests
     ADD CONSTRAINT uks4hqcgxl52cijeix8yo9cdgkj UNIQUE (proof_document_id);
+
+
+--
+-- Name: tags ukt48xdq560gs3gap9g7jg36kgc; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tags
+    ADD CONSTRAINT ukt48xdq560gs3gap9g7jg36kgc UNIQUE (name);
 
 
 --
@@ -6891,6 +7899,111 @@ CREATE INDEX webauthn_credentials_user_id_idx ON auth.webauthn_credentials USING
 
 
 --
+-- Name: idx_es_sync_outbox_aggregate; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_es_sync_outbox_aggregate ON face_vector.elasticsearch_sync_outbox USING btree (aggregate_type, aggregate_id);
+
+
+--
+-- Name: idx_es_sync_outbox_status; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_es_sync_outbox_status ON face_vector.elasticsearch_sync_outbox USING btree (sync_status);
+
+
+--
+-- Name: idx_face_attendance_log_student; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_face_attendance_log_student ON face_vector.face_attendance_match_log USING btree (detected_student_id);
+
+
+--
+-- Name: idx_face_attendance_log_tour; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_face_attendance_log_tour ON face_vector.face_attendance_match_log USING btree (tour_id);
+
+
+--
+-- Name: idx_face_embedding_profile; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_face_embedding_profile ON face_vector.face_embedding USING btree (face_profile_id);
+
+
+--
+-- Name: idx_face_embedding_status; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_face_embedding_status ON face_vector.face_embedding USING btree (status);
+
+
+--
+-- Name: idx_face_embedding_vector; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_face_embedding_vector ON face_vector.face_embedding USING ivfflat (embedding extensions.vector_cosine_ops) WITH (lists='100');
+
+
+--
+-- Name: idx_media_asset_school; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_media_asset_school ON face_vector.media_asset USING btree (school_id);
+
+
+--
+-- Name: idx_media_asset_status; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_media_asset_status ON face_vector.media_asset USING btree (status);
+
+
+--
+-- Name: idx_media_asset_tour; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_media_asset_tour ON face_vector.media_asset USING btree (tour_id);
+
+
+--
+-- Name: idx_media_face_detection_media; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_media_face_detection_media ON face_vector.media_face_detection USING btree (media_asset_id);
+
+
+--
+-- Name: idx_media_face_detection_vector; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_media_face_detection_vector ON face_vector.media_face_detection USING ivfflat (embedding extensions.vector_cosine_ops) WITH (lists='100');
+
+
+--
+-- Name: idx_media_student_match_media; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_media_student_match_media ON face_vector.media_student_match USING btree (media_asset_id);
+
+
+--
+-- Name: idx_media_student_match_status; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_media_student_match_status ON face_vector.media_student_match USING btree (match_status);
+
+
+--
+-- Name: idx_media_student_match_student; Type: INDEX; Schema: face_vector; Owner: postgres
+--
+
+CREATE INDEX idx_media_student_match_student ON face_vector.media_student_match USING btree (student_id);
+
+
+--
 -- Name: idx_account_audit_events_target; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -6930,13 +8043,6 @@ CREATE INDEX idx_booking_roster_booking_class ON public.booking_roster_students 
 --
 
 CREATE INDEX idx_bookings_status ON public.bookings USING btree (status);
-
-
---
--- Name: idx_contracts_booking_active; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE UNIQUE INDEX idx_contracts_booking_active ON public.contracts USING btree (booking_id) WHERE ((status)::text <> 'CANCELLED'::text);
 
 
 --
@@ -7014,27 +8120,6 @@ CREATE INDEX idx_student_memberships_class ON public.student_class_memberships U
 --
 
 CREATE INDEX idx_students_school_identity ON public.students USING btree (school_id, identity_hash);
-
-
---
--- Name: idx_tour_request_items_request; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE INDEX idx_tour_request_items_request ON public.tour_request_items USING btree (tour_request_id);
-
-
---
--- Name: idx_tour_requests_requested_by; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE INDEX idx_tour_requests_requested_by ON public.tour_requests USING btree (requested_by_profile_id);
-
-
---
--- Name: idx_tour_requests_status; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE INDEX idx_tour_requests_status ON public.tour_requests USING btree (status);
 
 
 --
@@ -7301,6 +8386,78 @@ ALTER TABLE ONLY auth.webauthn_credentials
 
 
 --
+-- Name: face_attendance_match_log face_attendance_match_log_matched_face_profile_id_fkey; Type: FK CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_attendance_match_log
+    ADD CONSTRAINT face_attendance_match_log_matched_face_profile_id_fkey FOREIGN KEY (matched_face_profile_id) REFERENCES face_vector.face_profile(id) ON DELETE SET NULL;
+
+
+--
+-- Name: face_embedding face_embedding_face_profile_id_fkey; Type: FK CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_embedding
+    ADD CONSTRAINT face_embedding_face_profile_id_fkey FOREIGN KEY (face_profile_id) REFERENCES face_vector.face_profile(id) ON DELETE CASCADE;
+
+
+--
+-- Name: face_embedding face_embedding_face_sample_id_fkey; Type: FK CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_embedding
+    ADD CONSTRAINT face_embedding_face_sample_id_fkey FOREIGN KEY (face_sample_id) REFERENCES face_vector.face_sample(id) ON DELETE SET NULL;
+
+
+--
+-- Name: face_embedding face_embedding_model_id_fkey; Type: FK CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_embedding
+    ADD CONSTRAINT face_embedding_model_id_fkey FOREIGN KEY (model_id) REFERENCES face_vector.face_model(id);
+
+
+--
+-- Name: face_sample face_sample_face_profile_id_fkey; Type: FK CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.face_sample
+    ADD CONSTRAINT face_sample_face_profile_id_fkey FOREIGN KEY (face_profile_id) REFERENCES face_vector.face_profile(id) ON DELETE CASCADE;
+
+
+--
+-- Name: media_face_detection media_face_detection_media_asset_id_fkey; Type: FK CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.media_face_detection
+    ADD CONSTRAINT media_face_detection_media_asset_id_fkey FOREIGN KEY (media_asset_id) REFERENCES face_vector.media_asset(id) ON DELETE CASCADE;
+
+
+--
+-- Name: media_student_match media_student_match_face_profile_id_fkey; Type: FK CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.media_student_match
+    ADD CONSTRAINT media_student_match_face_profile_id_fkey FOREIGN KEY (face_profile_id) REFERENCES face_vector.face_profile(id) ON DELETE SET NULL;
+
+
+--
+-- Name: media_student_match media_student_match_media_asset_id_fkey; Type: FK CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.media_student_match
+    ADD CONSTRAINT media_student_match_media_asset_id_fkey FOREIGN KEY (media_asset_id) REFERENCES face_vector.media_asset(id) ON DELETE CASCADE;
+
+
+--
+-- Name: media_student_match media_student_match_media_face_detection_id_fkey; Type: FK CONSTRAINT; Schema: face_vector; Owner: postgres
+--
+
+ALTER TABLE ONLY face_vector.media_student_match
+    ADD CONSTRAINT media_student_match_media_face_detection_id_fkey FOREIGN KEY (media_face_detection_id) REFERENCES face_vector.media_face_detection(id) ON DELETE CASCADE;
+
+
+--
 -- Name: booking_roster_students booking_roster_students_booking_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -7405,6 +8562,14 @@ ALTER TABLE ONLY public.transactions
 
 
 --
+-- Name: tour_package_itinerary_item fk9syl94jmcmnmc8nyyvtuixig7; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tour_package_itinerary_item
+    ADD CONSTRAINT fk9syl94jmcmnmc8nyyvtuixig7 FOREIGN KEY (activity_id) REFERENCES public.activity_templates(id);
+
+
+--
 -- Name: account_roles fk_account_roles_account; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -7426,30 +8591,6 @@ ALTER TABLE ONLY public.account_roles
 
 ALTER TABLE ONLY public.admin_profiles
     ADD CONSTRAINT fk_admin_profiles_account FOREIGN KEY (account_id) REFERENCES public.accounts(id) ON DELETE CASCADE;
-
-
---
--- Name: bookings fk_bookings_tour_request; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.bookings
-    ADD CONSTRAINT fk_bookings_tour_request FOREIGN KEY (tour_request_id) REFERENCES public.tour_requests(id);
-
-
---
--- Name: contracts fk_contracts_booking; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.contracts
-    ADD CONSTRAINT fk_contracts_booking FOREIGN KEY (booking_id) REFERENCES public.bookings(id);
-
-
---
--- Name: contracts fk_contracts_uploaded_by; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.contracts
-    ADD CONSTRAINT fk_contracts_uploaded_by FOREIGN KEY (uploaded_by_sales_profile_id) REFERENCES public.sales_staff_profiles(id);
 
 
 --
@@ -7517,27 +8658,19 @@ ALTER TABLE ONLY public.tour_operator_staff_profiles
 
 
 --
--- Name: tour_request_items fk_tour_request_items_request; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: tour_package_tags fkahb6f6ljw2ilr4i6lydu9wmpy; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.tour_request_items
-    ADD CONSTRAINT fk_tour_request_items_request FOREIGN KEY (tour_request_id) REFERENCES public.tour_requests(id) ON DELETE CASCADE;
-
-
---
--- Name: tour_requests fk_tour_requests_created_by_sales; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.tour_requests
-    ADD CONSTRAINT fk_tour_requests_created_by_sales FOREIGN KEY (created_by_sales_profile_id) REFERENCES public.sales_staff_profiles(id);
+ALTER TABLE ONLY public.tour_package_tags
+    ADD CONSTRAINT fkahb6f6ljw2ilr4i6lydu9wmpy FOREIGN KEY (tour_package_id) REFERENCES public.tour_packages(id);
 
 
 --
--- Name: tour_requests fk_tour_requests_reviewed_by_sales; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: tour_package_tags fkar0h4tbemcr3qab6fyw56nmv5; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.tour_requests
-    ADD CONSTRAINT fk_tour_requests_reviewed_by_sales FOREIGN KEY (reviewed_by_sales_profile_id) REFERENCES public.sales_staff_profiles(id);
+ALTER TABLE ONLY public.tour_package_tags
+    ADD CONSTRAINT fkar0h4tbemcr3qab6fyw56nmv5 FOREIGN KEY (tag_id) REFERENCES public.tags(id);
 
 
 --
@@ -7554,6 +8687,22 @@ ALTER TABLE ONLY public.school_representative_registration_requests
 
 ALTER TABLE ONLY public.telemetry_events
     ADD CONSTRAINT fkbigwu0d0kkwojq0v1s7riu4em FOREIGN KEY (device_id) REFERENCES public.gps_devices(id);
+
+
+--
+-- Name: tour_package_itinerary_item fkbqe365vvikkhfrawvljfb7mec; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tour_package_itinerary_item
+    ADD CONSTRAINT fkbqe365vvikkhfrawvljfb7mec FOREIGN KEY (tour_package_id) REFERENCES public.tour_packages(id);
+
+
+--
+-- Name: media_face_matches fkcb1k375gfbm6qayilydvlycaj; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.media_face_matches
+    ADD CONSTRAINT fkcb1k375gfbm6qayilydvlycaj FOREIGN KEY (media_id) REFERENCES public.tour_media(id);
 
 
 --
@@ -7650,6 +8799,14 @@ ALTER TABLE ONLY public.booking_status_history
 
 ALTER TABLE ONLY public.school_merge_records
     ADD CONSTRAINT fkrmt9xcajxxjf8hhtc4ecdie87 FOREIGN KEY (merged_by_account_id) REFERENCES public.accounts(id);
+
+
+--
+-- Name: activity_templates fks7pao5nn914nrkh1enyh0pylp; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.activity_templates
+    ADD CONSTRAINT fks7pao5nn914nrkh1enyh0pylp FOREIGN KEY (destination_id) REFERENCES public.destinations(id);
 
 
 --
@@ -7979,6 +9136,272 @@ GRANT USAGE ON SCHEMA vault TO service_role;
 
 
 --
+-- Name: FUNCTION halfvec_in(cstring, oid, integer); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_in(cstring, oid, integer) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_out(extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_out(extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_recv(internal, oid, integer); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_recv(internal, oid, integer) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_send(extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_send(extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_typmod_in(cstring[]); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_typmod_in(cstring[]) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_in(cstring, oid, integer); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_in(cstring, oid, integer) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_out(extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_out(extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_recv(internal, oid, integer); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_recv(internal, oid, integer) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_send(extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_send(extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_typmod_in(cstring[]); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_typmod_in(cstring[]) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_in(cstring, oid, integer); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_in(cstring, oid, integer) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_out(extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_out(extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_recv(internal, oid, integer); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_recv(internal, oid, integer) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_send(extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_send(extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_typmod_in(cstring[]); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_typmod_in(cstring[]) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_halfvec(real[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_halfvec(real[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_sparsevec(real[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_sparsevec(real[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_vector(real[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_vector(real[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_halfvec(double precision[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_halfvec(double precision[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_sparsevec(double precision[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_sparsevec(double precision[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_vector(double precision[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_vector(double precision[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_halfvec(integer[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_halfvec(integer[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_sparsevec(integer[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_sparsevec(integer[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_vector(integer[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_vector(integer[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_halfvec(numeric[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_halfvec(numeric[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_sparsevec(numeric[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_sparsevec(numeric[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION array_to_vector(numeric[], integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.array_to_vector(numeric[], integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_to_float4(extensions.halfvec, integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_to_float4(extensions.halfvec, integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec(extensions.halfvec, integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec(extensions.halfvec, integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_to_sparsevec(extensions.halfvec, integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_to_sparsevec(extensions.halfvec, integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_to_vector(extensions.halfvec, integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_to_vector(extensions.halfvec, integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_to_halfvec(extensions.sparsevec, integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_to_halfvec(extensions.sparsevec, integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec(extensions.sparsevec, integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec(extensions.sparsevec, integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_to_vector(extensions.sparsevec, integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_to_vector(extensions.sparsevec, integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_to_float4(extensions.vector, integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_to_float4(extensions.vector, integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_to_halfvec(extensions.vector, integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_to_halfvec(extensions.vector, integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_to_sparsevec(extensions.vector, integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_to_sparsevec(extensions.vector, integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector(extensions.vector, integer, boolean); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector(extensions.vector, integer, boolean) TO postgres WITH GRANT OPTION;
+
+
+--
 -- Name: FUNCTION email(); Type: ACL; Schema: auth; Owner: supabase_auth_admin
 --
 
@@ -8023,6 +9446,41 @@ GRANT ALL ON FUNCTION extensions.armor(bytea) TO dashboard_user;
 REVOKE ALL ON FUNCTION extensions.armor(bytea, text[], text[]) FROM postgres;
 GRANT ALL ON FUNCTION extensions.armor(bytea, text[], text[]) TO postgres WITH GRANT OPTION;
 GRANT ALL ON FUNCTION extensions.armor(bytea, text[], text[]) TO dashboard_user;
+
+
+--
+-- Name: FUNCTION binary_quantize(extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.binary_quantize(extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION binary_quantize(extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.binary_quantize(extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION cosine_distance(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.cosine_distance(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION cosine_distance(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.cosine_distance(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION cosine_distance(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.cosine_distance(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
 
 
 --
@@ -8159,6 +9617,132 @@ GRANT ALL ON FUNCTION extensions.grant_pg_net_access() TO dashboard_user;
 
 
 --
+-- Name: FUNCTION halfvec_accum(double precision[], extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_accum(double precision[], extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_add(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_add(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_avg(double precision[]); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_avg(double precision[]) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_cmp(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_cmp(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_combine(double precision[], double precision[]); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_combine(double precision[], double precision[]) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_concat(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_concat(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_eq(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_eq(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_ge(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_ge(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_gt(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_gt(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_l2_squared_distance(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_l2_squared_distance(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_le(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_le(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_lt(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_lt(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_mul(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_mul(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_ne(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_ne(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_negative_inner_product(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_negative_inner_product(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_spherical_distance(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_spherical_distance(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION halfvec_sub(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.halfvec_sub(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION hamming_distance(bit, bit); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.hamming_distance(bit, bit) TO postgres WITH GRANT OPTION;
+
+
+--
 -- Name: FUNCTION hmac(bytea, bytea, text); Type: ACL; Schema: extensions; Owner: postgres
 --
 
@@ -8174,6 +9758,160 @@ GRANT ALL ON FUNCTION extensions.hmac(bytea, bytea, text) TO dashboard_user;
 REVOKE ALL ON FUNCTION extensions.hmac(text, text, text) FROM postgres;
 GRANT ALL ON FUNCTION extensions.hmac(text, text, text) TO postgres WITH GRANT OPTION;
 GRANT ALL ON FUNCTION extensions.hmac(text, text, text) TO dashboard_user;
+
+
+--
+-- Name: FUNCTION hnsw_bit_support(internal); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.hnsw_bit_support(internal) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION hnsw_halfvec_support(internal); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.hnsw_halfvec_support(internal) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION hnsw_sparsevec_support(internal); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.hnsw_sparsevec_support(internal) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION hnswhandler(internal); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.hnswhandler(internal) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION inner_product(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.inner_product(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION inner_product(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.inner_product(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION inner_product(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.inner_product(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION ivfflat_bit_support(internal); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.ivfflat_bit_support(internal) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION ivfflat_halfvec_support(internal); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.ivfflat_halfvec_support(internal) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION ivfflathandler(internal); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.ivfflathandler(internal) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION jaccard_distance(bit, bit); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.jaccard_distance(bit, bit) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION l1_distance(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.l1_distance(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION l1_distance(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.l1_distance(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION l1_distance(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.l1_distance(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION l2_distance(extensions.halfvec, extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.l2_distance(extensions.halfvec, extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION l2_distance(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.l2_distance(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION l2_distance(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.l2_distance(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION l2_norm(extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.l2_norm(extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION l2_norm(extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.l2_norm(extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION l2_normalize(extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.l2_normalize(extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION l2_normalize(extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.l2_normalize(extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION l2_normalize(extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.l2_normalize(extensions.vector) TO postgres WITH GRANT OPTION;
 
 
 --
@@ -8405,6 +10143,83 @@ GRANT ALL ON FUNCTION extensions.set_graphql_placeholder() TO postgres WITH GRAN
 
 
 --
+-- Name: FUNCTION sparsevec_cmp(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_cmp(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_eq(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_eq(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_ge(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_ge(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_gt(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_gt(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_l2_squared_distance(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_l2_squared_distance(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_le(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_le(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_lt(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_lt(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_ne(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_ne(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sparsevec_negative_inner_product(extensions.sparsevec, extensions.sparsevec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sparsevec_negative_inner_product(extensions.sparsevec, extensions.sparsevec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION subvector(extensions.halfvec, integer, integer); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.subvector(extensions.halfvec, integer, integer) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION subvector(extensions.vector, integer, integer); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.subvector(extensions.vector, integer, integer) TO postgres WITH GRANT OPTION;
+
+
+--
 -- Name: FUNCTION uuid_generate_v1(); Type: ACL; Schema: extensions; Owner: postgres
 --
 
@@ -8495,6 +10310,146 @@ GRANT ALL ON FUNCTION extensions.uuid_ns_x500() TO dashboard_user;
 
 
 --
+-- Name: FUNCTION vector_accum(double precision[], extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_accum(double precision[], extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_add(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_add(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_avg(double precision[]); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_avg(double precision[]) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_cmp(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_cmp(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_combine(double precision[], double precision[]); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_combine(double precision[], double precision[]) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_concat(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_concat(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_dims(extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_dims(extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_dims(extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_dims(extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_eq(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_eq(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_ge(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_ge(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_gt(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_gt(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_l2_squared_distance(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_l2_squared_distance(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_le(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_le(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_lt(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_lt(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_mul(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_mul(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_ne(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_ne(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_negative_inner_product(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_negative_inner_product(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_norm(extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_norm(extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_spherical_distance(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_spherical_distance(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION vector_sub(extensions.vector, extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.vector_sub(extensions.vector, extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
 -- Name: FUNCTION graphql("operationName" text, query text, variables jsonb, extensions jsonb); Type: ACL; Schema: graphql_public; Owner: supabase_admin
 --
 
@@ -8573,6 +10528,14 @@ GRANT ALL ON FUNCTION realtime.check_equality_op(op realtime.equality_op, type_ 
 GRANT ALL ON FUNCTION realtime.check_equality_op(op realtime.equality_op, type_ regtype, val_1 text, val_2 text) TO authenticated;
 GRANT ALL ON FUNCTION realtime.check_equality_op(op realtime.equality_op, type_ regtype, val_1 text, val_2 text) TO service_role;
 GRANT ALL ON FUNCTION realtime.check_equality_op(op realtime.equality_op, type_ regtype, val_1 text, val_2 text) TO supabase_realtime_admin;
+
+
+--
+-- Name: FUNCTION check_equality_op(op realtime.equality_op, type_ regtype, val_1 text, val_2 text, negate boolean); Type: ACL; Schema: realtime; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION realtime.check_equality_op(op realtime.equality_op, type_ regtype, val_1 text, val_2 text, negate boolean) TO postgres;
+GRANT ALL ON FUNCTION realtime.check_equality_op(op realtime.equality_op, type_ regtype, val_1 text, val_2 text, negate boolean) TO dashboard_user;
 
 
 --
@@ -8685,6 +10648,34 @@ GRANT ALL ON FUNCTION vault.create_secret(new_secret text, new_name text, new_de
 
 GRANT ALL ON FUNCTION vault.update_secret(secret_id uuid, new_secret text, new_name text, new_description text, new_key_id uuid) TO postgres WITH GRANT OPTION;
 GRANT ALL ON FUNCTION vault.update_secret(secret_id uuid, new_secret text, new_name text, new_description text, new_key_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION avg(extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.avg(extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION avg(extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.avg(extensions.vector) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sum(extensions.halfvec); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sum(extensions.halfvec) TO postgres WITH GRANT OPTION;
+
+
+--
+-- Name: FUNCTION sum(extensions.vector); Type: ACL; Schema: extensions; Owner: supabase_admin
+--
+
+GRANT ALL ON FUNCTION extensions.sum(extensions.vector) TO postgres WITH GRANT OPTION;
 
 
 --
@@ -8939,6 +10930,15 @@ GRANT ALL ON TABLE public.accounts TO service_role;
 
 
 --
+-- Name: TABLE activity_templates; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.activity_templates TO anon;
+GRANT ALL ON TABLE public.activity_templates TO authenticated;
+GRANT ALL ON TABLE public.activity_templates TO service_role;
+
+
+--
 -- Name: TABLE admin_profiles; Type: ACL; Schema: public; Owner: postgres
 --
 
@@ -9029,6 +11029,24 @@ GRANT ALL ON TABLE public.data_anonymization_requests TO service_role;
 
 
 --
+-- Name: TABLE data_retention_policies; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.data_retention_policies TO anon;
+GRANT ALL ON TABLE public.data_retention_policies TO authenticated;
+GRANT ALL ON TABLE public.data_retention_policies TO service_role;
+
+
+--
+-- Name: TABLE destinations; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.destinations TO anon;
+GRANT ALL ON TABLE public.destinations TO authenticated;
+GRANT ALL ON TABLE public.destinations TO service_role;
+
+
+--
 -- Name: TABLE device_replacement_logs; Type: ACL; Schema: public; Owner: postgres
 --
 
@@ -9074,6 +11092,33 @@ GRANT ALL ON TABLE public.livestream_sessions TO service_role;
 
 
 --
+-- Name: TABLE media_audit_events; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.media_audit_events TO anon;
+GRANT ALL ON TABLE public.media_audit_events TO authenticated;
+GRANT ALL ON TABLE public.media_audit_events TO service_role;
+
+
+--
+-- Name: TABLE media_face_matches; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.media_face_matches TO anon;
+GRANT ALL ON TABLE public.media_face_matches TO authenticated;
+GRANT ALL ON TABLE public.media_face_matches TO service_role;
+
+
+--
+-- Name: TABLE operation_plans; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.operation_plans TO anon;
+GRANT ALL ON TABLE public.operation_plans TO authenticated;
+GRANT ALL ON TABLE public.operation_plans TO service_role;
+
+
+--
 -- Name: TABLE parent_profiles; Type: ACL; Schema: public; Owner: postgres
 --
 
@@ -9089,6 +11134,15 @@ GRANT ALL ON TABLE public.parent_profiles TO service_role;
 GRANT ALL ON TABLE public.permissions TO anon;
 GRANT ALL ON TABLE public.permissions TO authenticated;
 GRANT ALL ON TABLE public.permissions TO service_role;
+
+
+--
+-- Name: TABLE raw_telemetry; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.raw_telemetry TO anon;
+GRANT ALL ON TABLE public.raw_telemetry TO authenticated;
+GRANT ALL ON TABLE public.raw_telemetry TO service_role;
 
 
 --
@@ -9236,6 +11290,33 @@ GRANT ALL ON TABLE public.students TO service_role;
 
 
 --
+-- Name: TABLE system_alert; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.system_alert TO anon;
+GRANT ALL ON TABLE public.system_alert TO authenticated;
+GRANT ALL ON TABLE public.system_alert TO service_role;
+
+
+--
+-- Name: TABLE system_policies; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.system_policies TO anon;
+GRANT ALL ON TABLE public.system_policies TO authenticated;
+GRANT ALL ON TABLE public.system_policies TO service_role;
+
+
+--
+-- Name: TABLE tags; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.tags TO anon;
+GRANT ALL ON TABLE public.tags TO authenticated;
+GRANT ALL ON TABLE public.tags TO service_role;
+
+
+--
 -- Name: TABLE teacher_profiles; Type: ACL; Schema: public; Owner: postgres
 --
 
@@ -9272,6 +11353,15 @@ GRANT ALL ON TABLE public.tour_manager_profiles TO service_role;
 
 
 --
+-- Name: TABLE tour_media; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.tour_media TO anon;
+GRANT ALL ON TABLE public.tour_media TO authenticated;
+GRANT ALL ON TABLE public.tour_media TO service_role;
+
+
+--
 -- Name: TABLE tour_operator_staff_profiles; Type: ACL; Schema: public; Owner: postgres
 --
 
@@ -9281,21 +11371,30 @@ GRANT ALL ON TABLE public.tour_operator_staff_profiles TO service_role;
 
 
 --
--- Name: TABLE tour_request_items; Type: ACL; Schema: public; Owner: postgres
+-- Name: TABLE tour_package_itinerary_item; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public.tour_request_items TO anon;
-GRANT ALL ON TABLE public.tour_request_items TO authenticated;
-GRANT ALL ON TABLE public.tour_request_items TO service_role;
+GRANT ALL ON TABLE public.tour_package_itinerary_item TO anon;
+GRANT ALL ON TABLE public.tour_package_itinerary_item TO authenticated;
+GRANT ALL ON TABLE public.tour_package_itinerary_item TO service_role;
 
 
 --
--- Name: TABLE tour_requests; Type: ACL; Schema: public; Owner: postgres
+-- Name: TABLE tour_package_tags; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public.tour_requests TO anon;
-GRANT ALL ON TABLE public.tour_requests TO authenticated;
-GRANT ALL ON TABLE public.tour_requests TO service_role;
+GRANT ALL ON TABLE public.tour_package_tags TO anon;
+GRANT ALL ON TABLE public.tour_package_tags TO authenticated;
+GRANT ALL ON TABLE public.tour_package_tags TO service_role;
+
+
+--
+-- Name: TABLE tour_packages; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT ALL ON TABLE public.tour_packages TO anon;
+GRANT ALL ON TABLE public.tour_packages TO authenticated;
+GRANT ALL ON TABLE public.tour_packages TO service_role;
 
 
 --
@@ -9744,5 +11843,5 @@ ALTER EVENT TRIGGER pgrst_drop_watch OWNER TO supabase_admin;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict HIsEhJkghVt76pZiWe5THIwU0nai8QVFVO02HcTbPbsDJF3BPVAEZpVPdLZT2YL
+\unrestrict qWEFA4ddNaqTfOrCSUtoy4rqU9W5Vw2kbH89tVY0KmvGdFewk6eLnp5uVLaGJsi
 
