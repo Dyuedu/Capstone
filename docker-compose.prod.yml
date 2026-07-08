@@ -13,6 +13,11 @@ services:
   nginx:
     profiles:
       - donotstart
+      
+  # Vô hiệu hóa livekit ở production vì đã dùng LiveKit Cloud
+  livekit:
+    profiles:
+      - donotstart
   
   # Sử dụng Nginx Proxy Manager ở production
   nginx-proxy-manager:
