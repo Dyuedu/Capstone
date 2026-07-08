@@ -247,6 +247,6 @@ deploy-vps:
         printf '\nCI_REGISTRY_IMAGE=%s\n' "$CI_REGISTRY_IMAGE" >> .env
       fi
     - scp .env $VPS_USER@$VPS_HOST:~/ventourkid/.env
-    - ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && cd ~/ventourkid && docker compose pull && docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-orphans"
+    - ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && cd ~/ventourkid && docker compose -f docker-compose.yml -f docker-compose.prod.yml pull && docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-orphans"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $DEPLOY_ENV_FILE && $VPS_HOST && $VPS_USER && $SSH_PRIVATE_KEY && $REGISTRY_USER && $REGISTRY_PASSWORD'
