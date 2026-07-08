@@ -228,10 +228,18 @@ deploy-vps:
   image: alpine:latest
   before_script:
     - apk add --no-cache openssh-client
-    - mkdir -p ~/.ssh
+    - mkdir -p ~/.ssh/sockets
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts
+    - |
+      cat <<EOF >> ~/.ssh/config
+      Host *
+        ControlMaster auto
+        ControlPath ~/.ssh/sockets/%r@%h-%p
+        ControlPersist 600
+      EOF
+    - chmod 600 ~/.ssh/config
   script:
     - ssh $VPS_USER@$VPS_HOST "mkdir -p ~/ventourkid/data/npm ~/ventourkid/data/letsencrypt && rm -rf ~/ventourkid/livekit.yaml"
     - scp docker-compose.yml docker-compose.prod.yml livekit.yaml $VPS_USER@$VPS_HOST:~/ventourkid/
