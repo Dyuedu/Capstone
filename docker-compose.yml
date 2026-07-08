@@ -13,7 +13,8 @@ services:
     depends_on:
       - redis
     environment:
-      - "LIVEKIT_KEYS=${LIVEKIT_API_KEY:-devkey}: ${LIVEKIT_API_SECRET:-secret}"
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-devkey}: ${LIVEKIT_API_SECRET:-dev-local-livekit-secret-1234567890}"
+      LIVEKIT_REDIS_PASSWORD: ${REDIS_PASSWORD:-}
 
   redis:
     image: redis:7-alpine
@@ -36,6 +37,53 @@ services:
       timeout: 2s
       retries: 10
       start_period: 2s
+
+  # ---------------------------------------------------------------------------
+  # Redis Exporter - Redis memory, command, keyspace, and connection metrics
+  # ---------------------------------------------------------------------------
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.62.0
+    container_name: ventourkid-redis-exporter
+    restart: unless-stopped
+    environment:
+      REDIS_ADDR: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    expose:
+      - "9121"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  insightface:
+    image: ventourkid-insightface:local
+    build:
+      context: ./05-Development/insightface-service
+      dockerfile: Dockerfile
+    profiles:
+      - face
+    restart: unless-stopped
+    environment:
+      INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
+      INSIGHTFACE_MODEL_NAME: ${INSIGHTFACE_MODEL_NAME:-buffalo_l}
+      INSIGHTFACE_PROVIDERS: ${INSIGHTFACE_PROVIDERS:-CPUExecutionProvider}
+      INSIGHTFACE_DET_WIDTH: ${INSIGHTFACE_DET_WIDTH:-640}
+      INSIGHTFACE_DET_HEIGHT: ${INSIGHTFACE_DET_HEIGHT:-640}
+      INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.72}
+      INSIGHTFACE_TOP_K: ${INSIGHTFACE_TOP_K:-1}
+      INSIGHTFACE_DB_SEARCH_ENABLED: ${INSIGHTFACE_DB_SEARCH_ENABLED:-true}
+      POSTGRES_URL: ${POSTGRES_URL:-}
+      POSTGRES_USER: ${POSTGRES_USER:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    expose:
+      - "8088"
+    volumes:
+      - ventourkid_insightface_models:/home/app/.insightface
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=3).read()\"" ]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
 
   ventourkid-api:
     image: ventourkid-api:local
@@ -77,13 +125,13 @@ services:
       EMAIL_OTP_TEXT_TEMPLATE: ${EMAIL_OTP_TEXT_TEMPLATE:-${OTP_MAIL_TEXT_TEMPLATE:-Mã xác thực VentourKids của bạn là %s.}}
       LIVEKIT_SERVER_URL: ${LIVEKIT_SERVER_URL:-ws://livekit:7880}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
-      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-secret}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-dev-local-livekit-secret-1234567890}
       AWS_ACCESS_KEY: ${AWS_ACCESS_KEY:-dummy}
       AWS_SECRET_KEY: ${AWS_SECRET_KEY:-dummy}
       AWS_REGION: ${AWS_REGION:-ap-southeast-1}
       AWS_BUCKET_NAME: ${AWS_BUCKET_NAME:-ventourkids-local}
       INSIGHTFACE_ENABLED: ${INSIGHTFACE_ENABLED:-false}
-      INSIGHTFACE_BASE_URL: ${INSIGHTFACE_BASE_URL:-}
+      INSIGHTFACE_BASE_URL: ${INSIGHTFACE_BASE_URL:-http://insightface:8088}
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
       INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.72}
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE:-5}
@@ -95,6 +143,8 @@ services:
       KAFKA_ENABLED: ${KAFKA_ENABLED:-true}
     expose:
       - "8080"
+    ports:
+      - "${API_PORT:-8080}:8080"
     depends_on:
       redis:
         condition: service_healthy
@@ -172,7 +222,6 @@ services:
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_KEY:-}
       AWS_REGION: ${AWS_REGION:-ap-southeast-1}
     command:
-      - "9106"
       - "/config/cloudwatch-s3.yml"
     expose:
       - "9106"
@@ -241,7 +290,7 @@ services:
     healthcheck:
       test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list" ]
       interval: 10s
-      timeout: 5s
+      timeout: 15s
       retries: 15
       start_period: 30s
 
@@ -272,6 +321,8 @@ services:
       cadvisor:
         condition: service_started
       cloudwatch-exporter:
+        condition: service_started
+      redis-exporter:
         condition: service_started
 
   # ---------------------------------------------------------------------------
@@ -312,3 +363,4 @@ volumes:
   ventourkid_kafka_data:
   ventourkid_prometheus_data:
   ventourkid_grafana_data:
+  ventourkid_insightface_models:

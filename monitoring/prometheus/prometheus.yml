@@ -42,6 +42,15 @@ scrape_configs:
           service: 'containers'
           env: 'local'
 
+  # Redis memory, commands, keyspace, clients, and uptime metrics.
+  - job_name: 'redis'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['redis-exporter:9121']
+        labels:
+          service: 'redis'
+          env: 'local'
+
   # AWS S3 CloudWatch metrics exported for Prometheus.
   - job_name: 's3'
     scrape_interval: 60s
