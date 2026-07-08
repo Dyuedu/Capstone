@@ -4,15 +4,15 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `VTK-AI-EDS-001` |
-| **Version** | `1.2` |
-| **Date** | `2026-06-29` |
+| **Version** | `1.4` |
+| **Date** | `2026-07-08` |
 | **Status** | `Draft` |
 | **Document Owner** | `AI Assistant Module Team` |
 | **Author** | `Cursor Agent — Technical Assistant` |
 | **Reviewed by** | `[ ] Tech Lead — Pending` |
 | **DPO Sign-off** | `[ ] Pending` |
 | **Approved by** | `[ ] Principal Architect — Pending` |
-| **Last Review** | `2026-06-29` |
+| **Last Review** | `2026-07-08` |
 | **Based on EDS** | `v2.0` |
 
 ---
@@ -21,6 +21,8 @@
 
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
+| 2026-07-08 | Cursor Agent | v1.4 — Admin chatbot management page (welcome/disclaimer/fallback/suggestions/FAQ/knowledge upload) |
+| 2026-07-08 | Cursor Agent | v1.3 — Admin chatbot policies, Vietnamese-first responses, hidden source references on web, shared context for guest/user |
 | 2026-06-29 | Cursor Agent | v1.2 — Module 8 Web UI (`ventourkid-web` chat screen, public + dashboard routes) |
 | 2026-06-29 | Cursor Agent | v1.1 — OpenAI thay Gemini; embedding snapshot cache; UC-AI-03 response boundary |
 | 2026-06-29 | Cursor Agent | Tạo tài liệu lần đầu — RAG AI Assistant |
@@ -48,13 +50,13 @@
 |----------------|------|---------------|-----------------|-------------------|---------------|
 | UC-AI-01 | User Story | Ask AI Assistant | `AiQueryController`, `AiQueryService` | Approved context only | ADR-AI-001 |
 | UC-AI-02 | User Story | Build Authorized AI Context | `RagContextBuilder`, `KnowledgeChunkingService` | BR-77 | ADR-AI-002 |
-| UC-AI-03 | User Story | Show AI Answer Source Boundary | `AiQueryResponse.grounded`, `sourceDisclaimer`, `sources` | BR-106 | ADR-AI-003 |
+| UC-AI-03 | User Story | Show AI Answer Source Boundary | `AiQueryResponse.grounded`, fallback guidance message | BR-106 | ADR-AI-003 |
 | BR-66 | Business Rule | Minimum data to external service | `OpenAiChatClient` — chỉ gửi question + retrieved chunks | Data minimization | ADR-AI-001 |
 | BR-77 | Business Rule | Backend assembles context | `RagRetrievalService` | No client-trusted context | ADR-AI-002 |
 | BR-78 | Business Rule | AI cannot override official policy | System prompt constraints | Support info only | ADR-AI-003 |
 | BR-89 | Business Rule | Audit metadata | `AiQueryAuditLogger` (phase 2) | No sensitive child data | — |
 | BR-99 | Business Rule | Client context untrusted | Chỉ nhận `question` từ client | Input validation | ADR-AI-002 |
-| BR-106 | Business Rule | Source disclaimer / fallback | `AiConstants.FALLBACK_MESSAGE` | User guidance | ADR-AI-003 |
+| BR-106 | Business Rule | Source boundary / fallback | `AiConstants.FALLBACK_MESSAGE`, `AiConstants.UNGROUNDED_GUIDANCE` | User guidance | ADR-AI-003 |
 | Epic 03 | Epic | AI Q&A with answer boundary | Toàn module | Approved sources only | — |
 
 ---
@@ -156,7 +158,7 @@ Lưu snapshot JSON tại `./data/ai-knowledge-vectors.json` với `contentHash` 
 
 | Category | Requirement | Target SLA | Measurement Method |
 |----------|-------------|------------|---------------------|
-| Latency | `POST /api/v1/ai/query` (p99) | `< 3000ms` | APM (Gemini network bound) |
+| Latency | `POST /api/v1/ai/query` (p99) | `< 3000ms` | APM (OpenAI network bound) |
 | Availability | API uptime | `99.5%` | Health check |
 
 ### 4.2. Security
@@ -164,8 +166,8 @@ Lưu snapshot JSON tại `./data/ai-knowledge-vectors.json` với `contentHash` 
 | Category | Requirement | Target | Verification Method |
 |----------|-------------|--------|---------------------|
 | Access control | Public endpoint (Guest + User) | `permitAll` | SecurityConfig |
-| Data minimization | Không gửi PII tới Gemini | 100% | Code review + prompt audit |
-| Input validation | `question` 3–500 chars | Bean Validation | Unit test |
+| Data minimization | Không gửi PII tới OpenAI | 100% | Code review + prompt audit |
+| Input validation | `question` 1–500 chars | Bean Validation | Unit test |
 
 ---
 
@@ -365,21 +367,19 @@ public interface VectorStore {
 **Response — 200 OK:**
 ```json
 {
-  "answer": "No. Tours are organized through schools.",
+  "answer": "Phu huynh khong mua tour truc tiep. Tour duoc to chuc thong qua nha truong.",
   "grounded": true,
-  "sourceDisclaimer": "This answer is based on approved VentourKids knowledge base content only.",
-  "sources": [
-    { "section": "About VentourKids", "question": "Can parents buy tours directly?" }
-  ]
+  "sourceDisclaimer": null,
+  "sources": []
 }
 ```
 
 **Response — 200 OK (no knowledge match):**
 ```json
 {
-  "answer": "Sorry, I cannot find this information in the VentourKids knowledge base.",
+  "answer": "Xin loi, toi chua tim thay thong tin nay trong kho tri thuc VentourKids.",
   "grounded": false,
-  "sourceDisclaimer": "If you need further assistance, please contact your School Representative, Sales Staff, Tour Guide, or Tour Manager.",
+  "sourceDisclaimer": "Neu can ho tro them, vui long lien he nha truong, nhan vien kinh doanh, huong dan vien hoac quan ly tour.",
   "sources": []
 }
 ```
@@ -401,7 +401,7 @@ public interface VectorStore {
 | Code | HTTP Status | Message (EN) | Trigger Condition |
 |------|-------------|--------------|-------------------|
 | `VALIDATION_FAILED` | 400 | Validation failed | `question` blank or > 500 chars |
-| `AI_SERVICE_UNAVAILABLE` | 503 | AI service is temporarily unavailable | Gemini API error / not configured |
+| `AI_SERVICE_UNAVAILABLE` | 503 | AI service is temporarily unavailable | OpenAI API error / not configured |
 | `AI_KB_NOT_LOADED` | 503 | Knowledge base is not ready | Startup indexing failed |
 | `INTERNAL_ERROR` | 500 | Unexpected server error | Unhandled exception |
 
@@ -411,7 +411,7 @@ public interface VectorStore {
 
 ### 11.1. Prerequisites
 
-- [ ] `GEMINI_API_KEY` configured in `.env`
+- [ ] `OPENAI_API_KEY` configured in `.env`
 - [ ] Knowledge base file at `src/main/resources/ai/VentourKids_AI_Knowledge_Base.md`
 - [ ] EDS approved
 
@@ -419,9 +419,9 @@ public interface VectorStore {
 
 #### Chặng 1 — Core RAG (phase 1)
 
-1. Config: `AiProperties`, `GeminiProperties`
+1. Config: `AiProperties`, `OpenAiProperties`
 2. Chunking: `KnowledgeChunkingService`
-3. Integration: `GeminiEmbeddingClient`, `GeminiChatClient`
+3. Integration: `OpenAiEmbeddingClient`, `OpenAiChatClient`
 4. Vector store: `InMemoryVectorStore`, `KnowledgeBaseIndexer` (startup)
 5. Service: `RagRetrievalService`, `AiQueryService`
 6. API: `AiQueryController`
@@ -450,7 +450,7 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 | `hooks/useAiChat.js` | State hội thoại, gửi câu hỏi, toast lỗi |
 | `components/ChatMessageList.jsx` | Danh sách tin nhắn + gợi ý câu hỏi |
 | `components/ChatComposer.jsx` | Input, validate Zod, Enter gửi |
-| `components/AiSourceMeta.jsx` | Hiển thị `sourceDisclaimer` + `sources` (UC-AI-03) |
+| `management/admin/pages/AiChatbotManagementPage.jsx` | Admin quản lý chatbot: cấu hình UI, FAQ instant answer, upload markdown knowledge |
 | `pages/AiAssistantPage.jsx` | Màn chat trong portal |
 | `pages/AiAssistantPublicPage.jsx` | Màn chat public |
 
@@ -462,7 +462,7 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 
 | Điều kiện | Ngưỡng | Hành động |
 |-----------|--------|----------|
-| Gemini API error rate | > 10% trong 5 phút | Disable endpoint / return 503 |
+| OpenAI API error rate | > 10% trong 5 phút | Disable endpoint / return 503 |
 | Hallucination report | Any confirmed | Tăng similarity threshold |
 
 ### 12.2. Rollback
@@ -511,7 +511,7 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 |----------|---------|------------------------|---------|
 | `POST /api/v1/ai/query` | ✅ | ✅ | ✅ |
 
-> Phase 1: cùng knowledge base public FAQ cho mọi role. Phase 2: filter chunks theo `audience` từ JWT.
+> Cấu hình mặc định hiện tại: dùng cùng knowledge base public FAQ cho mọi role (guest/user/admin), không áp dụng role-based context.
 
 ---
 
@@ -525,17 +525,17 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 | C2 | Không hallucinate — dùng fallback khi score thấp | BR-106, ADR-AI-003 | 2026-06-29 |
 | C3 | Client chỉ gửi `question`, không gửi context | BR-99 | 2026-06-29 |
 | C4 | Dùng `RestClient` + constructor injection + Lombok `@RequiredArgsConstructor` | Project convention | 2026-06-29 |
-| C5 | Response body `{ "answer": "..." }` theo contract API | VTK-AI-EDS-001 §9 | 2026-06-29 |
+| C5 | Response body trả lời tiếng Việt theo policy `AI_RESPONSE_LANGUAGE=vi` | Admin system policy | 2026-07-08 |
 
 ### 17.2 Constraint Injection Block
 
 ```
 [CONSTRAINT BLOCK — Module: AI Assistant RAG]
 1. Answer ONLY from retrieved knowledge base chunks.
-2. If similarity < threshold, return FALLBACK_MESSAGE without calling Gemini.
+2. If similarity < threshold, return FALLBACK_MESSAGE without calling OpenAI.
 3. Never access student PII, GPS, roster, or booking data in phase 1.
 4. Package: com.ventourkids.features.aiassistant.*
-5. Integration: com.ventourkids.integration.gemini.*
+5. Integration: com.ventourkids.integration.openai.*
 ```
 
 ---
