@@ -76,6 +76,8 @@ public class SecurityConfig {
                                                                 "/api/v1/auth/school-representative-requests/revision/otp/verify",
                                                                 "/api/v1/ai/query")
                                                 .permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/ai/config")
+                                                .permitAll()
                                                 .requestMatchers(HttpMethod.GET,
                                                                 "/api/v1/auth/school-representative-requests/*/status")
                                                 .permitAll()
@@ -95,6 +97,8 @@ public class SecurityConfig {
                                                 .hasAuthority("AUDIT_LOG_VIEW")
                                                 .requestMatchers("/api/v1/admin/system-policies/**")
                                                 .hasAuthority("SYSTEM_POLICY_MANAGE")
+                                                .requestMatchers("/api/v1/admin/ai-chatbot/**")
+                                                .hasAuthority("AI_CHATBOT_MANAGE")
                                                 .requestMatchers("/api/v1/admin/retention-policies/**")
                                                 .hasAuthority("DATA_RETENTION_MANAGE")
                                                 .requestMatchers("/api/v1/admin/sessions/**")

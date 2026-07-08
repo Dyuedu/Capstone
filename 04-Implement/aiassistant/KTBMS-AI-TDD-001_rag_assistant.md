@@ -2,8 +2,8 @@
 # KTBMS-AI-TDD-001 — AI Assistant RAG Query
 
 **Document ID:** `KTBMS-AI-TDD-001`  
-**Version:** `1.2`  
-**Date:** `2026-06-29`  
+**Version:** `1.3`  
+**Date:** `2026-07-08`  
 **Status:** `Draft`  
 **Standard:** `ISO/IEC/IEEE 29119-3:2021 — Software Testing Part 3: Test Documentation`  
 **Author:** `Cursor Agent — Technical Assistant`  
@@ -28,6 +28,7 @@
 
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
+| 2026-07-08 | Cursor Agent | v1.3 — Admin chatbot policy coverage, Vietnamese response default, hidden source references on web |
 | 2026-06-29 | Cursor Agent | v1.2 — Manual UI test cases cho Module 8 Web |
 | 2026-06-29 | Cursor Agent | v1.1 — snapshot cache tests, UC-AI-03 response fields, OpenAI |
 | 2026-06-29 | Cursor Agent | Khởi tạo TDD spec cho AI Assistant RAG module |
@@ -46,7 +47,7 @@
 | **Milestone** | `M3 Alpha — 2026-07-11` |
 | **Data Classification** | `Public` |
 | **Compliance Scope** | `BR-66`, `BR-77`, `BR-78`, `BR-99`, `BR-106` |
-| **Upstream Dependencies** | `VentourKids_AI_Knowledge_Base.md`, `Gemini API` |
+| **Upstream Dependencies** | `VentourKids_AI_Knowledge_Base.md`, `OpenAI API` |
 | **Downstream Consumers** | `ventourkid-web` AI Assistant Screen |
 
 ### 1.1 AI Generation Context (CASE 2.0)
@@ -68,7 +69,7 @@
 | L1 | UC-AI-01 preconditions nói cần auth cho booking data | Phase 1 chỉ dùng public FAQ KB | Test public `POST /api/v1/ai/query` không cần JWT |
 | L2 | KB có 150 placeholder Q&A | Chỉ index `is_placeholder=false` | Test chunk count ≈ 28 (preamble + 27 Q&A) |
 | L3 | BR-106 yêu cầu disclaimer khi uncertain | Phase 1 dùng fallback message cố định | Test unknown question → exact fallback string |
-| L4 | SRS dùng Gemini | Embedding + chat qua Gemini REST | Mock `GeminiEmbeddingClient` / `GeminiChatClient` trong unit test |
+| L4 | SRS dùng Gemini | Embedding + chat qua OpenAI REST | Mock `OpenAiEmbeddingClient` / `OpenAiChatClient` trong unit test |
 | L5 | Response format trong EDS là `{ answer }` | Không bọc `ApiResponse` cho endpoint này | Test JSON body chỉ có field `answer` |
 
 ---
@@ -85,10 +86,10 @@ AI Assistant RAG bao gồm:
 │   ├── service — KnowledgeChunkingService, RagRetrievalService, AiQueryService
 │   ├── store — InMemoryVectorStore, KnowledgeBaseIndexer
 │   └── controller — AiQueryController
-└── integration/gemini
-    ├── GeminiProperties
-    ├── GeminiEmbeddingClient
-    └── GeminiChatClient
+└── integration/openai
+    ├── OpenAiProperties
+    ├── OpenAiEmbeddingClient
+    └── OpenAiChatClient
 ```
 
 ### TDS-02 — Test Basis
@@ -113,10 +114,11 @@ AI Assistant RAG bao gồm:
 | `TC-COND-002` | Exclude placeholder Extended FAQ | `KnowledgeChunkingService` | `AI-TC-002` |
 | `TC-COND-003` | Cosine search returns top-K | `InMemoryVectorStore` | `AI-TC-003` |
 | `TC-COND-004` | Low similarity → no LLM call | `AiQueryService` | `AI-TC-004` |
-| `TC-COND-005` | High similarity → Gemini with context | `AiQueryService` | `AI-TC-005` |
+| `TC-COND-005` | High similarity → OpenAI with context | `AiQueryService` | `AI-TC-005` |
 | `TC-COND-006` | Validation blank question → 400 | `AiQueryController` | `AI-TC-006` |
 | `TC-COND-007` | Public access without JWT | `SecurityConfig` | `AI-TC-007` |
-| `TC-COND-008` | Gemini failure → 503 | `AiQueryService` | `AI-TC-008` |
+| `TC-COND-008` | OpenAI failure → 503 | `AiQueryService` | `AI-TC-008` |
+| `TC-COND-009` | Admin disables chatbot via policy | `AiPolicyService`, `AiQueryService` | `AI-TC-009` |
 
 ### TDS-04 — Test Techniques
 
@@ -207,7 +209,7 @@ AI Assistant RAG bao gồm:
 
 ---
 
-### AI-TC-005 — Answer from retrieved context via Gemini
+### AI-TC-005 — Answer from retrieved context via OpenAI
 
 **Severity:** `CRITICAL`  
 **Feature Under Test:** `AiQueryService.answerQuestion()`  
@@ -216,10 +218,10 @@ AI Assistant RAG bao gồm:
 
 **Preconditions:**
 - Mock retrieval returns chunk with answer about VentourKids
-- Mock Gemini returns synthesized answer
+- Mock OpenAI returns synthesized answer
 
 **Expected Result (PASS):**
-- `GeminiChatClient.generate()` called with system prompt containing "only"
+- `OpenAiChatClient.generate()` called with system prompt containing "only"
 - User prompt contains retrieved chunk text
 
 **Current Status:** 🔴 Not written
@@ -254,7 +256,7 @@ AI Assistant RAG bao gồm:
 
 ---
 
-### AI-TC-008 — Gemini unavailable returns 503
+### AI-TC-008 — OpenAI unavailable returns 503
 
 **Severity:** `HIGH`  
 **Feature Under Test:** `AiQueryService`  
@@ -265,6 +267,21 @@ AI Assistant RAG bao gồm:
 - `AppException` with code `AI_SERVICE_UNAVAILABLE`, HTTP 503
 
 **Current Status:** 🔴 Not written
+
+---
+
+### AI-TC-009 — Disabled chatbot returns maintenance message
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `AiQueryService.answerQuestion()`  
+**Test File:** `AiQueryServiceTest.java`  
+**Oracle Source:** `UC-ADM-03`, chatbot policy `AI_CHATBOT_ENABLED`
+
+**Expected Result (PASS):**
+- If `AI_CHATBOT_ENABLED=false`, API returns disabled message.
+- Retrieval and LLM call are skipped.
+
+**Current Status:** 🟢 Implemented
 
 ---
 
@@ -280,6 +297,7 @@ AI Assistant RAG bao gồm:
 | `AI-TC-006` | `AiQueryControllerTest.java` | `[ ]` | `[ ]` | |
 | `AI-TC-007` | `AiQueryControllerTest.java` | `[ ]` | `[ ]` | |
 | `AI-TC-008` | `AiQueryServiceTest.java` | `[ ]` | `[ ]` | |
+| `AI-TC-009` | `AiQueryServiceTest.java` | `[x]` | `[x]` | |
 
 ---
 
@@ -289,14 +307,14 @@ AI Assistant RAG bao gồm:
 
 - [x] `KTBMS-AI-EDS-001` drafted
 - [ ] Logic Issues (Section 2) confirmed
-- [ ] `GEMINI_API_KEY` documented in `.env.example`
+- [ ] `OPENAI_API_KEY` documented in `.env.example`
 
 ### Exit Criteria (DoD)
 
 - [ ] `mvn test` — all AI module tests green
 - [ ] Fallback message exact match verified
 - [ ] Placeholder FAQ excluded from index
-- [ ] No PII in Gemini request payload
+- [ ] No PII in OpenAI request payload
 - [ ] `POST /api/v1/ai/query` documented in Swagger
 
 ---
@@ -305,11 +323,12 @@ AI Assistant RAG bao gồm:
 
 | TC ID | Bước | Kỳ vọng |
 |-------|------|---------|
-| `AI-UI-001` | Mở `/ai-assistant` (chưa đăng nhập), gửi "VentourKids là gì?" | Hiển thị câu trả lời, `sourceDisclaimer`, danh sách `sources` |
+| `AI-UI-001` | Mở `/ai-assistant` (chưa đăng nhập), gửi "VentourKids là gì?" | Hiển thị câu trả lời tiếng Việt |
 | `AI-UI-002` | Gửi câu hỏi ngoài KB (vd. giá cổ phiếu) | Fallback message + hướng dẫn liên hệ |
 | `AI-UI-003` | Đăng nhập → menu **Trợ lý AI** → `/assistant` | Chat hoạt động trong dashboard layout |
 | `AI-UI-004` | Gửi câu hỏi rỗng / > 500 ký tự | Toast validation, không gọi API |
 | `AI-UI-005` | Click chip gợi ý câu hỏi | Tự động gửi và hiển thị phản hồi |
+| `AI-UI-006` | Sau khi AI trả lời | Không hiển thị source disclaimer và danh sách source trong bubble chat |
 
 ---
 
