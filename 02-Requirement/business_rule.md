@@ -25,7 +25,7 @@
 |-------|--------------|--------|----------|
 | BR-01 | A user can only access features and data permitted by their assigned role. No cross-role data access is allowed without explicit authorization. | SRS §2.2 Actors, UC-AUTH-02 | High |
 | BR-02 | A Booking Request may be created only by an authenticated School Representative or Sales Staff. Guest users cannot create bookings. | SRS UC-SCH-01, UC-SAL-01 | High |
-| BR-03 | Role-based access control must enforce that each actor can only view or modify records within their assigned scope (e.g., Sales Staff can only access their assigned booking requests). | SRS §2.2 Actors | High |
+| BR-03 | Role-based access control must enforce that each actor can only view or modify records within their assigned scope (e.g., Sales Staff can only access their assigned booking requests — see BR-49 implementation note re: claim queue). | SRS §2.2 Actors | High |
 | BR-04 | Tour packages must have status `PUBLISHED` to be visible to Guest or School Representative users. Unpublished, draft, or deactivated packages must not appear in public listings. | SRS UC-PUB-02, UC-PUB-03, UC-PUB-04 | High |
 | BR-05 | Student roster records must include required identifiers: student name, school, class, grade, date of birth or student code, and at least one parent/guardian contact. | SRS UC-SCH-03 | High |
 | BR-06 | Student roster import must follow the approved template format. Records failing validation must be rejected with field-level error details returned to the uploader. | SRS UC-SCH-03 | High |
@@ -55,6 +55,8 @@
 | BR-112 | A proposal accepted by the School Representative cannot be modified. Any change requires a new proposal version sent for school review. | SRS UC-SCH-04, UC-SAL-04 | High |
 | BR-117 | Booking Request status must progress sequentially: DRAFT → PENDING → IN_CONSULTATION → PROPOSAL_SENT → ACCEPTED → CONTRACT_UPLOADED → CONTRACT_APPROVED → CONFIRMED. Out-of-sequence transitions must be rejected. | SRS UC-SCH-02, UC-SAL-02 | High |
 | BR-118 | The system must maintain a full status history log for every Booking Request, recording each transition, the responsible actor, and the timestamp. | SRS UC-SCH-02 | Medium |
+
+> **Implementation note on BR-49 (added 2026-07-02, `04-Implement/booking`):** No pre-assignment/routing rule (round-robin, territory, workload-based) exists between "Booking Request created" and "Sales Staff assigned". A newly created Booking Request has no Sales Staff owner. "Assigned to them" in BR-49/BR-03 is realized as a **self-service claim queue**: any authenticated Sales Staff account can see and `claim` (`PATCH /bookings/:id/claim`) any `PENDING`, not-yet-claimed Booking Request, first-come-first-served. Once claimed, BR-49 ownership scoping applies as written (only the claiming Sales Staff, or Tour Manager/Admin, can view/update it). See ADR-03 §4 (`claim` transition) and `KTBMS-BOOKING-EDS-000_Overview.md` §2 for the implementation detail. If the business intends a deterministic auto-assignment rule instead of self-service claiming, this needs a product/BA decision — it is not currently specified anywhere in the source requirements reviewed (SRS, ERD, `workflow_booking.md`).
 
 ---
 
