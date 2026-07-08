@@ -142,5 +142,17 @@ services:
       ventourkid-web:
         condition: service_healthy
 
+  insightface:
+    image: ventourkid-insightface:local
+    build:
+      context: ./05-Development/insightface-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "8088"
+    volumes:
+      - ventourkid_insightface_models:/home/app/.insightface
+
 volumes:
   ventourkid_redis_data:
+  ventourkid_insightface_models:
