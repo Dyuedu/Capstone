@@ -184,6 +184,51 @@ Errors:
   422 - Vượt quá 4 phụ huynh / học sinh
 ```
 
+### 5.2.1 Liên kết bằng quét khuôn mặt của con
+
+Phụ huynh có thể dùng camera để quét khuôn mặt của con trong bước kết nối tài khoản. Đây là kênh xác minh bổ sung cho trường hợp phụ huynh không nhớ đầy đủ mã học sinh hoặc muốn test nhanh bằng dữ liệu face đã được trường/teacher đăng ký trước đó.
+
+```text
+POST /api/v1/parents/link-child/face
+Authorization: Bearer {parentToken}
+Body: {
+  "schoolCode": "THCS-DONGDA",
+  "inputImageUrl": "s3://.../parent-link-scan.jpg",
+  "embedding": [0.123, -0.456, ...],
+  "matchThreshold": 0.80,
+  "topK": 5
+}
+
+    |
+    v
+ParentChildLinkService.linkChildByFace():
+  1. Tìm trường theo schoolCode / schoolId / schoolName
+  2. Tìm face profile ACTIVE trong trường bằng pgvector cosine search
+  3. Nếu confidence < threshold: từ chối link, yêu cầu dùng thông tin định danh
+  4. Nếu kết quả gần nhau, ambiguous: từ chối link để tránh liên kết nhầm
+  5. Nếu match rõ ràng: tạo ParentChildLink ACTIVE
+  6. Kafka publish: parent.events (CHILD_LINKED_BY_FACE)
+  7. Ghi parent audit event với confidence và matchedFaceProfileId
+
+    |
+    v
+Response:
+{
+  "linkId": "uuid",
+  "studentId": "uuid",
+  "studentName": "Nguyễn Văn An",
+  "schoolName": "THCS Đống Đa",
+  "grade": "3A",
+  "linkStatus": "ACTIVE",
+  "confidence": 0.91,
+  "matchedFaceProfileId": "uuid",
+  "verificationMethod": "FACE_SCAN",
+  "candidates": [...]
+}
+```
+
+Business rule: face scan chỉ được dùng để link khi học sinh đã có face profile `ACTIVE`. Nếu chưa có dữ liệu khuôn mặt, phụ huynh vẫn phải liên kết bằng 4 trường định danh bắt buộc.
+
 ### 5.3 Database Schema
 
 ```sql
@@ -477,6 +522,7 @@ Response:
 | **BR-PAR-05** | Khi face consent REVOKED: deactivate face_embedding ngay lập tức |
 | **BR-PAR-06** | Phụ huynh không xem ảnh/media nếu media consent chưa GRANTED |
 | **BR-PAR-07** | Push notification khi con điểm danh nếu có link ACTIVE + tour active |
+| **BR-PAR-08** | Phụ huynh có thể liên kết con bằng quét khuôn mặt nếu face profile ACTIVE và confidence đủ ngưỡng |
 
 ---
 
@@ -494,3 +540,4 @@ Response:
 | AC-PAR-08 | Con điểm danh → phụ huynh nhận push | Push FCM trong ≤ 30s |
 | AC-PAR-09 | Phụ huynh upload ảnh khuôn mặt con | status=ENROLLING, chờ Teacher approve |
 | AC-PAR-10 | Phụ huynh xem lịch sử tour | Hiển thị đúng tour đã tham gia |
+| AC-PAR-11 | Phụ huynh quét khuôn mặt con để liên kết | Link ACTIVE nếu confidence đạt ngưỡng và không ambiguous |
