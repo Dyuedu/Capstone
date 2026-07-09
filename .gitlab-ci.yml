@@ -44,6 +44,16 @@ default:
       - 05-Development/ventourkid-mobile/**/*
       - .gitlab-ci.yml
 
+.insightface-rules: &insightface-rules
+  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+      - 05-Development/insightface-service/**/*
+      - .gitlab-ci.yml
+  - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    changes:
+      - 05-Development/insightface-service/**/*
+      - .gitlab-ci.yml
+
 validate-backend:
   stage: validate
   image: maven:3.9-eclipse-temurin-17
@@ -176,6 +186,21 @@ build-frontend:
     - docker push $CI_REGISTRY_IMAGE/ventourkid-web:latest
   rules: *frontend-rules
 
+build-insightface:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $CI_REGISTRY_IMAGE/ventourkid-insightface:latest -f 05-Development/insightface-service/Dockerfile 05-Development/insightface-service
+    - docker push $CI_REGISTRY_IMAGE/ventourkid-insightface:latest
+  rules: *insightface-rules
+
 trivy-backend:
   stage: scan
   image: aquasec/trivy:latest
@@ -203,14 +228,21 @@ deploy-vps:
   image: alpine:latest
   before_script:
     - apk add --no-cache openssh-client
-    - mkdir -p ~/.ssh
+    - mkdir -p ~/.ssh/sockets
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts
+    - |
+      cat <<EOF >> ~/.ssh/config
+      Host *
+        ControlMaster auto
+        ControlPath ~/.ssh/sockets/%r@%h-%p
+        ControlPersist 600
+      EOF
+    - chmod 600 ~/.ssh/config
   script:
-    - ssh $VPS_USER@$VPS_HOST "mkdir -p ~/ventourkid/nginx"
-    - scp docker-compose.yml $VPS_USER@$VPS_HOST:~/ventourkid/
-    - scp nginx/nginx.conf $VPS_USER@$VPS_HOST:~/ventourkid/nginx/
+    - ssh $VPS_USER@$VPS_HOST "mkdir -p ~/ventourkid/data/npm ~/ventourkid/data/letsencrypt && rm -rf ~/ventourkid/livekit.yaml"
+    - scp docker-compose.yml docker-compose.prod.yml livekit.yaml $VPS_USER@$VPS_HOST:~/ventourkid/
     - |
       if [ -f "$DEPLOY_ENV_FILE" ]; then
         cp "$DEPLOY_ENV_FILE" .env
@@ -223,6 +255,6 @@ deploy-vps:
         printf '\nCI_REGISTRY_IMAGE=%s\n' "$CI_REGISTRY_IMAGE" >> .env
       fi
     - scp .env $VPS_USER@$VPS_HOST:~/ventourkid/.env
-    - ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && cd ~/ventourkid && docker compose pull && docker compose up -d --remove-orphans"
+    - ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && cd ~/ventourkid && docker compose -f docker-compose.yml -f docker-compose.prod.yml pull && docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-orphans"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $DEPLOY_ENV_FILE && $VPS_HOST && $VPS_USER && $SSH_PRIVATE_KEY && $REGISTRY_USER && $REGISTRY_PASSWORD'
