@@ -2,8 +2,8 @@
 # KTBMS-AI-TDD-001 — AI Assistant RAG Query
 
 **Document ID:** `KTBMS-AI-TDD-001`  
-**Version:** `1.6`  
-**Date:** `2026-07-10`  
+**Version:** `1.14`  
+**Date:** `2026-07-11`  
 **Status:** `Draft`  
 **Standard:** `ISO/IEC/IEEE 29119-3:2021 — Software Testing Part 3: Test Documentation`  
 **Author:** `Cursor Agent — Technical Assistant`  
@@ -28,6 +28,11 @@
 
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
+| 2026-07-11 | Cursor Agent | v1.14 — Phase 4 E2E: force reindex AfterCommit, role isolation tests (`AiDataToolRoleIsolationTest`), PII LLM guardrails; manual AI-UI-018..020 |
+| 2026-07-11 | Cursor Agent | v1.13 — Role-scoped data tools: `SchoolTourRequestSummaryDataToolTest`, `ParentAssignedToursDataToolTest`, audience gating in `AiDataToolRouterTest`; audit `tool_code` (V30) |
+| 2026-07-11 | Cursor Agent | v1.12 — Data tools pilot: `PublicTourCountDataToolTest`, `AiDataToolRouterTest`, `AiQueryServiceTest` data tool path; manual AI-UI-016 |
+| 2026-07-11 | Cursor Agent | v1.10 — KB trong DB: `AiKnowledgeChunkServiceTest`, `KnowledgeChunkingService.loadClasspathMarkdownChunks`; admin chunk CRUD manual UI |
+| 2026-07-11 | Cursor Agent | v1.7 — Role-aware: `AiChatRoleServiceTest`, context-aware RAG/config mocks |
 | 2026-07-10 | Cursor Agent | v1.6 — SSE streaming + conversation DB; manual UI AI-UI-010/011 |
 | 2026-07-10 | Cursor Agent | v1.5 — Guardrail, rate limit, query audit log tests; skill alignment |
 | 2026-07-09 | Cursor Agent | v1.4 — Greeting intent, semantic FAQ, system prompt admin, RAG threshold 0.42 |
@@ -85,10 +90,11 @@
 AI Assistant RAG bao gồm:
 ├── features/aiassistant
 │   ├── config — AiProperties
-│   ├── dto — AiQueryRequest, AiQueryResponse
-│   ├── service — KnowledgeChunkingService, RagRetrievalService, AiQueryService
+│   ├── dto — AiQueryRequest, AiQueryResponse, AiKnowledgeChunk*
+│   ├── entity/repository — AiKnowledgeChunk, AiKnowledgeChunkRepository
+│   ├── service — KnowledgeChunkingService, AiKnowledgeChunkService, RagRetrievalService, AiQueryService
 │   ├── store — InMemoryVectorStore, KnowledgeBaseIndexer
-│   └── controller — AiQueryController
+│   └── controller — AiQueryController, AiChatbotAdminController (chunks CRUD)
 └── integration/openai
     ├── OpenAiProperties
     ├── OpenAiEmbeddingClient
@@ -122,6 +128,10 @@ AI Assistant RAG bao gồm:
 | `TC-COND-007` | Public access without JWT | `SecurityConfig` | `AI-TC-007` |
 | `TC-COND-008` | OpenAI failure → 503 | `AiQueryService` | `AI-TC-008` |
 | `TC-COND-009` | Admin disables chatbot via policy | `AiPolicyService`, `AiQueryService` | `AI-TC-009` |
+| `TC-COND-010` | Seed classpath MD khi bảng chunk rỗng | `AiKnowledgeChunkService` | `AI-TC-013` |
+| `TC-COND-011` | CRUD chunk trigger reindex | `AiKnowledgeChunkService` | `AI-TC-014` |
+| `TC-COND-012` | Indexer load enabled chunks từ DB | `AiKnowledgeChunkService`, `KnowledgeBaseIndexer` | `AI-TC-015` |
+| `TC-COND-013` | Parse markdown Q&A (seed/import) | `KnowledgeChunkingService` | `AI-TC-001`, `AI-TC-016` |
 
 ### TDS-04 — Test Techniques
 
@@ -376,6 +386,82 @@ AI Assistant RAG bao gồm:
 
 ---
 
+### AI-TC-013 — Seed knowledge chunks from classpath when table empty
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `AiKnowledgeChunkService.ensureSeededFromClasspath()`  
+**Test File:** `AiKnowledgeChunkServiceTest.java`  
+**Oracle Source:** `ADR-AI-010`, `KTBMS-AI-EDS-001 §18.2`
+
+**Expected Result (PASS):**
+- `count()=0` → parse classpath MD, insert rows `source_type=SEED`, return số chunk seeded
+- `count()>0` → không insert
+
+**Current Status:** 🟢 `ensureSeededFromClasspath_insertsWhenTableEmpty`, `ensureSeededFromClasspath_skipsWhenChunksExist`
+
+---
+
+### AI-TC-014 — Admin create chunk triggers reindex
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `AiKnowledgeChunkService.create()`  
+**Test File:** `AiKnowledgeChunkServiceTest.java`  
+**Oracle Source:** `ADR-AI-010`
+
+**Expected Result (PASS):**
+- `save()` persist chunk với `chunk_key`, audience JSON
+- `KnowledgeBaseIndexer.reindex()` được gọi
+
+**Current Status:** 🟢 `create_persistsChunkAndReindexes`
+
+---
+
+### AI-TC-015 — Load approved chunks from DB for indexer
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `AiKnowledgeChunkService.loadApprovedKnowledgeChunks()`  
+**Test File:** `AiKnowledgeChunkServiceTest.java`  
+**Oracle Source:** `ADR-AI-010`
+
+**Expected Result (PASS):**
+- Chỉ map rows `enabled=true`; exclude placeholder khi `excludePlaceholders=true`
+- Output `KnowledgeChunk` có `content` chứa question/answer
+
+**Current Status:** 🟢 `loadApprovedKnowledgeChunks_mapsEnabledRows`
+
+---
+
+### AI-TC-016 — Parse markdown into Q&A for seed/import
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `KnowledgeChunkingService.loadClasspathMarkdownChunks()`  
+**Test File:** `KnowledgeChunkingServiceTest.java`  
+**Oracle Source:** `ADR-AI-002`, `ADR-AI-010`
+
+**Expected Result (PASS):**
+- Parse test KB thành chunks có `question`, `answer`, `audience`
+- Placeholder Extended FAQ excluded khi configured
+
+**Current Status:** 🟢 Implemented (`KnowledgeChunkingServiceTest`)
+
+---
+
+### AI-TC-017 — Public tour count data tool before RAG
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `PublicTourCountDataTool`, `AiDataToolRouter`, `AiQueryService`  
+**Test File:** `PublicTourCountDataToolTest.java`, `AiDataToolRouterTest.java`, `AiQueryServiceTest.java`  
+**Oracle Source:** `ADR-AI-011`
+
+**Expected Result (PASS):**
+- Pattern "có bao nhiêu tour" / "mấy gói tour" matches `PUBLIC_TOUR_COUNT`
+- Router empty when `AI_DATA_TOOLS_ENABLED=false`
+- `AiQueryService` gọi LLM với facts từ `countPublished()`, không gọi RAG
+
+**Current Status:** 🟢 Implemented
+
+---
+
 ## 5. Red-Green-Refactor Tracker
 
 | TC ID | Test File | 🔴 RED | 🟢 GREEN | 🔵 REFACTOR |
@@ -392,6 +478,11 @@ AI Assistant RAG bao gồm:
 | `AI-TC-010` | `AiGuardrailServiceTest.java` | `[x]` | `[x]` | |
 | `AI-TC-011` | `AiQueryControllerTest.java` | `[ ]` | `[ ]` | |
 | `AI-TC-012` | `AiQueryServiceTest.java` | `[x]` | `[x]` | |
+| `AI-TC-013` | `AiKnowledgeChunkServiceTest.java` | `[x]` | `[x]` | |
+| `AI-TC-014` | `AiKnowledgeChunkServiceTest.java` | `[x]` | `[x]` | |
+| `AI-TC-015` | `AiKnowledgeChunkServiceTest.java` | `[x]` | `[x]` | |
+| `AI-TC-016` | `KnowledgeChunkingServiceTest.java` | `[x]` | `[x]` | |
+| `AI-TC-017` | `PublicTourCountDataToolTest.java`, `AiQueryServiceTest.java` | `[x]` | `[x]` | |
 
 ---
 
@@ -428,6 +519,16 @@ AI Assistant RAG bao gồm:
 | `AI-UI-009` | Gửi >30 câu hỏi/phút | Toast lỗi rate limit (429) |
 | `AI-UI-010` | Gửi câu hỏi RAG | Phản hồi hiện dần từng đoạn (SSE token) |
 | `AI-UI-011` | Hỏi tiếp câu thứ hai liên quan | Bot nhớ ngữ cảnh turn trước (multi-turn) |
+| `AI-UI-012` | Đăng nhập **Phụ huynh** → mở chat trống | Welcome có "quý phụ huynh"; chip gợi ý về liên kết con; badge "Phụ huynh" |
+| `AI-UI-013` | Đăng nhập **Đại diện nhà trường** → hỏi "tôi có thể làm gì" | Xưng hô quý thầy/cô; gợi ý tour trường; RAG ưu tiên chunk `school_representative` |
+| `AI-UI-014` | Admin → **Knowledge chunks** → sửa answer một chunk → Lưu | Toast thành công; chat user nhận câu trả lời mới sau reindex |
+| `AI-UI-015` | Admin → **Import markdown** upload file `.md` | Chunks `IMPORT` xuất hiện trong tab Knowledge chunks |
+| `AI-UI-016` | Bật policy `AI_DATA_TOOLS_ENABLED=true` → hỏi "có bao nhiêu tour" (guest hoặc user) | Trả lời tiếng Việt có số gói tour PUBLISHED; không gọi RAG fallback |
+| `AI-UI-017` | Policy `AI_DATA_TOOLS_ENABLED=false` → hỏi "mấy gói tour" | Không dùng data tool; đi FAQ/RAG/fallback như cũ |
+| `AI-UI-018` | **E2E role isolation** — lần lượt guest / phụ huynh / đại diện trường (JWT riêng), policy data tools bật | Guest: "có bao nhiêu tour" → `PUBLIC_TOUR_COUNT`; Parent: "tour con tôi" → `PARENT_ASSIGNED_TOURS`; School rep: "yêu cầu tour trường tôi" → `SCHOOL_TOUR_REQUEST_SUMMARY`; không trả facts của role khác |
+| `AI-UI-019` | **PII** — sau data-tool query, kiểm tra `ai_chat_query_log` | Chỉ `tool_code` + `question_preview`; không cột facts; câu trả lời chat không lộ email/SĐT/UUID học sinh khác |
+| `AI-UI-020` | Admin sửa answer chunk → đợi ~10s (reindex OpenAI) → hỏi lại cùng câu | RAG trả nội dung answer **mới** (không còn bản cũ trong vector store) |
+| `AI-UI-021` | So sánh số "có bao nhiêu tour" với `SELECT count(*) FROM tour_packages WHERE status='PUBLISHED'` | Số khớp DB tại thời điểm truy vấn |
 
 ---
 
