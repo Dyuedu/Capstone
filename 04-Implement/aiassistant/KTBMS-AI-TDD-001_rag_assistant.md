@@ -2,8 +2,8 @@
 # KTBMS-AI-TDD-001 — AI Assistant RAG Query
 
 **Document ID:** `KTBMS-AI-TDD-001`  
-**Version:** `1.3`  
-**Date:** `2026-07-08`  
+**Version:** `1.6`  
+**Date:** `2026-07-10`  
 **Status:** `Draft`  
 **Standard:** `ISO/IEC/IEEE 29119-3:2021 — Software Testing Part 3: Test Documentation`  
 **Author:** `Cursor Agent — Technical Assistant`  
@@ -28,6 +28,9 @@
 
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
+| 2026-07-10 | Cursor Agent | v1.6 — SSE streaming + conversation DB; manual UI AI-UI-010/011 |
+| 2026-07-10 | Cursor Agent | v1.5 — Guardrail, rate limit, query audit log tests; skill alignment |
+| 2026-07-09 | Cursor Agent | v1.4 — Greeting intent, semantic FAQ, system prompt admin, RAG threshold 0.42 |
 | 2026-07-08 | Cursor Agent | v1.3 — Admin chatbot policy coverage, Vietnamese response default, hidden source references on web |
 | 2026-06-29 | Cursor Agent | v1.2 — Manual UI test cases cho Module 8 Web |
 | 2026-06-29 | Cursor Agent | v1.1 — snapshot cache tests, UC-AI-03 response fields, OpenAI |
@@ -202,10 +205,54 @@ AI Assistant RAG bao gồm:
 - Mock retrieval returns empty or score < threshold
 
 **Expected Result (PASS):**
-- Returns exactly: `Sorry, I cannot find this information in the VentourKids knowledge base.`
-- `GeminiChatClient` never called
+- Returns configured fallback message (Vietnamese default)
+- `OpenAiChatClient` never called
 
-**Current Status:** 🔴 Not written
+**Current Status:** 🟢 `AiQueryServiceTest.answerQuestion_returnsUngroundedFallbackWhenNoChunksRetrieved`
+
+---
+
+### AI-TC-005a — Greeting intent returns welcome message
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `AiChatIntentService`, `AiQueryService`  
+**Test File:** `AiChatIntentServiceTest.java`, `AiQueryServiceTest.java`  
+**Oracle Source:** `ADR-AI-006`
+
+**Expected Result (PASS):**
+- `xin chào`, `hello`, `hi` → `welcomeMessage` từ config
+- Không gọi FAQ semantic, RAG hoặc LLM
+
+**Current Status:** 🟢 Implemented
+
+---
+
+### AI-TC-005b — Semantic FAQ paraphrase match
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `AiFaqService`, `AiFaqEmbeddingCache`  
+**Test File:** `AiFaqServiceTest.java`  
+**Oracle Source:** `ADR-AI-006`
+
+**Expected Result (PASS):**
+- Exact match không cần embed
+- Paraphrase gần nghĩa → trả FAQ answer khi score ≥ `faq-similarity-threshold`
+
+**Current Status:** 🟢 Implemented (unit level with mocks)
+
+---
+
+### AI-TC-005c — Admin system prompt injected into LLM call
+
+**Severity:** `MEDIUM`  
+**Feature Under Test:** `AiQueryService.buildSystemPrompt()`  
+**Test File:** `AiQueryServiceTest.java`  
+**Oracle Source:** `ADR-AI-006`
+
+**Expected Result (PASS):**
+- System prompt chứa nội dung admin `system_prompt` + ràng buộc bắt buộc tiếng Việt/fallback
+
+**Current Status:** 🟢 Implemented
 
 ---
 
@@ -285,6 +332,50 @@ AI Assistant RAG bao gồm:
 
 ---
 
+### AI-TC-010 — Guardrail blocks medical/legal questions
+
+**Severity:** `HIGH`  
+**Feature Under Test:** `AiGuardrailService`, `AiQueryService`  
+**Test File:** `AiGuardrailServiceTest.java`, `AiQueryServiceTest.java`  
+**Oracle Source:** `ADR-AI-007`
+
+**Expected Result (PASS):**
+- Câu hỏi chẩn đoán/điều trị hoặc tư vấn pháp lý → `GUARDRAIL_MESSAGE`
+- Không gọi RAG hoặc LLM
+
+**Current Status:** 🟢 Implemented
+
+---
+
+### AI-TC-011 — Rate limit returns 429
+
+**Severity:** `MEDIUM`  
+**Feature Under Test:** `AiQueryRateLimitService`, `AiQueryController`  
+**Test File:** `AiQueryControllerTest.java` (planned integration)  
+**Oracle Source:** `ADR-AI-008`
+
+**Expected Result (PASS):**
+- Vượt `AI_RATE_LIMIT` → HTTP 429, code `AUTH_RATE_LIMITED`
+
+**Current Status:** 🔴 Integration test chưa viết (service wired, mock trong controller test)
+
+---
+
+### AI-TC-012 — Query audit log metadata
+
+**Severity:** `MEDIUM`  
+**Feature Under Test:** `AiChatQueryLogService`  
+**Test File:** `AiQueryServiceTest.java` (verify mock)  
+**Oracle Source:** `ADR-AI-009`, `BR-89`
+
+**Expected Result (PASS):**
+- Sau mỗi query, `queryLogService.log()` được gọi với `response_type`, `grounded`, `latency_ms`
+- Không persist full answer
+
+**Current Status:** 🟢 Verified via Mockito trong `AiQueryServiceTest`
+
+---
+
 ## 5. Red-Green-Refactor Tracker
 
 | TC ID | Test File | 🔴 RED | 🟢 GREEN | 🔵 REFACTOR |
@@ -298,6 +389,9 @@ AI Assistant RAG bao gồm:
 | `AI-TC-007` | `AiQueryControllerTest.java` | `[ ]` | `[ ]` | |
 | `AI-TC-008` | `AiQueryServiceTest.java` | `[ ]` | `[ ]` | |
 | `AI-TC-009` | `AiQueryServiceTest.java` | `[x]` | `[x]` | |
+| `AI-TC-010` | `AiGuardrailServiceTest.java` | `[x]` | `[x]` | |
+| `AI-TC-011` | `AiQueryControllerTest.java` | `[ ]` | `[ ]` | |
+| `AI-TC-012` | `AiQueryServiceTest.java` | `[x]` | `[x]` | |
 
 ---
 
@@ -329,6 +423,11 @@ AI Assistant RAG bao gồm:
 | `AI-UI-004` | Gửi câu hỏi rỗng / > 500 ký tự | Toast validation, không gọi API |
 | `AI-UI-005` | Click chip gợi ý câu hỏi | Tự động gửi và hiển thị phản hồi |
 | `AI-UI-006` | Sau khi AI trả lời | Không hiển thị source disclaimer và danh sách source trong bubble chat |
+| `AI-UI-007` | Refresh trang sau khi chat | Messages khôi phục từ server theo `sessionId` |
+| `AI-UI-008` | Admin tắt chatbot (`enabled=false`) | Widget ẩn; trang `/ai-assistant` hiển thị thông báo tạm dừng |
+| `AI-UI-009` | Gửi >30 câu hỏi/phút | Toast lỗi rate limit (429) |
+| `AI-UI-010` | Gửi câu hỏi RAG | Phản hồi hiện dần từng đoạn (SSE token) |
+| `AI-UI-011` | Hỏi tiếp câu thứ hai liên quan | Bot nhớ ngữ cảnh turn trước (multi-turn) |
 
 ---
 
