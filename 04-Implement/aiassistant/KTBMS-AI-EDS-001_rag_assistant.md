@@ -4,15 +4,15 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `VTK-AI-EDS-001` |
-| **Version** | `1.2` |
-| **Date** | `2026-06-29` |
+| **Version** | `1.8` |
+| **Date** | `2026-07-10` |
 | **Status** | `Draft` |
 | **Document Owner** | `AI Assistant Module Team` |
 | **Author** | `Cursor Agent — Technical Assistant` |
 | **Reviewed by** | `[ ] Tech Lead — Pending` |
 | **DPO Sign-off** | `[ ] Pending` |
 | **Approved by** | `[ ] Principal Architect — Pending` |
-| **Last Review** | `2026-06-29` |
+| **Last Review** | `2026-07-08` |
 | **Based on EDS** | `v2.0` |
 
 ---
@@ -21,6 +21,12 @@
 
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
+| 2026-07-10 | Cursor Agent | v1.8 — RAG hai tầng (llm-floor 0.18), intent POLITE, conversational LLM, FAQ threshold 0.70 |
+| 2026-07-10 | Cursor Agent | v1.7 — SSE streaming, conversation/message DB (`ai_conversation`, `ai_message`), multi-turn history |
+| 2026-07-10 | Cursor Agent | v1.6 — Guardrail y tế/pháp lý, rate limit Redis, audit log `ai_chat_query_log`, sessionStorage frontend, checklist align skill `create-chatbot` |
+| 2026-07-09 | Cursor Agent | v1.5 — Greeting intent, semantic FAQ matching, lower RAG threshold (0.42), admin-configurable system prompt |
+| 2026-07-08 | Cursor Agent | v1.4 — Admin chatbot management page (welcome/disclaimer/fallback/suggestions/FAQ/knowledge upload) |
+| 2026-07-08 | Cursor Agent | v1.3 — Admin chatbot policies, Vietnamese-first responses, hidden source references on web, shared context for guest/user |
 | 2026-06-29 | Cursor Agent | v1.2 — Module 8 Web UI (`ventourkid-web` chat screen, public + dashboard routes) |
 | 2026-06-29 | Cursor Agent | v1.1 — OpenAI thay Gemini; embedding snapshot cache; UC-AI-03 response boundary |
 | 2026-06-29 | Cursor Agent | Tạo tài liệu lần đầu — RAG AI Assistant |
@@ -48,13 +54,13 @@
 |----------------|------|---------------|-----------------|-------------------|---------------|
 | UC-AI-01 | User Story | Ask AI Assistant | `AiQueryController`, `AiQueryService` | Approved context only | ADR-AI-001 |
 | UC-AI-02 | User Story | Build Authorized AI Context | `RagContextBuilder`, `KnowledgeChunkingService` | BR-77 | ADR-AI-002 |
-| UC-AI-03 | User Story | Show AI Answer Source Boundary | `AiQueryResponse.grounded`, `sourceDisclaimer`, `sources` | BR-106 | ADR-AI-003 |
+| UC-AI-03 | User Story | Show AI Answer Source Boundary | `AiQueryResponse.grounded`, fallback guidance message | BR-106 | ADR-AI-003 |
 | BR-66 | Business Rule | Minimum data to external service | `OpenAiChatClient` — chỉ gửi question + retrieved chunks | Data minimization | ADR-AI-001 |
 | BR-77 | Business Rule | Backend assembles context | `RagRetrievalService` | No client-trusted context | ADR-AI-002 |
 | BR-78 | Business Rule | AI cannot override official policy | System prompt constraints | Support info only | ADR-AI-003 |
-| BR-89 | Business Rule | Audit metadata | `AiQueryAuditLogger` (phase 2) | No sensitive child data | — |
+| BR-89 | Business Rule | Audit metadata | `AiChatQueryLogService`, bảng `ai_chat_query_log` | Không lưu full answer | ADR-AI-009 |
 | BR-99 | Business Rule | Client context untrusted | Chỉ nhận `question` từ client | Input validation | ADR-AI-002 |
-| BR-106 | Business Rule | Source disclaimer / fallback | `AiConstants.FALLBACK_MESSAGE` | User guidance | ADR-AI-003 |
+| BR-106 | Business Rule | Source boundary / fallback | `AiConstants.FALLBACK_MESSAGE`, `AiConstants.UNGROUNDED_GUIDANCE` | User guidance | ADR-AI-003 |
 | Epic 03 | Epic | AI Q&A with answer boundary | Toàn module | Approved sources only | — |
 
 ---
@@ -113,7 +119,73 @@ Parse markdown theo pattern `## Q:` / `## Qn:`; mỗi cặp Q&A là một chunk.
 #### Quyết định (Decision)
 1. Nếu `topScore < similarityThreshold` → trả fallback, **không** gọi LLM.
 2. System prompt bắt buộc chỉ dùng retrieved context.
-3. Fallback cố định: `Sorry, I cannot find this information in the VentourKids knowledge base.`
+3. Fallback mặc định: `Xin lỗi, tôi chưa tìm thấy thông tin này trong kho tri thức VentourKids.` (admin override qua `fallbackMessage`).
+
+---
+
+### ADR-AI-006 — Greeting Intent, Semantic FAQ và System Prompt Admin
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Deciders** | `Tech Lead` |
+| **Date** | `2026-07-09` |
+
+#### Bối cảnh (Context)
+FAQ exact match và RAG threshold `0.55` khiến câu hỏi paraphrase hoặc chào hỏi (`xin chào`) thường rơi vào fallback mà không gọi LLM.
+
+#### Quyết định (Decision)
+1. **Greeting intent:** `AiChatIntentService` nhận diện lời chào ngắn (VI/EN) → trả `welcomeMessage` từ `ai_chatbot_config`.
+2. **Semantic FAQ:** sau exact match, embed câu hỏi user và so cosine với FAQ embeddings; ngưỡng `faq-similarity-threshold` mặc định `0.78`.
+3. **RAG threshold:** hạ `similarity-threshold` mặc định từ `0.55` → `0.42`.
+4. **System prompt admin:** cột `system_prompt` trong `ai_chatbot_config`; backend append ràng buộc bắt buộc.
+
+---
+
+### ADR-AI-007 — Guardrail Domain Nhạy Cảm (Y tế / Pháp lý)
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Deciders** | `Tech Lead` |
+| **Date** | `2026-07-10` |
+
+#### Quyết định (Decision)
+`AiGuardrailService` chặn câu hỏi chứa pattern chẩn đoán/điều trị y tế hoặc tư vấn pháp lý (sau normalize bỏ dấu). Trả `GUARDRAIL_MESSAGE` cố định, không gọi RAG/LLM.
+
+#### Hệ quả (Consequences)
+**Tích cực:** Giảm rủi ro compliance, align skill `create-chatbot`.
+**Tiêu cực:** Pattern-based; có thể false positive/negative — mở rộng bằng admin policy sau.
+
+---
+
+### ADR-AI-008 — Rate Limit AI Query qua Redis
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Deciders** | `Tech Lead` |
+| **Date** | `2026-07-10` |
+
+#### Quyết định (Decision)
+Tái sử dụng `RateLimitService` (Redis) với key `ai_query_account:{uuid}` hoặc `ai_query_ip:{ip}`. Mặc định `AI_RATE_LIMIT=30` / `AI_RATE_LIMIT_WINDOW_SECONDS=60`. Vượt ngưỡng → HTTP 429 `AUTH_RATE_LIMITED`.
+
+---
+
+### ADR-AI-009 — Query Audit Log (Metadata Only)
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Deciders** | `Tech Lead` |
+| **Date** | `2026-07-10` |
+
+#### Quyết định (Decision)
+Bảng `ai_chat_query_log` (Flyway `V23`) lưu: `account_id`, `client_ip`, `question_preview` (≤200 ký tự), `response_type`, `grounded`, `latency_ms`, `created_at`. **Không** lưu full answer hoặc PII học sinh.
+
+#### Hệ quả (Consequences)
+**Tích cực:** Đáp ứng BR-89, hỗ trợ vận hành/debug.
+**Tiêu cực:** Không thay thế conversation history đầy đủ (xem Phase 2).
 
 ---
 
@@ -156,7 +228,7 @@ Lưu snapshot JSON tại `./data/ai-knowledge-vectors.json` với `contentHash` 
 
 | Category | Requirement | Target SLA | Measurement Method |
 |----------|-------------|------------|---------------------|
-| Latency | `POST /api/v1/ai/query` (p99) | `< 3000ms` | APM (Gemini network bound) |
+| Latency | `POST /api/v1/ai/query` (p99) | `< 3000ms` | APM (OpenAI network bound) |
 | Availability | API uptime | `99.5%` | Health check |
 
 ### 4.2. Security
@@ -164,8 +236,8 @@ Lưu snapshot JSON tại `./data/ai-knowledge-vectors.json` với `contentHash` 
 | Category | Requirement | Target | Verification Method |
 |----------|-------------|--------|---------------------|
 | Access control | Public endpoint (Guest + User) | `permitAll` | SecurityConfig |
-| Data minimization | Không gửi PII tới Gemini | 100% | Code review + prompt audit |
-| Input validation | `question` 3–500 chars | Bean Validation | Unit test |
+| Data minimization | Không gửi PII tới OpenAI | 100% | Code review + prompt audit |
+| Input validation | `question` 1–500 chars | Bean Validation | Unit test |
 
 ---
 
@@ -311,7 +383,7 @@ AiQueryService --> Client : 503 AI_SERVICE_UNAVAILABLE
 
 ## 7. Domain Event Catalog
 
-Phase 1: không publish domain events. Audit metadata (BR-89) planned phase 2.
+Phase 1: không publish domain events. Audit metadata ghi đồng bộ qua `AiChatQueryLogService` sau mỗi query (ADR-AI-009).
 
 ---
 
@@ -320,13 +392,14 @@ Phase 1: không publish domain events. Audit metadata (BR-89) planned phase 2.
 ### 8.1. Service Interface
 
 ```java
-// AiQueryService.java — @version 1.0
-public interface AiQueryService {
+// AiQueryService.java — @version 1.1
+public class AiQueryService {
     /**
+     * Pipeline: disabled → guardrail → intent → FAQ → RAG → LLM → fallback
      * @throws AppException AI_VALIDATION_FAILED when question invalid
-     * @throws AppException AI_SERVICE_UNAVAILABLE when Gemini unreachable
+     * @throws AppException AI_SERVICE_UNAVAILABLE when OpenAI unreachable
      */
-    String answerQuestion(String question);
+    AiQueryResponse answerQuestion(String question, AiQueryClientContext context);
 }
 ```
 
@@ -349,7 +422,11 @@ public interface VectorStore {
 
 | Method | Path | Auth Level | Required Roles | Rate Limit | Idempotent? |
 |--------|------|------------|----------------|------------|-------------|
-| `POST` | `/api/v1/ai/query` | Public | Guest, User (optional JWT) | 30/min | Yes |
+| `GET` | `/api/v1/ai/config` | Public | Guest, User | — | Yes |
+| `POST` | `/api/v1/ai/conversations` | Public | Guest, User (optional JWT) | — | Yes |
+| `GET` | `/api/v1/ai/conversations/{sessionId}` | Public | Guest, User | — | Yes |
+| `POST` | `/api/v1/ai/messages/stream` | Public | Guest, User (optional JWT) | 30/min per IP hoặc account | No |
+| `POST` | `/api/v1/ai/query` | Public | Guest, User (optional JWT) | 30/min per IP hoặc account | Yes |
 
 ### 9.2. Request / Response Schemas
 
@@ -365,21 +442,19 @@ public interface VectorStore {
 **Response — 200 OK:**
 ```json
 {
-  "answer": "No. Tours are organized through schools.",
+  "answer": "Phu huynh khong mua tour truc tiep. Tour duoc to chuc thong qua nha truong.",
   "grounded": true,
-  "sourceDisclaimer": "This answer is based on approved VentourKids knowledge base content only.",
-  "sources": [
-    { "section": "About VentourKids", "question": "Can parents buy tours directly?" }
-  ]
+  "sourceDisclaimer": null,
+  "sources": []
 }
 ```
 
 **Response — 200 OK (no knowledge match):**
 ```json
 {
-  "answer": "Sorry, I cannot find this information in the VentourKids knowledge base.",
+  "answer": "Xin loi, toi chua tim thay thong tin nay trong kho tri thuc VentourKids.",
   "grounded": false,
-  "sourceDisclaimer": "If you need further assistance, please contact your School Representative, Sales Staff, Tour Guide, or Tour Manager.",
+  "sourceDisclaimer": "Neu can ho tro them, vui long lien he nha truong, nhan vien kinh doanh, huong dan vien hoac quan ly tour.",
   "sources": []
 }
 ```
@@ -401,7 +476,8 @@ public interface VectorStore {
 | Code | HTTP Status | Message (EN) | Trigger Condition |
 |------|-------------|--------------|-------------------|
 | `VALIDATION_FAILED` | 400 | Validation failed | `question` blank or > 500 chars |
-| `AI_SERVICE_UNAVAILABLE` | 503 | AI service is temporarily unavailable | Gemini API error / not configured |
+| `AUTH_RATE_LIMITED` | 429 | Too many requests | Vượt `AI_RATE_LIMIT` trong cửa sổ Redis |
+| `AI_SERVICE_UNAVAILABLE` | 503 | AI service is temporarily unavailable | OpenAI API error / not configured |
 | `AI_KB_NOT_LOADED` | 503 | Knowledge base is not ready | Startup indexing failed |
 | `INTERNAL_ERROR` | 500 | Unexpected server error | Unhandled exception |
 
@@ -411,7 +487,7 @@ public interface VectorStore {
 
 ### 11.1. Prerequisites
 
-- [ ] `GEMINI_API_KEY` configured in `.env`
+- [ ] `OPENAI_API_KEY` configured in `.env`
 - [ ] Knowledge base file at `src/main/resources/ai/VentourKids_AI_Knowledge_Base.md`
 - [ ] EDS approved
 
@@ -419,9 +495,9 @@ public interface VectorStore {
 
 #### Chặng 1 — Core RAG (phase 1)
 
-1. Config: `AiProperties`, `GeminiProperties`
+1. Config: `AiProperties`, `OpenAiProperties`
 2. Chunking: `KnowledgeChunkingService`
-3. Integration: `GeminiEmbeddingClient`, `GeminiChatClient`
+3. Integration: `OpenAiEmbeddingClient`, `OpenAiChatClient`
 4. Vector store: `InMemoryVectorStore`, `KnowledgeBaseIndexer` (startup)
 5. Service: `RagRetrievalService`, `AiQueryService`
 6. API: `AiQueryController`
@@ -447,10 +523,12 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 | File | Vai trò |
 |------|---------|
 | `api/aiAssistantApi.js` | `POST /v1/ai/query`, `skipAuthRefresh: true`, timeout 60s |
-| `hooks/useAiChat.js` | State hội thoại, gửi câu hỏi, toast lỗi |
+| `hooks/useAiChat.js` | Bootstrap conversation, SSE stream, load history từ server |
+| `utils/chatConversationStorage.js` | `sessionId` + `conversationId` trong `localStorage` |
+| `api/aiStreamApi.js` | Parse SSE (`meta`, `token`, `done`, `error`) |
 | `components/ChatMessageList.jsx` | Danh sách tin nhắn + gợi ý câu hỏi |
 | `components/ChatComposer.jsx` | Input, validate Zod, Enter gửi |
-| `components/AiSourceMeta.jsx` | Hiển thị `sourceDisclaimer` + `sources` (UC-AI-03) |
+| `management/admin/pages/AiChatbotManagementPage.jsx` | Admin quản lý chatbot: cấu hình UI (welcome/disclaimer/fallback/**system prompt**/suggestions), FAQ semantic instant answer, upload markdown knowledge |
 | `pages/AiAssistantPage.jsx` | Màn chat trong portal |
 | `pages/AiAssistantPublicPage.jsx` | Màn chat public |
 
@@ -462,7 +540,7 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 
 | Điều kiện | Ngưỡng | Hành động |
 |-----------|--------|----------|
-| Gemini API error rate | > 10% trong 5 phút | Disable endpoint / return 503 |
+| OpenAI API error rate | > 10% trong 5 phút | Disable endpoint / return 503 |
 | Hallucination report | Any confirmed | Tăng similarity threshold |
 
 ### 12.2. Rollback
@@ -511,7 +589,7 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 |----------|---------|------------------------|---------|
 | `POST /api/v1/ai/query` | ✅ | ✅ | ✅ |
 
-> Phase 1: cùng knowledge base public FAQ cho mọi role. Phase 2: filter chunks theo `audience` từ JWT.
+> Cấu hình mặc định hiện tại: dùng cùng knowledge base public FAQ cho mọi role (guest/user/admin), không áp dụng role-based context.
 
 ---
 
@@ -525,17 +603,24 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 | C2 | Không hallucinate — dùng fallback khi score thấp | BR-106, ADR-AI-003 | 2026-06-29 |
 | C3 | Client chỉ gửi `question`, không gửi context | BR-99 | 2026-06-29 |
 | C4 | Dùng `RestClient` + constructor injection + Lombok `@RequiredArgsConstructor` | Project convention | 2026-06-29 |
-| C5 | Response body `{ "answer": "..." }` theo contract API | VTK-AI-EDS-001 §9 | 2026-06-29 |
+| C5 | Response body trả lời tiếng Việt theo policy `AI_RESPONSE_LANGUAGE=vi` | Admin system policy | 2026-07-08 |
+| C6 | Greeting intent trả `welcomeMessage`, không gọi RAG/LLM | ADR-AI-006 | 2026-07-09 |
+| C7 | FAQ semantic match qua embedding + `faq-similarity-threshold` | ADR-AI-006 | 2026-07-09 |
+| C8 | RAG `similarity-threshold` mặc định `0.42` | ADR-AI-006 | 2026-07-09 |
+| C9 | System prompt admin + ràng buộc backend bắt buộc | ADR-AI-006 | 2026-07-09 |
+| C10 | Guardrail chặn y tế/pháp lý trước RAG | ADR-AI-007 | 2026-07-10 |
+| C11 | Rate limit 30 req/min qua Redis | ADR-AI-008 | 2026-07-10 |
+| C12 | Audit log metadata, không lưu full answer | ADR-AI-009, BR-89 | 2026-07-10 |
 
 ### 17.2 Constraint Injection Block
 
 ```
 [CONSTRAINT BLOCK — Module: AI Assistant RAG]
 1. Answer ONLY from retrieved knowledge base chunks.
-2. If similarity < threshold, return FALLBACK_MESSAGE without calling Gemini.
+2. If similarity < threshold, return FALLBACK_MESSAGE without calling OpenAI.
 3. Never access student PII, GPS, roster, or booking data in phase 1.
 4. Package: com.ventourkids.features.aiassistant.*
-5. Integration: com.ventourkids.integration.gemini.*
+5. Integration: com.ventourkids.integration.openai.*
 ```
 
 ---
@@ -557,6 +642,24 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 | SRS UC-AI-01 → UC-AI-03 | `02-Requirement/Report3_Software_Requirement_Specification.docx.md` |
 | Knowledge Base | `src/main/resources/ai/VentourKids_AI_Knowledge_Base.md` |
 | TDD Spec | `04-Implement/aiassistant/KTBMS-AI-TDD-001_rag_assistant.md` |
+| Skill tham chiếu | `create-chatbot` (Cursor skill) |
+
+### C. Skill Alignment — `create-chatbot`
+
+| Hạng mục skill | VentourKids | Ghi chú |
+|----------------|-------------|---------|
+| Public config endpoint | ✅ `GET /api/v1/ai/config` | |
+| RAG ingest + retrieval | ✅ In-memory + JSON snapshot | Chưa pgvector |
+| Guardrail + disclaimer | ✅ `AiGuardrailService` + UI disclaimer | |
+| Admin config CRUD | ✅ `/management/ai-assistant` | FAQ + knowledge upload |
+| Config-driven UI | ✅ welcome/disclaimer/fallback/suggestions/system prompt | |
+| Frontend widget | ✅ Bubble + public page | Ẩn khi `enabled=false` |
+| Session persistence | ✅ `localStorage` sessionId + server DB | `ai_conversation` / `ai_message` |
+| Message sync endpoint | ✅ `POST /api/v1/ai/messages/stream` + legacy `/query` | Stream là default |
+| SSE streaming | ✅ `POST /api/v1/ai/messages/stream` | events: meta, token, done, error |
+| Conversation DB | ✅ `ai_conversation`, `ai_message` | Flyway `V24` |
+| Multi-turn LLM history | ✅ 10 turns gần nhất | Chỉ khi stream path |
+| Product retrieval intent | N/A | Không áp dụng |
 
 ---
 

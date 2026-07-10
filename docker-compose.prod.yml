@@ -1,0 +1,37 @@
+services:
+  ventourkid-api:
+    image: ${CI_REGISTRY_IMAGE}/ventourkid-api:latest
+    
+  ventourkid-web:
+    image: ${CI_REGISTRY_IMAGE}/ventourkid-web:latest
+    
+  insightface:
+    image: ${CI_REGISTRY_IMAGE}/ventourkid-insightface:latest
+
+
+  # Vô hiệu hóa nginx truyền thống ở production
+  nginx:
+    profiles:
+      - donotstart
+      
+  # Vô hiệu hóa livekit ở production vì đã dùng LiveKit Cloud
+  livekit:
+    profiles:
+      - donotstart
+  
+  # Sử dụng Nginx Proxy Manager ở production
+  nginx-proxy-manager:
+    image: 'jc21/nginx-proxy-manager:latest'
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '81:81'
+    volumes:
+      - ./data/npm:/data
+      - ./data/letsencrypt:/etc/letsencrypt
+    depends_on:
+      ventourkid-api:
+        condition: service_healthy
+      ventourkid-web:
+        condition: service_healthy

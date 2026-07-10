@@ -1,0 +1,70 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'ventourkids'
+
+scrape_configs:
+  # Spring Boot Actuator metrics.
+  - job_name: 'ventourkid-api'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['ventourkid-api:8080']
+        labels:
+          service: 'ventourkid-api'
+          env: 'local'
+
+  # Kafka broker, topic, partition, and consumer lag metrics.
+  - job_name: 'kafka'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['kafka-exporter:9308']
+        labels:
+          service: 'kafka'
+          env: 'local'
+
+  # Host/server CPU, memory, disk, and network metrics.
+  - job_name: 'node'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          service: 'host'
+          env: 'local'
+
+  # Docker/container CPU, memory, filesystem, and network metrics.
+  - job_name: 'cadvisor'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['cadvisor:8080']
+        labels:
+          service: 'containers'
+          env: 'local'
+
+  # Redis memory, commands, keyspace, clients, and uptime metrics.
+  - job_name: 'redis'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['redis-exporter:9121']
+        labels:
+          service: 'redis'
+          env: 'local'
+
+  # AWS S3 CloudWatch metrics exported for Prometheus.
+  - job_name: 's3'
+    scrape_interval: 60s
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['cloudwatch-exporter:9106']
+        labels:
+          service: 's3'
+          env: 'local'
+
+  # Prometheus self-monitoring.
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          service: 'prometheus'
+          env: 'local'
