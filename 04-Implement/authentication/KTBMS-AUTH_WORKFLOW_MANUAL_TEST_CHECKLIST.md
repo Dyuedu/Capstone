@@ -17,7 +17,7 @@
 | Auth service | `05-Development/ventourkid-api/src/main/java/com/ventourkids/features/identity/service/AuthService.java` |
 | Account entity | `05-Development/ventourkid-api/src/main/java/com/ventourkids/features/identity/entity/Account.java` |
 | Auth provider enum | `05-Development/ventourkid-api/src/main/java/com/ventourkids/features/identity/entity/AuthProvider.java` |
-| DB migration | `05-Development/ventourkid-api/src/main/resources/db/migration/V10__add_account_auth_provider.sql` |
+| DB migration | `05-Development/ventourkid-api/database/sql-reference/V10__add_account_auth_provider.sql` |
 | JWT guard | `05-Development/ventourkid-api/src/main/java/com/ventourkids/security/jwt/JwtAuthenticationFilter.java` |
 | JWT blacklist | `05-Development/ventourkid-api/src/main/java/com/ventourkids/security/jwt/JwtBlacklistService.java` |
 | Refresh Redis service | `05-Development/ventourkid-api/src/main/java/com/ventourkids/features/identity/service/RefreshTokenService.java` |

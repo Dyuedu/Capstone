@@ -188,7 +188,7 @@ Tái sử dụng `RateLimitService` (Redis) với key `ai_query_account:{uuid}` 
 | **Date** | `2026-07-10` |
 
 #### Quyết định (Decision)
-Bảng `ai_chat_query_log` (Flyway `V23`) lưu: `account_id`, `client_ip`, `question_preview` (≤200 ký tự), `response_type`, `grounded`, `latency_ms`, `created_at`. **Không** lưu full answer hoặc PII học sinh.
+Bảng `ai_chat_query_log` (SQL tham chiếu `V23`) lưu: `account_id`, `client_ip`, `question_preview` (≤200 ký tự), `response_type`, `grounded`, `latency_ms`, `created_at`. **Không** lưu full answer hoặc PII học sinh.
 
 #### Hệ quả (Consequences)
 **Tích cực:** Đáp ứng BR-89, hỗ trợ vận hành/debug.
@@ -668,7 +668,7 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 | Session persistence | ✅ `localStorage` sessionId + server DB | `ai_conversation` / `ai_message` |
 | Message sync endpoint | ✅ `POST /api/v1/ai/messages/stream` + legacy `/query` | Stream là default |
 | SSE streaming | ✅ `POST /api/v1/ai/messages/stream` | events: meta, token, done, error |
-| Conversation DB | ✅ `ai_conversation`, `ai_message` | Flyway `V24` |
+| Conversation DB | ✅ `ai_conversation`, `ai_message` | SQL tham chiếu `V24` |
 | Multi-turn LLM history | ✅ 10 turns gần nhất | Chỉ khi stream path |
 | Product retrieval intent | N/A | Không áp dụng |
 | KB chunks in PostgreSQL | 🔲 Phase 3 draft | Hiện: classpath MD + `ai_knowledge_document` file |
@@ -877,7 +877,7 @@ disabled → guardrail → intent
 
 ### 18.4. Danh sách Migration (đề xuất)
 
-| Flyway | Nội dung | Phase | Trạng thái |
+| SQL tham chiếu thủ công | Nội dung | Phase | Trạng thái |
 |--------|----------|-------|------------|
 | `V26__ai_knowledge_chunk.sql` | Bảng `ai_knowledge_chunk` | 3a | ✅ v1.10 |
 | *(Java)* `ensureSeededFromClasspath()` | Seed từ `VentourKids_AI_Knowledge_Base.md` khi count=0 | 3a | ✅ v1.10 |
