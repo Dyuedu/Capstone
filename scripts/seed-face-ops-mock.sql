@@ -8,6 +8,52 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_schools_school_code
     ON schools (school_code)
     WHERE school_code IS NOT NULL;
 
+CREATE TABLE IF NOT EXISTS students (
+    id UUID PRIMARY KEY,
+    school_id UUID NOT NULL REFERENCES schools(id),
+    student_code VARCHAR(64),
+    full_name VARCHAR(160) NOT NULL,
+    date_of_birth DATE,
+    gender VARCHAR(20),
+    parent_name VARCHAR(160),
+    parent_phone_encrypted VARCHAR(255),
+    parent_phone_masked VARCHAR(32),
+    identity_hash VARCHAR(128) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_students_school_code
+    ON students (school_id, student_code)
+    WHERE student_code IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS school_classes (
+    id UUID PRIMARY KEY,
+    school_id UUID NOT NULL REFERENCES schools(id),
+    academic_year VARCHAR(20) NOT NULL,
+    class_name VARCHAR(100) NOT NULL,
+    normalized_class_name VARCHAR(100) NOT NULL,
+    student_count INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS student_class_memberships (
+    id UUID PRIMARY KEY,
+    school_id UUID NOT NULL REFERENCES schools(id),
+    student_id UUID NOT NULL REFERENCES students(id),
+    class_id UUID NOT NULL REFERENCES school_classes(id),
+    academic_year VARCHAR(20) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+ALTER TABLE booking_roster_students ADD COLUMN IF NOT EXISTS student_id UUID;
+ALTER TABLE booking_roster_students ADD COLUMN IF NOT EXISTS class_id UUID;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_booking_roster_student_compat
+    ON booking_roster_students (booking_id, student_id)
+    WHERE student_id IS NOT NULL;
+
 CREATE TABLE IF NOT EXISTS attendance_sessions (
     id UUID PRIMARY KEY,
     tour_id UUID NOT NULL,
@@ -276,7 +322,7 @@ ON CONFLICT (id) DO UPDATE SET
     expected_student_count = 10,
     updated_at = now();
 
-INSERT INTO roster_import_batches (id, booking_id, school_id, uploaded_by_account_id, file_name, file_hash, status, total_rows, success_rows, failed_rows, created_classes, started_at, completed_at)
+INSERT INTO roster_import_batches (id, booking_id, school_id, uploaded_by_account_id, file_name, file_hash, status, total_rows, success_rows, failed_rows, retention_expires_at, started_at, completed_at)
 VALUES (
     '00000000-0000-4000-8000-00000000e001',
     '00000000-0000-4000-8000-00000000b001',
@@ -284,28 +330,62 @@ VALUES (
     '00000000-0000-4000-8000-00000000a004',
     'mock-face-ops-roster.csv',
     md5('mock-face-ops-roster'),
-    'COMPLETED',
+    'SUCCESS',
     10,
     10,
     0,
-    1,
+    now() + interval '1 year',
     now(),
     now()
 )
 ON CONFLICT (id) DO UPDATE SET completed_at = now();
 
-WITH mock_students(ord) AS (SELECT generate_series(1, 10))
-INSERT INTO booking_roster_students (id, booking_id, student_id, class_id, import_batch_id, row_number, created_at)
+WITH mock_students(ord, code, full_name, dob, gender, parent_name) AS (
+    VALUES
+        (1, 'MOCK-STU-001', 'Nguyen Van An',    '2018-01-11', 'MALE',   'Mock Parent 01'),
+        (2, 'MOCK-STU-002', 'Tran Thi Binh',   '2018-02-12', 'FEMALE', 'Mock Parent 02'),
+        (3, 'MOCK-STU-003', 'Le Minh Chau',    '2018-03-13', 'FEMALE', 'Mock Parent 03'),
+        (4, 'MOCK-STU-004', 'Pham Gia Dung',   '2018-04-14', 'MALE',   'Mock Parent 04'),
+        (5, 'MOCK-STU-005', 'Hoang Bao Han',   '2018-05-15', 'FEMALE', 'Mock Parent 05'),
+        (6, 'MOCK-STU-006', 'Do Quang Huy',    '2018-06-16', 'MALE',   'Mock Parent 06'),
+        (7, 'MOCK-STU-007', 'Bui Ngoc Linh',   '2018-07-17', 'FEMALE', 'Mock Parent 07'),
+        (8, 'MOCK-STU-008', 'Dang Tuan Minh',  '2018-08-18', 'MALE',   'Mock Parent 08'),
+        (9, 'MOCK-STU-009', 'Vu Ha My',        '2018-09-19', 'FEMALE', 'Mock Parent 09'),
+        (10,'MOCK-STU-010', 'Phan Duc Nam',    '2018-10-20', 'MALE',   'Mock Parent 10')
+)
+INSERT INTO booking_roster_students (
+    id, booking_id, school_id, student_id, class_id, import_batch_id, row_number,
+    full_name_encrypted, full_name_masked, date_of_birth_encrypted, gender,
+    student_code_hash, roster_identity_hash, class_name, normalized_class_name,
+    parent_name_encrypted, parent_phone_masked, retention_expires_at, created_at, updated_at
+)
 SELECT
     ('00000000-0000-4000-8000-000000003' || lpad(ord::text, 3, '0'))::uuid,
     '00000000-0000-4000-8000-00000000b001'::uuid,
+    '00000000-0000-4000-8000-00000000f001'::uuid,
     ('00000000-0000-4000-8000-000000001' || lpad(ord::text, 3, '0'))::uuid,
     '00000000-0000-4000-8000-00000000c001'::uuid,
     '00000000-0000-4000-8000-00000000e001'::uuid,
     ord,
+    full_name,
+    full_name,
+    dob,
+    gender,
+    md5(code),
+    md5('MOCK-SCHOOL:' || code),
+    'MOCK-3A',
+    'mock-3a',
+    parent_name,
+    '+8490***' || lpad(ord::text, 3, '0'),
+    now() + interval '1 year',
+    now(),
     now()
 FROM mock_students
-ON CONFLICT (booking_id, student_id) DO NOTHING;
+ON CONFLICT (id) DO UPDATE SET
+    student_id = EXCLUDED.student_id,
+    class_id = EXCLUDED.class_id,
+    full_name_masked = EXCLUDED.full_name_masked,
+    updated_at = now();
 
 INSERT INTO face_model (id, model_name, model_version, embedding_dimension, distance_metric, is_active, created_at)
 VALUES (

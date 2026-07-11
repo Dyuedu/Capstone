@@ -70,7 +70,6 @@ JWT_REFRESH_SECRET
 REDIS_HOST=localhost
 REDIS_PORT=6379
 AUTH_COOKIE_SECURE=false
-VITE_GOOGLE_CLIENT_ID
 GOOGLE_CLIENT_ID
 ```
 
@@ -560,7 +559,7 @@ The auth workflow passes when:
 |---|---|---|
 | `/auth/google-login` returns `500` | API cannot connect Redis | Start Redis on `localhost:6379` |
 | Google `origin_mismatch` | Missing JS origin | Add `http://localhost:5173` to Google OAuth client |
-| Google `invalid_client` | Wrong/missing client ID | Set `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` in root `.env` |
+| Google `invalid_client` | Wrong/missing client ID | Set `GOOGLE_CLIENT_ID` in root `.env` |
 | `/auth/session` returns `401` before login | No access token yet | Expected |
 | Login succeeds but protected API returns `403` | Missing permission in token | Check role-permission seed and account role assignment |
 | Refresh returns `AUTH_REFRESH_INVALID` | Redis key missing/expired/deleted | Check Redis TTL and token rotation |
