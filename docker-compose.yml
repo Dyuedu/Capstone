@@ -134,6 +134,10 @@ services:
       INSIGHTFACE_BASE_URL: ${INSIGHTFACE_BASE_URL:-http://insightface:8088}
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
       INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.72}
+      ELASTICSEARCH_HOST: elasticsearch
+      ELASTICSEARCH_PORT: 9200
+      ELASTICSEARCH_ENABLED: ${ELASTICSEARCH_ENABLED:-true}
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE:-5}
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: ${SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE:-2}
       SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT: ${SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT:-30000}
@@ -145,10 +149,14 @@ services:
       - "8080"
     ports:
       - "${API_PORT:-8080}:8080"
+    volumes:
+      - ventourkid_api_data:/app/data
     depends_on:
       redis:
         condition: service_healthy
       kafka:
+        condition: service_healthy
+      elasticsearch:
         condition: service_healthy
     healthcheck:
       test: [ "CMD-SHELL", "nc -z localhost 8080" ]
@@ -296,6 +304,39 @@ services:
       retries: 15
       start_period: 30s
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    container_name: ventourkid-elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx1g
+      - cluster.name=ventourkids-cluster
+    expose:
+      - "9200"
+    ports:
+      - "${ES_PORT:-9200}:9200"
+    volumes:
+      - ventourkid_es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health?wait_for_status=yellow || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  elasticsearch-exporter:
+    image: quay.io/prometheuscommunity/elasticsearch-exporter:v1.7.0
+    container_name: ventourkid-es-exporter
+    restart: unless-stopped
+    command: ["--es.uri=http://elasticsearch:9200", "--web.listen-address=:9114"]
+    expose:
+      - "9114"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
   # ---------------------------------------------------------------------------
   # Prometheus — scrape metrics từ Spring Boot actuator
   # ---------------------------------------------------------------------------
@@ -325,6 +366,8 @@ services:
       cloudwatch-exporter:
         condition: service_started
       redis-exporter:
+        condition: service_started
+      elasticsearch-exporter:
         condition: service_started
 
   # ---------------------------------------------------------------------------
@@ -366,3 +409,5 @@ volumes:
   ventourkid_prometheus_data:
   ventourkid_grafana_data:
   ventourkid_insightface_models:
+  ventourkid_es_data:
+  ventourkid_api_data:

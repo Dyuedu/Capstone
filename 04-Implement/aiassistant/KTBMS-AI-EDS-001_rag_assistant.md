@@ -4,9 +4,9 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `VTK-AI-EDS-001` |
-| **Version** | `1.8` |
-| **Date** | `2026-07-10` |
-| **Status** | `Draft` |
+| **Version** | `1.14` (implementation) / `2.0-draft` (Phase 3 design) |
+| **Date** | `2026-07-11` |
+| **Status** | `Draft — Phase 3 design (KB-DB + Data Tools)` |
 | **Document Owner** | `AI Assistant Module Team` |
 | **Author** | `Cursor Agent — Technical Assistant` |
 | **Reviewed by** | `[ ] Tech Lead — Pending` |
@@ -21,6 +21,13 @@
 
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
+| 2026-07-11 | Cursor Agent | **v1.14** — Phase 4 E2E: `AiKnowledgeReindexEvent` AfterCommit + force reindex sau admin CRUD; `PublicTourCount` exclude câu scoped; PII guardrail LLM data tools; manual AI-UI-018..021 |
+| 2026-07-11 | Cursor Agent | **v1.13** — Phase 3d role-scoped tools `SCHOOL_TOUR_REQUEST_SUMMARY`, `PARENT_ASSIGNED_TOURS`; audit `tool_code` (V30); pilot tables V31 |
+| 2026-07-11 | Cursor Agent | **v1.12** — Phase 3 data tools pilot: `PUBLIC_TOUR_COUNT`, `AiDataToolRouter`, policy `AI_DATA_TOOLS_ENABLED` |
+| 2026-07-11 | Cursor Agent | **v1.11** — Phase 2 pgvector: `V28` embedding column + HNSW, `PgVectorStore`, `RoutingVectorStore`, mode `auto|memory|pgvector`, JSON snapshot fallback |
+| 2026-07-11 | Cursor Agent | **v1.10** — Phase 3a: `ai_knowledge_chunk` (V26), admin CRUD/import, indexer đọc DB, Java seed từ classpath MD, auto reindex khi publish/sửa chunk; upload markdown → import chunks (legacy document giữ tạm) |
+| 2026-07-11 | Cursor Agent | v2.0-draft — Phase 3 plan: Data Tools layer (ADR-AI-011); KB-DB đã implement ở v1.10 |
+| 2026-07-11 | Cursor Agent | v1.9 — Role-aware chatbot: JWT role → audience, RAG filter, xưng hô theo vai trò, gợi ý câu hỏi theo role |
 | 2026-07-10 | Cursor Agent | v1.8 — RAG hai tầng (llm-floor 0.18), intent POLITE, conversational LLM, FAQ threshold 0.70 |
 | 2026-07-10 | Cursor Agent | v1.7 — SSE streaming, conversation/message DB (`ai_conversation`, `ai_message`), multi-turn history |
 | 2026-07-10 | Cursor Agent | v1.6 — Guardrail y tế/pháp lý, rate limit Redis, audit log `ai_chat_query_log`, sessionStorage frontend, checklist align skill `create-chatbot` |
@@ -71,7 +78,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Status** | `Accepted` |
+| **Status** | `Superseded` (in-memory-only) — xem ADR-AI-012 |
 | **Deciders** | `Tech Lead` |
 | **Date** | `2026-06-29` |
 
@@ -181,7 +188,7 @@ Tái sử dụng `RateLimitService` (Redis) với key `ai_query_account:{uuid}` 
 | **Date** | `2026-07-10` |
 
 #### Quyết định (Decision)
-Bảng `ai_chat_query_log` (Flyway `V23`) lưu: `account_id`, `client_ip`, `question_preview` (≤200 ký tự), `response_type`, `grounded`, `latency_ms`, `created_at`. **Không** lưu full answer hoặc PII học sinh.
+Bảng `ai_chat_query_log` (SQL tham chiếu `V23`) lưu: `account_id`, `client_ip`, `question_preview` (≤200 ký tự), `response_type`, `grounded`, `latency_ms`, `created_at`. **Không** lưu full answer hoặc PII học sinh.
 
 #### Hệ quả (Consequences)
 **Tích cực:** Đáp ứng BR-89, hỗ trợ vận hành/debug.
@@ -589,7 +596,7 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 |----------|---------|------------------------|---------|
 | `POST /api/v1/ai/query` | ✅ | ✅ | ✅ |
 
-> Cấu hình mặc định hiện tại: dùng cùng knowledge base public FAQ cho mọi role (guest/user/admin), không áp dụng role-based context.
+> **v1.9:** `AI_ROLE_BASED_CONTEXT=true` (V25). JWT role → `AiChatAudience` (GUEST / PARENT / SCHOOL_REPRESENTATIVE / STAFF). RAG lọc chunk theo `audience`; welcome, gợi ý câu hỏi và system prompt có xưng hô theo vai trò. Tắt bằng policy `AI_ROLE_BASED_CONTEXT=false`.
 
 ---
 
@@ -611,6 +618,10 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 | C10 | Guardrail chặn y tế/pháp lý trước RAG | ADR-AI-007 | 2026-07-10 |
 | C11 | Rate limit 30 req/min qua Redis | ADR-AI-008 | 2026-07-10 |
 | C12 | Audit log metadata, không lưu full answer | ADR-AI-009, BR-89 | 2026-07-10 |
+| C13 | Role-aware context khi `AI_ROLE_BASED_CONTEXT=true`: JWT → audience, lọc RAG, xưng hô system prompt | v1.9 | 2026-07-11 |
+| C14 | RAG knowledge published trong `ai_knowledge_chunk`; classpath markdown chỉ seed lần đầu; CRUD admin trigger reindex | v1.10, ADR-AI-010 | 2026-07-11 |
+| C15 | Vector store: `auto` (&lt;500 chunk → memory, ≥500 → pgvector); JSON snapshot fallback khi re-embed | v1.11, ADR-AI-012 | 2026-07-11 |
+| C16 | Data tools: chỉ tool whitelist; `AI_DATA_TOOLS_ENABLED`; LLM diễn đạt facts, không SQL tự do | v1.12, ADR-AI-011 | 2026-07-11 |
 
 ### 17.2 Constraint Injection Block
 
@@ -649,7 +660,7 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 | Hạng mục skill | VentourKids | Ghi chú |
 |----------------|-------------|---------|
 | Public config endpoint | ✅ `GET /api/v1/ai/config` | |
-| RAG ingest + retrieval | ✅ In-memory + JSON snapshot | Chưa pgvector |
+| RAG ingest + retrieval | ✅ memory / pgvector (`auto`) + JSON snapshot fallback | pgvector khi ≥500 chunk hoặc `mode=pgvector` |
 | Guardrail + disclaimer | ✅ `AiGuardrailService` + UI disclaimer | |
 | Admin config CRUD | ✅ `/management/ai-assistant` | FAQ + knowledge upload |
 | Config-driven UI | ✅ welcome/disclaimer/fallback/suggestions/system prompt | |
@@ -657,9 +668,309 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 | Session persistence | ✅ `localStorage` sessionId + server DB | `ai_conversation` / `ai_message` |
 | Message sync endpoint | ✅ `POST /api/v1/ai/messages/stream` + legacy `/query` | Stream là default |
 | SSE streaming | ✅ `POST /api/v1/ai/messages/stream` | events: meta, token, done, error |
-| Conversation DB | ✅ `ai_conversation`, `ai_message` | Flyway `V24` |
+| Conversation DB | ✅ `ai_conversation`, `ai_message` | SQL tham chiếu `V24` |
 | Multi-turn LLM history | ✅ 10 turns gần nhất | Chỉ khi stream path |
 | Product retrieval intent | N/A | Không áp dụng |
+| KB chunks in PostgreSQL | 🔲 Phase 3 draft | Hiện: classpath MD + `ai_knowledge_document` file |
+| Data tools (live DB reads) | 🔲 Phase 3 draft | Hiện: chỉ RAG tĩnh |
+
+---
+
+## 18. Phase 3 Design Draft — KB trong DB & Data Tools
+
+> **Trạng thái:** `DRAFT` — tài liệu thiết kế; **chưa có migration / code production** tại thời điểm v2.0-draft.  
+> **Mục tiêu:** (1) Admin quản lý knowledge chunks trong DB thay vì phụ thuộc file; (2) Trả lời câu hỏi **động** (vd. số tour công khai) qua **tool layer** có kiểm soát, không nhét dữ liệu vận hành vào vector KB.
+
+### 18.1. Rà soát hiện trạng (as-is)
+
+#### Pipeline query (đã triển khai)
+
+```
+disabled → guardrail → intent → FAQ (DB) → RAG (vector) → LLM → fallback
+```
+
+| Thành phần | Vai trò | Lưu trữ |
+|------------|---------|---------|
+| `VentourKids_AI_Knowledge_Base.md` | Nguồn chunk chính (~28 Q&A + placeholder) | Classpath resource |
+| `KnowledgeChunkingService` | Parse `## Q:` / `**A:**`, gán `section` + `audience` | In-memory `KnowledgeChunk` |
+| `ai_knowledge_document` | Upload markdown bổ sung | Metadata DB + file disk (`storage_path`) |
+| `ai_faq_entry` | Instant answer (exact + semantic embedding) | PostgreSQL |
+| `ai_chatbot_config` | Welcome, disclaimer, system prompt, suggestions | PostgreSQL |
+| `KnowledgeBaseIndexer` | Embed + `InMemoryVectorStore` + JSON snapshot | Startup / `POST .../reindex` |
+| `RagRetrievalService` | Cosine search + role audience filter | In-memory |
+| `AiQueryService` / `AiStreamService` | Orchestration + SSE | — |
+
+#### Admin hiện có (`AiChatbotManagementPage`)
+
+| Tab | API | Ghi chú |
+|-----|-----|---------|
+| Cấu hình | `GET/PUT /admin/ai-chatbot/config` | system prompt, welcome, … |
+| FAQ | CRUD `/admin/ai-chatbot/faqs` | **Tách** khỏi vector index |
+| Knowledge upload | `POST/DELETE /admin/ai-chatbot/knowledge` | **Deprecated hướng chunks:** upload vẫn lưu file + import vào `ai_knowledge_chunk` (`source_type=IMPORT`) |
+| Reindex | `POST /admin/ai-chatbot/reindex` | Gọi `KnowledgeBaseIndexer.reindex()` |
+
+#### Hạn chế as-is
+
+1. **Hai nguồn Q&A trùng vai trò:** `ai_faq_entry` (instant) vs chunk markdown (RAG) — admin phải sửa hai chỗ.
+2. **KB chính vẫn trong Git** — đổi câu trả lời cần deploy hoặc upload file riêng.
+3. **Upload lưu file disk** — khó diff/version; reindex toàn bộ.
+4. **RAG không trả lời số liệu live** — “có bao nhiêu tour” sẽ hallucinate hoặc fallback.
+5. **Vector in-memory** — mất khi restart (có snapshot JSON); chưa pgvector.
+6. **EDS phase 1** vẫn cấm PII/roster/booking chi tiết — data tools phải tuân thủ.
+
+#### Dữ liệu tour công khai sẵn có (cho pilot tool)
+
+- `PublicTourPackageService.searchPublic(...)` — chỉ package `PUBLISHED` (BR-04, BR-54, BR-69).
+- `GET /api/v1/public/tour-packages` — không cần auth.
+- **Chưa có** method `countPublished()` — cần thêm read nhẹ trong service/repository (không expose SQL cho LLM).
+
+---
+
+### 18.2. Thiết kế đích — KB chunks trong DB
+
+#### ADR-AI-010 — Knowledge chunks authoritative trong PostgreSQL
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Deciders** | Tech Lead |
+| **Date** | `2026-07-11` |
+
+**Quyết định:** Bảng `ai_knowledge_chunk` là nguồn **published** cho RAG. Classpath markdown chỉ dùng **seed một lần** (migration hoặc bootstrap job), không phải runtime source of truth.
+
+**Schema đề xuất (`V26__ai_knowledge_chunk.sql`):**
+
+```sql
+CREATE TABLE ai_knowledge_chunk (
+    id              UUID PRIMARY KEY,
+    chunk_key       VARCHAR(64) NOT NULL UNIQUE,  -- vd: about-001, parent-faq-003
+    section         VARCHAR(120) NOT NULL,
+    audience        TEXT NOT NULL,                  -- JSON array: ["guest","parent"]
+    question        TEXT NOT NULL,
+    answer          TEXT NOT NULL,
+    enabled         BOOLEAN NOT NULL DEFAULT TRUE,
+    placeholder     BOOLEAN NOT NULL DEFAULT FALSE,
+    sort_order      INTEGER NOT NULL DEFAULT 0,
+    source_type     VARCHAR(32) NOT NULL DEFAULT 'ADMIN',  -- SEED | ADMIN | IMPORT
+    source_ref      VARCHAR(64),                           -- document id khi IMPORT
+    updated_by      UUID,
+    created_at      TIMESTAMPTZ NOT NULL,
+    updated_at      TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX idx_ai_knowledge_chunk_enabled ON ai_knowledge_chunk (enabled, sort_order);
+CREATE INDEX idx_ai_knowledge_chunk_section ON ai_knowledge_chunk (section);
+```
+
+**Quan hệ với bảng hiện có:**
+
+| Bảng cũ | Hướng xử lý đề xuất |
+|---------|---------------------|
+| `ai_faq_entry` | **Phase 3a:** giữ; chunk mới có flag `instant_faq_eligible`. **Phase 3b (tùy chọn):** migrate FAQ → chunk, deprecate FAQ CRUD |
+| `ai_knowledge_document` | **Giữ tạm** làm import; upload → parse → insert/update `ai_knowledge_chunk` (không chỉ lưu file) |
+| Classpath `.md` | Java bootstrap idempotent (`AiKnowledgeChunkService.ensureSeededFromClasspath`) khi bảng rỗng — **không** file `V27` SQL |
+
+**Luồng index mới:**
+
+```
+KnowledgeChunkRepository.findAllEnabled()
+  → map to KnowledgeChunk (giữ record model hiện tại)
+  → KnowledgeBaseIndexer.reindex() (không đổi vector logic phase 3a)
+```
+
+**Re-index trigger:** sau CRUD chunk, sau import markdown, nút admin reindex (đã có), optional `@Async` với lock.
+
+**Policy mới (optional):** `AI_KB_SOURCE=db|hybrid` — `hybrid` = DB + classpath fallback khi DB rỗng (dev).
+
+#### Phase 3b — pgvector (v1.11)
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Deciders** | Tech Lead |
+| **Date** | `2026-07-11` |
+
+**Quyết định:** Embeddings lưu trên `ai_knowledge_chunk.embedding vector(1536)`; search qua pgvector cosine (`<=>`). `RoutingVectorStore` chọn backend theo `ai.vector-store.mode`:
+
+| Mode | Hành vi |
+|------|---------|
+| `memory` | In-memory + JSON snapshot (mặc định dev / &lt;500 chunk) |
+| `pgvector` | Đọc/ghi embedding DB; search SQL |
+| `auto` | `memory` khi indexable chunks &lt; `auto-threshold` (500), ngược lại `pgvector` |
+
+**Migration `V28__ai_knowledge_chunk_embedding.sql`:** `CREATE EXTENSION vector`, cột `embedding`, `embedding_model`, `embedding_content_hash`, HNSW index.
+
+**Fallback:** `ai.vector-store.snapshot-fallback=true` — nếu DB embedding lệch hash, thử load JSON snapshot rồi ghi vào pgvector trước khi gọi OpenAI embed lại.
+
+**Classes:** `PgVectorStore`, `KnowledgeChunkEmbeddingRepository`, `RoutingVectorStore` (`@Primary`).
+
+#### ADR-AI-012 — pgvector trên PostgreSQL (chi tiết)
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Date** | `2026-07-11` |
+
+ADR-AI-001 vẫn hợp lệ cho corpus nhỏ; ADR-AI-012 mở rộng khi scale hoặc multi-instance.
+
+**Phase 3b (tách sau) — pgvector** *(deprecated header — implemented v1.11)*
+
+- `V28__ai_knowledge_chunk_embedding.sql` — cột `embedding vector(1536)`, index HNSW.
+- Thay `InMemoryVectorStore` bằng `PgVectorStore` khi chunk > ~500 hoặc cần multi-instance.
+- ADR-AI-001 cập nhật status `Superseded` cho in-memory-only.
+
+---
+
+### 18.3. Thiết kế đích — Data Tools (câu hỏi động)
+
+#### ADR-AI-011 — Data Tools layer (không phải RAG)
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` (pilot `PUBLIC_TOUR_COUNT` — v1.12) |
+| **Date** | `2026-07-11` |
+
+**Nguyên tắc:**
+
+1. LLM **không** viết SQL / không query DB trực tiếp.
+2. Backend đăng ký **tool cố định** — mỗi tool = 1 service method đã review + phân quyền.
+3. Tool chỉ trả **facts** (số, danh sách tóm tắt); LLM chỉ **diễn đạt** tiếng Việt.
+4. Tuân BR-66 (data minimization), BR-77 (backend assemble context), EDS cấm PII phase 3 pilot.
+
+**Pipeline mở rộng:**
+
+```
+disabled → guardrail → intent
+  → dataToolRouter (mới)     ← câu hỏi động, pattern/intent
+  → FAQ → RAG → LLM → fallback
+```
+
+**Package đề xuất:** `com.ventourkids.features.aiassistant.tool`
+
+| Class | Vai trò |
+|-------|---------|
+| `AiDataTool` | Interface: `code()`, `supportedAudiences()`, `matches(question)`, `execute(context, params)` |
+| `AiDataToolRegistry` | Đăng ký tool theo Spring beans |
+| `AiDataToolRouter` | Chọn tool đầu tiên match (hoặc score) |
+| `AiDataToolResult` | `facts` (structured), `grounded=true`, `toolCode` |
+
+**Pilot tools (Phase 3c):**
+
+| Tool code | Câu hỏi mẫu | Service | Audience | Output facts |
+|-----------|-------------|---------|----------|--------------|
+| `PUBLIC_TOUR_COUNT` | “có bao nhiêu tour”, “mấy gói tour” | `PublicTourPackageService.countPublished()` | GUEST, ALL | `{ "publishedPackageCount": N }` | ✅ v1.12 |
+| `PUBLIC_TOUR_SEARCH` | “tour nào đi Đà Lạt”, “tour lớp 5” | `searchPublic(...)` với filter đã parse | GUEST, ALL | `{ "packages": [...], "total": N }` | Chưa |
+
+**Phase 3d (sau pilot, cần review bảo mật):**
+
+| Tool code | Audience | Ghi chú |
+|-----------|----------|---------|
+| `SCHOOL_TOUR_REQUEST_SUMMARY` | SCHOOL_REPRESENTATIVE | Đếm/trạng thái yêu cầu **của trường** (scoped JWT) | ✅ v1.13 |
+| `PARENT_ASSIGNED_TOURS` | PARENT | Tour được gán cho con đã liên kết — **không** roster đầy đủ | ✅ v1.13 |
+
+**Intent matching (phase 3c):** rule-based regex/Vietnamese patterns trước; tránh gọi LLM classify để giảm chi phí/latency. Có thể tái dùng style `AiChatIntentService`.
+
+**Audit:** mở rộng `ai_chat_query_log.response_type` thêm `DATA_TOOL`; log `tool_code` (không log full facts nếu nhạy cảm).
+
+**Policy:** `AI_DATA_TOOLS_ENABLED=true|false` (system_policy, default `false` đến khi pilot xong).
+
+---
+
+### 18.4. Danh sách Migration (đề xuất)
+
+| SQL tham chiếu thủ công | Nội dung | Phase | Trạng thái |
+|--------|----------|-------|------------|
+| `V26__ai_knowledge_chunk.sql` | Bảng `ai_knowledge_chunk` | 3a | ✅ v1.10 |
+| *(Java)* `ensureSeededFromClasspath()` | Seed từ `VentourKids_AI_Knowledge_Base.md` khi count=0 | 3a | ✅ v1.10 |
+| `V28__ai_knowledge_chunk_embedding.sql` | pgvector + extension | 3b | ✅ v1.11 |
+| `V29__ai_data_tools_policy.sql` | `AI_DATA_TOOLS_ENABLED` | 3c | ✅ v1.12 |
+| `V30__ai_chat_query_log_tool_code.sql` | Cột `tool_code` nullable trên `ai_chat_query_log` | 3d | ✅ v1.13 |
+| `V31__parent_child_and_student_tour_assignments.sql` | Bảng pilot `parent_child_links`, `student_tour_assignments` cho PARENT tool | 3d | ✅ v1.13 |
+
+*Tool implementation — Java services (`SchoolTourRequestSummaryService`, `ParentAssignedTourQueryService`).*
+
+---
+
+### 18.5. Danh sách API (đề xuất)
+
+#### Admin — Knowledge chunks (mới)
+
+| Method | Path | Mô tả |
+|--------|------|-------|
+| `GET` | `/api/v1/admin/ai-chatbot/chunks` | List (filter `section`, `enabled`) |
+| `GET` | `/api/v1/admin/ai-chatbot/chunks/{id}` | Chi tiết |
+| `POST` | `/api/v1/admin/ai-chatbot/chunks` | Tạo chunk |
+| `PUT` | `/api/v1/admin/ai-chatbot/chunks/{id}` | Sửa (trigger reindex async) |
+| `DELETE` | `/api/v1/admin/ai-chatbot/chunks/{id}` | Xóa hoặc soft-disable |
+| `POST` | `/api/v1/admin/ai-chatbot/chunks/import-markdown` | Parse upload → upsert chunks |
+| `POST` | `/api/v1/admin/ai-chatbot/reindex` | **Đã có** — giữ nguyên |
+
+**Auth:** `AI_CHATBOT_MANAGE` (giữ như FAQ).
+
+**DTO đề xuất:** `AiKnowledgeChunkResponse`, `CreateAiKnowledgeChunkRequest`, `UpdateAiKnowledgeChunkRequest` — mirror `AiFaqEntry` + `section`, `audience[]`, `chunkKey`.
+
+#### Public / User — không thêm endpoint
+
+Data tools chạy **nội bộ** trong `POST /api/v1/ai/query` và `POST /api/v1/ai/messages/stream`.
+
+#### Tour catalog (phụ thuộc nhỏ)
+
+| Method | Path | Mô tả |
+|--------|------|-------|
+| — | *(internal)* | `PublicTourPackageService.countPublished()` — không cần REST riêng |
+
+---
+
+### 18.6. Admin UI (`ventourkid-web`) — đề xuất
+
+**File:** `management/admin/pages/AiChatbotManagementPage.jsx`
+
+| Thay đổi | Mô tả |
+|----------|-------|
+| Tab **“Knowledge chunks”** (mới) | Bảng: section, audience chips, question (rút gọn), enabled, sort_order |
+| Dialog create/edit | question, answer, section dropdown, audience multi-select, enabled |
+| Nút **Lưu & reindex** | `PUT chunk` + `POST /reindex` hoặc backend auto-reindex |
+| Tab **Upload markdown** | Đổi label → **“Import markdown → chunks”**; gọi `import-markdown` thay vì chỉ lưu file |
+| Tab FAQ | Giữ phase 3a; ghi chú “sắp gộp vào chunks” nếu deprecate sau |
+| `aiChatbotAdminApi.js` | Thêm `get/create/update/delete/importChunks` |
+
+**Không cần UI cho data tools** phase pilot (bật bằng system policy). Phase sau: admin xem log `tool_code` trong audit.
+
+---
+
+### 18.7. Lộ trình triển khai đề xuất
+
+| Bước | Deliverable | Phụ thuộc | Trạng thái |
+|------|-------------|------------|-----------|
+| **3a** | `ai_knowledge_chunk` + admin CRUD + indexer đọc DB + seed MD | — | ✅ **v1.10** |
+| **3b** | pgvector (khi cần scale) | 3a | ✅ **v1.11** |
+| **3c** | `PUBLIC_TOUR_COUNT` tool + policy flag + tests | `PublicTourPackageService` | ✅ pilot **v1.12** |
+| **3d** | Role-scoped tools + audit `tool_code` | 3c + security review | ✅ **v1.13** |
+| **4** | E2E manual + role/PII guardrails | 3d | ✅ **v1.14** |
+| **3e** | Gộp / deprecate `ai_faq_entry` (tùy product) | 3a ổn định | Chưa |
+
+---
+
+### 18.8. Rủi ro & mitigations
+
+| Rủi ro | Mitigation |
+|--------|------------|
+| FAQ vs chunk trùng lặp | Document rõ: FAQ = instant path; chunk = RAG; hướng gộp 3e |
+| Reindex chậm khi nhiều chunk | Async job + status endpoint; snapshot cache giữ nguyên |
+| Tool leak dữ liệu nội bộ | Whitelist tool; không generic SQL; review từng tool |
+| Số tour sai do filter | Tool trả facts + disclaimer “số liệu tại thời điểm truy vấn” |
+| Multi-instance in-memory vector | pgvector phase 3b |
+
+---
+
+### 18.9. Traceability bổ sung (draft)
+
+| ID | Mô tả | Phase 3 mapping |
+|----|-------|-----------------|
+| UC-AI-02 | Build authorized context | KB chunk `audience` + tool `supportedAudiences` |
+| BR-77 | Backend assembles context | Tool layer + RAG — client chỉ gửi `question` |
+| BR-66 | Data minimization | Tool chỉ gửi facts tối thiểu tới LLM |
+| BR-89 | Audit metadata | `tool_code`, `response_type=DATA_TOOL` |
+| UC-PUB-02 | Public tour browse | `PUBLIC_TOUR_*` tools reuse `PublicTourPackageService` |
 
 ---
 
