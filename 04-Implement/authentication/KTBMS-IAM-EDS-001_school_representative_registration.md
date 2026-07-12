@@ -1778,8 +1778,8 @@ This endpoint does **not** stream a public file and does **not** return AWS cred
 #### Chặng 1 — Database Migration
 
 ```bash
-# Spring Flyway example
-./mvnw -pl backend flyway:migrate
+# Chạy SQL tham chiếu thủ công
+psql -f database/sql-reference/<file>.sql
 ```
 
 Create or update:
