@@ -13,6 +13,7 @@ DECLARE
     v_profile_id uuid := '07c9b2cb-a184-4de6-a346-e36900bac07f';
     v_school_id uuid := 'd0bcfe41-faf0-462f-9598-e31e24641d0e';
     v_booking_id uuid := 'b98edcd3-0000-4000-8000-00000000b001';
+    v_operation_plan_id uuid := 'b98edcd3-0000-4000-8000-00000000f001';
 BEGIN
     IF NOT EXISTS (
         SELECT 1
@@ -92,5 +93,28 @@ BEGIN
         academic_year = EXCLUDED.academic_year,
         school_id = EXCLUDED.school_id;
 
-    RAISE NOTICE 'Roster import mock booking is ready: %', v_booking_id;
+    INSERT INTO public.operation_plans (
+        id,
+        booking_id,
+        booking_version_id,
+        created_at,
+        status,
+        updated_at
+    )
+    VALUES (
+        v_operation_plan_id,
+        v_booking_id,
+        NULL,
+        now(),
+        'PENDING_PLANNING',
+        now()
+    )
+    ON CONFLICT (booking_id) DO UPDATE
+    SET status = CASE
+            WHEN operation_plans.status IN ('COMPLETED', 'CANCELLED') THEN 'PENDING_PLANNING'
+            ELSE operation_plans.status
+        END,
+        updated_at = now();
+
+    RAISE NOTICE 'Roster import mock booking is ready: %, operation plan: %', v_booking_id, v_operation_plan_id;
 END $$;
