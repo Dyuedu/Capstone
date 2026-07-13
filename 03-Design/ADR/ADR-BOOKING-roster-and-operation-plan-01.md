@@ -1,4 +1,4 @@
-# ADR-BOOKING — Roster học sinh thuộc Booking hay Operation Plan: thời điểm thu danh sách + thiết kế target Booking × Operation Plan
+# ADR-BOOKING — Roster ownership (Booking vs Operation Plan): collection timing + target Booking × Operation Plan design
 
 **Status:** `Proposed — để thảo luận liên nhóm (Booking × Roster × Ops)`
 **Date:** 2026-07-12
@@ -22,7 +22,7 @@ Team Roster đã gắn danh sách học sinh (`booking_roster_students`) trực 
 
 **Phía Booking (nhánh feature/booking):**
 - Finalize hợp đồng đã ký → booking `CONFIRMED` → **`OperationPlan` stub tự tạo** (`operation_plans`, unique theo `booking_id`, idempotent — BR-30). Tức "operation khung từ booking" **đã tồn tại trong code**.
-- `booking_versions` giữ cam kết thương mại: giá/HS, đặt cọc, số HDV, số tracker, số xe + loại xe (đơn — xem `ADR-BOOKING-de-xuat-nhieu-loai-xe.md`), danh sách hoạt động + giờ dự kiến (`booking_itinerary_items`).
+- `booking_versions` giữ cam kết thương mại: giá/HS, đặt cọc, số HDV, số tracker, số xe + loại xe (đơn — xem `ADR-BOOKING-multiple-vehicle-types-in-proposal.md`), danh sách hoạt động + giờ dự kiến (`booking_itinerary_items`).
 
 **Đề xuất của dev Roster (trao đổi 2026-07-12):** roster gắn booking là đúng nếu nó là danh sách đăng ký gốc — booking là nguồn nghiệp vụ, plan sinh sau, booking có thể chưa có plan, re-import ở cấp booking hợp lý hơn. Nếu vận hành cần "học sinh trong kế hoạch cụ thể" thì thêm `operation_plan_students`/`operation_plan_roster_assignments` làm lớp ánh xạ; thông tin vận hành (xe nào, nhóm nào, HDV nào, attendance, pickup/dropoff) nằm theo plan, không nằm ở roster gốc.
 
@@ -127,7 +127,7 @@ Mọi quyết định thiết kế dưới đây suy ra từ một quan sát v�
 | Cột | Kiểu | Lý do |
 |---|---|---|
 | `operation_plan_id` | UUID FK | |
-| `vehicle_type` | varchar | seed từ `booking_version_vehicles` (xem `ADR-BOOKING-de-xuat-nhieu-loai-xe.md`) — text phase này, FK `vehicle_types` (ERD có sẵn) khi catalog xe được làm |
+| `vehicle_type` | varchar | seed từ `booking_version_vehicles` (xem `ADR-BOOKING-multiple-vehicle-types-in-proposal.md`) — text phase này, FK `vehicle_types` (ERD có sẵn) khi catalog xe được làm |
 | `seat_capacity` | int null | đối chiếu sĩ số nhóm ≤ số ghế — check an toàn cơ bản nhất của nghề |
 | `plate_number`, `driver_name`, `driver_phone` | varchar null | **danh tính** — điền dần trong lúc PLANNING; trường/phụ huynh ngày đi cần biết "con lên xe biển gì, tài xế nào" |
 

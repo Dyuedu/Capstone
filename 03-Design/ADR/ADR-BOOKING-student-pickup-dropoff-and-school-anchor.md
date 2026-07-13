@@ -1,6 +1,6 @@
-# ADR-BOOKING — Đón/trả học sinh là activity + "điểm-neo" trường trong Destination
+# ADR-BOOKING — Student pickup/dropoff as activities + school anchor destination
 
-**Status:** `Accepted — chốt thiết kế 2026-07-13, chờ implement (đợt riêng)`
+**Status:** `Implemented — 2026-07-13`
 **Date:** 2026-07-13
 **Deciders:** GiapPQ (chốt hướng), Claude (AI-assisted)
 **Context tags:** #booking #itinerary #destination #activity #attendance #tracking #school
@@ -41,3 +41,26 @@ Mỗi chuyến luôn có 2 mốc cố định: **đón HS tại trường** (đ�
 - **Điểm danh:** đợt điểm danh trỏ `activity_id` → đón/trả (là activity) tham gia tự nhiên.
 - **Tracking:** đọc `latitude`/`longitude` từ destination (gồm destination-neo của trường) — một nguồn.
 - Thay thế hướng "2 cột giờ trên booking_version" (phương án A cũ) — đã bị thay bằng thiết kế activity này theo yêu cầu tích hợp điểm danh.
+
+## Đã implement (2026-07-13)
+
+- `destinations.school_id` (raw UUID) + `activity_templates.kind` (NORMAL/PICKUP/DROPOFF). SQL tay `database/sql-reference/V35__school_anchor_destination_and_activity_kind.sql`.
+- `SchoolAnchorService` (`management.schoolanchor`): `ensureAnchor(schoolId, name, address)` idempotent tạo destination-neo + 2 activity đón/trả; `findAnchor(schoolId)` chỉ đọc.
+- Tạo neo: `ManagedSchoolService.create` gọi ensureAnchor; `SchoolAnchorBackfillRunner` (ApplicationRunner) backfill mọi trường lúc khởi động; `createProposal` lazy-ensure (bao mọi đường tạo trường khác).
+- Loại trừ picker: `ActivityService.findAll` bỏ kind != NORMAL; `DestinationService.findAll` bỏ school_id != null.
+- Đề xuất: `createProposal` tự chèn đón (đầu) + trả (cuối) nếu thiếu; `BookingResponse` trả `pickup/dropoffActivityId/Name`; FE `CreateProposalPage` render 2 dòng khoá (chỉ sửa giờ), loại khỏi picker + không xoá được.
+- Tên nhận diện booking: destination-neo mang tên trường → `computeDisplayName` dedupe đã loại (không lặp).
+- Test: `createProposal_shouldInjectPickupAndDropoffActivities` (BE 88 test GREEN).
+
+**Chạy tay:** V35 + RESTART BE (runner tạo neo cho trường hiện có). Toạ độ trường điền sau qua sửa destination-neo (module tracking).
+
+## Lưu ý cho Tour Package (đọc khi thiết kế map activity ↔ package)
+
+Vấn đề để dev Tour Package cân nhắc — vì đón/trả giờ là activity **per-trường**:
+
+- Trong `erd_v1`, package map activity qua bảng trung gian **`tour_package_itinerary_item(tour_package_id, activity_id)`**. Nhưng package là **template TÁI DÙNG cho nhiều trường** → **không thể** nhét activity đón/trả của MỘT trường cụ thể (những activity đó `kind = PICKUP/DROPOFF`, gắn destination-neo của đúng trường đó, và đã bị ẩn khỏi picker). Package vẫn cần **mô tả chỗ đón/chỗ trả** để thể hiện giờ xuất phát / giờ về trong template.
+- Cần một **activity "chung chung" để trám chỗ** cho slot đón/trả trong package. Hai hướng (dev package chọn, nên chốt cùng Booking):
+  - **(A) Activity đón/trả GENERIC** (school-less: `kind = PICKUP/DROPOFF` nhưng KHÔNG gắn trường/destination-neo cụ thể) — package tham chiếu activity generic này; khi **map package → booking** cho trường X thì THAY generic bằng activity đón/trả của trường X.
+  - **(B) `tour_package_itinerary_item` thêm "slot kind"** (NORMAL/PICKUP/DROPOFF); slot đón/trả **không trỏ activity cụ thể**, khi map sang booking mới resolve ra activity neo của trường.
+- **Khoá map nên là `activity.kind`**: package nói "đây là chỗ đón / chỗ trả", còn Booking đã có sẵn cách lấy đúng activity đón/trả của trường (`SchoolAnchorService.ensureAnchor/findAnchor`, khớp theo `kind`). Nhờ vậy khi làm luồng **"tạo booking từ package"** sau này, mapping generic → per-trường là một phép thay theo `kind` + `school_id`, không phải dò tên.
+- Ràng buộc đi kèm: **package KHÔNG được nhét activity đón/trả cứng của một trường**; và nếu đi hướng (A), cần thống nhất bộ activity generic PICKUP/DROPOFF là dữ liệu chuẩn dùng chung (ai seed, ai quản).

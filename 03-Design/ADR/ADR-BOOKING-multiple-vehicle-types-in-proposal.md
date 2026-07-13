@@ -1,4 +1,4 @@
-# ADR-BOOKING — Đề xuất/hợp đồng cần hỗ trợ NHIỀU loại xe trong một chuyến
+# ADR-BOOKING — Multiple vehicle types in a proposal/contract
 
 **Status:** `Accepted — đã implement Option B (2026-07-13)`
 **Date:** 2026-07-12 (cập nhật 2026-07-13)

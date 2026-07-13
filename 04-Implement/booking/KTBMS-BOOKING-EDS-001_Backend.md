@@ -858,8 +858,8 @@ public interface BookingStatusHistoryRepository extends JpaRepository<BookingSta
 
 **Vấn đề ghi nhận, CHƯA xử lý (2026-07-12 — phát hiện khi nhập đề xuất thật):**
 
-- [x] **Nhiều loại xe trong một chuyến:** ĐÃ implement (2026-07-13) — bảng con `booking_version_vehicles` + `CreateProposalRequest.vehicles[]` + placeholder `{{danh_sach_xe}}`; 2 cột cũ giữ lại (deprecated, server tự tổng hợp). SQL tay `V34__booking_version_vehicles.sql`. Xem `03-Design/ADR/ADR-BOOKING-de-xuat-nhieu-loai-xe.md` (Accepted).
-- [ ] **Roster × Booking:** thời điểm thu danh sách học sinh (đề xuất gate theo `CONFIRMED`) + lớp ánh xạ sang operation plan — thảo luận liên nhóm tại `03-Design/ADR/ADR-BOOKING-roster-va-operation-plan.md` (Proposed).
+- [x] **Nhiều loại xe trong một chuyến:** ĐÃ implement (2026-07-13) — bảng con `booking_version_vehicles` + `CreateProposalRequest.vehicles[]` + placeholder `{{danh_sach_xe}}`; 2 cột cũ giữ lại (deprecated, server tự tổng hợp). SQL tay `V34__booking_version_vehicles.sql`. Xem `03-Design/ADR/ADR-BOOKING-multiple-vehicle-types-in-proposal.md` (Accepted).
+- [ ] **Roster × Booking:** thời điểm thu danh sách học sinh (đề xuất gate theo `CONFIRMED`) + lớp ánh xạ sang operation plan — thảo luận liên nhóm tại `03-Design/ADR/ADR-BOOKING-roster-and-operation-plan-01.md` (Proposed).
 
 ### 11.2. Package Structure
 

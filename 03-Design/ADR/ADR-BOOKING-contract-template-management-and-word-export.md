@@ -1,4 +1,4 @@
-# ADR-BOOKING — Quản lý template hợp đồng (Manager/Admin) + xuất Word thay vì xem bản web
+# ADR-BOOKING — Contract template management (Manager/Admin) + Word export
 
 **Status:** `Proposed — luồng phát triển RIÊNG, chưa implement (ghi nhận 2026-07-13)`
 **Date:** 2026-07-13
