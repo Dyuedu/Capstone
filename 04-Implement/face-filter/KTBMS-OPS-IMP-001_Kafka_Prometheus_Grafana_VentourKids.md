@@ -110,6 +110,10 @@ audit.security.logged
 report.operation.generated
 ```
 
+Media implementation uses topic `media.events` with event type
+`MEDIA_UPLOADED`; `media.uploaded` is the logical topic-style alias used in
+older diagrams.
+
 ---
 
 ## 5. Luồng GPS Tracking tối ưu
@@ -141,10 +145,16 @@ Mục tiêu: Tracking Service chỉ nhận và ghi nhận dữ liệu, không x�
 ```text
 Tour Guide / Teacher mở Face Attendance
     ↓
-Attendance Service nhận ảnh
+Mobile camera captures image
     ↓
-AI / Face Recognition Service xử lý
+Local InsightFace-compatible ONNX inference
     ↓
+Local group matching against downloaded active roster embeddings
+    ↓
+Teacher / Guide confirms attendance
+    ↓
+Mobile local outbox
+    ↓ sync
 Attendance Service lưu kết quả
     ↓ publish event
 Kafka topic: attendance.face.checked
@@ -152,7 +162,30 @@ Kafka topic: attendance.face.checked
 Notification / Report / Audit Worker consume
 ```
 
-Nếu xử lý ảnh mất thời gian, có thể đẩy ảnh vào queue Kafka trước rồi worker xử lý sau để tránh làm app bị chậm.
+Backend remains the source of truth after sync. It validates session, tour/group
+scope, confidence, and audit requirements before finalizing attendance.
+
+### 6.1 Luong anh nhom / media face recognition
+
+```text
+Media upload
+    ↓
+tour_media + document_metadata
+    ↓ publish event
+Kafka topic: media.events, eventType=MEDIA_UPLOADED
+    ↓
+Server AI Worker
+    ↓
+InsightFace ONNX multi-face matching
+    ↓
+Logical media_student_match stored in media_face_matches
+    ↓ publish event
+Kafka topic: media.events, eventType=MEDIA_FACE_PROCESSED
+    ↓
+Moderation + elasticsearch_sync_outbox
+    ↓
+Elasticsearch
+```
 
 ---
 

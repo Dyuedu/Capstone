@@ -4,7 +4,7 @@
 
 Backend và web test console đã có đủ luồng API chính cho các nhóm sau:
 
-- Đăng ký khuôn mặt: có upload ảnh, lưu face sample, embedding, face profile.
+- Đăng ký khuôn mặt: có upload ảnh, lưu metadata ảnh/profile image và `face_embedding`.
 - Điểm danh khuôn mặt: có tạo session, capture/match bằng embedding, manual override, offline sync, xem kết quả, đóng phiên.
 - Kết nối phụ huynh - học sinh: có link bằng thông tin học sinh và link bằng face embedding.
 - Consent phụ huynh: có xem consent trong child profile và revoke `FACE_ATTENDANCE`.
@@ -13,7 +13,7 @@ Backend và web test console đã có đủ luồng API chính cho các nhóm sa
 Chưa nên xem là hoàn tất 100% production nếu chưa test các điểm sau:
 
 - Consent hiện thấy rõ endpoint revoke face; media/tracker consent có trong DB summary nhưng chưa thấy endpoint revoke riêng cho media/tracker.
-- Face matching phụ thuộc embedding hợp lệ và InsightFace/TFLite model thật; có thể test nhanh bằng embedding JSON có sẵn.
+- Face matching phụ thuộc embedding hợp lệ và InsightFace-compatible ONNX model thật; có thể test nhanh bằng embedding JSON có sẵn.
 - Chưa thấy unit/integration test riêng cho `facevector`, `attendance`, `parent`, `search` trong backend test folder.
 - Search Elasticsearch cần Kafka + Elasticsearch đang chạy và index đã được sync.
 
@@ -124,7 +124,7 @@ Chưa nên xem là hoàn tất 100% production nếu chưa test các điểm sau
 ## Kết Quả Đạt Tối Thiểu
 
 - [ ] Cả 5 flow chính đều có API response thành công.
-- [ ] Các bản ghi chính được tạo/cập nhật trong DB: `face_profile`, `face_sample`, `face_embedding`, `attendance_sessions`, `attendance_records`, `parent.parent_child_links`, `parent.child_consents`, `elasticsearch_sync_outbox`.
+- [ ] Các bản ghi chính được tạo/cập nhật trong DB: `booking_roster_students`, `face_embedding`, `attendance_sessions`, `attendance_records`, `face_attendance_match_log`, `parent.parent_child_links`, `parent.child_consents`, `tour_media`, `media_face_matches`, `elasticsearch_sync_outbox`.
 - [ ] Web `/face-ops` có thể gọi được tất cả API không lỗi frontend.
 - [ ] Error cases quan trọng không làm crash API.
 - [ ] Có bằng chứng test: screenshot response hoặc log API cho mỗi checklist.

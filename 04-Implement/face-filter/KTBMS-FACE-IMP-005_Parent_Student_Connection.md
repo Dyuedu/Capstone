@@ -1,5 +1,11 @@
 # KTBMS-FACE-IMP-005 — Luồng Kết Nối Phụ Huynh – Học Sinh
 
+> Current schema note (2026-07-15): parent/student face enrollment and revoke
+> should update `booking_roster_students`, `parent.face_sample_submissions`, and
+> `face_embedding.status`. References below to `face_vector.student_face_profile`
+> are legacy design notes.
+> Shared core reference: `KTBMS-FACE-MEDIA-SHARED-CORE.md`.
+
 | Field | Value |
 | --- | --- |
 | Document ID | `KTBMS-FACE-IMP-005` |
@@ -203,12 +209,12 @@ Body: {
     v
 ParentChildLinkService.linkChildByFace():
   1. Tìm trường theo schoolCode / schoolId / schoolName
-  2. Tìm face profile ACTIVE trong trường bằng pgvector cosine search
+  2. Tìm `face_embedding.status = ACTIVE` trong trường bằng pgvector cosine search
   3. Nếu confidence < threshold: từ chối link, yêu cầu dùng thông tin định danh
   4. Nếu kết quả gần nhau, ambiguous: từ chối link để tránh liên kết nhầm
   5. Nếu match rõ ràng: tạo ParentChildLink ACTIVE
   6. Kafka publish: parent.events (CHILD_LINKED_BY_FACE)
-  7. Ghi parent audit event với confidence và matchedFaceProfileId
+  7. Ghi parent audit event với confidence và matched roster/embedding id
 
     |
     v
@@ -221,13 +227,13 @@ Response:
   "grade": "3A",
   "linkStatus": "ACTIVE",
   "confidence": 0.91,
-  "matchedFaceProfileId": "uuid",
+  "matchedRosterStudentId": "uuid",
   "verificationMethod": "FACE_SCAN",
   "candidates": [...]
 }
 ```
 
-Business rule: face scan chỉ được dùng để link khi học sinh đã có face profile `ACTIVE`. Nếu chưa có dữ liệu khuôn mặt, phụ huynh vẫn phải liên kết bằng 4 trường định danh bắt buộc.
+Business rule: face scan chỉ được dùng để link khi học sinh đã có enrollment/embedding `ACTIVE`. Nếu chưa có dữ liệu khuôn mặt, phụ huynh vẫn phải liên kết bằng 4 trường định danh bắt buộc.
 
 ### 5.3 Database Schema
 
@@ -314,9 +320,9 @@ Body: { "action": "REVOKE", "reason": "Không muốn dùng nhận diện khuôn 
     v
 ConsentService.updateConsent():
   1. Kiểm tra parentChildLink ACTIVE
-  2. UPDATE face_vector.student_face_profile.status = 'REVOKED'
-  3. UPDATE face_vector.face_embedding SET is_active = false
-     WHERE profile_id = ? AND is_active = true
+  2. UPDATE booking_roster_students enrollment/consent view state nếu cần
+  3. UPDATE face_embedding SET status = 'REVOKED'
+     WHERE roster_student_id = ? AND status = 'ACTIVE'
   4. INSERT audit log
   5. Kafka publish: consent.events (CONSENT_FACE_REVOKED)
      { studentId, schoolId, revokedBy: parentId, revokedAt }
@@ -522,7 +528,7 @@ Response:
 | **BR-PAR-05** | Khi face consent REVOKED: deactivate face_embedding ngay lập tức |
 | **BR-PAR-06** | Phụ huynh không xem ảnh/media nếu media consent chưa GRANTED |
 | **BR-PAR-07** | Push notification khi con điểm danh nếu có link ACTIVE + tour active |
-| **BR-PAR-08** | Phụ huynh có thể liên kết con bằng quét khuôn mặt nếu face profile ACTIVE và confidence đủ ngưỡng |
+| **BR-PAR-08** | Phụ huynh có thể liên kết con bằng quét khuôn mặt nếu enrollment/embedding ACTIVE và confidence đủ ngưỡng |
 
 ---
 
@@ -535,7 +541,7 @@ Response:
 | AC-PAR-03 | Liên kết con sai thông tin | HTTP 404 |
 | AC-PAR-04 | Liên kết quá 4 phụ huynh / học sinh | HTTP 422 |
 | AC-PAR-05 | Xem hồ sơ con không link | HTTP 403 |
-| AC-PAR-06 | Revoke face consent | face_embedding.is_active=false ngay lập tức |
+| AC-PAR-06 | Revoke face consent | `face_embedding.status = REVOKED` ngay lập tức |
 | AC-PAR-07 | Xem ảnh tour không có media consent | HTTP 403 |
 | AC-PAR-08 | Con điểm danh → phụ huynh nhận push | Push FCM trong ≤ 30s |
 | AC-PAR-09 | Phụ huynh upload ảnh khuôn mặt con | status=ENROLLING, chờ Teacher approve |

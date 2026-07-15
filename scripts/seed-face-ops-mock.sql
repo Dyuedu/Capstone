@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS attendance_sessions (
 CREATE TABLE IF NOT EXISTS attendance_records (
     id UUID PRIMARY KEY,
     session_id UUID NOT NULL REFERENCES attendance_sessions(id) ON DELETE CASCADE,
-    student_id UUID NOT NULL REFERENCES students(id),
+    roster_student_id UUID NOT NULL REFERENCES booking_roster_students(id),
     final_status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
     method VARCHAR(40) NOT NULL DEFAULT 'MANUAL_REQUIRED',
     confidence NUMERIC(8, 6),
@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS attendance_records (
     recorded_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-    CONSTRAINT uq_attendance_records_session_student UNIQUE (session_id, student_id),
+    CONSTRAINT uq_attendance_records_session_roster_student UNIQUE (session_id, roster_student_id),
     CONSTRAINT ck_attendance_records_status CHECK (final_status IN ('PENDING', 'PRESENT', 'ABSENT', 'LATE')),
     CONSTRAINT ck_attendance_records_method CHECK (method IN ('FACE_RECOGNITION', 'LOW_CONFIDENCE', 'NOT_MATCHED', 'MANUAL_REQUIRED', 'MANUAL_OVERRIDE', 'OFFLINE_SYNC'))
 );
@@ -94,7 +94,7 @@ CREATE TABLE IF NOT EXISTS attendance_records (
 CREATE TABLE IF NOT EXISTS attendance_audit_events (
     id UUID PRIMARY KEY,
     session_id UUID NOT NULL REFERENCES attendance_sessions(id) ON DELETE CASCADE,
-    student_id UUID REFERENCES students(id),
+    roster_student_id UUID REFERENCES booking_roster_students(id),
     actor_id UUID REFERENCES accounts(id),
     action VARCHAR(80) NOT NULL,
     reason TEXT,
@@ -143,8 +143,6 @@ CREATE TABLE IF NOT EXISTS parent.face_sample_submissions (
     image_url TEXT NOT NULL,
     captured_at TIMESTAMP WITH TIME ZONE,
     status VARCHAR(30) NOT NULL DEFAULT 'ENROLLING',
-    face_profile_id UUID,
-    face_sample_id UUID,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     CONSTRAINT ck_parent_face_submission_status CHECK (status IN ('ENROLLING', 'APPROVED', 'REJECTED'))
@@ -387,47 +385,14 @@ ON CONFLICT (id) DO UPDATE SET
     full_name_masked = EXCLUDED.full_name_masked,
     updated_at = now();
 
-INSERT INTO face_model (id, model_name, model_version, embedding_dimension, distance_metric, is_active, created_at)
-VALUES (
-    '00000000-0000-4000-8000-00000000f100',
-    'InsightFace',
-    'buffalo_l',
-    512,
-    'COSINE',
-    true,
-    now()
-)
-ON CONFLICT (id) DO UPDATE SET is_active = true;
-
 WITH mock_students(ord) AS (SELECT generate_series(1, 10))
-INSERT INTO face_profile (id, student_id, school_id, status, consent_scope, created_at, updated_at)
-SELECT
-    ('00000000-0000-4000-8000-000000004' || lpad(ord::text, 3, '0'))::uuid,
-    ('00000000-0000-4000-8000-000000001' || lpad(ord::text, 3, '0'))::uuid,
-    '00000000-0000-4000-8000-00000000f001'::uuid,
-    'ACTIVE',
-    'FACE_ATTENDANCE',
-    now(),
-    now()
-FROM mock_students
-ON CONFLICT (id) DO UPDATE SET status = 'ACTIVE', updated_at = now();
-
-WITH mock_students(ord) AS (SELECT generate_series(1, 10))
-INSERT INTO face_sample (id, face_profile_id, image_url, storage_provider, pose, quality_score, blur_score, brightness_score, is_accepted, captured_by, captured_at)
-SELECT
-    ('00000000-0000-4000-8000-000000005' || lpad(ord::text, 3, '0'))::uuid,
-    ('00000000-0000-4000-8000-000000004' || lpad(ord::text, 3, '0'))::uuid,
-    's3://ventourkids-mock/faces/mock-student-' || lpad(ord::text, 3, '0') || '.jpg',
-    'S3',
-    'FRONTAL',
-    0.95,
-    0.03,
-    0.88,
-    true,
-    '00000000-0000-4000-8000-00000000a001',
-    now()
-FROM mock_students
-ON CONFLICT (id) DO UPDATE SET is_accepted = true, captured_at = now();
+UPDATE booking_roster_students brs
+SET profile_image_url = 's3://ventourkids-mock/faces/mock-student-' || lpad(ms.ord::text, 3, '0') || '.jpg',
+    profile_image_uploaded_at = now(),
+    updated_at = now()
+FROM mock_students ms
+WHERE COALESCE(brs.student_id, brs.id) = ('00000000-0000-4000-8000-000000001' || lpad(ms.ord::text, 3, '0'))::uuid
+  AND brs.roster_status = 'ACTIVE';
 
 WITH mock_students(ord) AS (SELECT generate_series(1, 10)),
 vectors AS (
@@ -438,12 +403,10 @@ vectors AS (
     CROSS JOIN generate_series(1, 512) AS dim
     GROUP BY ord
 )
-INSERT INTO face_embedding (id, face_profile_id, face_sample_id, model_id, embedding, quality_score, is_primary, status, created_at)
+INSERT INTO face_embedding (id, roster_student_id, embedding, quality_score, is_primary, status, created_at)
 SELECT
     ('00000000-0000-4000-8000-000000006' || lpad(ord::text, 3, '0'))::uuid,
-    ('00000000-0000-4000-8000-000000004' || lpad(ord::text, 3, '0'))::uuid,
-    ('00000000-0000-4000-8000-000000005' || lpad(ord::text, 3, '0'))::uuid,
-    '00000000-0000-4000-8000-00000000f100'::uuid,
+    ('00000000-0000-4000-8000-000000003' || lpad(ord::text, 3, '0'))::uuid,
     embedding,
     0.95,
     true,
@@ -521,14 +484,16 @@ INSERT INTO media_face_matches (id, media_id, student_id, student_display_name, 
 SELECT
     ('00000000-0000-4000-8000-00000000d3' || lpad(ord::text, 2, '0'))::uuid,
     '00000000-0000-4000-8000-00000000d201'::uuid,
-    ('00000000-0000-4000-8000-000000001' || lpad(ord::text, 3, '0'))::uuid,
-    s.full_name,
+    brs.id,
+    brs.full_name_masked,
     0.93,
     'MATCHED',
     'MOCK',
     now()
 FROM mock_students ms
-JOIN students s ON s.id = ('00000000-0000-4000-8000-000000001' || lpad(ms.ord::text, 3, '0'))::uuid
+JOIN booking_roster_students brs
+  ON COALESCE(brs.student_id, brs.id) = ('00000000-0000-4000-8000-000000001' || lpad(ms.ord::text, 3, '0'))::uuid
+ AND brs.roster_status = 'ACTIVE'
 ON CONFLICT (id) DO UPDATE SET confidence = EXCLUDED.confidence;
 
 INSERT INTO elasticsearch_sync_outbox (id, event_type, aggregate_type, aggregate_id, payload, sync_status, retry_count, created_at)
