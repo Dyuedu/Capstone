@@ -1,7 +1,5 @@
 BEGIN;
 
-CREATE SCHEMA IF NOT EXISTS parent;
-
 ALTER TABLE schools ADD COLUMN IF NOT EXISTS school_code VARCHAR(64);
 ALTER TABLE elasticsearch_sync_outbox ADD COLUMN IF NOT EXISTS processed_at TIMESTAMP WITHOUT TIME ZONE;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_schools_school_code
@@ -105,7 +103,7 @@ CREATE TABLE IF NOT EXISTS attendance_audit_events (
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS parent.parent_child_links (
+CREATE TABLE IF NOT EXISTS parent_child_links (
     id UUID PRIMARY KEY,
     parent_user_id UUID NOT NULL REFERENCES accounts(id),
     student_id UUID NOT NULL REFERENCES students(id),
@@ -121,7 +119,7 @@ CREATE TABLE IF NOT EXISTS parent.parent_child_links (
     CONSTRAINT ck_parent_child_link_status CHECK (link_status IN ('ACTIVE', 'REVOKED', 'SUSPENDED', 'PENDING'))
 );
 
-CREATE TABLE IF NOT EXISTS parent.child_consents (
+CREATE TABLE IF NOT EXISTS child_consents (
     id UUID PRIMARY KEY,
     student_id UUID NOT NULL REFERENCES students(id),
     school_id UUID NOT NULL REFERENCES schools(id),
@@ -139,7 +137,7 @@ CREATE TABLE IF NOT EXISTS parent.child_consents (
     CONSTRAINT ck_child_consent_status CHECK (status IN ('GRANTED', 'PENDING', 'REVOKED', 'NOT_APPLICABLE'))
 );
 
-CREATE TABLE IF NOT EXISTS parent.face_sample_submissions (
+CREATE TABLE IF NOT EXISTS face_sample_submissions (
     id UUID PRIMARY KEY,
     parent_user_id UUID NOT NULL REFERENCES accounts(id),
     student_id UUID NOT NULL REFERENCES students(id),
@@ -151,7 +149,7 @@ CREATE TABLE IF NOT EXISTS parent.face_sample_submissions (
     CONSTRAINT ck_parent_face_submission_status CHECK (status IN ('ENROLLING', 'APPROVED', 'REJECTED'))
 );
 
-CREATE TABLE IF NOT EXISTS parent.audit_events (
+CREATE TABLE IF NOT EXISTS audit_events (
     id UUID PRIMARY KEY,
     parent_user_id UUID REFERENCES accounts(id),
     student_id UUID REFERENCES students(id),
@@ -163,9 +161,9 @@ CREATE TABLE IF NOT EXISTS parent.audit_events (
 
 CREATE INDEX IF NOT EXISTS idx_attendance_sessions_tour ON attendance_sessions (tour_id, status, started_at DESC);
 CREATE INDEX IF NOT EXISTS idx_attendance_records_session_status ON attendance_records (session_id, final_status);
-CREATE INDEX IF NOT EXISTS idx_parent_child_parent ON parent.parent_child_links (parent_user_id, link_status);
-CREATE INDEX IF NOT EXISTS idx_parent_child_student ON parent.parent_child_links (student_id, link_status);
-CREATE INDEX IF NOT EXISTS idx_child_consents_student ON parent.child_consents (student_id, consent_type, status);
+CREATE INDEX IF NOT EXISTS idx_parent_child_parent ON parent_child_links (parent_user_id, link_status);
+CREATE INDEX IF NOT EXISTS idx_parent_child_student ON parent_child_links (student_id, link_status);
+CREATE INDEX IF NOT EXISTS idx_child_consents_student ON child_consents (student_id, consent_type, status);
 
 INSERT INTO accounts (id, email, phone_number, username, password_hash, full_name, status, auth_provider, created_at, updated_at)
 VALUES
@@ -636,7 +634,7 @@ consents AS (
     FROM mock_students
     CROSS JOIN (VALUES ('FACE_ATTENDANCE'), ('MEDIA_AND_LIVESTREAM'), ('INDIVIDUAL_TRACKER')) AS c(consent_type)
 )
-INSERT INTO parent.child_consents (id, student_id, school_id, consent_type, status, confirmed_by, confirmed_at, created_at, updated_at)
+INSERT INTO child_consents (id, student_id, school_id, consent_type, status, confirmed_by, confirmed_at, created_at, updated_at)
 SELECT
     md5('mock-consent-' || ord || '-' || consent_type)::uuid,
     ('00000000-0000-4000-8000-000000001' || lpad(ord::text, 3, '0'))::uuid,
@@ -650,7 +648,7 @@ SELECT
 FROM consents
 ON CONFLICT (student_id, consent_type) DO UPDATE SET status = EXCLUDED.status, updated_at = now();
 
-INSERT INTO parent.parent_child_links (id, parent_user_id, student_id, school_id, link_status, linked_at, created_at, updated_at)
+INSERT INTO parent_child_links (id, parent_user_id, student_id, school_id, link_status, linked_at, created_at, updated_at)
 VALUES
     (
         '00000000-0000-4000-8000-00000000f901',

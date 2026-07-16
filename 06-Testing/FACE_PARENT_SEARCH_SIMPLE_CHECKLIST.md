@@ -124,7 +124,7 @@ Chưa nên xem là hoàn tất 100% production nếu chưa test các điểm sau
 ## Kết Quả Đạt Tối Thiểu
 
 - [ ] Cả 5 flow chính đều có API response thành công.
-- [ ] Các bản ghi chính được tạo/cập nhật trong DB: `booking_roster_students`, `face_embedding`, `attendance_sessions`, `attendance_records`, `face_attendance_match_log`, `parent.parent_child_links`, `parent.child_consents`, `tour_media`, `media_face_matches`, `elasticsearch_sync_outbox`.
+- [ ] Các bản ghi chính được tạo/cập nhật trong DB: `booking_roster_students`, `face_embedding`, `attendance_sessions`, `attendance_records`, `face_attendance_match_log`, `parent_child_links`, `child_consents`, `tour_media`, `media_face_matches`, `elasticsearch_sync_outbox`.
 - [ ] Web `/face-ops` có thể gọi được tất cả API không lỗi frontend.
 - [ ] Error cases quan trọng không làm crash API.
 - [ ] Có bằng chứng test: screenshot response hoặc log API cho mỗi checklist.

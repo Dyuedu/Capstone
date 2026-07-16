@@ -1,7 +1,7 @@
 # KTBMS-FACE-IMP-005 — Luồng Kết Nối Phụ Huynh – Học Sinh
 
 > Current schema note (2026-07-15): parent/student face enrollment and revoke
-> should update `booking_roster_students`, `parent.face_sample_submissions`, and
+> should update `booking_roster_students`, `face_sample_submissions`, and
 > `face_embedding.status`. References below to `face_vector.student_face_profile`
 > are legacy design notes.
 > Shared core reference: `KTBMS-FACE-MEDIA-SHARED-CORE.md`.
@@ -168,7 +168,7 @@ ParentChildLinkService.linkChild():
        AND normalize_name(full_name) = normalize_name(?)
   3. Kiểm tra phụ huynh chưa liên kết học sinh này
   4. Kiểm tra số lượng phụ huynh <= 4 (BR-PAR-02)
-  5. INSERT INTO parent.parent_child_links
+  5. INSERT INTO parent_child_links
      { parent_user_id, student_id, school_id, link_status='ACTIVE' }
   6. Kafka publish: parent.events (CHILD_LINKED)
 
@@ -238,7 +238,7 @@ Business rule: face scan chỉ được dùng để link khi học sinh đã có
 ### 5.3 Database Schema
 
 ```sql
-CREATE TABLE parent.parent_child_links (
+CREATE TABLE parent_child_links (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     parent_user_id  UUID NOT NULL,   -- REFERENCES identity.users(id)
     student_id      UUID NOT NULL,   -- REFERENCES roster.students(id)
@@ -254,8 +254,8 @@ CREATE TABLE parent.parent_child_links (
     CONSTRAINT uq_parent_student UNIQUE (parent_user_id, student_id)
 );
 
-CREATE INDEX idx_parent_child_parent  ON parent.parent_child_links (parent_user_id);
-CREATE INDEX idx_parent_child_student ON parent.parent_child_links (student_id);
+CREATE INDEX idx_parent_child_parent  ON parent_child_links (parent_user_id);
+CREATE INDEX idx_parent_child_student ON parent_child_links (student_id);
 ```
 
 ---
@@ -396,7 +396,7 @@ NotificationService Consumer:
   1. Lấy danh sách học sinh trong session: { studentIds, attendanceStatus }
   2. Lấy phụ huynh có link ACTIVE:
      SELECT pcl.parent_user_id
-     FROM parent.parent_child_links pcl
+     FROM parent_child_links pcl
      WHERE pcl.student_id IN (attended_student_ids)
        AND pcl.link_status = 'ACTIVE'
   3. Tạo notification per parent:
