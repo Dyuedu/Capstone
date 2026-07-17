@@ -1778,8 +1778,7 @@ This endpoint does **not** stream a public file and does **not** return AWS cred
 #### Chặng 1 — Database Migration
 
 ```bash
-# Spring Flyway example
-./mvnw -pl backend flyway:migrate
+# Apply reference SQL manually (see 05-Development/ventourkid-api/src/main/resources/db/README.md)
 ```
 
 Create or update:

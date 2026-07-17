@@ -17,7 +17,7 @@
 - `02-Requirement/Report3_Software_Requirement_Specification.docx.md` — UC-ADM-01, UC-ADM-05
 - `03-Design/Report4_Software_Design_Document.md` — Authentication and Account Management
 - `04-Implement/admin/KTBMS-IAM-EDS-003_admin_account_role_management.md`
-- `05-Development/ventourkid-api` — Spring Boot/JPA/Flyway implementation
+- `05-Development/ventourkid-api` — Spring Boot/JPA + reference SQL thủ công
 
 > Quy ước TDD: viết test trước, xác nhận RED với implementation stub hoặc behavior chưa có, sau đó implement để GREEN và refactor. Test data phải dùng dữ liệu giả, không dùng PII thật.
 
@@ -62,9 +62,9 @@
 
 | # | Spec gốc (sai / thiếu) | Thực tế (schema / policy / codebase) | Fix áp dụng trong test |
 |---|------------------------|--------------------------------------|------------------------|
-| L1 | Template cũ dùng TypeScript/Prisma service | Codebase hiện tại dùng Java Spring Boot, Spring Data JPA, Flyway PostgreSQL | Test dùng JUnit 5, Mockito, MockMvc/Spring Security Test |
+| L1 | Template cũ dùng TypeScript/Prisma service | Codebase hiện tại dùng Java Spring Boot, Spring Data JPA, reference SQL PostgreSQL | Test dùng JUnit 5, Mockito, MockMvc/Spring Security Test |
 | L2 | Tài liệu cũ xem role assignment như service độc lập | Code có `AccountManagementService`, `AccountAdminController`, `AccountRole`, `RoleRepository`, `account_roles` | Test tập trung vào service/controller hiện có |
-| L3 | Có cả `accounts.role` và `account_roles`, dễ lệch dữ liệu | Flyway `V11` ghi `account_roles` là canonical RBAC system; `accounts.role` là denormalized quick lookup | Test role change phải assert cả hai nguồn |
+| L3 | Có cả `accounts.role` và `account_roles`, dễ lệch dữ liệu | Reference SQL `V11` ghi `account_roles` là canonical RBAC system; `accounts.role` là denormalized quick lookup | Test role change phải assert cả hai nguồn |
 | L4 | Lock account có thể chỉ đổi status | Codebase có `RefreshTokenService` và `AccountStatusFilter` | Test lock phải verify refresh session bị revoke |
 | L5 | UI `/management/roles` đang là placeholder | Backend API base đã có `/api/v1/admin/accounts` | TDD ưu tiên backend; frontend test chỉ bổ sung khi màn hình thật được implement |
 
@@ -508,7 +508,7 @@ public AccountResponse changeRole(UUID accountId, UUID adminId, AccountRole role
 
 - [ ] `VTK-IAM-EDS-003` được review.
 - [ ] Sub-path thực tế trong `AccountAdminController` được xác nhận.
-- [ ] Role seed trong Flyway có đủ code trùng `AccountRole`.
+- [ ] Role seed trong reference SQL có đủ code trùng `AccountRole`.
 - [ ] Test fixtures không dùng PII thật.
 
 ### Exit Criteria

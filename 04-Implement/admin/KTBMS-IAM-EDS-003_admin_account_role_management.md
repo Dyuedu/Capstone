@@ -67,7 +67,7 @@ Module này cho phép Admin vận hành danh sách account, khóa/mở khóa acc
 | Backend | Java, Spring Boot, Spring Web MVC |
 | Security | Spring Security, JWT, authority `ACCOUNT_MANAGE` |
 | Persistence | Spring Data JPA/Hibernate, PostgreSQL |
-| Migration | Flyway SQL migrations |
+| Migration | Reference SQL scripts (`db/migration/`) |
 | Test | JUnit 5, Mockito, Spring Boot Test, Spring Security Test |
 | Frontend Consumer | React/Vite, Material UI; `/management/roles` hiện là placeholder |
 
@@ -83,7 +83,7 @@ Module này cho phép Admin vận hành danh sách account, khóa/mở khóa acc
 | BR-IAM-ACCT-002 | Business Rule | Không được thao tác quản trị trên account `ANONYMIZED` | `AccountManagementService` | Privacy by Design | ADR-IAM-004 |
 | BR-IAM-ACCT-003 | Business Rule | Khóa account phải thu hồi refresh session hiện có | `RefreshTokenService` integration | Session Security | ADR-IAM-005 |
 | BR-IAM-ROLE-001 | Business Rule | Role hợp lệ phải thuộc enum `AccountRole` và role table seed | `AccountRole`, `roles`, `account_roles` | Data Integrity | ADR-IAM-006 |
-| BR-IAM-ROLE-002 | Business Rule | `account_roles` là RBAC source of truth; `accounts.role` chỉ là denormalized quick lookup | Flyway `V5`, `V11` | Consistency | ADR-IAM-006 |
+| BR-IAM-ROLE-002 | Business Rule | `account_roles` là RBAC source of truth; `accounts.role` chỉ là denormalized quick lookup | Reference SQL `V5`, `V11` | Consistency | ADR-IAM-006 |
 
 ---
 
@@ -155,7 +155,7 @@ Khi Admin khóa account, service phải gọi `RefreshTokenService` để thu h�
 
 #### Bối cảnh
 
-Migration hiện tại có `accounts.role` để lookup nhanh, đồng thời có bảng `roles`, `permissions`, `role_permissions`, `account_roles`. Flyway `V11__add_role_to_accounts.sql` ghi chú canonical RBAC system vẫn nằm ở `account_roles`.
+Migration hiện tại có `accounts.role` để lookup nhanh, đồng thời có bảng `roles`, `permissions`, `role_permissions`, `account_roles`. Reference SQL `V11__add_role_to_accounts.sql` ghi chú canonical RBAC system vẫn nằm ở `account_roles`.
 
 #### Quyết định
 
@@ -277,10 +277,10 @@ Role "*" -- "*" Permission : role_permissions
 @enduml
 ```
 
-### 5.2. Data Structure (PostgreSQL / Flyway)
+### 5.2. Data Structure (PostgreSQL / reference SQL)
 
 ```sql
--- Core account table: existing Flyway migrations V1, V10, V11, V12
+-- Core account table: existing reference SQL migrations V1, V10, V11, V12
 CREATE TABLE accounts (
     id UUID PRIMARY KEY,
     phone_number VARCHAR(20),
@@ -549,7 +549,7 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
 ### 11.1. Prerequisites
 
 - [ ] ADR-IAM-003 đến ADR-IAM-006 được review.
-- [ ] Flyway migrations `V5`, `V11`, `V12` đã chạy thành công.
+- [ ] Reference SQL scripts `V5`, `V11`, `V12` đã chạy thành công (thủ công).
 - [ ] Role seed có đủ code trùng `AccountRole`.
 - [ ] Security config guard `/api/v1/admin/accounts/**` bằng `ACCOUNT_MANAGE`.
 
@@ -752,7 +752,7 @@ Theo VTK-IAM-EDS-003:
 
 [CONTEXT BLOCK]
 - Bounded Context: Identity & Access Management
-- Tech stack: Java Spring Boot, Spring Security, Spring Data JPA, PostgreSQL, Flyway
+- Tech stack: Java Spring Boot, Spring Security, Spring Data JPA, PostgreSQL, reference SQL thủ công
 - Existing code: AccountAdminController, AccountManagementService, AccountRepository, RoleRepository, RolePermissionService
 - Error codes: §10
 - Auth matrix: §16

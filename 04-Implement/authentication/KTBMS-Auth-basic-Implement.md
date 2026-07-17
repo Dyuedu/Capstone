@@ -693,7 +693,7 @@ curl -X POST https://sms.ventourkidsms.io.vn/sms/send \
 1. Add PostgreSQL, Redis, JWT and springdoc dependencies.
 2. Update `application.yml` to read `.env`, including `sms.gateway`.
 3. Add Docker compose and confirm `postgres` + `redis` healthchecks.
-4. Create Flyway migration for `accounts` and `refresh_sessions`.
+4. Create reference SQL for `accounts` and `refresh_sessions`.
 5. Implement `SmsClient`, `SmsProperties`, `GatewaySmsClient`.
 6. Implement `OtpService` with Redis TTL, cooldown, and attempt tracking.
 7. Implement `RateLimitService` using Redis counters and TTL.

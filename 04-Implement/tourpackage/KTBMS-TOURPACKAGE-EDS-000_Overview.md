@@ -56,7 +56,7 @@
 | **Bounded Context**       | `Tour Catalog Management` (cùng context với Destination ADR-06, Activity ADR-08)                                                                                                |
 | **Data Classification**   | `Public` (dữ liệu package đã PUBLISHED) / `Internal` (DRAFT/ARCHIVED/DEACTIVATED)                                                                                           |
 | **Compliance Scope**      | `N/A`                                                                                                                                                                             |
-| **Backend Stack**         | Spring Boot 3.5.15, Java 17, Spring Data JPA (`ddl-auto: update` — không dùng Flyway)                                                                                          |
+| **Backend Stack**         | Spring Boot 3.5.15, Java 17, Spring Data JPA (Hibernate `ddl-auto: update` + reference SQL thủ công)                                                                                          |
 | **Frontend Stack**        | React 19.2.6, MUI v9.1.1, Zustand v5, react-hook-form v7 + zod v4, react-router-dom v7, Vite v8, plain JS/JSX                                                                       |
 | **Upstream Dependencies** | `Identity (IAM)` (JWT/authorities cho phía staff, ADR-05), **`Activity` (ADR-08 — JPA FK thật, `TourPackageItineraryItem.activityId`)**                              |
 | **Downstream Consumers**  | `Booking` (`Booking.tourPackageId`, đã implement — hiện là optional UUID, xem §Phạm vi), Public website (Guest browse, không auth)                                      |

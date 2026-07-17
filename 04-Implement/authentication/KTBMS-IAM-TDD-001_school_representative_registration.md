@@ -1073,7 +1073,7 @@ SubmitSchoolRepresentativeRegistrationInput makeValidInput({
 **Preconditions:**
 
 - PostgreSQL Testcontainer running.
-- Flyway migrations applied.
+- Reference SQL scripts applied manually when required.
 - Mock S3 storage adapter and mock S3 presigner.
 - Mock SMS sender captures phone OTP.
 - Admin user seeded.
@@ -1699,7 +1699,7 @@ git checkout -- mobile/test/features/auth/school_representative_registration
 
 ```bash
 cd backend
-./mvnw flyway:clean flyway:migrate
+# Apply reference SQL manually (see 05-Development/ventourkid-api/src/main/resources/db/README.md)
 ```
 
 - In staging/production, prefer feature flag disable:

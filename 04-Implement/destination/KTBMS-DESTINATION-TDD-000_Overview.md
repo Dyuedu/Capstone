@@ -176,7 +176,7 @@ Destination Management bao gồm các layer:
 ## 7. Rollback Plan
 
 ```bash
-# Không có migration file để revert (Hibernate ddl-auto:update, không dùng Flyway)
+# Không có migration file để revert (Hibernate ddl-auto:update + reference SQL thủ công)
 # Nếu entity Destination gây lỗi schema, revert code deploy:
 git checkout -- 05-Development/ventourkid-api/src/main/java/com/ventourkids/management/destination/
 git checkout -- 05-Development/ventourkid-web/src/features/destination/
