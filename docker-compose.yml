@@ -29,16 +29,10 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
     expose:
       - "6379"
-    ports:
-      - "6379:6379"
     volumes:
       - ventourkid_redis_data:/data
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          'if [ -n "$${REDIS_PASSWORD}" ]; then redis-cli -a "$${REDIS_PASSWORD}" ping; else redis-cli ping; fi',
-        ]
+      test: [ "CMD-SHELL", "if [ -n \"$${REDIS_PASSWORD}\" ]; then redis-cli -a \"$${REDIS_PASSWORD}\" ping; else redis-cli ping; fi" ]
       interval: 3s
       timeout: 2s
       retries: 10
@@ -77,9 +71,9 @@ services:
       INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.72}
       INSIGHTFACE_TOP_K: ${INSIGHTFACE_TOP_K:-1}
       INSIGHTFACE_DB_SEARCH_ENABLED: ${INSIGHTFACE_DB_SEARCH_ENABLED:-true}
-      POSTGRES_URL: ${POSTGRES_URL:-}
-      POSTGRES_USER: ${POSTGRES_USER:-}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_URL: ${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set Supabase PostgreSQL user in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set Supabase PostgreSQL password in .env}
     expose:
       - "8088"
     volumes:
@@ -90,18 +84,6 @@ services:
       timeout: 5s
       retries: 20
       start_period: 45s
-
-  mqtt:
-    image: eclipse-mosquitto:2
-    container_name: ventourkid-mqtt
-    restart: unless-stopped
-    ports:
-      - "${TRACKING_MQTT_PORT:-1883}:1883"
-    volumes:
-      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-      - ventourkid_mqtt_data:/mosquitto/data
-      - ventourkid_mqtt_log:/mosquitto/log
-
   ventourkid-api:
     image: ventourkid-api:local
     build:
@@ -111,20 +93,12 @@ services:
     env_file:
       - .env
     environment:
-      POSTGRES_URL: ${POSTGRES_URL:?Set POSTGRES_URL in .env}
-      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_URL: ${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set Supabase PostgreSQL user in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set Supabase PostgreSQL password in .env}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-      TRACKING_MQTT_ENABLED: ${TRACKING_MQTT_ENABLED:-true}
-      TRACKING_MQTT_BROKER_URL: ${TRACKING_MQTT_BROKER_URL:-tcp://mqtt:1883}
-      TRACKING_MQTT_TOPIC: ${TRACKING_MQTT_TOPIC:-ventourkids/tracking/devices/+/telemetry}
-      TRACKING_MQTT_CLIENT_ID: ${TRACKING_MQTT_CLIENT_ID:-ventourkids-api-tracking-ingestion}
-      TRACKING_MQTT_USERNAME: ${TRACKING_MQTT_USERNAME:-}
-      TRACKING_MQTT_PASSWORD: ${TRACKING_MQTT_PASSWORD:-}
-      TRACKING_MQTT_QOS: ${TRACKING_MQTT_QOS:-1}
-      TRACKING_MQTT_COMPLETION_TIMEOUT_MILLIS: ${TRACKING_MQTT_COMPLETION_TIMEOUT_MILLIS:-5000}
       SUPABASE_URL: ${SUPABASE_URL:?Set SUPABASE_URL in .env}
       SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?Set SUPABASE_SECRET_KEY in .env}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env}
@@ -159,6 +133,10 @@ services:
       INSIGHTFACE_BASE_URL: ${INSIGHTFACE_BASE_URL:-http://insightface:8088}
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
       INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.72}
+      ELASTICSEARCH_HOST: elasticsearch
+      ELASTICSEARCH_PORT: 9200
+      ELASTICSEARCH_ENABLED: ${ELASTICSEARCH_ENABLED:-true}
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE:-5}
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: ${SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE:-2}
       SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT: ${SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT:-30000}
@@ -170,15 +148,17 @@ services:
       - "8080"
     ports:
       - "${API_PORT:-8080}:8080"
+    volumes:
+      - ventourkid_api_data:/app/data
     depends_on:
-      mqtt:
-        condition: service_started
       redis:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "nc -z localhost 8080"]
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP" ]
       interval: 15s
       timeout: 5s
       retries: 20
@@ -267,21 +247,11 @@ services:
       API_BASE_URL: ${API_BASE_URL:-/api}
       WEB_API_BASE_URL: ${WEB_API_BASE_URL:-${API_BASE_URL:-/api}}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      WEB_GOOGLE_CLIENT_ID: ${WEB_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
-      VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
-      SUPABASE_URL: ${SUPABASE_URL:-}
-      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
-      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
-      WEB_SUPABASE_URL: ${WEB_SUPABASE_URL:-${SUPABASE_URL:-}}
-      WEB_SUPABASE_ANON_KEY: ${WEB_SUPABASE_ANON_KEY:-${SUPABASE_ANON_KEY:-}}
-      WEB_SUPABASE_PUBLISHABLE_KEY: ${WEB_SUPABASE_PUBLISHABLE_KEY:-${SUPABASE_PUBLISHABLE_KEY:-}}
-      VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-${SUPABASE_URL:-}}
-      VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-${SUPABASE_ANON_KEY:-}}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:-${SUPABASE_PUBLISHABLE_KEY:-}}
+      MAP4D_WEB_API_KEY: ${MAP4D_WEB_API_KEY:-${WEB_MAP4D_API_KEY:-}}
     expose:
       - "80"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null"]
+      test: [ "CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null" ]
       interval: 15s
       timeout: 5s
       retries: 10
@@ -323,6 +293,39 @@ services:
       retries: 15
       start_period: 30s
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    container_name: ventourkid-elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx1g
+      - cluster.name=ventourkids-cluster
+    expose:
+      - "9200"
+    ports:
+      - "${ES_PORT:-9200}:9200"
+    volumes:
+      - ventourkid_es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health?wait_for_status=yellow || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  elasticsearch-exporter:
+    image: quay.io/prometheuscommunity/elasticsearch-exporter:v1.7.0
+    container_name: ventourkid-es-exporter
+    restart: unless-stopped
+    command: ["--es.uri=http://elasticsearch:9200", "--web.listen-address=:9114"]
+    expose:
+      - "9114"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
   # ---------------------------------------------------------------------------
   # Prometheus — scrape metrics từ Spring Boot actuator
   # ---------------------------------------------------------------------------
@@ -352,6 +355,8 @@ services:
       cloudwatch-exporter:
         condition: service_started
       redis-exporter:
+        condition: service_started
+      elasticsearch-exporter:
         condition: service_started
 
   # ---------------------------------------------------------------------------
@@ -393,5 +398,5 @@ volumes:
   ventourkid_prometheus_data:
   ventourkid_grafana_data:
   ventourkid_insightface_models:
-  ventourkid_mqtt_data:
-  ventourkid_mqtt_log:
+  ventourkid_es_data:
+  ventourkid_api_data:

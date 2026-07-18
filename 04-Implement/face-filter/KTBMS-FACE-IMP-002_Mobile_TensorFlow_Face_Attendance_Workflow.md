@@ -1,4 +1,10 @@
-# KTBMS-FACE-IMP-002 - Mobile TensorFlow Face Attendance Workflow
+# KTBMS-FACE-IMP-002 - Mobile Local ONNX Face Attendance Workflow
+
+> Current implementation direction (2026-07-15): mobile attendance should use
+> local InsightFace-compatible ONNX inference and the shared face core described
+> in `KTBMS-FACE-MEDIA-SHARED-CORE.md`. Existing TensorFlow Lite references and
+> `mobile_face_embedding.tflite` are legacy placeholders unless the model is
+> proven to produce embeddings compatible with the same InsightFace vector space.
 
 | Field | Value |
 | --- | --- |
@@ -13,10 +19,10 @@
 ## 1. Purpose
 
 This document defines the mobile workflow for registering student face samples
-and performing face-assisted attendance using on-device TensorFlow Lite.
+and performing face-assisted attendance using on-device ONNX inference.
 
 The mobile app captures a face image, validates that exactly one face is
-visible, creates a face embedding locally with a TensorFlow Lite model, and
+visible, creates a face embedding locally with an InsightFace-compatible ONNX model, and
 sends only the embedding and operational metadata to the backend. The backend
 stores enrollment vectors, searches nearest enrolled faces, and writes
 attendance match logs.
@@ -25,9 +31,9 @@ attendance match logs.
 
 ### In Scope
 
-- Add TensorFlow Lite runtime to the Flutter mobile app.
+- Add an ONNX Runtime-compatible inference layer to the Flutter mobile app.
 - Detect one face in the selected/captured image before inference.
-- Generate a local face embedding from a `.tflite` model.
+- Generate a local face embedding from an InsightFace-compatible `.onnx` model.
 - Register a student's face embedding through `/api/v1/face/enrollments`.
 - Capture face-assisted attendance through `/api/v1/face/attendance/captures`.
 - Show success/error states on the mobile screen.
@@ -36,16 +42,17 @@ attendance match logs.
 ### Out of Scope
 
 - Training a face recognition model.
-- Bundling a production FaceNet/MobileFaceNet model in this repository.
+- Bundling a production ONNX face model in this repository.
 - Offline attendance queue synchronization.
 - Parent-facing biometric management.
 
 ## 3. Mobile Dependencies
 
-The mobile app uses:
+The mobile app should use:
 
 ```yaml
-tflite_flutter: ^0.12.1
+# Choose the approved Flutter ONNX Runtime binding/version for the mobile app.
+# Existing tflite_flutter usage is legacy until the ONNX migration lands.
 google_mlkit_face_detection: ^0.13.2
 image_picker: ^1.2.2
 image: ^4.8.0
@@ -53,7 +60,7 @@ image: ^4.8.0
 
 Source references:
 
-- `tflite_flutter` provides the Flutter TensorFlow Lite interpreter runtime.
+- ONNX Runtime provides local model inference on device.
 - `google_mlkit_face_detection` detects faces before embedding generation.
 - `image_picker` captures/selects a still image.
 - `image` crops and resizes the detected face for model input.
@@ -63,27 +70,28 @@ Source references:
 Expected asset path:
 
 ```text
-05-Development/ventourkid-mobile/assets/models/mobile_face_embedding.tflite
+05-Development/ventourkid-mobile/assets/models/insightface_mobile.onnx
 ```
 
-The repository includes a placeholder file so the Flutter asset bundle remains
-stable. Replace it with a valid FaceNet/MobileFaceNet-compatible `.tflite`
-model before production use.
+The existing `mobile_face_embedding.tflite` file is a placeholder from the old
+draft. It must not be treated as production unless it is validated against the
+same InsightFace embedding space used by the server.
 
 Required model contract:
 
-- Input tensor shape: `[1, height, width, 3]`
-- Input data: RGB float values normalized as `(channel - 127.5) / 128.0`
-- Output tensor: flat face embedding vector
-- Recommended embedding dimension: 128, 192, or 512
-- Backend vectors must use the same model name/version for enrollment and
-  attendance search.
+- Input: aligned RGB face crop using the same landmarks/preprocessing contract
+  as server InsightFace.
+- Input normalization: same as the exported ONNX model expects.
+- Output tensor: flat 512-d face embedding.
+- Output normalization: L2-normalized before local match or backend submit.
+- Backend vectors must use the same model/preprocessing version for enrollment,
+  attendance, and group-photo media matching.
 
 Current mobile metadata:
 
 ```text
-modelName=mobile_face_embedding
-modelVersion=tflite-mobile-v1
+modelName=InsightFace
+modelVersion=buffalo_l-mobile-onnx-v1
 ```
 
 ## 5. Enrollment Workflow
@@ -104,13 +112,13 @@ Captures or picks a face image
 ML Kit verifies exactly one face
         |
         v
-TensorFlow Lite creates embedding
+Local ONNX model creates embedding
         |
         v
 POST /api/v1/face/enrollments
         |
         v
-Backend stores face profile/sample/embedding
+Backend stores profile image metadata and `face_embedding`
 ```
 
 Request payload:
@@ -126,8 +134,8 @@ Request payload:
   "qualityScore": 0.42,
   "accepted": true,
   "capturedAt": "2026-07-07T04:00:00Z",
-  "modelName": "mobile_face_embedding",
-  "modelVersion": "tflite-mobile-v1",
+  "modelName": "InsightFace",
+  "modelVersion": "buffalo_l-mobile-onnx-v1",
   "embedding": [0.01, -0.02],
   "primaryEmbedding": true
 }
@@ -151,7 +159,7 @@ Captures or picks a face image
 ML Kit verifies exactly one face
         |
         v
-TensorFlow Lite creates embedding
+Local ONNX model creates embedding
         |
         v
 POST /api/v1/face/attendance/captures
@@ -179,7 +187,7 @@ Request payload:
 | Rule | Behavior |
 | --- | --- |
 | One face only | Reject images with zero or multiple faces |
-| Model required | Show a clear configuration error when the `.tflite` file is invalid |
+| Model required | Show a clear configuration error when the `.onnx` file is invalid |
 | Enrollment IDs | `schoolId` and `studentId` are required |
 | Attendance IDs | `schoolId` and `tourId` are required |
 | Consent | Enrollment should include `consentRecordId` when available |
@@ -221,7 +229,7 @@ Guide dashboard action:
 
 ## 10. Implementation Checklist
 
-- [x] Add TensorFlow Lite Flutter dependency.
+- [ ] Add approved Flutter ONNX Runtime dependency.
 - [x] Add ML Kit face detection dependency.
 - [x] Add model asset path and placeholder.
 - [x] Add mobile face embedding service.
@@ -229,7 +237,7 @@ Guide dashboard action:
 - [x] Add face attendance/enrollment mobile screen.
 - [x] Add app route.
 - [x] Add guide dashboard entry point.
-- [ ] Replace placeholder model with production `.tflite`.
+- [ ] Replace placeholder model with production InsightFace-compatible `.onnx`.
 - [ ] Add roster picker instead of raw UUID fields.
 - [ ] Add offline queue and retry policy.
 - [ ] Add widget tests with mocked embedding service and face data source.

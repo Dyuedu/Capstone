@@ -43,7 +43,7 @@ monitoring/
 
 | Topic               | Domain         | Event Types                                      |
 |---------------------|----------------|--------------------------------------------------|
-| `media.events`      | Media          | MEDIA_UPLOADED, MEDIA_APPROVED, MEDIA_REJECTED, FACE_MATCH_COMPLETED |
+| `media.events`      | Media          | MEDIA_UPLOADED, MEDIA_FACE_PROCESSED, MEDIA_APPROVED, MEDIA_REJECTED, MEDIA_HIDDEN, MEDIA_DELETED_BY_POLICY |
 | `attendance.events` | Attendance     | FACE_CHECKED, MANUAL_CONFIRMED                   |
 | `notification.events`| Notification  | NOTIFICATION_REQUESTED                           |
 | `audit.events`      | Audit          | SECURITY_LOGGED                                  |
@@ -72,6 +72,7 @@ Dashboard `VentourKids — System Health` bao gồm:
 - Media Upload Rate
 - Face Processing Time (p95 histogram)
 - Face Match Results (MATCHED / UNKNOWN / LOW_CONFIDENCE)
+- Shared Face Core: attendance local ONNX sync and media server AI worker use the same InsightFace-compatible embedding contract
 
 ### 💾 Redis Cache
 - Cache Hit/Miss Rate

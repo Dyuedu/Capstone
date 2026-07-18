@@ -1,5 +1,11 @@
 # KTBMS-FACE-IMP-004 — Tìm Kiếm Ảnh theo Tên & Tích hợp Elasticsearch
 
+> Current schema note (2026-07-15): search sync uses the existing public
+> `elasticsearch_sync_outbox`; media search indexes approved `tour_media`
+> enriched from `media_face_matches`. Do not create a separate
+> `face_vector.elasticsearch_sync_outbox` for this flow.
+> Shared core reference: `KTBMS-FACE-MEDIA-SHARED-CORE.md`.
+
 | Field | Value |
 | --- | --- |
 | Document ID | `KTBMS-FACE-IMP-004` |
@@ -29,7 +35,7 @@ Tài liệu này mô tả:
 | --- | --- | --- |
 | UC-TEA-01 | Teacher xem danh sách học sinh được gán | Tìm kiếm học sinh theo tên/lớp |
 | UC-OBS-04 | Observer xem media đã được duyệt | Tìm kiếm ảnh tour theo tên |
-| UC-PAR-02 | Phụ huynh xem hồ sơ con | Lấy ảnh đại diện từ face profile |
+| UC-PAR-02 | Phụ huynh xem hồ sơ con | Lấy ảnh đại diện từ roster/enrollment state |
 | UC-GUI-05 | Tour Guide xem + xác nhận trạng thái điểm danh | Tìm học sinh để manual confirm |
 | UC-MED-01/02 | Duyệt và phê duyệt media | Chỉ ảnh APPROVED mới vào ES index |
 
@@ -45,7 +51,7 @@ Event xảy ra trong hệ thống:
   - ROSTER_IMPORTED         (học sinh được import từ roster)
           |
           v
-  face_vector.elasticsearch_sync_outbox (PostgreSQL)
+  elasticsearch_sync_outbox (PostgreSQL)
   { event_type, aggregate_id, payload, sync_status='PENDING' }
           |
   OutboxRelayScheduler (every 5s)
@@ -259,8 +265,8 @@ Response:
 ```text
 FaceVectorService.enroll() hoặc MediaService.approve()
   [trong cùng @Transactional]
-  1. INSERT business data (face_embedding / media_asset)
-  2. INSERT face_vector.elasticsearch_sync_outbox
+  1. INSERT business data (face_embedding / tour_media)
+  2. INSERT elasticsearch_sync_outbox
      { event_type, aggregate_id, payload, sync_status='PENDING' }
   -- COMMIT --
 
@@ -295,11 +301,11 @@ public void handleSyncEvent(ConsumerRecord<String, Map<String, Object>> record,
 
 ```text
 Event: FACE_ENROLLMENT_SAVED
-Payload: { profileId, studentId, schoolId, accepted: true }
+Payload: { rosterStudentId, studentId, schoolId, accepted: true }
 
 Consumer action:
   1. Lấy fullName, grade từ PostgreSQL roster
-  2. Lấy imageUrl từ face_sample
+  2. Lấy imageUrl từ `booking_roster_students.profile_image_url`
   3. Upsert vào ventourkids-students:
      {
        studentId, schoolId, fullName, grade,

@@ -154,7 +154,7 @@ Mọi bảng đều có:
 - **Bảo vệ dữ liệu học sinh**: định danh được băm, chỉ lưu 4 ký tự cuối hiển thị.
 
 ### 6.2 Hệ quả tiêu cực / Rủi ro
-- **Số bảng lớn** (~40+ bảng): cần quản lý migration cẩn thận bằng Flyway/Liquibase.
+- **Số bảng lớn** (~40+ bảng): cần quản lý migration cẩn thận bằng công cụ quản lý schema.
 - **JOIN phức tạp**: các query liên vùng (ví dụ: lấy tất cả media của học sinh một phụ huynh) cần nhiều JOIN. Cần caching layer (Redis) cho các query thường xuyên.
 - **CSDL đơn (Single DB)**: là điểm nghẽn duy nhất. Cần kế hoạch read replica và connection pooling (HikariCP) từ sớm.
 - **UUID làm PK**: hiệu năng index kém hơn so với sequential integer trên một số CSDL. Nên dùng UUID v7 (time-ordered) hoặc ULID để giảm phân mảnh index.
@@ -199,7 +199,7 @@ Mọi bảng đều có:
 | Hạng mục | Trạng thái |
 |----------|-----------|
 | ERD hoàn chỉnh (draw.io) | Completed – `ventourkids_erd.drawio.html` |
-| SQL migration scripts | In Progress – Flyway, `05-Development/ventourkid-api` |
+| SQL migration scripts | In Progress – SQL tham chiếu thủ công, `05-Development/ventourkid-api` |
 | Spring Boot Entity mapping | In Progress |
 | Redis caching strategy | Pending |
 | UUID v7 / ULID evaluation | Pending |

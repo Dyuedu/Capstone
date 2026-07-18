@@ -823,7 +823,7 @@ public interface BookingStatusHistoryRepository extends JpaRepository<BookingSta
 ### 11.1. Prerequisites
 
 - [x] ADR-02/03/04 đã Accepted (đã có sẵn)
-- [x] **Migration reference** `db/migration/V17__booking_and_versions.sql` — đã tạo, thay thế `V13__tour_request_and_booking.sql` + `V14__seed_trb_role_permissions.sql` (mô hình `TourRequest` cũ). Thuần tuý tài liệu mô tả schema — dự án không dùng Flyway, Hibernate `ddl-auto:update` tự tạo bảng từ JPA entity.
+- [x] **Migration reference** `database/sql-reference/V17__booking_and_versions.sql` — đã tạo, thay thế `V13__tour_request_and_booking.sql` + `V14__seed_trb_role_permissions.sql` (mô hình `TourRequest` cũ). Thuần tuý tài liệu mô tả schema — dự án không có công cụ migration tự động, Hibernate `ddl-auto:update` tự tạo bảng từ JPA entity.
 - [x] **~~AccountPermission enum + DB permission seed~~ — ĐÃ ĐỔI HƯỚNG khi implement.** Phát hiện `RolePermissionService` (map tĩnh) là code chết, không được dùng ở đâu; cơ chế phân quyền thật là JWT `roles` claim (1 role/account) → Spring Security `ROLE_*` authority. Controller mới nhất trong codebase (`AdminSchoolRepresentativeApprovalController`) dùng `@PreAuthorize("hasRole('ADMIN')")` cấp method, không dùng `SecurityConfig` path-matcher tập trung. Booking controllers đã theo đúng pattern này (`@PreAuthorize("hasRole('SCHOOL_REPRESENTATIVE')")` v.v. — xem `controller/Booking*Controller.java`), **không cần** thêm hằng số vào `AccountPermission` enum hay seed bảng `permissions`/`role_permissions`.
 - [x] `messages.properties` + `messages_vi.properties` — đã bổ sung 13 mã lỗi `BKG_*` (EDS-000 §10).
 - [x] Bổ sung `SchoolRepresentativeProfileRepository.findByAccount_Id`, tạo mới `SalesStaffProfileRepository`, `TourManagerProfileRepository` (identity feature — trước đó chưa có cách resolve accountId→profileId cho 2 role này) — dùng bởi `BookingActorResolver`.
@@ -855,6 +855,11 @@ public interface BookingStatusHistoryRepository extends JpaRepository<BookingSta
 - [x] Thêm mã lỗi FE grade tự do (bỏ giới hạn Khối 1-5); bỏ toàn bộ note BR hiển thị trên UI; sắp xếp danh sách booking theo `createdAt` giảm dần; nhãn trạng thái tiếng Việt trong tab Lịch sử.
 
 > **⚠ Cần chạy trên DB dev:** `V18` (dọn cột `tour_request_id`/`school_id`/`academic_year` + CHECK cũ) và `V19` (drop `payment_due_date`/`proposal_valid_until`/`payment_terms`) — ddl-auto:update KHÔNG tự drop cột/constraint cũ.
+
+**Vấn đề ghi nhận, CHƯA xử lý (2026-07-12 — phát hiện khi nhập đề xuất thật):**
+
+- [x] **Nhiều loại xe trong một chuyến:** ĐÃ implement (2026-07-13) — bảng con `booking_version_vehicles` + `CreateProposalRequest.vehicles[]` + placeholder `{{danh_sach_xe}}`; 2 cột cũ giữ lại (deprecated, server tự tổng hợp). SQL tay `V34__booking_version_vehicles.sql`. Xem `03-Design/ADR/ADR-BOOKING-multiple-vehicle-types-in-proposal.md` (Accepted).
+- [ ] **Roster × Booking:** thời điểm thu danh sách học sinh (đề xuất gate theo `CONFIRMED`) + lớp ánh xạ sang operation plan — thảo luận liên nhóm tại `03-Design/ADR/ADR-BOOKING-roster-and-operation-plan-01.md` (Proposed).
 
 ### 11.2. Package Structure
 

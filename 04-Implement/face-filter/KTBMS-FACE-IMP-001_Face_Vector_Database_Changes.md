@@ -1,5 +1,31 @@
 # KTBMS-FACE-IMP-001 - Face Vector Database Changes
 
+> Superseded implementation note (2026-07-15): do not create the separate
+> `face_vector` media/enrollment schema from this draft. Current storage uses
+> `booking_roster_students`, `face_embedding.roster_student_id`, `tour_media`,
+> `media_face_matches`, and the existing `elasticsearch_sync_outbox` as
+> normalized in `V38`.
+> Shared core reference: `KTBMS-FACE-MEDIA-SHARED-CORE.md`.
+
+## Current Implementation Mapping
+
+This file is kept as historical design context. New implementation work should
+use the current shared face core instead of creating the DDL below.
+
+| Logical concept | Current physical storage |
+| --- | --- |
+| Face Profile | `booking_roster_students` profile/enrollment fields |
+| Face Embedding | `face_embedding.roster_student_id -> booking_roster_students.id` |
+| Face Attendance | `attendance_records`, `face_attendance_match_log` |
+| Trip Media | `tour_media`, `document_metadata`, `media_audit_events` |
+| Media student match | `media_face_matches` |
+| Search sync | existing public `elasticsearch_sync_outbox` |
+
+Do not create `face_vector.student_face_profile`, `face_vector.face_sample`,
+`face_vector.media_asset_ai`, `face_vector.media_face_detection`,
+`face_vector.media_student_match`, or `face_vector.elasticsearch_sync_outbox`
+for the current flow.
+
 ## 1. Purpose
 
 This document defines the database changes required to support face enrollment,
@@ -44,7 +70,10 @@ The database implementation must satisfy these core SRS constraints:
 | Media moderation and search | UC-MED-01, UC-MED-02, UC-MED-03, BR-26, BR-58, BR-61, BR-68, BR-71, BR-90, BR-91 | Media asset, detected face, student match, moderation state, search index outbox |
 | Retention and privacy | UC-ADM-06, BR-68, BR-70, BR-72, SRS 5.2 | Retention policy fields, deletion/anonymization job tracking |
 
-## 3. Architecture Decision
+## 3. Legacy Architecture Decision (Superseded)
+
+The section below describes the original isolated `face_vector` schema proposal.
+It is not the current implementation plan.
 
 ### 3.1 Storage split
 

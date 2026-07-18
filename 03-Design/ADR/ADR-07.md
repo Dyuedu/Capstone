@@ -73,7 +73,7 @@ Việc **không** thêm cột discriminator/role_type vào `staff_profiles` là 
 
 **Decisions unlocked (khi Accepted):**
 - Cần 1 vòng xác nhận riêng (Product/BA) cho `staff_code` generation rule + `status` enum values trước khi entity `StaffProfile` được viết chính thức.
-- Migration reference SQL mới (`V19__consolidate_staff_profiles.sql` hoặc số tiếp theo chưa dùng — cần kiểm tra lại số V hiện tại trước khi implement) — merge dữ liệu 6 bảng cũ (`UNION ALL`, giữ nguyên `id`), sau đó drop 6 bảng cũ. Thuần tài liệu tham chiếu, không auto-apply (dự án không dùng Flyway, `ddl-auto:update`).
+- Migration reference SQL mới (`V19__consolidate_staff_profiles.sql` hoặc số tiếp theo chưa dùng — cần kiểm tra lại số V hiện tại trước khi implement) — merge dữ liệu 6 bảng cũ (`UNION ALL`, giữ nguyên `id`), sau đó drop 6 bảng cũ. Thuần tài liệu tham chiếu, không auto-apply (dự án không có công cụ migration tự động, `ddl-auto:update`).
 
 ---
 
