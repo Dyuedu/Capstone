@@ -10,6 +10,11 @@
 | Date | 2026-07-06 |
 | Based on | `02-Requirement/Report3_Software_Requirement_Specification.docx.md`, `business_rule.md`, `traceability_matrix.md` |
 
+> Current face/media reference (2026-07-15): group-photo recognition follows
+> `04-Implement/face-filter/KTBMS-FACE-MEDIA-SHARED-CORE.md`. The logical
+> `media_student_match` step is stored physically in `media_face_matches`; do
+> not create a separate table for it.
+
 ## 1. Purpose
 
 This document defines the implementation design for uploading trip photos in
@@ -87,7 +92,8 @@ MEDIA_REVIEW_REQUEST
 - Allow moderator to approve or reject uploaded photo.
 - Show only approved media in timeline.
 - Support `ALL`, `PHOTOS`, `VIDEOS`, and `MY_CHILD` timeline filters.
-- Optionally run AI face classification after image upload.
+- Run AI face classification asynchronously after image upload using the shared
+  `face_embedding` vectors from roster/attendance when media is an image.
 
 ### 5.2 Out of Scope
 
@@ -109,17 +115,15 @@ tour_media
 media_face_matches
 media_audit_events
 document_metadata
+booking_roster_students
+face_embedding
+elasticsearch_sync_outbox
 ```
 
-If the dedicated AI schema is used, related AI processing may also mirror data
-into:
-
-```text
-face_vector.media_asset
-face_vector.media_face_detection
-face_vector.media_student_match
-face_vector.elasticsearch_sync_outbox
-```
+Do not add a separate media AI schema for this flow. `tour_media` is the media
+asset record, `media_face_matches` stores recognized faces/tags, and
+`face_embedding` remains the single vector source reused by attendance and
+photo search.
 
 ### 6.2 `tour_media`
 
@@ -158,12 +162,14 @@ face_vector.elasticsearch_sync_outbox
 
 ### 6.4 `media_face_matches`
 
-Optional table for AI-assisted search by child/student.
+AI-assisted tagging table for child/student search. One row represents one
+detected face result in one uploaded media item; low-confidence or unknown faces
+stay in this table instead of being promoted to confirmed student visibility.
 
 | Column | Type | Description |
 | --- | --- | --- |
 | `media_id` | UUID | Uploaded media |
-| `student_id` | UUID | Matched student if known |
+| `student_id` | UUID | Matched `booking_roster_students.id` if known |
 | `student_display_name` | VARCHAR | Display-only student name |
 | `confidence` | NUMERIC | AI match confidence |
 | `bounding_box` | TEXT/JSON | Face location in image |
@@ -196,9 +202,13 @@ document_metadata
         v
 tour_media(status=PENDING_REVIEW)
         |
-        | Optional async image classification
+        | Publish media upload event
         v
-media_face_matches / face_vector media tables
+Kafka media.events: MEDIA_UPLOADED (logical media.uploaded)
+        |
+        | Server AI Worker handles IMAGE records
+        v
+multi-face matching -> media_face_matches
         |
         | Audit + event
         v
@@ -415,40 +425,72 @@ Events:
 | `MEDIA_APPROVED` | Moderator approves | `mediaId`, `tourId`, `reviewedBy`, `reviewedAt` |
 | `MEDIA_REJECTED` | Moderator rejects | `mediaId`, `tourId`, `reason` |
 | `MEDIA_HIDDEN` | Policy hide | `mediaId`, `tourId`, `reason` |
+| `MEDIA_DELETED_BY_POLICY` | Policy delete/retention action | `mediaId`, `tourId`, `reason` |
 | `MEDIA_REVIEW_REQUESTED` | Parent/school requests review of group media | `mediaId`, `requesterId`, `reason` |
 
 Consumers:
 
 - Notification worker.
 - Audit worker.
-- Search index worker.
+- Search index worker via existing `elasticsearch_sync_outbox`.
 - Analytics/report worker.
 
 ## 14. AI Face Classification Optional Flow
 
-Photo upload may trigger AI-assisted classification so Parents can filter
-`MY_CHILD` media.
+Photo upload triggers AI-assisted classification asynchronously so Parents can filter
+`MY_CHILD` media. The implementation reuses the attendance face-recognition
+foundation rather than creating a second biometric database.
 
 ```text
 Uploaded IMAGE
         |
         v
-AI service detects faces
+Backend stores tour_media + document_metadata
         |
         v
-Backend stores face matches with confidence
+Kafka media.events: MEDIA_UPLOADED (logical media.uploaded)
         |
-        +-- confidence >= threshold -> MATCHED
-        +-- confidence < threshold -> LOW_CONFIDENCE
-        +-- no student -> UNKNOWN
+        v
+Server AI Worker downloads the image
+        |
+        v
+InsightFace ONNX detects all faces
+        |
+        v
+InsightFace creates normalized 512-d embeddings
+        |
+        v
+Match against face_embedding joined to booking_roster_students
+        |
+        | scope: tour_media.tour_id -> booking_roster_students.operation_plan_id
+        | optional scope: tour_media.group_id -> existing class/group column if present
+        |
+        v
+Logical media_student_match results are stored in media_face_matches
+        |
+        v
+Backend publishes MEDIA_FACE_PROCESSED
+        |
+        v
+Moderation approves/rejects tour_media
+        |
+        v
+Approved media writes MEDIA_APPROVED to elasticsearch_sync_outbox
 ```
 
 Rules:
 
+- Do not create `media_asset`, `media_face_detection`, or `media_student_match`
+  for this flow; the current tables already cover the required lifecycle.
+  Use `media_student_match` only as a logical step name in diagrams.
+- A detected face can become `MATCHED`, `LOW_CONFIDENCE`, or `UNKNOWN` in
+  `media_face_matches`.
+- The worker/service should avoid assigning the same roster student to multiple
+  detected faces in one image unless a reviewer later overrides it.
 - AI match is metadata for search/filtering, not consent by itself.
 - Low confidence must not automatically expose a student's media.
 - Raw face crops and biometric data must not be downloadable by normal users.
-- Search index must store only authorized metadata, not embeddings.
+- Search index must store only approved, authorized metadata, not embeddings.
 
 ## 15. UI Requirements
 
@@ -538,7 +580,7 @@ Fields and controls:
 - [ ] Implement approve/reject with reason and audit log.
 - [ ] Return only approved media to Parent/Observer timeline.
 - [ ] Generate signed/restricted media URLs.
-- [ ] Publish `MEDIA_UPLOADED`, `MEDIA_APPROVED`, `MEDIA_REJECTED` events.
+- [ ] Publish `MEDIA_UPLOADED`, `MEDIA_FACE_PROCESSED`, `MEDIA_APPROVED`, `MEDIA_REJECTED` events.
 - [ ] Add retention job for expired media.
 - [ ] Add tests for upload, authorization, moderation, timeline filtering, and
   unsupported files.
@@ -559,15 +601,19 @@ Relevant implemented pieces:
 - `MediaFaceMatchRepository`
 - `MediaAuditEventRepository`
 - `V18__tour_media_and_face_classification.sql`
+- `V38__normalize_face_media_schema.sql`
 
 Important remaining hardening:
 
+- Keep the canonical schema on `tour_media`, `media_face_matches`,
+  `booking_roster_students`, and `face_embedding`; do not reintroduce the
+  old `face_vector.media_*` media tables.
 - `MediaAccessPolicyService` must be expanded beyond null checks to enforce
   role, tour assignment, parent-child link, and media authorization.
 - Timeline `MY_CHILD` filter must verify requester-child relationship.
 - Moderation must prevent duplicate or invalid state transitions.
-- Media deletion/hiding by policy should be added for BR-68, BR-71, BR-90, and
-  BR-91.
+- Media deletion/hiding by policy must also remove stale documents from
+  Elasticsearch through `elasticsearch_sync_outbox`.
 
 ## 20. Summary
 
