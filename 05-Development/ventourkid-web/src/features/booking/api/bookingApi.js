@@ -58,11 +58,6 @@ export async function recordRejection(bookingId, reason) {
   return unwrap(response)
 }
 
-export async function confirmBooking(bookingId) {
-  const response = await axiosClient.patch(`/v1/bookings/${bookingId}/confirm`)
-  return unwrap(response)
-}
-
 export async function cancelBooking(bookingId, reason) {
   const response = await axiosClient.patch(`/v1/bookings/${bookingId}/cancel`, { reason })
   return unwrap(response)
@@ -77,6 +72,11 @@ export async function getActiveProposal(bookingId) {
 export async function listProposalVersions(bookingId) {
   const response = await axiosClient.get(`/v1/bookings/${bookingId}/versions`)
   return unwrap(response, [])
+}
+
+export async function getProposalTemplate(bookingId) {
+  const response = await axiosClient.get(`/v1/bookings/${bookingId}/proposal-template`)
+  return unwrap(response, null)
 }
 
 export async function createProposal(bookingId, payload) {

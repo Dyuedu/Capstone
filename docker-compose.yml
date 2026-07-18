@@ -247,6 +247,7 @@ services:
       API_BASE_URL: ${API_BASE_URL:-/api}
       WEB_API_BASE_URL: ${WEB_API_BASE_URL:-${API_BASE_URL:-/api}}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      MAP4D_WEB_API_KEY: ${MAP4D_WEB_API_KEY:-${WEB_MAP4D_API_KEY:-}}
     expose:
       - "80"
     healthcheck:
