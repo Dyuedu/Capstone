@@ -59,6 +59,7 @@ ERD v1 tách `vehicle_types` là có lý do vận hành cụ thể: BR-32 cần 
 - 2 cách ghi loại xe tồn tại song song (booking text V34 vs registry FK) cho tới khi có ADR seed plan — PHẢI ghi chú trong code cả 2 phía để tránh "sửa giúp".
 - Trạng thái MAINTENANCE, hồ sơ đăng kiểm/bảo hiểm xe (safety documentation) không được model — gap đã biết theo văn xuôi UC-TM-01.
 - `last_updated_price` trên vehicle_types là giá tham khảo thuần (Confidence: Trung bình — có trong ERD, chưa có UI dùng).
+  **Review 2026-07-20 (khi làm UI đầu tiên cho field này):** stakeholder đặt câu hỏi giá có nên gắn theo (nhà xe × loại xe) thay vì global, vì cùng capacity 2 nhà xe có thể báo giá khác nhau. Đã cân nhắc 3 phương án (giữ global / chuyển xuống `vehicles` theo từng xe cụ thể / bảng giá riêng `provider_vehicle_type_prices`) — **chốt giữ global**, vì (a) hệ thống đang tracking-only finance (EX-05), không có nơi nào tự động tính giá booking từ số này; (b) chưa có khái niệm giá theo km/thời gian ở bất kỳ đâu trong hệ thống (BookingAdditionalItem.unitPrice cũng là giá phẳng) nên việc mô hình hoá sâu hơn (theo nhà xe, theo km) vượt quá nhu cầu hiện tại; (c) đổi hướng nếu sau này có yêu cầu nghiệp vụ rõ ràng (vd: hiển thị giá ước tính khi sales lập đề xuất) thì làm ADR bổ sung lúc đó. Đã đổi nhãn UI thành "Giá tham khảo thị trường" + hint giải thích rõ không đại diện giá hợp đồng 1 nhà xe cụ thể, để tránh hiểu nhầm là giá thật. Field này chính thức là ước lượng ngân sách thô cho ops, KHÔNG phải input cho bất kỳ tính toán tự động nào.
 
 **Risks:**
 - Khi seed `operation_vehicles` từ `booking_version_vehicles`, matching text "xe 45 chỗ" → `vehicle_types` có thể không khớp máy được — chấp nhận matching tay bởi Operator ở màn plan (đúng tinh thần "kế hoạch gán danh tính"), không tự động hóa sớm.
@@ -68,7 +69,7 @@ ERD v1 tách `vehicle_types` là có lý do vận hành cụ thể: BR-32 cần 
 
 **Decisions unlocked:**
 - Operation Plan core: `operation_vehicles.vehicle_id → vehicles.id` + cột tài xế theo chuyến.
-- ADR tương lai (khi cần): quy đổi `booking_version_vehicles.vehicle_type` text → `vehicle_type_id` FK (hướng `vehicle_plans` của ERD v1).
+- ~~ADR tương lai (khi cần): quy đổi `booking_version_vehicles.vehicle_type` text → `vehicle_type_id` FK~~ — **đã viết: `ADR-BOOKING-vehicle-type-catalog-link.md` (2026-07-20)**, chọn liên kết tuỳ chọn (nullable) thay vì FK bắt buộc, giữ nguyên cột text làm snapshot đóng băng.
 
 ---
 

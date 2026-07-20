@@ -57,7 +57,7 @@ ERD v1 là nguồn mới nhất và trùng khớp với DB thật (bảng đã t
 - Màn "qualifications, language capabilities" (screen 08) KHÔNG được model hóa — không có cột nào trong ERD v1 xác nhận; ghi nhận gap đã biết (cùng cách ADR-06 xử lý capacity/safetyRules).
 
 **Risks:**
-- Nếu auth dev sau này auto-provision profile khi gán role, có thể sinh profile thiếu `guide_code` (NULL) → vi phạm NOT NULL. Giảm rủi ro: ràng buộc NOT NULL + UNIQUE ngay từ SQL, và ghi chú tường minh trong V38 để auth dev thấy khi đụng bảng.
+- Nếu auth dev sau này auto-provision profile khi gán role, có thể sinh profile thiếu `guide_code` (NULL) → vi phạm NOT NULL. Giảm rủi ro: ràng buộc NOT NULL + UNIQUE ngay từ SQL, và ghi chú tường minh trong V43 để auth dev thấy khi đụng bảng.
 
 **Compliance Impact:** ⭐ *CASE 2.0*
 - PII nhân viên nội bộ mức thấp (họ tên/SĐT nằm ở `accounts`, không copy sang profile). Không thuộc phạm vi NĐ 13/2023 dữ liệu trẻ em.

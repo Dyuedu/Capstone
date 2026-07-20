@@ -196,8 +196,8 @@ stateDiagram-v2
 
 - `operation_plans.id` **là tour_id của toàn hệ thống** — media, face attendance, tracking, AI tool đều trỏ về đây. Không có bảng "tours"/"tour_instances" riêng.
 - Thay đổi sau READY: cần Tour Manager authorize + lý do + audit (BR-36), theo mẫu temporary-unlock → update → re-lock → notify.
-- Điều kiện READY gồm **cổng cứng tọa độ**: mọi địa điểm của chuyến (kể cả destination-neo trường) phải có lat/long (ADR-BOOKING-catalog-data-completeness) — phục vụ tracking.
-- Cấu trúc dữ liệu vận hành (theo ADR roster-02): `operation_plan_students` (link roster, REGISTERED/WITHDRAWN, không copy PII) · `operation_groups` (nhóm ≈ xe, HDV phụ trách, giáo viên trường cử, tracker) · `operation_vehicles` (loại xe seed từ đề xuất → điền biển số/tài xế dần) · `operation_checkpoints` (seed từ itinerary — trong đó checkpoint đầu = Đón tại trường, cuối = Trả tại trường).
+- Điều kiện READY gồm **cổng cứng tọa độ**: mọi địa điểm của chuyến phải có lat/long — phục vụ tracking. ⚠ **Cập nhật 2026-07-18:** mô hình "destination-neo per trường" đã bị bỏ (V38); điểm Đón/Trả nay là **slot** trong itinerary (`kind=PICKUP/DROPOFF`, `activity_id=NULL`), địa chỉ trường lấy từ `schools.address_line`. **Hệ quả: hiện KHÔNG còn chỗ lưu lat/long của trường** (`schools` chỉ có address text) → cổng cứng tọa độ cho điểm Đón/Trả **chưa có nguồn dữ liệu** — xem §11.6 gap G-COORD.
+- Cấu trúc dữ liệu vận hành (thiết kế đích): `operation_plan_students` ⚠ **đã đổi (V37): roster gắn thẳng `operation_plan_id`, bảng mapping `operation_plan_students` đã bị DROP** · `operation_groups` (nhóm ≈ xe, HDV, giáo viên text, tracker) · `operation_vehicles` (loại xe seed từ đề xuất → điền biển số/tài xế) · `operation_checkpoints` (seed từ `booking_itinerary_items` — nay có cột `kind`, `title/description/sort_order` per V38/V41; slot Đón/Trả không có activity_id). **3 bảng operation_* này vẫn CHƯA tồn tại trong code — là việc của Operation Plan core.**
 
 ### 3.5 Các state machine phụ trợ (giữ nguyên từ thiết kế hiện có, chuẩn hóa từ vựng)
 
@@ -550,6 +550,32 @@ Nguyên tắc: Parent chỉ nhận thông báo liên quan con mình; mọi thôn
 | Q16 | Tracker target: GROUP/VEHICLE/GUIDE/CHILD (BR-SRS-42) vs vehicle + selected student (LI-01/EX-02, ADR-01)               | **VEHICLE (mặc định, bắt buộc) + SELECTED_STUDENT (có điều kiện)** — không tracking nhóm                                                                                                    | Report1 đã loại trừ; ADR-01 Accepted                                                                                                            |
 | Q17 | Sales phân bổ: claim first-come-first-served (EDS-000) vs round-robin (ALT-TDD regression)                            | Ghi nhận**claim từ hàng đợi** là hành vi chuẩn ONLINE hiện tại; OFFLINE gán thẳng sale tạo; nếu Product muốn tất định → đổi sang round-robin có decline (1 quyết định BA, §9) | Cần đối chiếu code thật trước khi viết thêm tài liệu về round-robin                                                                     |
 | Q18 | Notification priority từ vựng lệch                                                                                   | CRITICAL/HIGH/NORMAL/LOW                                                                                                                                                                                      | Theo business_rule.md BR-53                                                                                                                         |
+| Q19 | Điều khoản dịch vụ (bữa ăn/mũ/vé...) model đến đâu; ops nhắc việc kiểu gì | **3 tầng** (ADR-BOOKING-service-line-items): cột+gate (xe/HDV/#người lớn) · service line item catalog-backed + cờ `ops_relevant` (bữa ăn/mũ/vé) · clause (nghĩa vụ prose). Hợp đồng SINH từ line item (`{{danh_sach_dich_vu}}`); line `ops_relevant` → seed `operation_prep_tasks` (checkbox+due→remind). Tài chính tracking-only: không enforce thời điểm cọc; hoàn tiền manual + policy tùy chọn | Structure theo consumer, không theo đầy đủ; cấu trúc tối thiểu để remind = line item + 1 cờ, không cột-mỗi-loại |
+| Q20 | 2 mô hình itinerary lệch: `tour_package_itinerary_item` (có title/description/sort_order) vs `booking_itinerary_items` (không) — cái nào đúng | **Package giàu hơn là đúng** → booking THÊM `title/description/sort_order` để mô tả bước sống sót qua copy package→booking→operation_checkpoints. Package→booking hiện là **template-read** (`ProposalTemplateResponse` prefill form, sale sửa) — hợp lý; cần sửa: map giờ theo `desired_tour_date` (không `Instant.now()`), mang title/description, và (ADR-PLATFORM) package nên dùng giờ tương đối day_no+time_of_day | Booking đúng về THỜI GIAN (tuyệt đối, có ngày thật); package đúng về ĐỘ GIÀU; package `start_time` tuyệt đối là chỗ sai (template không nên có ngày thật) |
+
+---
+
+## 8.1 Nghiên cứu mô hình phân công: gán booking cho Sale vs gán Operation Plan cho Operator (2026-07-19)
+
+Nghiên cứu thực tiễn ngành (CRM lead distribution + tour operations/field-service dispatch) để trả lời: cách gán hiện tại (round-robin cho Sale) có thực tế/đúng đắn không, và Operator nên gán kiểu gì.
+
+**Luận điểm cốt lõi: đây là HAI bài toán khác nhau, KHÔNG dùng chung cơ chế.**
+
+| | Gán booking → Sale | Gán operation plan → Operator |
+|---|---|---|
+| Bản chất | phân phối **cơ hội doanh thu** (lead) | phân công **khối lượng công việc** (dispatch) |
+| Tối ưu | tốc độ phản hồi, công bằng, tỉ lệ chốt | khớp kỹ năng/năng lực, cân tải, **không trùng ngày**, địa lý |
+| Round-robin | hợp lý có điều kiện | **sai bản chất** (rotation mù bỏ qua lịch/tải) |
+
+**Phía Sale:** round-robin là phương pháp có thật, dùng rộng rãi (công bằng, minh bạch, tự động), nhưng thực tế hiếm ai dùng thuần — luôn **hybrid**: round-robin default + lớp territory/weighting/availability + SLA reassignment. Nhược điểm round-robin thuần: chỉ đếm số lead không cân tải thật; bỏ qua chuyên môn; gán cho rep đang bận/nghỉ; thất bại "âm thầm" (mọi chỉ số tệ đi một chút). **Với bối cảnh KTBMS** (bán tour trường = B2B quan hệ dài hạn, có tính lãnh thổ, volume thấp ~vài booking/ngày): **account/territory-sticky thực tế hơn round-robin** — booking của trường cũ nên tự về sale đang phụ trách trường đó; round-robin chỉ nên áp cho **trường mới chưa có ai phụ trách**. Round-robin thuần chỉ tỏa sáng ở inbound volume lớn nơi tốc độ+công bằng > quan hệ (không phải trường hợp này).
+
+**Phía Operator:** đây là **dispatch công việc** — ngành field-service/tour-ops match theo kỹ năng + năng lực còn trống + địa lý + **không đè lịch cùng ngày**. Round-robin hỏng: 2 tour cùng ngày không thể cùng 1 operator dù "công bằng"; operator ôm 3 chuyến/tuần không nên nhận chuyến 4. Thực tế: điều phối viên/trưởng nhóm phân công theo lịch+tải (PUSH), hoặc operator tự nhận từ hàng chờ (PULL). Đội nhỏ + volume thấp → **self-claim (PULL) là lựa chọn MVP**, nhất quán với pattern claim booking đã có trong code, tránh bẫy round-robin. Điều bắt buộc dù PUSH/PULL: **cảnh báo/chặn trùng ngày cho cùng operator** (capacity-aware) — đây mới quyết định an toàn vận hành, không phải "công bằng rotation".
+
+**Quyết định (áp dụng):**
+- **Sale ← booking:** giữ claim-queue hiện có làm chính; thêm **account-sticky** (trường cũ → sale phụ trách); round-robin **chỉ cho trường mới**. Bỏ dần round-robin thuần.
+- **Operator ← operation plan:** **self-claim** từ pool `PENDING_PLANNING` (bê pattern `claim`/`nextSalesStaffAfter` của booking); thêm field `lead_operator_staff_profile_id`; sau này bổ sung cảnh báo trùng ngày. → quyết định của stakeholder 2026-07-19 (hướng self-claim).
+
+**Sources:** [LeanData — Round Robin Best Practices](https://www.leandata.com/blog/round-robin-lead-distribution-best-practices/) · [Default — Round Robin Assignment & khi nào hỏng](https://www.default.com/post/round-robin-assignment) · [Kubaru — Round Robin drawbacks](https://kubaru.io/blog/round-robin-salesforce-assignment-how-to-set-up-lead-distribution/) · [Bokun — Tour Operations Management](https://www.bokun.io/tour-operations-management) · [Atlasperk — Tour Operations stages](https://atlasperk.com/guides/operations-compliance-for-travel/operations-management/) · [item.com — Field Service Workload Balancing](https://www.item.com/field-management-system/technician-management-workload-balancing) · [Oracle Field Service — Work Skills & Conditions](https://docs.oracle.com/en/cloud/saas/field-service/farcu/c-work-skills-and-work-skill-conditions.html)
 
 ---
 
@@ -560,7 +586,7 @@ Nguyên tắc: Parent chỉ nhận thông báo liên quan con mình; mọi thôn
 3. **Grace period parent_trip_links** sau COMPLETED: 7 ngày? Hay read-only vĩnh viễn với media đã match đúng con mình?
 4. **Chính sách dữ liệu sinh trắc học**: (a) xóa theo chuyến (đồng nhịp link) hay (b) guardian-link dài hạn chỉ để quản lý consent/xóa? — phải chốt trước khi làm parent-facing face features.
 5. **Model face embedding chính thức**: InsightFace backend hay TFLite on-device? (embedding khác model không so khớp được — hiện 3 tài liệu dùng 3 model.)
-6. **Phân bổ booking ONLINE**: giữ claim tự nhận hay chuyển round-robin/territory?
+6. ~~**Phân bổ booking ONLINE**: giữ claim tự nhận hay chuyển round-robin/territory?~~ → **Đã nghiên cứu & khuyến nghị §8.1** (account-sticky + round-robin cho trường mới cho Sale; self-claim cho Operator). Còn lại: stakeholder xác nhận có làm account-sticky ở MVP hay để phase sau.
 7. **Số ngày retention cụ thể** cho media / livestream recording / telemetry (thay X/Y/Z).
 8. **Số phụ huynh tối đa/học sinh**: 2 (BR-17) hay theo chính sách trường (BR-SRS-12)?
 9. Kênh ONLINE có cần mốc "trường đồng ý miệng" tách khỏi hợp đồng, hay cũng hợp nhất contract-as-acceptance?
@@ -569,6 +595,7 @@ Nguyên tắc: Parent chỉ nhận thông báo liên quan con mình; mọi thôn
 12. Trường đã tự mua bảo hiểm cho học sinh (bảo hiểm tai nạn học đường…): điều khoản loại trừ thế nào — Luật Du lịch cho phép miễn khi khách đã có bảo hiểm cho toàn bộ chương trình; khi đó có bắt buộc trường nộp bằng chứng bảo hiểm vào hệ thống để vẫn qua gate G16 không?
 13. **Dữ liệu dị ứng CRITICAL do ai chịu trách nhiệm cuối:** GV chủ nhiệm hay Parent? Nếu Parent khai mà GV chưa duyệt kịp trước `roster_locked_at` thì xử lý thế nào (chặn READY hay cảnh báo)?
 14. **Chuẩn hóa danh mục dị ứng thực phẩm** (đậu phộng/hải sản/trứng/sữa/gluten…) thành enum để đối chiếu máy với thực đơn, hay để text tự do? Enum an toàn hơn cho việc cảnh báo tự động nhưng cần chốt danh sách.
+15. **(G-COORD, mới 2026-07-18; có phương án 2026-07-19)** Sau khi V38 bỏ destination-neo, **lưu lat/long của trường ở đâu** cho điểm Đón/Trả (tracking/geofence)? Thêm 2 cột vào `schools`, hay bảng `school_locations` riêng, hay nhập tọa độ ngay trong operation plan? Ai nhập (SchoolRep lúc đăng ký / Operator lúc lập plan)? — **Phương án kỹ thuật đã có**: Map4D `autocomplete + details(placeId)` (đã thay TrackAsia) resolve địa chỉ → lat/long; chỉ cần chốt lưu ở đâu + ai nhập.
 
 ---
 
@@ -577,7 +604,7 @@ Nguyên tắc: Parent chỉ nhận thông báo liên quan con mình; mọi thôn
 | #  | Việc                                                                                                                                                                                    | Loại     | Ghi chú                                                  |
 | -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------- |
 | 1  | Gỡ rule tạm`finalize` skip-TM; bật routing duyệt ADR-ALT-02 cho mọi kênh                                                                                                         | Code      | Q4 — khoảng trống kiểm soát đang tồn tại thật    |
-| 2  | Bật`@EnableMethodSecurity` (auth dev) — toàn bộ `@PreAuthorize` đang inert                                                                                                      | Code      | Authorization Matrix hiện không được enforce runtime |
+| 2  | ~~Bật `@EnableMethodSecurity`~~ ✅ **ĐÃ XONG** (SecurityConfig:32, dùng hasAuthority) + V39 seed catalog permission — còn lại: rà các module mới có gán đúng permission chưa | Code | §11.6 — hết là blocker |
 | 3  | Enforce gate roster CONFIRMED ở**mọi** đường import + đồng bộ EDS_Student_Roster_Import với OPPLAN-EDS                                                                    | Code+Docs | Q5                                                        |
 | 4  | Bổ sung transitions hủy (PROPOSAL_SENT/ACCEPTED/CONFIRMED→CANCELLED) + thu hồi đề xuất + đồng bộ ONGOING/COMPLETED từ plan                                                    | Code      | Q15                                                       |
 | 5  | Nâng OperationPlanStatus theo §3.4 (thêm PLANNING/READY/IN_PROGRESS/COMPLETED/CANCELLED) + SQL tay                                                                                    | Code      | Q6                                                        |
@@ -717,6 +744,37 @@ flowchart TB
 4. **GĐ prep — 2 nhánh song song:** (a) roster → accompanying-parent → ủy quyền 4 scope ∥ bảo hiểm chuyến (sau chốt roster); (b) vehicle ∥ guide ∥ tracker ∥ checklist → hội tụ READY gate (1 owner). Teacher hoãn (text field đủ dùng).
 5. **GĐ vận hành — 5 nhánh song song** theo điều kiện 11.4 → hội tụ ở end-tour checklist.
 6. **Đóng tour/hậu tour** (thu hồi tracker, feedback, tất toán/refund) → **GĐ cuối** (thống kê + retention jobs + rà quét privacy).
+
+### 11.6 Cập nhật hiện trạng code sau merge origin/dev (2026-07-18)
+
+Rà lại code sau khi merge origin/dev (commit `e870461` + `99e1d71`, migration V38–V42). Một số nhận định ở các mục trên đã **thay đổi** — ghi lại để không dùng nhầm bản cũ:
+
+| Điểm | Trước | Nay (đã verify trong code) | Ảnh hưởng |
+|---|---|---|---|
+| **Method security** | `@PreAuthorize` inert (thiếu `@EnableMethodSecurity`) — blocker | ✅ **ĐÃ BẬT** `@EnableMethodSecurity` (SecurityConfig:32) + dùng `hasAuthority(permission)` | Nợ nền tảng #2 (§10) coi như xong phần khung; các module sau viết phân quyền chạy thật |
+| **Catalog permissions** | seed bằng `CatalogPermissionSeeder` (dead code), lo Operator thiếu ACTIVITY_VIEW | ✅ V39 seed SQL: DESTINATION/ACTIVITY/TOURPACKAGE _VIEW/_MANAGE; **TOUR_OPERATOR_STAFF đã được cấp ACTIVITY_VIEW + DESTINATION_VIEW** | Gap "Operator không populate được dropdown activity" đã fix |
+| **School anchor / Đón-Trả** | destination-neo per trường + 2 activity PICKUP/DROPOFF (ADR-BOOKING-student-pickup-dropoff) | 🔄 **ĐẢO THIẾT KẾ (V38)**: bỏ destination-neo, xóa `destinations.school_id`, xóa activity PICKUP/DROPOFF khỏi catalog; Đón/Trả nay là **slot** trong `booking_itinerary_items`/`tour_package_itinerary_item` (`kind`, `activity_id=NULL`); `SchoolAnchorService` đã xóa | Sạch hơn (không rác catalog). **Operation Plan core khi seed `operation_checkpoints` phải xử lý slot kind=PICKUP/DROPOFF không có activity_id** |
+| **Tọa độ trường (tracking)** | lấy từ destination-neo (có lat/long) | ❌ **GAP MỚI (G-COORD)**: `schools` chỉ có `address_line` text, **không có lat/long**; destination-neo đã bỏ → không còn nguồn tọa độ điểm Đón/Trả | Tracking/geofence điểm đón-trả chưa có dữ liệu; cần thêm lat/long vào `schools` hoặc bảng school-location. **Câu hỏi mở #15** |
+| **Itinerary item** | chỉ `activity_id + start_datetime` | ➕ V41: `tour_package_itinerary_item` thêm `title/description/sort_order`; `booking_itinerary_items` thêm `kind` | "Nội dung chuyến" giàu hơn; seed checkpoint có tiêu đề/mô tả/thứ tự |
+| **Attendance checkpoint** | `checkpoint_id` nullable, text tự do | 🔶 V42: `attendance_records.checkpoint_id` **NOT NULL** + unique(session,checkpoint,student) + placeholder UUID cho legacy; **vẫn CHƯA có bảng `operation_checkpoints`** | Checkpoint nay là chiều bắt buộc của điểm danh nhưng chưa có thực thể checkpoint để trỏ — càng cần core plan; **F1 vẫn phải reconcile `tour_id`/`checkpoint_id`** |
+| **Operation Plan core** | stub trần | ❗ **KHÔNG ĐỔI — vẫn stub trần** (id/booking/version/status). Chưa có planned_date/roster_locked_at/lead, chưa có 3 bảng con, chưa seed | Vẫn là việc chính của anh; các thay đổi trên **làm rõ hơn** input seed (slot kind, itinerary detail) |
+
+**Tóm lại cho người làm Operation Plan core:** hai thứ mới cần đưa vào thiết kế seed — (1) `booking_itinerary_items` nay có `kind` (NORMAL/PICKUP/DROPOFF) và `activity_id` nullable → seed `operation_checkpoints` phải map cả slot Đón/Trả (không activity) lẫn hoạt động thường; (2) cần quyết định **nơi lưu tọa độ trường** cho điểm Đón/Trả trước khi làm cổng cứng tọa độ của READY (G-COORD). Phần method security + catalog permission đã sẵn sàng, không còn là blocker.
+
+### 11.7 Cập nhật hiện trạng code sau merge origin/dev lần 2 (2026-07-19)
+
+HEAD `c57a1d1` → **`30d449f`**. 3 commit mới: `a954273` (Map4D thay TrackAsia), `fb247b9` (booking proposal request), + merge. Ngoài ra nhánh nay có **bộ tài liệu resource-management** (đây là tin quan trọng nhất cho việc chia GĐ prep).
+
+| Điểm | Phát hiện (đã verify) | Ảnh hưởng roadmap |
+|---|---|---|
+| **Resource registries — có SPEC, CHƯA CODE** | Mới có đủ **ADR-RESOURCE-00..04** + **EDS/TDD 000–004** (TourGuide, TransportProvider, Vehicle+VehicleType, Tracker). Nhưng 3 package `management/tourguide`, `management/transportsupplier`, `management/gpsdevice` **rỗng 0 file .java**; **chưa có migration** (V43 resource chưa tạo). | Các node `GDA/VEH/TRK` (§11.3) nay đã có đặc tả sẵn sàng để **giao code ngay** — đây chính là "feature avail để làm song song" khi anh làm core. Có sẵn hợp đồng đóng băng **R1–R4** trong EDS-000 (kiểu F1) |
+| **Thứ tự registry ↔ assignment (làm rõ)** | EDS-000 chốt: **registry (master data) là UPSTREAM của phần GÁN** trong operation plan. Registry build **song song** với plan core được; nhưng logic gán (`operation_vehicles`/`operation_tour_guides`/tracker assignment) cần **cả hai** xong | Tinh chỉnh §11.4: VEH/GDA/TRK tách 2 lớp — **registry (song song ngay)** vs **assignment (chờ core + registry)** |
+| **businessflow.md = SSOT chính thức** | EDS-000 §0 ghi thứ tự nguồn: **businessflow.md → ADR mới nhất → code → ERD v1 → 04-Implement → SRS**; dùng R1–R4 theo mẫu F1–F5 | Xác nhận tài liệu này là đỉnh SSOT — mọi module mới bám theo |
+| **Map4D thay TrackAsia** | `integration/map4d`: `autocomplete(input)` + `details(placeId)` (trả tọa độ) + routing origin→destination. `integration/trackasia` còn lại nhưng đã bị thay | **Lời giải cho G-COORD**: nhập địa chỉ trường qua Map4D autocomplete → `details()` resolve ra lat/long → lưu vào `schools`. Câu hỏi #15 nay có phương án kỹ thuật cụ thể |
+| **Booking proposal request** | `fb247b9` chỉ sửa `CreateProposalRequest` (+4) + 1 test + `CreateProposalPage.jsx` — tinh chỉnh nhỏ GĐ booking | Không đụng operation plan |
+| **Operation Plan core** | ❗ vẫn **stub trần**, chưa có gì mới | Vẫn là việc chính của anh |
+
+**Chốt cho việc chia người ngay bây giờ:** 4 registry resource (guide/provider/vehicle/tracker) **đã đủ đặc tả để giao 1–4 người code song song NGAY**, không phải chờ anh xong core — chúng là master data độc lập, chỉ hội tụ với core ở bước GÁN. Đây là câu trả lời trực tiếp cho câu hỏi "khi tôi làm core thì có gì để làm song song": ngoài ủy quyền 4 scope / bảo hiểm / notification (đã nêu §11.5), nay có thêm **4 registry resource đã sẵn spec**.
 
 ---
 

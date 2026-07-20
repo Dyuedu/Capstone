@@ -1,15 +1,15 @@
 # KTBMS-RESOURCE-EDS-002 — Transport Provider Management: Backend Specification
 
-| Field | Value |
-| --------------- | ---------------------------------------- |
-| **Document ID** | `KTBMS-RESOURCE-EDS-002` |
-| **Parent** | `KTBMS-RESOURCE-EDS-000_Overview.md` |
-| **Version** | `1.0` |
-| **Date** | `2026-07-18` |
-| **Status** | Draft — chờ review |
-| **Applies to** | `05-Development/ventourkid-api` |
-| **Package** | `com.ventourkids.management.transportsupplier` (scaffold rỗng — chứa cả Provider lẫn Vehicle, xem EDS-003) |
-| **ADR** | `ADR-RESOURCE-02`, `ADR-RESOURCE-00` |
+| Field                 | Value                                                                                                             |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Document ID** | `KTBMS-RESOURCE-EDS-002`                                                                                        |
+| **Parent**      | `KTBMS-RESOURCE-EDS-000_Overview.md`                                                                            |
+| **Version**     | `1.0`                                                                                                           |
+| **Date**        | `2026-07-18`                                                                                                    |
+| **Status**      | Approved                                                                                                          |
+| **Applies to**  | `05-Development/ventourkid-api`                                                                                 |
+| **Package**     | `com.ventourkids.management.transportsupplier` (scaffold rỗng — chứa cả Provider lẫn Vehicle, xem EDS-003) |
+| **ADR**         | `ADR-RESOURCE-02`, `ADR-RESOURCE-00`                                                                          |
 
 ---
 
@@ -44,11 +44,11 @@ TransportProvider ..> TransportProviderStatus
 
 ### 5.2. Độ tin cậy của các field (Confidence Level)
 
-| Field | Nguồn | Độ tin cậy |
-|---|---|---|
-| `name`, `contactPersonFullName`, `contactPersonGender`, `contact`, `address` | ERD v1 box `transport_provider` | **Cao** |
-| `status` (ACTIVE/INACTIVE) | Không có trong ERD; cần cho BR-SRS-53 + soft-delete (ADR-RESOURCE-02, cùng lập luận ADR-06) | **Cao** — đã quyết tại ADR |
-| `service_areas`, `safety_documentation`, driver | chỉ có văn xuôi UC-TM-01 | **Không đưa vào entity** — gap đã biết |
+| Field                                                                                  | Nguồn                                                                                            | Độ tin cậy                                        |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `name`, `contactPersonFullName`, `contactPersonGender`, `contact`, `address` | ERD v1 box`transport_provider`                                                                  | **Cao**                                        |
+| `status` (ACTIVE/INACTIVE)                                                           | Không có trong ERD; cần cho BR-SRS-53 + soft-delete (ADR-RESOURCE-02, cùng lập luận ADR-06) | **Cao** — đã quyết tại ADR                |
+| `service_areas`, `safety_documentation`, driver                                    | chỉ có văn xuôi UC-TM-01                                                                      | **Không đưa vào entity** — gap đã biết |
 
 ### 5.3. JPA Entity
 
@@ -175,14 +175,14 @@ public interface TransportProviderRepository extends JpaRepository<TransportProv
 
 ## 9. API Specification
 
-| Method | Path | Permission |
-|---|---|---|
-| `POST` | `/api/v1/transport-providers` | `TRANSPORT_PROVIDER_MANAGE` |
-| `GET` | `/api/v1/transport-providers?status=&keyword=` | `TRANSPORT_PROVIDER_VIEW` |
-| `GET` | `/api/v1/transport-providers/:id` | `TRANSPORT_PROVIDER_VIEW` |
-| `PATCH` | `/api/v1/transport-providers/:id` | `TRANSPORT_PROVIDER_MANAGE` |
-| `PATCH` | `/api/v1/transport-providers/:id/activate` | `TRANSPORT_PROVIDER_MANAGE` |
-| `PATCH` | `/api/v1/transport-providers/:id/deactivate` | `TRANSPORT_PROVIDER_MANAGE` |
+| Method    | Path                                             | Permission                    |
+| --------- | ------------------------------------------------ | ----------------------------- |
+| `POST`  | `/api/v1/transport-providers`                  | `TRANSPORT_PROVIDER_MANAGE` |
+| `GET`   | `/api/v1/transport-providers?status=&keyword=` | `TRANSPORT_PROVIDER_VIEW`   |
+| `GET`   | `/api/v1/transport-providers/:id`              | `TRANSPORT_PROVIDER_VIEW`   |
+| `PATCH` | `/api/v1/transport-providers/:id`              | `TRANSPORT_PROVIDER_MANAGE` |
+| `PATCH` | `/api/v1/transport-providers/:id/activate`     | `TRANSPORT_PROVIDER_MANAGE` |
+| `PATCH` | `/api/v1/transport-providers/:id/deactivate`   | `TRANSPORT_PROVIDER_MANAGE` |
 
 ### 9.1. Request/Response mẫu
 

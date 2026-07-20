@@ -26,9 +26,10 @@ Bốn module resource management mới (scaffold rỗng, chỉ có `.gitkeep`): 
 **Hạ tầng phân quyền động ADR-05 nay ĐÃ CHẠY THẬT trong code** (khác thời điểm ADR-05 viết, khi 3 việc tiên quyết còn BLOCKED — đã xác minh trực tiếp 2026-07-18):
 
 1. `AuthService.generateAccessToken()` → `resolvePermissions()` → `AccountPermissionRepository.findPermissionCodesByAccountId()` — permission codes đọc **từ DB** (`account_roles ⋈ role_permissions`) tại thời điểm issue token, nhúng vào JWT claim `permissions`.
-2. `JwtAuthenticationFilter` dựng authorities từ claim `permissions` → `@PreAuthorize("hasAuthority(...)")` hoạt động; `@EnableMethodSecurity` đã bật trên `SecurityConfig` (dòng 32) — ghi chú: `businessflow.md` §10 mục 2 ("@PreAuthorize đang inert") đã **lỗi thời**, cần cập nhật.
-3. Seeder idempotent đã có tiền lệ: `CatalogPermissionSeeder` (ApplicationRunner, chỉ insert dòng thiếu, không sửa/xóa customization của admin).
-4. Admin đã có backend chỉnh grant runtime: `PUT /api/v1/admin/roles/{roleId}/permissions` (guard `ROLE_MANAGE`, xem `KTBMS-IAM-EDS-003`) — lời hứa "phân quyền động" không còn nằm trên giấy.
+2. `JwtAuthenticationFilter` dựng authorities từ claim `permissions` → `@PreAuthorize("hasAuthority(...)")` hoạt động; `@EnableMethodSecurity` đã bật trên `SecurityConfig` (dòng 32) — đã được businessflow.md ghi nhận tại §11.6 (bản cập nhật 2026-07-18): hết là blocker.
+3. **Pattern seed permission hiện hành là SQL reference file, KHÔNG còn ApplicationRunner** (cập nhật sau merge origin/dev 2026-07-18): `CatalogPermissionSeeder` (ApplicationRunner của ADR-05) đã bị **xóa khỏi code**, thay bằng `V39__catalog_role_hierarchy_permissions.sql` — INSERT với UUID cố định + `ON CONFLICT DO NOTHING` (idempotent, không ghi đè customization của admin). Ghi nhận tường minh: điều này **thay thế** ADR-05 §AI Prompt Constraint mục 3 ("KHÔNG dùng file migration SQL") — convention của team đã đổi, ADR này theo convention mới nhất trong code.
+4. Admin đã có backend chỉnh grant runtime: `PUT /api/v1/admin/roles/{roleId}/permissions` (guard `ROLE_MANAGE`, xem `KTBMS-IAM-EDS-003`, còn nguyên sau merge) — lời hứa "phân quyền động" không còn nằm trên giấy.
+5. Tham chiếu tương phản: V39 cấp thẳng catalog codes cho TM/OPS/ADMIN — vì ownership catalog **đã được chốt** (ADR-05/06/08/09). Với 4 module resource, ownership **chưa chốt** (bảng mâu thuẫn ở trên) → không được sao chép kiểu grant của V39.
 
 Nghĩa là: **chi phí để trì hoãn quyết định "role nào sở hữu gì" gần bằng 0** — chỉ cần seed đúng permission code, việc gán role về sau là thao tác dữ liệu (UI admin), không phải deploy.
 
@@ -53,7 +54,7 @@ Chọn **Option C**.
 | Vehicle (+ Vehicle Type) | `VEHICLE_VIEW` | `VEHICLE_MANAGE` |
 | Tracker | `TRACKER_VIEW` | `TRACKER_MANAGE` |
 
-**Seed mặc định: cấp cả 8 code cho duy nhất role `ADMIN`** qua 1 ApplicationRunner idempotent mới `ResourcePermissionSeeder` (pattern y hệt `CatalogPermissionSeeder` — upsert theo `permissions.code`, không tạo role, không ghi đè grant có sẵn).
+**Seed mặc định: cấp cả 8 code cho duy nhất role `ADMIN`** qua **SQL reference file** (nằm chung file V43 với schema của 4 registry — xem EDS-000 §6), theo đúng pattern V39: INSERT `permissions` với UUID cố định + `ON CONFLICT (code) DO NOTHING`, INSERT `role_permissions` JOIN theo `roles.code = 'ADMIN'` + `ON CONFLICT DO NOTHING` — không tạo role, không ghi đè grant có sẵn. (Không viết ApplicationRunner mới — `CatalogPermissionSeeder` đã bị xóa, xem §Context mục 3.)
 
 **Lộ trình cấp quyền dự kiến (KHÔNG seed — chỉ để admin tham chiếu khi ownership được chốt):**
 
@@ -81,7 +82,8 @@ Stakeholder đã chỉ đạo tường minh "tạm giao quyền cho admin trư�
 
 **Risks:**
 - Nếu quên chạy admin-grant trên môi trường mới sau khi ownership chốt, TM/OPS bị chặn ngoài — risk vận hành (nhìn thấy ngay qua 403), không phải risk bảo mật.
-- Nhiều seeder ApplicationRunner chạy song song lúc boot (Rbac, Catalog, Resource) — cần bảo đảm `ResourcePermissionSeeder` không giả định thứ tự chạy (không tạo role, chỉ skip + warn nếu role chưa có — pattern CatalogPermissionSeeder đã xử lý đúng).
+- Seed bằng SQL tay (không có Flyway) = quên chạy V43 trên một môi trường thì Admin cũng fail-closed 403 toàn bộ 4 module — dễ thấy ngay nhưng phải nhớ đưa vào checklist deploy (khác ApplicationRunner tự chạy mỗi boot). Đây là trade-off của việc theo convention V39.
+- Seed SQL chạy TRƯỚC khi `RbacBootstrapRunner` tạo role trên DB trống tinh sẽ grant được 0 dòng (JOIN roles rỗng, không lỗi) — trên môi trường mới phải chạy V43 **sau** lần boot đầu tiên, ghi rõ trong EDS-000 §6.
 
 **Compliance Impact:** ⭐ *CASE 2.0*
 - Registry resource không chứa PII học sinh. `tour_guide_profiles` gắn account nhân sự nội bộ (PII nhân viên mức thấp — họ tên/SĐT trên `accounts`, đã có sẵn); không thuộc phạm vi NĐ 13/2023 dữ liệu trẻ em.
@@ -96,9 +98,9 @@ Stakeholder đã chỉ đạo tường minh "tạm giao quyền cho admin trư�
 ```
 Theo ADR-RESOURCE-00:
 1. Mọi endpoint của 4 module resource PHẢI dùng @PreAuthorize("hasAuthority('<CODE>')") với đúng 8 code ở §Decision — KHÔNG dùng hasRole(), KHÔNG thêm code ngoài danh sách khi chưa có ADR amendment.
-2. Seed qua 1 ApplicationRunner idempotent ResourcePermissionSeeder (pattern CatalogPermissionSeeder): upsert permissions theo code, grant CHỈ cho role ADMIN, KHÔNG tạo role, KHÔNG xóa/ghi đè grant có sẵn, KHÔNG dùng file SQL migration cho seed permission.
-3. KHÔNG seed grant cho TOUR_MANAGER / TOUR_OPERATOR_STAFF / TOUR_GUIDE — bảng "lộ trình dự kiến" chỉ là tham chiếu cho admin cấp runtime.
-4. KHÔNG sửa RbacBootstrapRunner / CatalogPermissionSeeder khi thêm seeder mới.
+2. Seed qua SQL reference file (chung V43 với schema, pattern V39__catalog_role_hierarchy_permissions.sql): INSERT permissions UUID cố định + ON CONFLICT (code) DO NOTHING; INSERT role_permissions JOIN roles.code='ADMIN' + ON CONFLICT DO NOTHING. KHÔNG viết ApplicationRunner mới (CatalogPermissionSeeder đã bị xóa — pattern cũ của ADR-05 không còn hiệu lực), KHÔNG tạo role trong SQL.
+3. KHÔNG seed grant cho TOUR_MANAGER / TOUR_OPERATOR_STAFF / TOUR_GUIDE — bảng "lộ trình dự kiến" chỉ là tham chiếu cho admin cấp runtime (khác V39: catalog đã chốt ownership nên seed thẳng; resource CHƯA chốt).
+4. KHÔNG sửa RbacBootstrapRunner; KHÔNG khôi phục CatalogPermissionSeeder.
 5. FE ẩn/hiện menu resource theo permission codes trong JWT (pattern accessControl.js) — KHÔNG hardcode theo role.
 ```
 

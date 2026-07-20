@@ -1,14 +1,14 @@
 # KTBMS-RESOURCE-EDS-000 — Resource Management Overview (Tour Guide / Transport Provider / Vehicle / Tracker)
 
-| Field | Value |
-| --------------- | ---------------------------------------- |
-| **Document ID** | `KTBMS-RESOURCE-EDS-000` |
-| **Version** | `1.0` |
-| **Date** | `2026-07-18` |
-| **Status** | Draft — chờ review |
-| **Applies to** | `05-Development/ventourkid-api` |
-| **ADRs** | `ADR-RESOURCE-00` (permission admin-first), `ADR-RESOURCE-01` (Tour Guide), `ADR-RESOURCE-02` (Transport Provider), `ADR-RESOURCE-03` (Vehicle & Vehicle Type), `ADR-RESOURCE-04` (Tracker) |
-| **Children** | `KTBMS-RESOURCE-EDS-001..004`, `KTBMS-RESOURCE-TDD-000..004` |
+| Field                 | Value                                                                                                                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Document ID** | `KTBMS-RESOURCE-EDS-000`                                                                                                                                                                            |
+| **Version**     | `1.1` — rev sau merge origin/dev (V38–V42): seed permission chuyển sang SQL theo pattern V39, số file SQL đổi V38→V43                                                                        |
+| **Date**        | `2026-07-18`                                                                                                                                                                                        |
+| **Status**      | Approved                                                                                                                                                                                              |
+| **Applies to**  | `05-Development/ventourkid-api`                                                                                                                                                                     |
+| **ADRs**        | `ADR-RESOURCE-00` (permission admin-first), `ADR-RESOURCE-01` (Tour Guide), `ADR-RESOURCE-02` (Transport Provider), `ADR-RESOURCE-03` (Vehicle & Vehicle Type), `ADR-RESOURCE-04` (Tracker) |
+| **Children**    | `KTBMS-RESOURCE-EDS-001..004`, `KTBMS-RESOURCE-TDD-000..004`                                                                                                                                      |
 
 > Tài liệu dùng chung cho 4 feature resource management. Nguyên tắc chọn nguồn khi tài liệu lệch nhau (theo chỉ đạo stakeholder 2026-07-18): **businessflow.md → ADR mới nhất → code `ventourkid-api` → ERD v1 → 04-Implement → SRS/screen-req cũ**.
 
@@ -18,41 +18,41 @@
 
 4 module này là **registry tài nguyên** (master data) của nhánh "phân bổ tài nguyên" trong GĐ Prep (businessflow §11.3 — các node `GDA`/`VEH`/`TRK` ⬜). Chúng phải có **trước** khi Operation Plan core (đã giao GiapPQ) làm phần gán (`operation_tour_guides`, `operation_vehicles`, `vehicle_tracker_assignments`, `student_tracker_assignment`).
 
-| Feature | Package (scaffold có sẵn, rỗng) | Bảng | Trả lời câu hỏi |
-|---|---|---|---|
-| Manage Tour Guide | `management/tourguide` | `tour_guide_profiles` (mở rộng) | Công ty có những HDV nào, ai đang hoạt động |
-| Manage Transport Provider | `management/transportsupplier` | `transport_providers` (mới) | Đối tác nhà xe nào còn hợp tác |
-| Manage Transport (Vehicle) | `management/transportsupplier` | `vehicle_types` + `vehicles` (mới) | Xe nào, loại gì, bao nhiêu chỗ, của nhà xe nào |
-| Manage Tracker | `management/gpsdevice` | `trackers` (mới) | Thiết bị GPS/LBS nào sẵn sàng gán |
+| Feature                    | Package (scaffold có sẵn, rỗng) | Bảng                                   | Trả lời câu hỏi                                    |
+| -------------------------- | ---------------------------------- | --------------------------------------- | ------------------------------------------------------ |
+| Manage Tour Guide          | `management/tourguide`           | `tour_guide_profiles` (mở rộng)     | Công ty có những HDV nào, ai đang hoạt động    |
+| Manage Transport Provider  | `management/transportsupplier`   | `transport_providers` (mới)          | Đối tác nhà xe nào còn hợp tác                 |
+| Manage Transport (Vehicle) | `management/transportsupplier`   | `vehicle_types` + `vehicles` (mới) | Xe nào, loại gì, bao nhiêu chỗ, của nhà xe nào |
+| Manage Tracker             | `management/gpsdevice`           | `trackers` (mới)                     | Thiết bị GPS/LBS nào sẵn sàng gán                |
 
 **KHÔNG thuộc phạm vi** (thuộc Operation Plan core / tracking / consent): gán resource vào chuyến, lịch bận HDV (BR-33), tài xế theo chuyến, capacity check lúc gán (BR-32), telemetry/pin/tín hiệu (UC-TRK-03/04), tracker cá nhân + ủy quyền (BR-28, F3), swap QR hiện trường (UC-GUI-06 — chỉ dùng lookup `device_code` từ đây).
 
 ### 1.1 Hợp đồng giao diện ĐÓNG BĂNG cho các module sau (kiểu F1 — businessflow §11.2)
 
-| # | Nội dung đóng băng | Consumer |
-|---|---|---|
-| R1 | `tour_guide_profiles.id` (UUID) + enum `ACTIVE/INACTIVE`; gán HDV phải check ACTIVE tại thời điểm gán | `operation_tour_guides` |
-| R2 | `transport_providers.id`, `vehicles.id`, `vehicle_types.id` (UUID) + enum `ACTIVE/INACTIVE`; `vehicle_types.capacity` là căn cứ BR-32; gán xe phải check vehicle ACTIVE + provider ACTIVE | `operation_vehicles`, validator READY |
-| R3 | `trackers.id` + `device_code` (≡ QR) + enum `AVAILABLE/MAINTENANCE/LOST/RETIRED`; gán phải check AVAILABLE **và** không có assignment mở; IN_USE không tồn tại trong registry | `vehicle_tracker_assignments`, `student_tracker_assignment`, UC-GUI-06 |
-| R4 | 8 permission code (§3) + error code prefix (§4) + tên domain event (§5) | FE, module assignment |
+| #  | Nội dung đóng băng                                                                                                                                                                                   | Consumer                                                                   |
+| -- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| R1 | `tour_guide_profiles.id` (UUID) + enum `ACTIVE/INACTIVE`; gán HDV phải check ACTIVE tại thời điểm gán                                                                                         | `operation_tour_guides`                                                  |
+| R2 | `transport_providers.id`, `vehicles.id`, `vehicle_types.id` (UUID) + enum `ACTIVE/INACTIVE`; `vehicle_types.capacity` là căn cứ BR-32; gán xe phải check vehicle ACTIVE + provider ACTIVE | `operation_vehicles`, validator READY                                    |
+| R3 | `trackers.id` + `device_code` (≡ QR) + enum `AVAILABLE/MAINTENANCE/LOST/RETIRED`; gán phải check AVAILABLE **và** không có assignment mở; IN_USE không tồn tại trong registry      | `vehicle_tracker_assignments`, `student_tracker_assignment`, UC-GUI-06 |
+| R4 | 8 permission code (§3) + error code prefix (§4) + tên domain event (§5)                                                                                                                              | FE, module assignment                                                      |
 
 ---
 
 ## 2. Ma trận Truy vết (Traceability Matrix)
 
-| Ref | Loại | Nội dung | Thực thi tại | ADR |
-|---|---|---|---|---|
-| UC-TM-01 | UC | Manage Transport Provider (provider + vehicles) | EDS-002, EDS-003 | ADR-RESOURCE-02/03 |
-| UC-TRK-01 | UC | Register Tracker Device | EDS-004 | ADR-RESOURCE-04 |
-| UC-TRK-06 | UC | Deactivate or Retire Tracker | EDS-004 | ADR-RESOURCE-04 |
-| UC-OPS-05 | UC | Assign Tour Guide (downstream — cần danh bạ HDV) | EDS-001 (registry), phần gán ngoài phạm vi | ADR-RESOURCE-01 |
-| *(gap)* | UC | SRS không có UC "Manage Tour Guide" riêng | ghi nhận tại ADR-RESOURCE-01 §Context | ADR-RESOURCE-01 |
-| BR-32 | BR (`business_rule.md`) | Capacity xe ≥ sĩ số + provider status khi gán | dữ liệu nguồn tại EDS-003; check tại assignment | ADR-RESOURCE-03 |
-| BR-65 | BR | Audit log thao tác nhạy cảm | domain events §5 + auditlog subscriber (tương lai) | tất cả |
-| BR-71 | BR | Config chỉ Admin/TM ủy quyền | permission model §3 | ADR-RESOURCE-00 |
-| BR-SRS-50 | BR phụ lục SRS | Provider/vehicle/driver do Tour Manager quản lý | grant runtime (chưa seed) — §3 | ADR-RESOURCE-00 |
-| BR-SRS-53 | BR phụ lục SRS | Chỉ provider/vehicle active được gán | status 2-state + check tại assignment | ADR-RESOURCE-02/03 |
-| G10 | Gate businessflow §5 | Tracker cá nhân: thiết bị AVAILABLE + consent + TM duyệt | registry cấp trạng thái AVAILABLE; gate tại assignment | ADR-RESOURCE-04 |
+| Ref       | Loại                     | Nội dung                                                     | Thực thi tại                                             | ADR                |
+| --------- | ------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- | ------------------ |
+| UC-TM-01  | UC                        | Manage Transport Provider (provider + vehicles)               | EDS-002, EDS-003                                           | ADR-RESOURCE-02/03 |
+| UC-TRK-01 | UC                        | Register Tracker Device                                       | EDS-004                                                    | ADR-RESOURCE-04    |
+| UC-TRK-06 | UC                        | Deactivate or Retire Tracker                                  | EDS-004                                                    | ADR-RESOURCE-04    |
+| UC-OPS-05 | UC                        | Assign Tour Guide (downstream — cần danh bạ HDV)           | EDS-001 (registry), phần gán ngoài phạm vi             | ADR-RESOURCE-01    |
+| *(gap)* | UC                        | SRS không có UC "Manage Tour Guide" riêng                  | ghi nhận tại ADR-RESOURCE-01 §Context                   | ADR-RESOURCE-01    |
+| BR-32     | BR (`business_rule.md`) | Capacity xe ≥ sĩ số + provider status khi gán             | dữ liệu nguồn tại EDS-003; check tại assignment       | ADR-RESOURCE-03    |
+| BR-65     | BR                        | Audit log thao tác nhạy cảm                                | domain events §5 + auditlog subscriber (tương lai)      | tất cả           |
+| BR-71     | BR                        | Config chỉ Admin/TM ủy quyền                               | permission model §3                                       | ADR-RESOURCE-00    |
+| BR-SRS-50 | BR phụ lục SRS          | Provider/vehicle/driver do Tour Manager quản lý             | grant runtime (chưa seed) — §3                          | ADR-RESOURCE-00    |
+| BR-SRS-53 | BR phụ lục SRS          | Chỉ provider/vehicle active được gán                     | status 2-state + check tại assignment                     | ADR-RESOURCE-02/03 |
+| G10       | Gate businessflow §5     | Tracker cá nhân: thiết bị AVAILABLE + consent + TM duyệt | registry cấp trạng thái AVAILABLE; gate tại assignment | ADR-RESOURCE-04    |
 
 ---
 
@@ -60,16 +60,16 @@
 
 Cơ chế: `@PreAuthorize("hasAuthority('<CODE>'))` — permission codes nằm trong JWT, đọc từ DB (`account_roles ⋈ role_permissions`) lúc issue token. Seeder: `ResourcePermissionSeeder` (ApplicationRunner idempotent, pattern `CatalogPermissionSeeder`).
 
-| Permission code | ADMIN (seed mặc định) | TOUR_MANAGER | TOUR_OPERATOR_STAFF | TOUR_GUIDE | Khác |
-|---|---|---|---|---|---|
-| `TOURGUIDE_VIEW` | ✅ seed | ⏳ runtime | ⏳ runtime | — | — |
-| `TOURGUIDE_MANAGE` | ✅ seed | ⏳ runtime | — | — | — |
-| `TRANSPORT_PROVIDER_VIEW` | ✅ seed | ⏳ runtime | ⏳ runtime | — | — |
-| `TRANSPORT_PROVIDER_MANAGE` | ✅ seed | ⏳ runtime | — | — | — |
-| `VEHICLE_VIEW` | ✅ seed | ⏳ runtime | ⏳ runtime | — | — |
-| `VEHICLE_MANAGE` | ✅ seed | ⏳ runtime | — | — | — |
-| `TRACKER_VIEW` | ✅ seed | ⏳ runtime | ⏳ runtime | ⏳ runtime | — |
-| `TRACKER_MANAGE` | ✅ seed | ⏳ runtime | — | — | — |
+| Permission code               | ADMIN (seed mặc định) | TOUR_MANAGER | TOUR_OPERATOR_STAFF | TOUR_GUIDE | Khác |
+| ----------------------------- | ------------------------ | ------------ | ------------------- | ---------- | ----- |
+| `TOURGUIDE_VIEW`            | ✅ seed                  | ⏳ runtime   | ⏳ runtime          | —         | —    |
+| `TOURGUIDE_MANAGE`          | ✅ seed                  | ⏳ runtime   | —                  | —         | —    |
+| `TRANSPORT_PROVIDER_VIEW`   | ✅ seed                  | ⏳ runtime   | ⏳ runtime          | —         | —    |
+| `TRANSPORT_PROVIDER_MANAGE` | ✅ seed                  | ⏳ runtime   | —                  | —         | —    |
+| `VEHICLE_VIEW`              | ✅ seed                  | ⏳ runtime   | ⏳ runtime          | —         | —    |
+| `VEHICLE_MANAGE`            | ✅ seed                  | ⏳ runtime   | —                  | —         | —    |
+| `TRACKER_VIEW`              | ✅ seed                  | ⏳ runtime   | ⏳ runtime          | ⏳ runtime | —    |
+| `TRACKER_MANAGE`            | ✅ seed                  | ⏳ runtime   | —                  | —         | —    |
 
 > ⏳ runtime = **KHÔNG seed**. Khi BA chốt ownership, Admin cấp qua màn Role & Permission (`PUT /api/v1/admin/roles/{roleId}/permissions`, guard `ROLE_MANAGE`); hiệu lực sau login/refresh token kế tiếp. Đây chính là yêu cầu "phân quyền động, tạm giao Admin trước".
 
@@ -77,39 +77,39 @@ Cơ chế: `@PreAuthorize("hasAuthority('<CODE>'))` — permission codes nằm t
 
 ## 4. Error Codes (format `AppException(code, message, HttpStatus)` — SCREAMING_SNAKE_CASE)
 
-| Prefix | Module |
-|---|---|
-| `TGD_` | Tour Guide |
-| `TSP_` | Transport Provider |
+| Prefix   | Module                 |
+| -------- | ---------------------- |
+| `TGD_` | Tour Guide             |
+| `TSP_` | Transport Provider     |
 | `VHC_` | Vehicle & Vehicle Type |
-| `TRK_` | Tracker |
+| `TRK_` | Tracker                |
 
-| Code | HTTP | Khi nào |
-|---|---|---|
-| `TGD_GUIDE_NOT_FOUND` | 404 | id không tồn tại |
-| `TGD_ACCOUNT_NOT_FOUND` | 404 | tạo profile cho account không tồn tại |
-| `TGD_ACCOUNT_NOT_TOUR_GUIDE` | 422 | account chưa có role TOUR_GUIDE |
-| `TGD_PROFILE_ALREADY_EXISTS` | 409 | account đã có profile |
-| `TGD_ALREADY_ACTIVE` / `TGD_ALREADY_INACTIVE` | 409 | transition thừa |
-| `TGD_VALIDATION_FAILED` | 400 | bean validation |
-| `TGD_ACCESS_DENIED` | 403* | thiếu permission |
-| `TSP_PROVIDER_NOT_FOUND` | 404 | id không tồn tại |
-| `TSP_ALREADY_ACTIVE` / `TSP_ALREADY_INACTIVE` | 409 | transition thừa |
-| `TSP_VALIDATION_FAILED` | 400 | bean validation |
-| `TSP_ACCESS_DENIED` | 403* | thiếu permission |
-| `VHC_VEHICLE_NOT_FOUND` / `VHC_TYPE_NOT_FOUND` | 404 | id không tồn tại |
-| `VHC_PLATE_DUPLICATE` | 409 | plate_number trùng (sau chuẩn hóa) |
-| `VHC_TYPE_NAME_DUPLICATE` | 409 | tên loại xe trùng |
-| `VHC_PROVIDER_NOT_ACTIVE` | 422 | tạo xe dưới provider INACTIVE |
-| `VHC_ALREADY_ACTIVE` / `VHC_ALREADY_INACTIVE` | 409 | transition thừa |
-| `VHC_VALIDATION_FAILED` | 400 | bean validation (capacity ≤ 0…) |
-| `VHC_ACCESS_DENIED` | 403* | thiếu permission |
-| `TRK_DEVICE_NOT_FOUND` | 404 | id / device_code không tồn tại |
-| `TRK_DEVICE_CODE_DUPLICATE` | 409 | device_code trùng |
-| `TRK_INVALID_STATUS_TRANSITION` | 409 | transition ngoài state machine (kể cả từ RETIRED) |
-| `TRK_REASON_REQUIRED` | 400 | chuyển LOST/RETIRED thiếu reason |
-| `TRK_VALIDATION_FAILED` | 400 | bean validation |
-| `TRK_ACCESS_DENIED` | 403* | thiếu permission |
+| Code                                               | HTTP | Khi nào                                              |
+| -------------------------------------------------- | ---- | ----------------------------------------------------- |
+| `TGD_GUIDE_NOT_FOUND`                            | 404  | id không tồn tại                                   |
+| `TGD_ACCOUNT_NOT_FOUND`                          | 404  | tạo profile cho account không tồn tại             |
+| `TGD_ACCOUNT_NOT_TOUR_GUIDE`                     | 422  | account chưa có role TOUR_GUIDE                     |
+| `TGD_PROFILE_ALREADY_EXISTS`                     | 409  | account đã có profile                              |
+| `TGD_ALREADY_ACTIVE` / `TGD_ALREADY_INACTIVE`  | 409  | transition thừa                                      |
+| `TGD_VALIDATION_FAILED`                          | 400  | bean validation                                       |
+| `TGD_ACCESS_DENIED`                              | 403* | thiếu permission                                     |
+| `TSP_PROVIDER_NOT_FOUND`                         | 404  | id không tồn tại                                   |
+| `TSP_ALREADY_ACTIVE` / `TSP_ALREADY_INACTIVE`  | 409  | transition thừa                                      |
+| `TSP_VALIDATION_FAILED`                          | 400  | bean validation                                       |
+| `TSP_ACCESS_DENIED`                              | 403* | thiếu permission                                     |
+| `VHC_VEHICLE_NOT_FOUND` / `VHC_TYPE_NOT_FOUND` | 404  | id không tồn tại                                   |
+| `VHC_PLATE_DUPLICATE`                            | 409  | plate_number trùng (sau chuẩn hóa)                 |
+| `VHC_TYPE_NAME_DUPLICATE`                        | 409  | tên loại xe trùng                                  |
+| `VHC_PROVIDER_NOT_ACTIVE`                        | 422  | tạo xe dưới provider INACTIVE                      |
+| `VHC_ALREADY_ACTIVE` / `VHC_ALREADY_INACTIVE`  | 409  | transition thừa                                      |
+| `VHC_VALIDATION_FAILED`                          | 400  | bean validation (capacity ≤ 0…)                     |
+| `VHC_ACCESS_DENIED`                              | 403* | thiếu permission                                     |
+| `TRK_DEVICE_NOT_FOUND`                           | 404  | id / device_code không tồn tại                     |
+| `TRK_DEVICE_CODE_DUPLICATE`                      | 409  | device_code trùng                                    |
+| `TRK_INVALID_STATUS_TRANSITION`                  | 409  | transition ngoài state machine (kể cả từ RETIRED) |
+| `TRK_REASON_REQUIRED`                            | 400  | chuyển LOST/RETIRED thiếu reason                    |
+| `TRK_VALIDATION_FAILED`                          | 400  | bean validation                                       |
+| `TRK_ACCESS_DENIED`                              | 403* | thiếu permission                                     |
 
 \* Convention `GlobalExceptionHandler` hiện tại: 401/403/500 map về HTTP 200 với `status` trong body (businessflow §10 mục 11 — F5 chưa chốt lại; tài liệu này theo hiện trạng code, nếu F5 đổi thì đổi tập trung, không đổi từng module).
 
@@ -117,15 +117,15 @@ Cơ chế: `@PreAuthorize("hasAuthority('<CODE>'))` — permission codes nằm t
 
 ## 5. Domain Event Catalog (ApplicationEventPublisher — pattern Destination, KHÔNG bảng history riêng)
 
-| Event | Payload tối thiểu | Khi nào |
-|---|---|---|
-| `TourGuideRegisteredEvent` | guideProfileId, accountId, guideCode, actorAccountId, occurredAt | tạo profile |
-| `TourGuideStatusChangedEvent` | guideProfileId, fromStatus, toStatus, actorAccountId | activate/deactivate |
-| `TransportProviderCreated/Updated/StatusChangedEvent` | providerId, (from/to nếu status), actorAccountId | CRUD + lifecycle |
-| `VehicleCreated/Updated/StatusChangedEvent` | vehicleId, plateNumber, (from/to), actorAccountId | CRUD + lifecycle |
-| `VehicleTypeCreated/UpdatedEvent` | vehicleTypeId, actorAccountId | CRUD (không có status) |
-| `TrackerRegisteredEvent` | trackerId, deviceCode, actorAccountId | đăng ký thiết bị |
-| `TrackerStatusChangedEvent` | trackerId, fromStatus, toStatus, **reason**, actorAccountId | mọi transition (BR-65) |
+| Event                                                   | Payload tối thiểu                                              | Khi nào                 |
+| ------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------ |
+| `TourGuideRegisteredEvent`                            | guideProfileId, accountId, guideCode, actorAccountId, occurredAt | tạo profile             |
+| `TourGuideStatusChangedEvent`                         | guideProfileId, fromStatus, toStatus, actorAccountId             | activate/deactivate      |
+| `TransportProviderCreated/Updated/StatusChangedEvent` | providerId, (from/to nếu status), actorAccountId                | CRUD + lifecycle         |
+| `VehicleCreated/Updated/StatusChangedEvent`           | vehicleId, plateNumber, (from/to), actorAccountId                | CRUD + lifecycle         |
+| `VehicleTypeCreated/UpdatedEvent`                     | vehicleTypeId, actorAccountId                                    | CRUD (không có status) |
+| `TrackerRegisteredEvent`                              | trackerId, deviceCode, actorAccountId                            | đăng ký thiết bị    |
+| `TrackerStatusChangedEvent`                           | trackerId, fromStatus, toStatus,**reason**, actorAccountId | mọi transition (BR-65)  |
 
 Subscriber audit log dùng chung (`management/auditlog`) xử lý khi module đó được xây — hiện tại event chỉ cần được publish đúng payload (test bằng ArgumentCaptor).
 

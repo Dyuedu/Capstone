@@ -1,15 +1,15 @@
 # KTBMS-RESOURCE-EDS-001 — Tour Guide Management: Backend Specification
 
-| Field | Value |
-| --------------- | ---------------------------------------- |
-| **Document ID** | `KTBMS-RESOURCE-EDS-001` |
-| **Parent** | `KTBMS-RESOURCE-EDS-000_Overview.md` |
-| **Version** | `1.0` |
-| **Date** | `2026-07-18` |
-| **Status** | Draft — chờ review |
-| **Applies to** | `05-Development/ventourkid-api` |
-| **Package** | `com.ventourkids.management.tourguide` (scaffold rỗng) + entity mở rộng tại `features.identity.entity.TourGuideProfile` |
-| **ADR** | `ADR-RESOURCE-01`, `ADR-RESOURCE-00` |
+| Field                 | Value                                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Document ID** | `KTBMS-RESOURCE-EDS-001`                                                                                                      |
+| **Parent**      | `KTBMS-RESOURCE-EDS-000_Overview.md`                                                                                          |
+| **Version**     | `1.0`                                                                                                                         |
+| **Date**        | `2026-07-18`                                                                                                                  |
+| **Status**      | Approved                                                                                                                        |
+| **Applies to**  | `05-Development/ventourkid-api`                                                                                               |
+| **Package**     | `com.ventourkids.management.tourguide` (scaffold rỗng) + entity mở rộng tại `features.identity.entity.TourGuideProfile` |
+| **ADR**         | `ADR-RESOURCE-01`, `ADR-RESOURCE-00`                                                                                        |
 
 ---
 
@@ -48,11 +48,11 @@ TourGuideProfile ..> TourGuideStatus
 
 ### 5.2. Độ tin cậy của các field (Confidence Level)
 
-| Field | Nguồn | Độ tin cậy |
-|---|---|---|
-| `guideCode`, `status` | ERD v1 box `tour_guide_profiles` | **Cao** — quyết định tại ADR-RESOURCE-01 |
-| `licenseUrl` | ERD v1 (`license_url`) | **Trung bình** — có trong ERD, chưa có UI/luồng upload; MVP nhập URL thuần |
-| qualifications / languages (screen 08 "Available Guides") | chỉ có trong screen-req văn xuôi | **Không đưa vào entity** — gap đã biết (ADR-RESOURCE-01 §Consequences) |
+| Field                                                     | Nguồn                               | Độ tin cậy                                                                            |
+| --------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `guideCode`, `status`                                 | ERD v1 box`tour_guide_profiles`    | **Cao** — quyết định tại ADR-RESOURCE-01                                      |
+| `licenseUrl`                                            | ERD v1 (`license_url`)             | **Trung bình** — có trong ERD, chưa có UI/luồng upload; MVP nhập URL thuần |
+| qualifications / languages (screen 08 "Available Guides") | chỉ có trong screen-req văn xuôi | **Không đưa vào entity** — gap đã biết (ADR-RESOURCE-01 §Consequences)    |
 
 ### 5.2.1. Thay đổi so với thiết kế ban đầu
 
@@ -204,15 +204,15 @@ Sinh `guideCode`: native query `SELECT nextval('tour_guide_code_seq')` → forma
 
 ## 9. API Specification
 
-| Method | Path | Permission (ADR-RESOURCE-00) |
-|---|---|---|
-| `POST` | `/api/v1/tour-guides` | `TOURGUIDE_MANAGE` |
-| `GET` | `/api/v1/tour-guides?status=&keyword=` | `TOURGUIDE_VIEW` |
-| `GET` | `/api/v1/tour-guides/:id` | `TOURGUIDE_VIEW` |
-| `GET` | `/api/v1/tour-guides/unregistered-accounts` | `TOURGUIDE_MANAGE` |
-| `PATCH` | `/api/v1/tour-guides/:id` | `TOURGUIDE_MANAGE` |
-| `PATCH` | `/api/v1/tour-guides/:id/activate` | `TOURGUIDE_MANAGE` |
-| `PATCH` | `/api/v1/tour-guides/:id/deactivate` | `TOURGUIDE_MANAGE` |
+| Method    | Path                                          | Permission (ADR-RESOURCE-00) |
+| --------- | --------------------------------------------- | ---------------------------- |
+| `POST`  | `/api/v1/tour-guides`                       | `TOURGUIDE_MANAGE`         |
+| `GET`   | `/api/v1/tour-guides?status=&keyword=`      | `TOURGUIDE_VIEW`           |
+| `GET`   | `/api/v1/tour-guides/:id`                   | `TOURGUIDE_VIEW`           |
+| `GET`   | `/api/v1/tour-guides/unregistered-accounts` | `TOURGUIDE_MANAGE`         |
+| `PATCH` | `/api/v1/tour-guides/:id`                   | `TOURGUIDE_MANAGE`         |
+| `PATCH` | `/api/v1/tour-guides/:id/activate`          | `TOURGUIDE_MANAGE`         |
+| `PATCH` | `/api/v1/tour-guides/:id/deactivate`        | `TOURGUIDE_MANAGE`         |
 
 ### 9.1. Request/Response mẫu
 
@@ -280,10 +280,10 @@ management/tourguide/
 
 ## 12. Rollback & Incident Runbook
 
-| Điều kiện | Ngưỡng | Người quyết định |
-|---|---|---|
-| BE crash boot do thiếu cột (SQL chưa chạy) | ngay lập tức | Dev on-call — chạy V38 rồi restart, KHÔNG rollback code |
-| Fail-closed toàn bộ (seeder chưa chạy/lỗi) | mọi request 403 | Tech Lead |
+| Điều kiện                                    | Ngưỡng         | Người quyết định                                       |
+| ----------------------------------------------- | ---------------- | ----------------------------------------------------------- |
+| BE crash boot do thiếu cột (SQL chưa chạy)  | ngay lập tức   | Dev on-call — chạy V38 rồi restart, KHÔNG rollback code |
+| Fail-closed toàn bộ (seeder chưa chạy/lỗi) | mọi request 403 | Tech Lead                                                   |
 
 Rollback code: `kubectl rollout undo deployment/ventourkid-api`. Cột mới thêm (nullable-safe với code cũ, trừ `guide_code NOT NULL` — code cũ không insert bảng này nên an toàn) — KHÔNG cần rollback SQL.
 

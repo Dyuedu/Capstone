@@ -1,15 +1,15 @@
 # KTBMS-RESOURCE-EDS-004 — Tracker Management: Backend Specification
 
-| Field | Value |
-| --------------- | ---------------------------------------- |
-| **Document ID** | `KTBMS-RESOURCE-EDS-004` |
-| **Parent** | `KTBMS-RESOURCE-EDS-000_Overview.md` |
-| **Version** | `1.0` |
-| **Date** | `2026-07-18` |
-| **Status** | Draft — chờ review |
-| **Applies to** | `05-Development/ventourkid-api` |
-| **Package** | `com.ventourkids.management.gpsdevice` (scaffold rỗng) |
-| **ADR** | `ADR-RESOURCE-04`, `ADR-RESOURCE-00` |
+| Field                 | Value                                                     |
+| --------------------- | --------------------------------------------------------- |
+| **Document ID** | `KTBMS-RESOURCE-EDS-004`                                |
+| **Parent**      | `KTBMS-RESOURCE-EDS-000_Overview.md`                    |
+| **Version**     | `1.0`                                                   |
+| **Date**        | `2026-07-18`                                            |
+| **Status**      | Approved                                                  |
+| **Applies to**  | `05-Development/ventourkid-api`                         |
+| **Package**     | `com.ventourkids.management.gpsdevice` (scaffold rỗng) |
+| **ADR**         | `ADR-RESOURCE-04`, `ADR-RESOURCE-00`                  |
 
 > Registry thiết bị thuần (UC-TRK-01/06). **Ngoài phạm vi:** pairing/assignment (UC-TRK-02, `vehicle_tracker_assignments`/`student_tracker_assignment` — Operation Plan core), telemetry/battery/last-seen (UC-TRK-03/04 — `features/tracking`), swap QR hiện trường (UC-GUI-06 — chỉ dùng lookup `device_code` từ đây), consent tracker cá nhân (BR-28/G10/F3).
 
@@ -50,11 +50,11 @@ end note
 
 ### 5.2. Độ tin cậy của các field (Confidence Level)
 
-| Field | Nguồn | Độ tin cậy |
-|---|---|---|
-| `deviceCode`, `status` | ERD v1 box `trackers` | **Cao** |
-| 4 giá trị status (AVAILABLE/MAINTENANCE/LOST/RETIRED) | UC-TRK-06 (deactivate/retire/lost/maintenance) + businessflow G10 ("AVAILABLE") — ERD chỉ vẽ cột `status` không định nghĩa giá trị | **Cao** — quyết định tại ADR-RESOURCE-04 |
-| hardware_id, firmware, SIM, auth secret, qr_code_value, device_type | văn xuôi UC-TRK-01 / screen 09 | **Không đưa vào entity** — gap/ngoài phạm vi, chờ thiết kế telemetry |
+| Field                                                               | Nguồn                                                                                                                                        | Độ tin cậy                                                                        |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `deviceCode`, `status`                                          | ERD v1 box`trackers`                                                                                                                        | **Cao**                                                                        |
+| 4 giá trị status (AVAILABLE/MAINTENANCE/LOST/RETIRED)             | UC-TRK-06 (deactivate/retire/lost/maintenance) + businessflow G10 ("AVAILABLE") — ERD chỉ vẽ cột`status` không định nghĩa giá trị | **Cao** — quyết định tại ADR-RESOURCE-04                                  |
+| hardware_id, firmware, SIM, auth secret, qr_code_value, device_type | văn xuôi UC-TRK-01 / screen 09                                                                                                              | **Không đưa vào entity** — gap/ngoài phạm vi, chờ thiết kế telemetry |
 
 ### 5.3. JPA Entity
 
@@ -114,12 +114,12 @@ end note
 
 Bảng transition hợp lệ (bất kỳ cặp nào ngoài bảng → `TRK_INVALID_STATUS_TRANSITION`):
 
-| From \ To | AVAILABLE | MAINTENANCE | LOST | RETIRED |
-|---|---|---|---|---|
-| AVAILABLE | — (409 no-op) | ✅ | ✅ +reason | ✅ +reason |
-| MAINTENANCE | ✅ | — | ✅ +reason | ✅ +reason |
-| LOST | ✅ | ❌ | — | ✅ +reason |
-| RETIRED | ❌ | ❌ | ❌ | — |
+| From \ To   | AVAILABLE      | MAINTENANCE | LOST       | RETIRED    |
+| ----------- | -------------- | ----------- | ---------- | ---------- |
+| AVAILABLE   | — (409 no-op) | ✅          | ✅ +reason | ✅ +reason |
+| MAINTENANCE | ✅             | —          | ✅ +reason | ✅ +reason |
+| LOST        | ✅             | ❌          | —         | ✅ +reason |
+| RETIRED     | ❌             | ❌          | ❌         | —         |
 
 ### 6.2. Sequence Diagram — Đăng ký & chuyển trạng thái
 
@@ -204,13 +204,13 @@ public interface TrackerRepository extends JpaRepository<Tracker, UUID> {
 
 ## 9. API Specification
 
-| Method | Path | Permission |
-|---|---|---|
-| `POST` | `/api/v1/trackers` | `TRACKER_MANAGE` |
-| `GET` | `/api/v1/trackers?status=&keyword=` | `TRACKER_VIEW` |
-| `GET` | `/api/v1/trackers/:id` | `TRACKER_VIEW` |
-| `GET` | `/api/v1/trackers/by-code/:deviceCode` | `TRACKER_VIEW` |
-| `PATCH` | `/api/v1/trackers/:id/status` | `TRACKER_MANAGE` |
+| Method    | Path                                     | Permission         |
+| --------- | ---------------------------------------- | ------------------ |
+| `POST`  | `/api/v1/trackers`                     | `TRACKER_MANAGE` |
+| `GET`   | `/api/v1/trackers?status=&keyword=`    | `TRACKER_VIEW`   |
+| `GET`   | `/api/v1/trackers/:id`                 | `TRACKER_VIEW`   |
+| `GET`   | `/api/v1/trackers/by-code/:deviceCode` | `TRACKER_VIEW`   |
+| `PATCH` | `/api/v1/trackers/:id/status`          | `TRACKER_MANAGE` |
 
 > Khác 3 module kia: tracker có 4 trạng thái nên dùng **1 endpoint `/status` + bảng transition** thay vì cặp activate/deactivate (2 trạng thái). Body: `{status, reason?}`.
 

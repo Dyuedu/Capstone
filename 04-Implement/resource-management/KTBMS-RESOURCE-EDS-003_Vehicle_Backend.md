@@ -1,15 +1,15 @@
 # KTBMS-RESOURCE-EDS-003 — Vehicle & Vehicle Type Management: Backend Specification
 
-| Field | Value |
-| --------------- | ---------------------------------------- |
-| **Document ID** | `KTBMS-RESOURCE-EDS-003` |
-| **Parent** | `KTBMS-RESOURCE-EDS-000_Overview.md` |
-| **Version** | `1.0` |
-| **Date** | `2026-07-18` |
-| **Status** | Draft — chờ review |
-| **Applies to** | `05-Development/ventourkid-api` |
-| **Package** | `com.ventourkids.management.transportsupplier` (cùng bounded context với Provider — EDS-002) |
-| **ADR** | `ADR-RESOURCE-03`, `ADR-RESOURCE-00` |
+| Field                 | Value                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------- |
+| **Document ID** | `KTBMS-RESOURCE-EDS-003`                                                                        |
+| **Parent**      | `KTBMS-RESOURCE-EDS-000_Overview.md`                                                            |
+| **Version**     | `1.0`                                                                                           |
+| **Date**        | `2026-07-18`                                                                                    |
+| **Status**      | Approved                                                                                          |
+| **Applies to**  | `05-Development/ventourkid-api`                                                                 |
+| **Package**     | `com.ventourkids.management.transportsupplier` (cùng bounded context với Provider — EDS-002) |
+| **ADR**         | `ADR-RESOURCE-03`, `ADR-RESOURCE-00`                                                          |
 
 > ⚠️ **KHÔNG đụng booking**: `booking_version_vehicles.vehicle_type` (text tự do, V34) giữ nguyên. Hai cách ghi "loại xe" cùng tồn tại có chủ đích — xem ADR-RESOURCE-03 §Decision/Risks.
 
@@ -59,12 +59,12 @@ end note
 
 ### 5.2. Độ tin cậy của các field (Confidence Level)
 
-| Field | Nguồn | Độ tin cậy |
-|---|---|---|
-| `vehicles`: plate_number, vehicle_type_id, provider_id, status | ERD v1 box `vehicles` | **Cao** |
-| `vehicle_types`: name, capacity, last_updated_price | ERD v1 box `vehicle_types` | **Cao** (capacity), **Trung bình** (last_updated_price — chưa có UI dùng) |
-| `created_at/updated_at` trên vehicles | không vẽ trong box ERD, bổ sung theo convention mọi bảng của codebase | **Cao** (convention) |
-| driver, safety documentation, MAINTENANCE status | văn xuôi UC-TM-01 | **Không đưa vào entity** — gap/phân định tại ADR-RESOURCE-03 |
+| Field                                                            | Nguồn                                                                      | Độ tin cậy                                                                              |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `vehicles`: plate_number, vehicle_type_id, provider_id, status | ERD v1 box`vehicles`                                                      | **Cao**                                                                              |
+| `vehicle_types`: name, capacity, last_updated_price            | ERD v1 box`vehicle_types`                                                 | **Cao** (capacity), **Trung bình** (last_updated_price — chưa có UI dùng) |
+| `created_at/updated_at` trên vehicles                         | không vẽ trong box ERD, bổ sung theo convention mọi bảng của codebase | **Cao** (convention)                                                                 |
+| driver, safety documentation, MAINTENANCE status                 | văn xuôi UC-TM-01                                                         | **Không đưa vào entity** — gap/phân định tại ADR-RESOURCE-03                |
 
 ### 5.3. JPA Entity
 
@@ -245,18 +245,18 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
 
 ## 9. API Specification
 
-| Method | Path | Permission |
-|---|---|---|
-| `POST` | `/api/v1/vehicle-types` | `VEHICLE_MANAGE` |
-| `GET` | `/api/v1/vehicle-types?keyword=` | `VEHICLE_VIEW` |
-| `GET` | `/api/v1/vehicle-types/:id` | `VEHICLE_VIEW` |
-| `PATCH` | `/api/v1/vehicle-types/:id` | `VEHICLE_MANAGE` |
-| `POST` | `/api/v1/vehicles` | `VEHICLE_MANAGE` |
-| `GET` | `/api/v1/vehicles?status=&providerId=&vehicleTypeId=&keyword=` | `VEHICLE_VIEW` |
-| `GET` | `/api/v1/vehicles/:id` | `VEHICLE_VIEW` |
-| `PATCH` | `/api/v1/vehicles/:id` | `VEHICLE_MANAGE` |
-| `PATCH` | `/api/v1/vehicles/:id/activate` | `VEHICLE_MANAGE` |
-| `PATCH` | `/api/v1/vehicles/:id/deactivate` | `VEHICLE_MANAGE` |
+| Method    | Path                                                             | Permission         |
+| --------- | ---------------------------------------------------------------- | ------------------ |
+| `POST`  | `/api/v1/vehicle-types`                                        | `VEHICLE_MANAGE` |
+| `GET`   | `/api/v1/vehicle-types?keyword=`                               | `VEHICLE_VIEW`   |
+| `GET`   | `/api/v1/vehicle-types/:id`                                    | `VEHICLE_VIEW`   |
+| `PATCH` | `/api/v1/vehicle-types/:id`                                    | `VEHICLE_MANAGE` |
+| `POST`  | `/api/v1/vehicles`                                             | `VEHICLE_MANAGE` |
+| `GET`   | `/api/v1/vehicles?status=&providerId=&vehicleTypeId=&keyword=` | `VEHICLE_VIEW`   |
+| `GET`   | `/api/v1/vehicles/:id`                                         | `VEHICLE_VIEW`   |
+| `PATCH` | `/api/v1/vehicles/:id`                                         | `VEHICLE_MANAGE` |
+| `PATCH` | `/api/v1/vehicles/:id/activate`                                | `VEHICLE_MANAGE` |
+| `PATCH` | `/api/v1/vehicles/:id/deactivate`                              | `VEHICLE_MANAGE` |
 
 ### 9.1. Request/Response mẫu
 
