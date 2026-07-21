@@ -526,7 +526,7 @@ AI Assistant RAG bao gồm:
 | `AI-UI-016` | Bật policy `AI_DATA_TOOLS_ENABLED=true` → hỏi "có bao nhiêu tour" (guest hoặc user) | Trả lời tiếng Việt có số gói tour PUBLISHED; không gọi RAG fallback |
 | `AI-UI-017` | Policy `AI_DATA_TOOLS_ENABLED=false` → hỏi "mấy gói tour" | Không dùng data tool; đi FAQ/RAG/fallback như cũ |
 | `AI-UI-018` | **E2E role isolation** — lần lượt guest / phụ huynh / đại diện trường (JWT riêng), policy data tools bật | Guest: "có bao nhiêu tour" → `PUBLIC_TOUR_COUNT`; Parent: "tour con tôi" → `PARENT_ASSIGNED_TOURS`; School rep: "yêu cầu tour trường tôi" → `SCHOOL_TOUR_REQUEST_SUMMARY`; không trả facts của role khác |
-| `AI-UI-019` | **PII** — sau data-tool query, kiểm tra `ai_chat_query_log` | Chỉ `tool_code` + `question_preview`; không cột facts; câu trả lời chat không lộ email/SĐT/UUID học sinh khác |
+| `AI-UI-019` | **PII** — sau data-tool query, kiểm tra `audit_logs` (`domain=AI`, `action=QUERY`) | Chỉ `tool_code` trong payload + question trong `reason`; không facts nhạy cảm; câu trả lời chat không lộ email/SĐT/UUID học sinh khác |
 | `AI-UI-020` | Admin sửa answer chunk → đợi ~10s (reindex OpenAI) → hỏi lại cùng câu | RAG trả nội dung answer **mới** (không còn bản cũ trong vector store) |
 | `AI-UI-021` | So sánh số "có bao nhiêu tour" với `SELECT count(*) FROM tour_packages WHERE status='PUBLISHED'` | Số khớp DB tại thời điểm truy vấn |
 
