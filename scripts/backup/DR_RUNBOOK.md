@@ -134,32 +134,110 @@ docker compose -f docker-compose.prod.yml up -d --force-recreate ventourkid-api
 curl -f http://localhost:8080/actuator/health | jq .status
 ```
 
+### 4.5 PITR — Point-In-Time Recovery (when provider supports WAL archiving)
+
+> **RPO target with PITR: ≤ 5 minutes** | Without PITR: ≤ 24 hours (daily backup)
+
+If the hosting provider supports WAL archiving (e.g., AWS RDS, Supabase, Neon):
+
+```bash
+# AWS RDS example — restore to a point in time
+aws rds restore-db-instance-to-point-in-time \
+  --source-db-instance-identifier ventourkids-prod \
+  --target-db-instance-identifier ventourkids-pitr-restore \
+  --restore-time "2026-07-20T03:00:00Z"
+
+# Wait for available status
+aws rds wait db-instance-available --db-instance-identifier ventourkids-pitr-restore
+
+# Update application DSN to point to restored instance
+# Then validate row counts per §4.1 step 6
+
+# Self-hosted WAL-G / pgBackRest (if configured)
+wal-g backup-fetch /var/lib/postgresql/data LATEST
+wal-g wal-fetch 000000010000000000000001 /var/lib/postgresql/data/pg_wal/000000010000000000000001
+# Then start postgres with recovery_target_time = 'YYYY-MM-DD HH:MM:SS'
+```
+
+> If provider does **not** support PITR, document this fact in the incident log and fall back to the daily backup (§4.1). RPO is 24 hours in this case.
+
 ---
 
 ## 5. DR Drill Schedule
 
-| Drill type | Frequency | Owner | Last run | Result |
-|------------|-----------|-------|----------|--------|
-| Full DB restore (staging) | Monthly | Platform | — | — |
-| Mosquitto restore (staging) | Quarterly | Platform | — | — |
-| Application failover | Monthly | DevOps | — | — |
-| Backup alert fire test | Monthly | Monitoring | — | — |
+| Drill type | Frequency | Owner | Last run | RTO achieved | Result |
+|------------|-----------|-------|----------|--------------|--------|
+| Full DB restore (staging) | Monthly | Platform | — | — | — |
+| Mosquitto restore (staging) | Quarterly | Platform | — | — | — |
+| Application failover | Monthly | DevOps | — | — | — |
+| Backup alert fire test | Monthly | Monitoring | — | — | — |
+| PITR drill (if supported) | Quarterly | Platform | — | — | — |
 
-### Drill Procedure (monthly DB restore drill)
+### Drill Procedure — Monthly DB Restore Drill (Full Steps)
 
-1. On staging environment, run `backup_postgres.sh` manually.
-2. Drop the staging DB: `DROP DATABASE ventourkids_staging_restore;`
-3. Follow §4.1 to restore.
-4. Run smoke tests: `mvn test -Dspring.profiles.active=staging -pl ventourkid-api`.
-5. Record RTO achieved in the table above.
-6. Update this runbook if any step failed.
+**Pre-conditions:**
+- Staging environment running with same docker-compose config as production
+- `PGPASSWORD`, `PGHOST`, `PGUSER`, `S3_BUCKET` environment variables set
+
+**Steps:**
+
+```bash
+# === STEP 1: Record start time ===
+DRILL_START=$(date -u +%s)
+echo "Drill started at: $(date -u)"
+
+# === STEP 2: Run backup manually to get a fresh baseline ===
+bash scripts/backup/backup_postgres.sh
+
+# === STEP 3: Simulate data loss on staging restore DB ===
+PGPASSWORD=${PGPASSWORD} psql -h ${PGHOST} -U ${PGUSER} \
+  -c "DROP DATABASE IF EXISTS ventourkids_staging_restore;"
+
+# === STEP 4: Follow §4.1 to restore from latest backup ===
+# (copy commands from §4.1)
+
+# === STEP 5: Validate critical tables ===
+PGPASSWORD=${PGPASSWORD} psql -h ${PGHOST} -U ${PGUSER} -d ventourkids_staging_restore -c "
+  SELECT tablename, n_live_tup
+  FROM pg_stat_user_tables
+  WHERE tablename IN (
+    'telemetry_events','gps_devices','tracker_assignments',
+    'latest_tracker_locations','tracking_alerts','gps_device_credentials'
+  )
+  ORDER BY tablename;
+"
+
+# === STEP 6: Run API smoke test against restored DB ===
+DATABASE_URL=postgresql://${PGUSER}:${PGPASSWORD}@${PGHOST}/ventourkids_staging_restore \
+  mvn test -pl 05-Development/ventourkid-api \
+  -Dgroups="!integration" \
+  -Dspring.profiles.active=staging-restore \
+  -q
+
+# === STEP 7: Record end time and compute RTO ===
+DRILL_END=$(date -u +%s)
+RTO_SECONDS=$((DRILL_END - DRILL_START))
+echo "Drill completed. RTO: ${RTO_SECONDS}s ($(( RTO_SECONDS / 60 )) min)"
+```
+
+**Pass/Fail criteria:**
+- ✅ PASS: All critical tables present with row count > 0, smoke test green, RTO ≤ 7 200 s (2 hours)
+- ❌ FAIL: Any table missing, smoke test red, or RTO > 2 hours
+
+**After drill — update the table above:**
+```
+Last run: YYYY-MM-DD
+RTO achieved: X minutes
+Result: PASS / FAIL
+Notes: (any step that took longer than expected)
+```
 
 ---
 
 ## 6. Contacts
 
 | Role | Contact | Escalation |
-|------|---------|-----------|
+|------|---------|-----------| 
 | Platform Lead | (add oncall) | P0 immediate |
 | DevOps | (add oncall) | P1 < 15 min |
 | DBA | (add oncall) | P0/P1 DB |
@@ -171,6 +249,7 @@ curl -f http://localhost:8080/actuator/health | jq .status
 - [ ] Identify root cause
 - [ ] Document timeline in incident log
 - [ ] Verify backup health after resolution
-- [ ] Update DR drill result table
+- [ ] Update DR drill result table (§5)
 - [ ] Create Jira ticket for preventive action
 - [ ] Share post-mortem with team within 48 h
+- [ ] If PITR was not available, evaluate enabling WAL archiving on provider
