@@ -97,6 +97,11 @@ Form fields (theo `CreateProposal.tsx` prototype + BR-09, dùng react-hook-form 
 
 Hint hiển thị (giữ nguyên từ prototype): "Chỉ 1 đề xuất active tại một thời điểm cho mỗi booking (BR-10)." Submit → `POST /bookings/:id/versions` → điều hướng `ProposalDetailPage`. Xử lý lỗi `BKG_PROPOSAL_ALREADY_ACTIVE` (409) bằng toast + disable form.
 
+> **Amendment 2026-07-19 (ADR-BOOKING-service-line-items)** — bổ sung 3 khối vào form (cạnh khối "Phương tiện (nhiều loại xe)" đã có):
+> - **Số người lớn đi kèm** (`accompanyingAdultsCount`, number, default 0) — "miễn phí N phụ huynh/cô giáo"; hint "tính vào sức chứa xe".
+> - **Lịch trình** (`itineraryItems`): ngoài chọn/tạo activity + giờ, thêm `title`/`description`/`sortOrder` (align tour package). Khi vào từ package (prefill qua `GET .../proposal-template` → `ProposalTemplateResponse`), giữ nguyên title/description/sort_order; giờ map theo `desiredTourDate` (không để `Instant.now()`).
+> - **Dịch vụ bao gồm/không bao gồm** (`serviceItems`): bảng động — mỗi dòng: **chọn từ catalog** (autocomplete `GET /service-item-catalog?status=ACTIVE`) hoặc **gõ custom**; cột: tên · category (select) · unit · số lượng · đơn giá (bỏ trống = bao gồm/miễn phí) · toggle **Bao gồm/Loại trừ** · toggle **Cần chuẩn bị (ops_relevant)** · ghi chú/điều kiện. Nhóm hiển thị "Bao gồm" / "Không bao gồm" (như ĐIỀU 3 hợp đồng). Dòng `ops_relevant` → sẽ tự thành việc chuẩn bị bên vận hành (thông tin cho Sale).
+
 ### 4.4. `UploadContractPage` → `SubmitApprovalPage`
 
 > **⚠ SUPERSEDED (2026-07-06, ADR-04 Amendment 2) — không còn chỉ là 1 dropzone.** Phát hiện khi test với DB thật: bắt buộc có file ngay từ đầu không khớp quy trình thật (sinh nội dung → in → ký tay với nhà trường → scan → đính kèm). `UploadContractPage` nay là **2 bước trên cùng 1 trang**:
