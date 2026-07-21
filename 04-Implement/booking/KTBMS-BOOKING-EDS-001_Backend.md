@@ -109,21 +109,39 @@ class BookingItineraryItem {
   + id: UUID
   + bookingVersionId: UUID
   + startDatetime: Instant
-  + activityId: UUID
+  + activityId: UUID?          ' null cho slot PICKUP/DROPOFF (V38)
+  + kind: ActivityKind         ' NORMAL/PICKUP/DROPOFF (V38)
+  + title: String?             ' MỚI (align tour_package_itinerary_item — xem §5.4)
+  + description: String?       ' MỚI
+  + sortOrder: int             ' MỚI — thứ tự hiển thị (không chỉ dựa startDatetime)
   + createdAt: Instant
   + updatedAt: Instant
 }
 
-class BookingAdditionalItem {
+class BookingAdditionalItem {  ' = "service line item" (ADR-BOOKING-service-line-items) — xem §5.4
   + id: UUID
   + bookingVersionId: UUID
+  + catalogItemId: UUID?       ' null = dòng custom
   + name: String
+  + category: String          ' MEAL/TICKET/GIFT/STAFF/MEDIA/EXPERIENCE/OTHER
+  + unit: String              ' PER_STUDENT/PER_TRIP/PER_GROUP
   + quantity: int
-  + unitPrice: BigDecimal
+  + unitPrice: BigDecimal?    ' nullable — item bao gồm/miễn phí
+  + included: boolean         ' true=bao gồm, false=loại trừ (VAT...)
+  + opsRelevant: boolean      ' true → seed operation_prep_tasks (remind)
+  + conditionalNote: String?  ' "nếu có"
+  + note: String?
   + createdAt: Instant
   + updatedAt: Instant
-  ' ⚠ Cột chính xác cần đối chiếu lại erd_v0.drawio.html box "booking_additional_items"
-  ' trước khi tạo migration chính thức — xem ADR-02 §6 Risks
+}
+
+class ServiceItemCatalog {     ' MỚI — danh mục dịch vụ tái dùng (ADR-BOOKING-service-line-items §D2)
+  + id: UUID
+  + name: String
+  + category: String
+  + defaultUnit: String
+  + defaultOpsRelevant: boolean
+  + status: String            ' ACTIVE/INACTIVE
 }
 
 class Contract {
@@ -161,16 +179,22 @@ class Transaction {
   + id: UUID
   + contractId: UUID
   + amount: BigDecimal
-  + type: TransactionType
+  + type: TransactionType      ' DEPOSIT/BALANCE/REFUND
+  + occurredAt: Instant        ' MỚI — ngày thực tế trả/hoàn (tracking-only, không enforce thời điểm cọc)
+  + reason: String?            ' MỚI — bắt buộc cho REFUND
+  + createdByAccountId: UUID?  ' MỚI — audit
+  + note: String?             ' MỚI
   + createdAt: Instant
-  ' Preliminary — xem §5.2 độ tin cậy thấp, cần review UI trước khi hoàn thiện
+  ' Tracking-only (EX-05): ghi nhận, KHÔNG enforce; hoàn tiền tính tay + clause chính sách — xem §5.4
 }
 
 Booking "1" *-- "many" BookingVersion : versions
 Booking "1" *-- "many" BookingStatusHistory : history
 BookingVersion "1" *-- "many" BookingItineraryItem : itineraryItems
-BookingVersion "1" *-- "many" BookingAdditionalItem : additionalItems
+BookingVersion "1" *-- "many" BookingAdditionalItem : additionalItems (service line items)
+BookingAdditionalItem "many" --> "0..1" ServiceItemCatalog : from catalog
 BookingVersion "1" *-- "0..1" Contract : contract
+' Lưu ý: BookingVersion thêm field accompanyingAdultsCount (int) — xem §5.4
 Contract "many" --> "0..1" ContractTemplate : basedOn
 Contract "1" *-- "many" Transaction : transactions
 Booking ..> BookingStatus
@@ -181,15 +205,71 @@ Transaction ..> TransactionType
 @enduml
 ```
 
+### 5.4. Amendment 2026-07-19 — Service line items + Itinerary alignment + Package→Booking
+
+> Thực thi `ADR-BOOKING-service-line-items-and-contract-modeling` + hòa giải 2 mô hình itinerary (package vs booking). Bổ sung cho §5.1; SQL ở cuối mục.
+
+**(a) Service line items (dịch vụ bao gồm/không bao gồm):** nới `booking_additional_items` (§5.1 đã cập nhật) + bảng `service_item_catalog`. Sale chọn từ catalog (autocomplete) hoặc gõ dòng custom (`catalogItemId=null`); dòng `opsRelevant=true` sẽ seed `operation_prep_tasks` bên vận hành (OPPLAN-EDS-002 §4). Item bao gồm/miễn phí → `unitPrice=null`, `included=true`. Loại trừ (VAT) → `included=false`. Render hợp đồng qua placeholder `{{danh_sach_dich_vu}}` (xem ALT-EDS-001).
+
+**(b) Số người lớn đi kèm:** `BookingVersion.accompanyingAdultsCount` (int, default 0) — "miễn phí 5 phụ huynh/cô giáo". Là CỘT (không phải line item) vì nuôi **capacity gate** (BR-32) và headcount ngày đi (người lớn ngồi xe).
+
+**(c) Itinerary alignment — hòa giải package vs booking (điểm stakeholder chỉ ra):**
+
+| | `tour_package_itinerary_item` | `booking_itinerary_items` (TRƯỚC) | Sửa |
+|---|---|---|---|
+| Thời gian | `start_time` (tuyệt đối) | `start_datetime` (tuyệt đối) | xem (d) |
+| `title/description` | ✅ có (V41) | ❌ không | **THÊM** vào booking (để mô tả bước sống sót khi copy + chảy tới operation_checkpoints) |
+| `sort_order` | ✅ có | ❌ (chỉ theo start_datetime) | **THÊM** vào booking |
+| `kind` | ✅ | ✅ | khớp |
+
+Kết luận: **mô hình package giàu hơn (title/description/sort_order) là đúng — booking cần bổ sung 3 field này**, nếu không phần mô tả lịch trình ("08:00 Tập trung điểm danh…") bị mất ngay khi copy package→booking, rồi mất tiếp khi seed operation_checkpoints.
+
+**(d) Package→Booking — quy trình hiện có + điểm cần sửa:**
+- ĐÃ CÓ (commit fb247b9): `BookingVersionServiceImpl` đọc `tour_package_itinerary_item` trả `ProposalTemplateResponse` (name, basePrice, itineraryItems) → **prefill form** `CreateProposalPage`. Sale sửa → `createProposal` lưu `booking_itinerary_items` từ `req.itineraryItems`. Đây là **template-read** (không auto-copy DB) — hợp lý (sale đàm phán từ mẫu).
+- ⚠ **Cần sửa:** (1) `createProposal` hiện default `startDatetime = Instant.now()` nếu FE bỏ trống (dòng ~185) — smell; phải map theo **ngày tour thật** (`desired_tour_date`) + giờ-trong-ngày của package. (2) Copy phải mang theo `title/description/sort_order/kind` (hiện rơi mất). (3) Package `start_time` tuyệt đối là **sai ngữ nghĩa cho template** — theo `ADR-PLATFORM-catalog-data-model-and-booking-snapshots`, package nên dùng **giờ tương đối** (`day_no + time_of_day`), materialize sang tuyệt đối khi có `desired_tour_date`. → hạng mục của ADR-PLATFORM, chưa implement; MVP tối thiểu: coi phần ngày của package `start_time` là vô nghĩa, chỉ lấy giờ-trong-ngày ghép với ngày tour.
+
+**(e) Tài chính (tracking-only):** nới `transactions` (occurred_at, reason, created_by, note). KHÔNG enforce thời điểm cọc (cọc hôm sau/lúc ký chỉ là ngày bản ghi; tùy chọn `expected_deposit_date` để nhắc). Hoàn tiền: `type=REFUND` nhập tay + reason; chính sách hoàn nằm ở clause; (tùy chọn) `cancellation_policy` gợi ý — KHÔNG hard-code công thức.
+
+**(f) Migration (đề xuất, kiểm tra số V mới nhất trước khi commit):**
+```sql
+-- service line items + catalog
+ALTER TABLE booking_additional_items
+  ADD COLUMN IF NOT EXISTS catalog_item_id uuid,
+  ADD COLUMN IF NOT EXISTS category varchar(30) NOT NULL DEFAULT 'OTHER',
+  ADD COLUMN IF NOT EXISTS unit varchar(20) NOT NULL DEFAULT 'PER_TRIP',
+  ADD COLUMN IF NOT EXISTS included boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS ops_relevant boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS conditional_note varchar(300),
+  ADD COLUMN IF NOT EXISTS note varchar(500);
+ALTER TABLE booking_additional_items ALTER COLUMN unit_price DROP NOT NULL;
+CREATE TABLE IF NOT EXISTS service_item_catalog (
+  id uuid PRIMARY KEY, name varchar(200) NOT NULL, category varchar(30) NOT NULL DEFAULT 'OTHER',
+  default_unit varchar(20) NOT NULL DEFAULT 'PER_TRIP', default_ops_relevant boolean NOT NULL DEFAULT false,
+  status varchar(20) NOT NULL DEFAULT 'ACTIVE', created_at timestamptz NOT NULL, updated_at timestamptz NOT NULL);
+-- accompanying adults
+ALTER TABLE booking_versions ADD COLUMN IF NOT EXISTS accompanying_adults_count int NOT NULL DEFAULT 0;
+-- itinerary alignment (booking nhận title/description/sort_order như package)
+ALTER TABLE booking_itinerary_items
+  ADD COLUMN IF NOT EXISTS title varchar(200),
+  ADD COLUMN IF NOT EXISTS description text,
+  ADD COLUMN IF NOT EXISTS sort_order int NOT NULL DEFAULT 0;
+-- transactions tracking-only enrich
+ALTER TABLE transactions
+  ADD COLUMN IF NOT EXISTS occurred_at timestamptz,
+  ADD COLUMN IF NOT EXISTS reason varchar(2000),
+  ADD COLUMN IF NOT EXISTS created_by_account_id uuid,
+  ADD COLUMN IF NOT EXISTS note varchar(500);
+```
+
 ### 5.2. Độ tin cậy của các entity (Confidence Level)
 
 | Entity                                                              | Nguồn                                                                                                                                                                                         | Độ tin cậy                                                                                                                                                                                                                                        |
 | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Booking`, `BookingVersion`, `Contract`, `ContractTemplate` | ERD (`erd_v0.drawio.html`) + business_rule.md + workflow_booking.md, đối chiếu chéo 3 nguồn khớp nhau                                                                                  | **Cao** — dùng trực tiếp để implement                                                                                                                                                                                                    |
 | `BookingItineraryItem`                                            | ERD (box`booking_itinerary_items`, đã đọc đủ cột)                                                                                                                                     | Cao                                                                                                                                                                                                                                                  |
-| `BookingAdditionalItem`                                           | ERD (box tồn tại, cột chưa trích xuất đầy đủ trong quá trình phân tích)                                                                                                          | **Trung bình** — xác nhận lại cột trước khi tạo migration                                                                                                                                                                             |
+| `BookingAdditionalItem` (= service line item)                     | Code (bảng đã tồn tại) + `ADR-BOOKING-service-line-items` (nới cột) + `ServiceItemCatalog` (mới)                                                                                | **Cao** — thiết kế chốt tại §5.4; migration §5.4(f)                                                                                                                                                                                    |
 | `BookingStatusHistory`                                            | Suy ra từ yêu cầu BR-118 (không có tên bảng tường minh trong ERD đã khảo sát)                                                                                                     | Trung bình — tên bảng/entity do nhóm kiến trúc đặt, cần đối chiếu ERD lần nữa xem có bảng`audit_logs`/`trb_audit_events` chung nào nên dùng thay vì bảng riêng                                                            |
-| `Transaction`                                                     | ERD (box`transaction`, cột `id, contract_id, amount, type(deposit,balance), created_at`) — KHÔNG có prototype UI nào cho Invoice/Payment (xác nhận qua khảo sát `ui_prototype`) | **Thấp — Preliminary.** Không có trường `REFUND` xác nhận trong ERD dù BR-75 nhắc "refund" — đã suy luận thêm giá trị `REFUND` cho `TransactionType`, cần review với domain owner trước khi implement UC-PAY-01~04. |
+| `Transaction`                                                     | Code (bảng `transactions`: id, contract_id, amount, type DEPOSIT/BALANCE/REFUND) + `ADR-BOOKING-service-line-items §D6` (nới occurred_at/reason/created_by/note)                 | **Trung bình.** Tracking-only (EX-05): ghi nhận, KHÔNG enforce thời điểm cọc; hoàn tiền tính tay + clause chính sách. UC-PAY-01~04 vẫn preliminary — xem §5.4(e).                                                                        |
 
 ### 5.2.1. Thay đổi so với thiết kế ban đầu (phát hiện/quyết định khi implement)
 
@@ -663,12 +743,16 @@ public class CreateProposalRequest {
     @NotNull @Min(1) int numberOfStudents;
     int numberOfTourGuides;
     int numberOfTrackers;
+    int accompanyingAdultsCount;                       // MỚI (§5.4b) — người lớn đi kèm, nuôi capacity gate
     @NotNull @Positive BigDecimal pricePerStudent;    // BR-09
     @NotNull @Positive BigDecimal depositAmount;       // BR-09
-    @NotNull @Future LocalDate paymentDueDate;         // BR-09
-    @NotNull @Future LocalDate proposalValidUntil;     // BR-09
-    @NotBlank String paymentTerms;                     // BR-09
+    // ⚠ paymentDueDate/proposalValidUntil/paymentTerms đã BỎ ở "cải tiến 2" (thay bằng depositPercent/otherInfo) — xem §11.1
+    List<VehicleLine> vehicles;                         // nhiều loại xe (V34)
+    List<ItineraryItem> itineraryItems;                // activityId? + startDatetime + kind + title? + description? + sortOrder (§5.4c)
+    List<ServiceItem> serviceItems;                     // MỚI (§5.4a) — dịch vụ: catalogItemId?/name/category/unit/quantity/unitPrice?/included/opsRelevant/conditionalNote/note
+    String otherInfo;
 }
+// ServiceItem: khi opsRelevant=true → seed operation_prep_tasks (OPPLAN-EDS-002 §4)
 
 public record BookingVersionResponse(
     UUID id, UUID bookingId, int versionNo, BookingVersionStatus status,

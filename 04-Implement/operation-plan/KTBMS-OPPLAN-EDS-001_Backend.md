@@ -22,6 +22,14 @@
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
 | 2026-07-13 | Codex — AI-assisted | Tạo tài liệu lần đầu cho operation plan creation + roster sync flow |
+| 2026-07-19 | Claude (AI-assisted) | Đánh dấu phần LỖI THỜI sau V37/V38: bảng `operation_plan_students` đã bị DROP (roster gắn thẳng `operation_plan_id`); state machine chuyển sang bộ §3.4 (xem EDS-002); rule skip-TM đang được gỡ (businessflow Q4). Nội dung gốc giữ lại làm lịch sử. |
+
+---
+
+> ⚠ **CẬP NHẬT HIỆN TRẠNG (2026-07-19) — đọc trước khi dùng tài liệu này.** Tài liệu này đặc tả đúng phần **tạo plan stub + gate roster CONFIRMED** (đã code 🟢, vẫn hợp lệ). Nhưng 3 điểm đã **lỗi thời** so với code/dump hiện tại — chi tiết & thiết kế đúng nằm ở **`KTBMS-OPPLAN-EDS-002_Backend.md`** và **`KTBMS-OPPLAN-EDS-000_Overview` §2 (F2)**:
+> 1. **`operation_plan_students` KHÔNG còn tồn tại** — V37 đã DROP; roster gắn thẳng `booking_roster_students.operation_plan_id`, nhóm qua `operation_group_id`. Mọi chỗ nhắc `operation_plan_students` bên dưới (class diagram §5.1, SQL §5.2, sequence §6.2, repo §8.2) là mô hình CŨ.
+> 2. **State machine** `PENDING_PLANNING/IN_REVIEW/APPROVED/LOCKED` (§6.3) đã được thay bằng bộ 8 trạng thái §3.4 (thêm PLANNING/READY/IN_PROGRESS/COMPLETED/CANCELLED; `LOCKED`→`READY`).
+> 3. **Rule tạm "Sales finalize skip-TM"** (nhắc ở §9/§16) đang được gỡ theo businessflow Q4 (thay bằng routing duyệt ADR-ALT-02).
 
 ---
 
@@ -215,7 +223,9 @@ BookingRosterStudent "1" --> "0..1" OperationPlanStudent
 
 ### 5.2. Data Structure (PostgreSQL/JPA)
 
-Current schema:
+> ⚠ **LỖI THỜI:** khối SQL dưới đây mô tả `operation_plan_students` — bảng này **đã bị DROP ở V37**. Schema đúng hiện tại: `booking_roster_students.operation_plan_id NOT NULL` (roster gắn thẳng plan) + `operation_group_id` (nhóm, thêm ở EDS-002 §2). Giữ khối cũ làm lịch sử; **dùng EDS-002 §2 cho schema hiện hành.**
+
+Current schema (~~cũ, tham khảo~~):
 
 ```sql
 operation_plans(
@@ -305,6 +315,8 @@ RosterSvc --> School : RosterImportResponse
 ```
 
 ### 6.3. State Machine
+
+> ⚠ **LỖI THỜI:** bộ trạng thái dưới đây (4 giá trị) đã được thay bằng bộ 8 trạng thái §3.4 businessflow (xem EDS-002 §3 + `ADR-OPPLAN-state-machine-and-seed`). `LOCKED` → `READY`.
 
 ```plantuml
 @startuml OPPlan_StateMachine

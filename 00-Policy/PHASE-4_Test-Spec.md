@@ -1,4 +1,5 @@
 # TEST-DRIVEN DEVELOPMENT SPECIFICATION TEMPLATE
+
 # Mẫu Đặc tả Kiểm thử Hướng Phát triển
 
 **Document ID:** `FPT-EDU-TDD-TEMPLATE-001`
@@ -13,6 +14,7 @@
 **Classification:** `Internal — Confidential`
 
 **References:**
+
 - `04_testing/SOFTWARE_TEST_PLAN.md` (FPT-EDU-STP-001 v2.0) — Master Test Plan
 - `01_Requirements/SRS.md` — Functional requirements
 - `03_implement/[TECH-SPEC-ID]_[FeatureName].md` — Technical Specification
@@ -30,9 +32,9 @@
 
 > **Policy 4.4 — Immutable History:** Không bao giờ xóa thông tin cũ.
 
-| Ngày | Người thực hiện | Nội dung thay đổi |
-|------|-----------------|-------------------|
-| `YYYY-MM-DD` | `[Tên]` | Khởi tạo tài liệu — TDD spec cho [Feature] |
+| Ngày          | Người thực hiện | Nội dung thay đổi                            |
+| -------------- | ------------------- | ----------------------------------------------- |
+| `YYYY-MM-DD` | `[Tên]`          | Khởi tạo tài liệu — TDD spec cho [Feature] |
 
 ---
 
@@ -54,31 +56,31 @@
 
 ## 1. Thông tin Module
 
-| Field | Value |
-|-------|-------|
-| **Feature / Gap ID** | `GAP-XXXX` |
-| **Module** | `[Tên module — Bounded Context]` |
-| **Spec gốc** | `[FPT-EDU-TECH-SPEC-XXX-NNN]` |
-| **Priority** | 🔴 P0 / 🟠 P1 / 🟡 P2 |
-| **Sprint** | `S[N] (YYYY-MM-DD → YYYY-MM-DD)` |
-| **Milestone** | `M3 Alpha — 2026-07-11` |
-| **Data Classification** | `Sensitive-PII / PII / Internal` |
-| **Compliance Scope** | `Luật 91/2025 Điều X / NĐ 356/2025 Điều X` |
-| **Upstream Dependencies** | `[Service/Module phụ thuộc]` |
-| **Downstream Consumers** | `[Service/Module tiêu thụ kết quả]` |
+| Field                           | Value                                              |
+| ------------------------------- | -------------------------------------------------- |
+| **Feature / Gap ID**      | `GAP-XXXX`                                       |
+| **Module**                | `[Tên module — Bounded Context]`               |
+| **Spec gốc**             | `[FPT-EDU-TECH-SPEC-XXX-NNN]`                    |
+| **Priority**              | 🔴 P0 / 🟠 P1 / 🟡 P2                              |
+| **Sprint**                | `S[N] (YYYY-MM-DD → YYYY-MM-DD)`                |
+| **Milestone**             | `M3 Alpha — 2026-07-11`                         |
+| **Data Classification**   | `Sensitive-PII / PII / Internal`                 |
+| **Compliance Scope**      | `Luật 91/2025 Điều X / NĐ 356/2025 Điều X` |
+| **Upstream Dependencies** | `[Service/Module phụ thuộc]`                   |
+| **Downstream Consumers**  | `[Service/Module tiêu thụ kết quả]`          |
 
 ### 1.1 AI Generation Context (CASE 2.0)
 
 > ⭐ **Section mới — CASE 2.0.** Nếu test cases được AI hỗ trợ generate, ghi lại context để traceability.
 > Bỏ qua section này nếu tests được viết 100% bởi người.
 
-| Field | Value |
-|-------|-------|
-| **AI Assisted?** | `Yes` / `No` |
-| **Constraint Source** | `TDS-xxx §9`, `ADR-xxx §AI Prompt Constraint` |
+| Field                          | Value                                                      |
+| ------------------------------ | ---------------------------------------------------------- |
+| **AI Assisted?**         | `Yes` / `No`                                           |
+| **Constraint Source**    | `TDS-xxx §9`, `ADR-xxx §AI Prompt Constraint`        |
 | **Constraints Injected** | _(Liệt kê constraints chính đã inject vào prompt)_ |
-| **Model** | `[Model name — version]` |
-| **Trust Level** | `T2 → T3 (pending Red Gate)` |
+| **Model**                | `[Model name — version]`                                |
+| **Trust Level**          | `T2 → T3 (pending Red Gate)`                            |
 
 ---
 
@@ -88,10 +90,10 @@
 > Liệt kê mọi sai lệch giữa spec thiết kế và schema/policy/codebase thực tế.
 > Test cases sẽ encode hành vi **đã sửa**, không phải hành vi trong spec gốc.
 
-| # | Spec gốc (sai / thiếu) | Thực tế (schema / policy) | Fix áp dụng trong test |
-|---|------------------------|--------------------------|------------------------|
+| #  | Spec gốc (sai / thiếu)             | Thực tế (schema / policy)                | Fix áp dụng trong test        |
+| -- | ------------------------------------ | ------------------------------------------ | ------------------------------- |
 | L1 | _(đoạn code / logic trong spec)_ | _(field name / enum / CLAUDE.md policy)_ | _(hành vi đúng cần test)_ |
-| L2 | | | |
+| L2 |                                      |                                            |                                 |
 
 ---
 
@@ -114,41 +116,41 @@
 
 > Điều kiện kiểm thử được derive từ các nguồn sau:
 
-| Source | Items Derived |
-|--------|--------------|
-| `SRS.md` UC-XX | _(hành vi người dùng / business rule)_ |
-| `ADR-0XX` | _(architecture constraint)_ |
-| `BR-XXXX-001` | _(business rule số hiệu)_ |
-| Luật 91/2025 Điều X | _(yêu cầu pháp lý)_ |
-| NĐ 356/2025 Điều X | _(yêu cầu nghị định)_ |
-| `[TECH-SPEC-ID]` §X | _(algorithm / logic từ spec kỹ thuật)_ |
+| Source                 | Items Derived                                |
+| ---------------------- | -------------------------------------------- |
+| `SRS.md` UC-XX       | _(hành vi người dùng / business rule)_ |
+| `ADR-0XX`            | _(architecture constraint)_                |
+| `BR-XXXX-001`        | _(business rule số hiệu)_                |
+| Luật 91/2025 Điều X | _(yêu cầu pháp lý)_                    |
+| NĐ 356/2025 Điều X  | _(yêu cầu nghị định)_                 |
+| `[TECH-SPEC-ID]` §X | _(algorithm / logic từ spec kỹ thuật)_  |
 
 ### TDS-03 — Test Conditions and Coverage Items
 
 > Mỗi condition map sang ≥ 1 test case cụ thể.
 
-| Condition ID | Test Condition | Coverage Item | Test Cases |
-|-------------|---------------|---------------|-----------|
-| TC-COND-001 | _(điều kiện nghiệp vụ)_ | _(method / class / API endpoint)_ | `[MODULE]-TC-001` |
-| TC-COND-002 | | | |
+| Condition ID | Test Condition                 | Coverage Item                       | Test Cases          |
+| ------------ | ------------------------------ | ----------------------------------- | ------------------- |
+| TC-COND-001  | _(điều kiện nghiệp vụ)_ | _(method / class / API endpoint)_ | `[MODULE]-TC-001` |
+| TC-COND-002  |                                |                                     |                     |
 
 ### TDS-04 — Test Techniques / Kỹ thuật Kiểm thử
 
-| Technique (ISO 29119-4) | Applied To | Rationale |
-|------------------------|------------|-----------|
-| Equivalence Partitioning | _(input domain)_ | _(lý do)_ |
-| Boundary Value Analysis | _(boundary case)_ | _(lý do)_ |
-| State Transition Testing | _(FSM / status enum)_ | _(lý do)_ |
-| Error Guessing | _(security / attack vectors)_ | _(lý do)_ |
+| Technique (ISO 29119-4)  | Applied To                      | Rationale    |
+| ------------------------ | ------------------------------- | ------------ |
+| Equivalence Partitioning | _(input domain)_              | _(lý do)_ |
+| Boundary Value Analysis  | _(boundary case)_             | _(lý do)_ |
+| State Transition Testing | _(FSM / status enum)_         | _(lý do)_ |
+| Error Guessing           | _(security / attack vectors)_ | _(lý do)_ |
 
 ### TDS-05 — Test Data Requirements
 
-| Fixture ID | Type | Value / Logic | Mục đích |
-|-----------|------|---------------|---------|
-| `FX-001` | DB seed | `{ id, status: 'APPROVED', ... }` | Happy path |
-| `FX-002` | DB seed | `{ id, status: 'SUPERSEDED' }` | Version reject |
-| `FX-003` | env | `HMAC_SECRET=test-secret-32chars` | HMAC computation |
-| `FX-004` | JWT | `{ sub: 'sub-001', role: 'DPO' }` | Auth context |
+| Fixture ID | Type    | Value / Logic                       | Mục đích      |
+| ---------- | ------- | ----------------------------------- | ---------------- |
+| `FX-001` | DB seed | `{ id, status: 'APPROVED', ... }` | Happy path       |
+| `FX-002` | DB seed | `{ id, status: 'SUPERSEDED' }`    | Version reject   |
+| `FX-003` | env     | `HMAC_SECRET=test-secret-32chars` | HMAC computation |
+| `FX-004` | JWT     | `{ sub: 'sub-001', role: 'DPO' }` | Auth context     |
 
 ---
 
@@ -197,18 +199,22 @@ const makeRelated = (overrides: Partial<typeof baseRelatedProps> = {}) =>
 **Oracle Source:** `BR-xxx-001` / `US-xxx-001/AC-001` / `ADR-xxx §Decision` ← ⭐ _giá trị kỳ vọng đến từ đâu? Không dùng AI assumption._
 
 **Preconditions:**
+
 - _(trạng thái DB / service / env cần có trước khi chạy test)_
 - _(fixture ID cần thiết: FX-001, FX-003, ...)_
 
 **Test Steps:**
+
 1. _(Arrange: chuẩn bị mock / seed data)_
 2. _(Act: gọi method / API endpoint)_
 3. _(Assert: kiểm tra kết quả)_
 
 **Expected Result (PASS — hành vi đúng):**
+
 - _(kết quả trả về / DB state / exception message)_
 
 **Expected Result (FAIL — dấu hiệu lỗi):**
+
 - _(điều gì xảy ra nếu implementation sai)_
 
 **Current Status:** 🔴 Not written
@@ -239,17 +245,21 @@ _(Lặp lại block trên cho mỗi test case)_
 **TDD Phase:** 🔴 RED
 
 **Preconditions:**
+
 - _(trạng thái cho phép tấn công)_
 
 **Test Steps (Attack Simulation):**
+
 1. _(Chuẩn bị điều kiện tấn công)_
 2. _(Thực hiện tấn công)_
 3. _(Kiểm tra response / DB state)_
 
 **Expected Result (PASS = hệ thống an toàn):**
+
 - `403 Forbidden` hoặc exception cụ thể
 
 **Expected Result (FAIL = lỗ hổng tồn tại):**
+
 - _(mô tả hành vi nguy hiểm nếu guard không hoạt động)_
 
 **Current Status:** 🔴 Not written
@@ -271,24 +281,29 @@ _(Lặp lại block trên cho mỗi test case)_
 **Condition Ref:** `TC-COND-XXX`
 
 **Preconditions:**
+
 - PostgreSQL container running (Testcontainers auto-start)
 - `prisma db push --skip-generate` applied
 - Seed: _(fixtures cần thiết)_
 
 **Test Steps:**
+
 1. _(seed minimal data)_
 2. _(call API step 1)_
 3. _(call API step 2)_
 4. _(assert DB state)_
 
 **Expected Result (PASS):**
+
 - _(DB assertion: count, field values)_
 - _(API response shape)_
 
 **Expected Result (FAIL):**
+
 - _(dấu hiệu lỗi integration)_
 
 **DB Assertion:**
+
 ```typescript
 const record = await prisma.client.[model].findUnique({ where: { id } });
 expect(record).not.toBeNull();
@@ -301,9 +316,9 @@ expect(record.status).toBe('[EXPECTED_STATUS]');
 
 ## 5. Red-Green-Refactor Tracker
 
-| TC ID | Test File | 🔴 RED confirmed | 🟢 GREEN (commit) | 🔵 REFACTOR note |
-|-------|-----------|-----------------|-------------------|------------------|
-| `[MODULE]-TC-001` | `[path].spec.ts:line` | `[ ]` | `[hash]` | _(extract method, typing, etc.)_ |
+| TC ID               | Test File               | 🔴 RED confirmed | 🟢 GREEN (commit) | 🔵 REFACTOR note                   |
+| ------------------- | ----------------------- | ---------------- | ----------------- | ---------------------------------- |
+| `[MODULE]-TC-001` | `[path].spec.ts:line` | `[ ]`          | `[hash]`        | _(extract method, typing, etc.)_ |
 
 ### 5.1 Red Gate Protocol (CASE 2.0 — GATE-2)
 
@@ -324,10 +339,10 @@ export class [ClassName] {
 
 **Red Gate Verification:**
 
-| TC ID | Stub Result | Expected | Actual | Root Cause (nếu PASS bất thường) |
-|-------|-------------|----------|--------|----------------------------------|
-| `[MODULE]-TC-001` | `throw('Not implemented')` | 🔴 FAIL | ☐ FAIL ☐ PASS | ☐ Tautology ☐ Shared state ☐ Hallucinated import |
-| `[MODULE]-TC-002` | `throw('Not implemented')` | 🔴 FAIL | ☐ FAIL ☐ PASS | |
+| TC ID               | Stub Result                  | Expected | Actual          | Root Cause (nếu PASS bất thường)                |
+| ------------------- | ---------------------------- | -------- | --------------- | --------------------------------------------------- |
+| `[MODULE]-TC-001` | `throw('Not implemented')` | 🔴 FAIL  | ☐ FAIL ☐ PASS | ☐ Tautology ☐ Shared state ☐ Hallucinated import |
+| `[MODULE]-TC-002` | `throw('Not implemented')` | 🔴 FAIL  | ☐ FAIL ☐ PASS |                                                     |
 
 **Red Gate Evidence:**
 
@@ -400,22 +415,22 @@ git checkout -- [path/to/changed/files]
 > ⭐ **Section mới — CASE 2.0.** Checklist cho reviewer khi test cases được AI hỗ trợ generate.
 > Bỏ qua section này nếu tests được viết 100% bởi người.
 
-| AP-ID | Anti-Pattern | Dấu hiệu trong TDD spec | Check | Gate chặn |
-|-------|-------------|--------------------------|-------|-----------|
-| AP-AI-001 | Unconstrained Generation | TC không reference ADR/TDS constraint nào | ☐ | G-0 |
-| AP-AI-002 | Green-from-Birth | Test PASS với empty/throw stub (§5.1) | ☐ | G-2 ★ |
-| AP-AI-003 | Implicit Decision | Test assume architecture decision không có ADR | ☐ | G-1 |
-| AP-AI-004 | Layer Violation | Test verify controller có business logic | ☐ | G-4 |
-| AP-AI-005 | Hallucinated Contract | Test import service/type không tồn tại trong codebase | ☐ | G-3 |
+| AP-ID     | Anti-Pattern             | Dấu hiệu trong TDD spec                                | Check | Gate chặn |
+| --------- | ------------------------ | -------------------------------------------------------- | ----- | ---------- |
+| AP-AI-001 | Unconstrained Generation | TC không reference ADR/TDS constraint nào              | ☐    | G-0        |
+| AP-AI-002 | Green-from-Birth         | Test PASS với empty/throw stub (§5.1)                  | ☐    | G-2 ★     |
+| AP-AI-003 | Implicit Decision        | Test assume architecture decision không có ADR         | ☐    | G-1        |
+| AP-AI-004 | Layer Violation          | Test verify controller có business logic                | ☐    | G-4        |
+| AP-AI-005 | Hallucinated Contract    | Test import service/type không tồn tại trong codebase | ☐    | G-3        |
 
 **Kết quả review:**
 
 - [ ] Không phát hiện anti-pattern nào → TDD spec approved
 - [ ] Phát hiện AP → ghi vào bảng dưới → fix trước khi implement
 
-| AP detected | TC ID | Mô tả | Fix action | Fixed? |
-|------------|-------|-------|------------|--------|
-| `AP-AI-___` | `TC-___` | [mô tả issue] | [hành động fix] | ☐ |
+| AP detected   | TC ID      | Mô tả         | Fix action         | Fixed? |
+| ------------- | ---------- | --------------- | ------------------ | ------ |
+| `AP-AI-___` | `TC-___` | [mô tả issue] | [hành động fix] | ☐     |
 
 ---
 

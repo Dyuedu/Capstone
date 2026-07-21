@@ -90,6 +90,8 @@ Nguyên tắc giữ nguyên: state machine là nơi DUY NHẤT đổi `Booking.s
 
 `POST /api/v1/booking-versions/{id}/contracts` (createDraft) sửa: luôn chọn template ACTIVE mới nhất (hoặc `contractTemplateId` chỉ định), snapshot clauses + resolve variables; **xoá nhánh `generateContentFromBooking()`**.
 
+> **Amendment 2026-07-19 (ADR-BOOKING-service-line-items):** thêm placeholder **`{{danh_sach_dich_vu}}`** vào placeholder catalog (`ContractTemplateService.PLACEHOLDER_CATALOG` + ADR-ALT-03) — render từ `booking_additional_items` (service line items), nhóm theo `included` (bao gồm / không bao gồm), mỗi dòng "tên ×qty (đơn vị) [ghi chú/điều kiện]". Clause seed "NỘI DUNG CHUYẾN THAM QUAN" nên chèn `{{danh_sach_dich_vu}}` dưới `{{danh_sach_hoat_dong}}`. `variables` resolve thêm key này khi createDraft.
+
 ## 4. Diff clause & routing (thuật toán)
 
 ```

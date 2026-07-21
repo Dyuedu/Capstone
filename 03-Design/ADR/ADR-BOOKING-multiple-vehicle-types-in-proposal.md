@@ -42,3 +42,7 @@ Option B với `vehicle_type` text tự do:
 - FE: `CreateProposalPage` — khối "Phương tiện (nhiều loại xe)" thêm/xoá dòng (loại + số lượng + ghi chú); `ProposalVersionsCard` + `ProposalReviewPage` render danh sách xe (fallback dữ liệu cũ).
 
 Vẫn để **text tự do** ở Phase này; nâng cấp lên FK `vehicle_types` khi module catalog xe được làm thật.
+
+## Cập nhật 2026-07-20 — điều kiện hoãn đã tới
+
+Module catalog xe (`vehicle_types`/`vehicles`) đã được code (ADR-RESOURCE-vehicle-and-vehicle-type-registry). Xem `ADR-BOOKING-vehicle-type-catalog-link.md` cho quyết định nâng cấp: thêm `vehicle_type_id` **tuỳ chọn** cạnh `vehicle_type` text (KHÔNG đổi cột text hiện có, KHÔNG backfill dữ liệu cũ).

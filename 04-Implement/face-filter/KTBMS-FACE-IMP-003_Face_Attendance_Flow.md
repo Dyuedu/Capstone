@@ -1,5 +1,11 @@
 # KTBMS-FACE-IMP-003 — Luồng Điểm Danh Khuôn Mặt (Face Attendance Flow)
 
+> Current schema note (2026-07-15): attendance face matching should use
+> `booking_roster_students` and `face_embedding.roster_student_id`. References
+> below to `face_vector.student_face_profile`/`face_sample` are legacy design
+> notes and should not drive new migrations.
+> Shared core reference: `KTBMS-FACE-MEDIA-SHARED-CORE.md`.
+
 | Field | Value |
 | --- | --- |
 | Document ID | `KTBMS-FACE-IMP-003` |
@@ -50,9 +56,9 @@ Tài liệu này mô tả toàn bộ luồng điểm danh khuôn mặt trong Ven
 UC-ATT-01: POST /api/v1/attendance/sessions/start
         |
         v
-UC-ATT-02: Mobile chụp ảnh --> extract embedding (TFLite on-device)
+UC-ATT-02: Mobile chụp ảnh --> local ONNX InsightFace-compatible embedding
         |       --> POST /api/v1/face/attendance/captures
-        |       --> Backend: pgvector cosine search (face_vector schema)
+        |       --> Backend: pgvector cosine search (`face_embedding`)
         |
         +--> confidence >= 0.72  --> MATCHED (tự động đánh dấu có mặt)
         |
@@ -85,9 +91,9 @@ Kafka publish: attendance.session.events (SESSION_CLOSED)
 
 | Điều kiện | Nguồn xác minh |
 | --- | --- |
-| Consent đã được trường xác nhận | `face_vector.student_face_profile.authorization_record_id` != null |
+| Consent đã được trường xác nhận | Consent/enrollment state on the current roster/authorization records |
 | Teacher được gán vào tour/lớp | `operation.tour_assignment` hoặc tương đương |
-| Ảnh đã upload lên S3/Supabase | `face_vector.face_sample.storage_url` |
+| Ảnh đã upload lên S3/Supabase | `document_metadata` and `booking_roster_students.profile_image_url` |
 
 ### 4.2 Luồng đăng ký chi tiết
 
@@ -97,7 +103,7 @@ Teacher [Mobile]
     | 1. Chọn học sinh từ danh sách được gán
     | 2. Chụp ảnh / chọn từ thư viện (image_picker)
     | 3. ML Kit xác minh đúng 1 khuôn mặt
-    | 4. TFLite tạo embedding 512-dim (hoặc gọi InsightFace /embed nếu online)
+    | 4. Local ONNX tạo embedding 512-dim bằng model InsightFace-compatible
     |
     v
 POST /api/v1/face/enrollments
@@ -123,11 +129,11 @@ Body:
     |
     v
 FaceVectorService.enroll():
-  1. Tìm / tạo student_face_profile (kiểm tra consent)
-  2. Lưu face_sample (metadata, không lưu binary ảnh trong DB)
-  3. INSERT face_vector.face_embedding (embedding::vector, is_primary=true)
-  4. UPDATE student_face_profile.status = 'ACTIVE'
-  5. INSERT face_vector.elasticsearch_sync_outbox (FACE_ENROLLMENT_SAVED)
+  1. Kiểm tra consent và roster student hiện hành
+  2. Lưu metadata ảnh vào document_metadata, không lưu binary ảnh trong DB
+  3. UPDATE booking_roster_students.profile_image_url nếu là ảnh đại diện
+  4. INSERT/UPDATE face_embedding (roster_student_id, embedding::vector, is_primary=true, status='ACTIVE')
+  5. INSERT elasticsearch_sync_outbox nếu cần đồng bộ search
     |
     v
 Response:
@@ -208,7 +214,7 @@ Camera [Mobile]
     |
     | 1. Chụp ảnh thực tế tại checkpoint
     | 2. ML Kit detect face (google_mlkit_face_detection)
-    | 3. TFLite extract embedding 512-dim (buffalo_l / mobile_face_embedding.tflite)
+    | 3. Local ONNX extract embedding 512-dim (InsightFace-compatible)
     |
     v
 POST /api/v1/face/attendance/captures
@@ -231,10 +237,10 @@ FaceVectorService.captureAttendance():
   2. searchSimilar() -- pgvector cosine query:
      SELECT fp.student_id, fp.id,
             (1 - (fe.embedding <=> ?::vector)) AS confidence
-     FROM face_vector.face_embedding fe
-     JOIN face_vector.student_face_profile fp ON ...
-     WHERE fp.school_id = ? AND fp.status = 'ACTIVE'
-       AND fe.is_active = TRUE
+     FROM public.face_embedding fe
+     JOIN public.booking_roster_students brs ON brs.id = fe.roster_student_id
+     WHERE brs.school_id = ?
+       AND fe.status = 'ACTIVE'
      ORDER BY fe.embedding <=> ?::vector
      LIMIT 5;
 
