@@ -1,0 +1,200 @@
+// KTBMS - Face Attendance simplified diagram
+// Paste this DBML into https://dbdiagram.io
+// This is a documentation-friendly view: fewer tables, richer fields.
+// In real code, some audit/log details are stored in separate tables.
+
+Table accounts {
+  id uuid [pk]
+  username varchar
+  email varchar
+  full_name varchar
+  role_code varchar
+  status varchar
+  created_at timestamptz
+}
+
+Table operation_plans {
+  id uuid [pk, note: "Used as tour_id in attendance APIs"]
+  booking_id uuid
+  school_id uuid
+  school_name varchar
+  tour_package_id uuid
+  tour_name varchar
+  planned_date date
+  status varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table booking_roster_students {
+  id uuid [pk, note: "Main student identity for face attendance"]
+  operation_plan_id uuid [not null]
+  school_id uuid [not null]
+  row_number integer
+  full_name_encrypted varchar
+  full_name_masked varchar
+  gender varchar
+  student_code_hash varchar
+  roster_identity_hash varchar
+  class_id uuid
+  class_name varchar
+  normalized_class_name varchar
+  parent_phone_hash varchar
+
+  // Face enrollment summary
+  profile_image_url text
+  profile_image_document_metadata_id uuid
+  profile_image_uploaded_at timestamptz
+  face_enrollment_status varchar [note: "NOT_ENROLLED / ENROLLING / ACTIVE"]
+  enrollment_batch_id uuid
+  enrollment_pose_count integer [note: "Number of accepted multi-angle captures"]
+  enrollment_quality_score numeric
+  enrollment_provider_face_id varchar
+
+  roster_status varchar
+  retention_expires_at timestamptz
+  created_at timestamptz
+  updated_at timestamptz
+
+  indexes {
+    (operation_plan_id, roster_identity_hash) [unique]
+    (operation_plan_id, student_code_hash) [unique]
+    (operation_plan_id, class_id)
+    school_id
+  }
+}
+
+Table face_embeddings {
+  id uuid [pk]
+  roster_student_id uuid [not null]
+  embedding vector
+  embedding_dimension integer
+  quality_score numeric
+  is_primary boolean
+  status varchar [note: "ACTIVE / REVOKED / DELETED"]
+  provider varchar
+  model_name varchar
+  created_at timestamptz
+
+  indexes {
+    roster_student_id
+    (roster_student_id, is_primary, status) [unique]
+  }
+}
+
+Table attendance_sessions {
+  id uuid [pk]
+  operation_plan_id uuid [not null, note: "Same value as API tour_id"]
+  school_id uuid
+  checkpoint_id uuid
+  session_type varchar [note: "FACE / MANUAL / MIXED"]
+  status varchar [note: "OPEN / CLOSED / CANCELLED"]
+  started_by uuid [not null]
+  closed_by uuid
+  started_at timestamptz
+  closed_at timestamptz
+
+  // Summary counters
+  total_students integer
+  present_count integer
+  absent_count integer
+  late_count integer
+  pending_count integer
+  overridden_count integer
+
+  // Session-level audit summary
+  last_action varchar
+  last_action_by uuid
+  last_action_reason text
+  last_action_payload jsonb
+  last_action_at timestamptz
+
+  created_at timestamptz
+  updated_at timestamptz
+
+  indexes {
+    (operation_plan_id, status, started_at)
+    (checkpoint_id, status)
+  }
+}
+
+Table attendance_records {
+  id uuid [pk]
+  session_id uuid [not null]
+  operation_plan_id uuid [not null]
+  checkpoint_id uuid [not null]
+  roster_student_id uuid [not null]
+
+  // Current attendance result
+  final_status varchar [note: "PENDING / PRESENT / ABSENT / LATE"]
+  method varchar [note: "FACE_RECOGNITION / LOW_CONFIDENCE / NOT_MATCHED / MANUAL_REQUIRED / MANUAL_OVERRIDE / OFFLINE_SYNC"]
+  confidence numeric
+  recorded_at timestamptz
+
+  // Face matching log merged into this table for a compact diagram
+  input_image_url text
+  detected_roster_student_id uuid
+  matched_roster_student_id uuid
+  match_result varchar [note: "MATCHED / LOW_CONFIDENCE / NOT_MATCHED / MANUAL_REQUIRED"]
+  match_provider varchar
+  provider_face_id varchar
+  processing_time_ms integer
+  processed_by uuid
+  processed_at timestamptz
+
+  // Manual override and audit details
+  override_reason text
+  overridden_by uuid
+  overridden_at timestamptz
+  last_audit_action varchar
+  last_audit_reason text
+  last_audit_payload jsonb
+  last_audit_by uuid
+  last_audit_at timestamptz
+
+  // Offline sync details
+  offline_client_record_id varchar
+  offline_synced_by uuid
+  offline_synced_at timestamptz
+  offline_conflict_reason text
+
+  created_at timestamptz
+  updated_at timestamptz
+
+  indexes {
+    (session_id, checkpoint_id, roster_student_id) [unique]
+    (session_id, checkpoint_id, final_status)
+    (roster_student_id, session_id)
+    (matched_roster_student_id, confidence)
+  }
+}
+
+Table elasticsearch_sync_outbox {
+  id uuid [pk]
+  event_type varchar
+  aggregate_type varchar
+  aggregate_id uuid
+  payload jsonb
+  sync_status varchar
+  retry_count integer
+  last_error text
+  created_at timestamptz
+  synced_at timestamptz
+  processed_at timestamptz
+}
+
+Ref: booking_roster_students.operation_plan_id > operation_plans.id
+Ref: face_embeddings.roster_student_id > booking_roster_students.id
+Ref: attendance_sessions.operation_plan_id > operation_plans.id
+Ref: attendance_sessions.started_by > accounts.id
+Ref: attendance_sessions.closed_by > accounts.id
+Ref: attendance_sessions.last_action_by > accounts.id
+Ref: attendance_records.session_id > attendance_sessions.id
+Ref: attendance_records.operation_plan_id > operation_plans.id
+Ref: attendance_records.roster_student_id > booking_roster_students.id
+Ref: attendance_records.detected_roster_student_id > booking_roster_students.id
+Ref: attendance_records.matched_roster_student_id > booking_roster_students.id
+Ref: attendance_records.processed_by > accounts.id
+Ref: attendance_records.overridden_by > accounts.id
+Ref: attendance_records.last_audit_by > accounts.id
+Ref: attendance_records.offline_synced_by > accounts.id
