@@ -2,6 +2,8 @@ services:
   livekit:
     image: livekit/livekit-server:latest
     container_name: ventourkid-livekit
+    profiles:
+      - livekit
     restart: unless-stopped
     command: --config /etc/livekit.yaml
     ports:
@@ -44,6 +46,8 @@ services:
   redis-exporter:
     image: oliver006/redis_exporter:v1.62.0
     container_name: ventourkid-redis-exporter
+    profiles:
+      - infra-observability
     restart: unless-stopped
     environment:
       REDIS_ADDR: redis://redis:6379
@@ -170,6 +174,8 @@ services:
   kafka-exporter:
     image: danielqsj/kafka-exporter:v1.7.0
     container_name: ventourkid-kafka-exporter
+    profiles:
+      - monitoring
     restart: unless-stopped
     command:
       - "--kafka.server=kafka:9092"
@@ -186,6 +192,8 @@ services:
   node-exporter:
     image: prom/node-exporter:v1.8.1
     container_name: ventourkid-node-exporter
+    profiles:
+      - infra-observability
     restart: unless-stopped
     pid: host
     command:
@@ -206,6 +214,8 @@ services:
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
     container_name: ventourkid-cadvisor
+    profiles:
+      - infra-observability
     restart: unless-stopped
     privileged: true
     expose:
@@ -223,6 +233,8 @@ services:
   cloudwatch-exporter:
     image: prom/cloudwatch-exporter:v0.15.5
     container_name: ventourkid-cloudwatch-exporter
+    profiles:
+      - cloud-observability
     restart: unless-stopped
     environment:
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY:-}
@@ -318,6 +330,8 @@ services:
   elasticsearch-exporter:
     image: quay.io/prometheuscommunity/elasticsearch-exporter:v1.7.0
     container_name: ventourkid-es-exporter
+    profiles:
+      - infra-observability
     restart: unless-stopped
     command: ["--es.uri=http://elasticsearch:9200", "--web.listen-address=:9114"]
     expose:
@@ -332,31 +346,24 @@ services:
   prometheus:
     image: prom/prometheus:v2.51.2
     container_name: ventourkid-prometheus
+    profiles:
+      - monitoring
     restart: unless-stopped
     ports:
       - "${PROMETHEUS_PORT:-9090}:9090"
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/rules:/etc/prometheus/rules:ro
       - ventourkid_prometheus_data:/prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
-      - "--storage.tsdb.retention.time=7d"
+      - "--storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-3d}"
       - "--web.enable-lifecycle"
     depends_on:
       ventourkid-api:
         condition: service_healthy
       kafka-exporter:
-        condition: service_started
-      node-exporter:
-        condition: service_started
-      cadvisor:
-        condition: service_started
-      cloudwatch-exporter:
-        condition: service_started
-      redis-exporter:
-        condition: service_started
-      elasticsearch-exporter:
         condition: service_started
 
   # ---------------------------------------------------------------------------
@@ -365,6 +372,8 @@ services:
   grafana:
     image: grafana/grafana:10.4.2
     container_name: ventourkid-grafana
+    profiles:
+      - monitoring
     restart: unless-stopped
     ports:
       - "${GRAFANA_PORT:-3000}:3000"
