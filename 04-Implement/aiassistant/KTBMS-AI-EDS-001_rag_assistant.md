@@ -25,6 +25,7 @@
 | 2026-07-11 | Cursor Agent | **v1.13** — Phase 3d role-scoped tools `SCHOOL_TOUR_REQUEST_SUMMARY`, `PARENT_ASSIGNED_TOURS`; audit `tool_code` (V30); pilot tables V31 |
 | 2026-07-11 | Cursor Agent | **v1.12** — Phase 3 data tools pilot: `PUBLIC_TOUR_COUNT`, `AiDataToolRouter`, policy `AI_DATA_TOOLS_ENABLED` |
 | 2026-07-11 | Cursor Agent | **v1.11** — Phase 2 pgvector: `V28` embedding column + HNSW, `PgVectorStore`, `RoutingVectorStore`, mode `auto|memory|pgvector`, JSON snapshot fallback |
+| 2026-07-21 | Cursor Agent | **v1.14** — DB refactor align: config → `system_policies.CHATBOT`, FAQ → `ai_knowledge_chunk` (FAQ), query audit → `audit_logs`, deprecate `/knowledge` API, pgvector reindex |
 | 2026-07-11 | Cursor Agent | **v1.10** — Phase 3a: `ai_knowledge_chunk` (V26), admin CRUD/import, indexer đọc DB, Java seed từ classpath MD, auto reindex khi publish/sửa chunk; upload markdown → import chunks (legacy document giữ tạm) |
 | 2026-07-11 | Cursor Agent | v2.0-draft — Phase 3 plan: Data Tools layer (ADR-AI-011); KB-DB đã implement ở v1.10 |
 | 2026-07-11 | Cursor Agent | v1.9 — Role-aware chatbot: JWT role → audience, RAG filter, xưng hô theo vai trò, gợi ý câu hỏi theo role |
@@ -65,7 +66,7 @@
 | BR-66 | Business Rule | Minimum data to external service | `OpenAiChatClient` — chỉ gửi question + retrieved chunks | Data minimization | ADR-AI-001 |
 | BR-77 | Business Rule | Backend assembles context | `RagRetrievalService` | No client-trusted context | ADR-AI-002 |
 | BR-78 | Business Rule | AI cannot override official policy | System prompt constraints | Support info only | ADR-AI-003 |
-| BR-89 | Business Rule | Audit metadata | `AiChatQueryLogService`, bảng `ai_chat_query_log` | Không lưu full answer | ADR-AI-009 |
+| BR-89 | Business Rule | Audit metadata | `AiChatQueryLogService` → `audit_logs` (`domain=AI`, `action=QUERY`) | Không lưu full answer | ADR-AI-009 |
 | BR-99 | Business Rule | Client context untrusted | Chỉ nhận `question` từ client | Input validation | ADR-AI-002 |
 | BR-106 | Business Rule | Source boundary / fallback | `AiConstants.FALLBACK_MESSAGE`, `AiConstants.UNGROUNDED_GUIDANCE` | User guidance | ADR-AI-003 |
 | Epic 03 | Epic | AI Q&A with answer boundary | Toàn module | Approved sources only | — |
@@ -188,7 +189,7 @@ Tái sử dụng `RateLimitService` (Redis) với key `ai_query_account:{uuid}` 
 | **Date** | `2026-07-10` |
 
 #### Quyết định (Decision)
-Bảng `ai_chat_query_log` (SQL tham chiếu `V23`) lưu: `account_id`, `client_ip`, `question_preview` (≤200 ký tự), `response_type`, `grounded`, `latency_ms`, `created_at`. **Không** lưu full answer hoặc PII học sinh.
+Ghi metadata query vào `audit_logs`: `domain=AI`, `action=QUERY`, `target_type=AI_QUERY`, `reason` = question preview (≤200 ký tự), `payload` = `{ response_type, grounded, latency_ms, client_ip, tool_code }`. **Không** lưu full answer hoặc PII học sinh. (Bảng `ai_chat_query_log` đã consolidate — không dùng nữa.)
 
 #### Hệ quả (Consequences)
 **Tích cực:** Đáp ứng BR-89, hỗ trợ vận hành/debug.
@@ -971,6 +972,20 @@ Data tools chạy **nội bộ** trong `POST /api/v1/ai/query` và `POST /api/v1
 | BR-66 | Data minimization | Tool chỉ gửi facts tối thiểu tới LLM |
 | BR-89 | Audit metadata | `tool_code`, `response_type=DATA_TOOL` |
 | UC-PUB-02 | Public tour browse | `PUBLIC_TOUR_*` tools reuse `PublicTourPackageService` |
+
+---
+
+## 19. DB refactor status (2026-07)
+
+| Thành phần cũ | Lưu trữ mới | Ghi chú |
+|---------------|-------------|---------|
+| `ai_chatbot_config` | `system_policies` code `CHATBOT` (`value_jsonb`) | `AiChatbotConfigService` |
+| `ai_faq_entry` | `ai_knowledge_chunk` (`source_type=FAQ`) | API `/faqs` giữ nguyên |
+| `ai_knowledge_document` | — (deprecated) | Chỉ `/chunks/import-markdown` |
+| `ai_chat_query_log` | `audit_logs` (`domain=AI`, `action=QUERY`) | Filter admin: `?domain=AI&action=QUERY` |
+| Embeddings | `ai_knowledge_chunk.embedding` (pgvector) | `POST /admin/ai-chatbot/reindex`; set `AI_VECTOR_STORE_MODE=pgvector` |
+
+SQL tham chiếu: `V49`–`V53` trong `database/sql-reference/`.
 
 ---
 

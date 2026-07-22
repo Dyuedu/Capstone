@@ -137,7 +137,7 @@ Module hiện thực `UC-PUB-05 View News and Announcements`: khách không đă
 **Decision:**
 - Upload qua `POST /api/v1/blog-media` (permission `BLOG_MANAGE`).
 - Lưu object key dạng `blog-media/{actorId}/{uuid}-{filename}` trên bucket `${aws.s3.bucket}`.
-- Metadata lưu tại `document_metadata`; mapping tại `blog_media_assets`.
+- File metadata lưu tại `document_metadata`; catalog entry (asset id, usage, media_type) lưu trong `system_policies` code `MEDIA_LIBRARY` (`value_jsonb` array) qua `BlogMediaLibraryStore`.
 - Client nhận URL ổn định `/api/v1/public/blog-media/{assetId}`; GET public redirect 302 sang presigned S3 URL (1 giờ).
 
 **Giới hạn upload:** ảnh JPEG/PNG/WebP/GIF ≤ 10 MB; video MP4/WebM ≤ 50 MB; cover chỉ nhận ảnh.
@@ -236,15 +236,13 @@ class PublicBlogController
 class BlogMediaService
 class BlogMediaController
 class BlogHtmlSanitizer
-class BlogMediaAsset
+class BlogMediaLibraryStore
 BlogPost --> BlogPostStatus
 BlogPost --> BlogPostCategory
-BlogMediaAsset --> BlogMediaType
-BlogMediaAsset --> BlogMediaUsage
 BlogPostServiceImpl ..|> BlogPostService
 BlogPostServiceImpl --> BlogPostRepository
 BlogPostServiceImpl --> BlogHtmlSanitizer
-BlogMediaService --> BlogMediaAsset
+BlogMediaService --> BlogMediaLibraryStore
 BlogPostController --> BlogPostService
 PublicBlogController --> BlogPostService
 BlogMediaController --> BlogMediaService
@@ -268,9 +266,9 @@ BlogMediaController --> BlogMediaService
 | published_at | timestamptz | Yes | Required if published |
 | created_at/updated_at | timestamptz | No | Audit timestamps |
 
-Migration: `V32__blog_posts.sql`, `V33__blog_media_assets.sql`.
+Migration: `V32__blog_posts.sql`, `V52__blog_media_library_policy.sql`.
 
-Bảng `blog_media_assets`: `id`, `document_metadata_id`, `uploaded_by`, `media_type`, `usage`, `created_at`.
+Blog media catalog: `system_policies` (`category=BLOG`, `code=MEDIA_LIBRARY`, `value_jsonb` array). Mỗi entry: `id`, `document_metadata_id`, `uploaded_by`, `media_type`, `usage`, `created_at`. File S3 metadata vẫn ở `document_metadata`.
 
 
 ## 6. Dynamic Modeling (Mô hình Động)
