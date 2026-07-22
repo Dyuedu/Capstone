@@ -1,110 +1,66 @@
-# VentourKids — Monitoring Stack
+# VentourKids Monitoring
 
-## Tổng quan
+This repo now uses a lightweight monitoring default.
 
-| Service    | URL                        | Credentials       |
-|------------|---------------------------|-------------------|
-| Prometheus | http://localhost:9090      | —                 |
-| Grafana    | http://localhost:3000      | admin / ventourkids |
-| API Metrics| http://localhost:18080/actuator/prometheus | — |
-
----
-
-## Khởi động
+## Default local stack
 
 ```bash
-# Chạy toàn bộ stack (bao gồm Kafka, Prometheus, Grafana)
-docker compose up -d
-
-# Chỉ khởi động monitoring (nếu API đã chạy)
-docker compose up -d prometheus grafana
+docker compose up -d redis kafka elasticsearch ventourkid-api ventourkid-web nginx
 ```
 
----
+No Postgres container is used. The API connects to Supabase through
+`POSTGRES_URL`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`.
 
-## Cấu trúc thư mục
+## Lightweight monitoring
 
-```
-monitoring/
-├── prometheus/
-│   └── prometheus.yml          ← scrape config
-└── grafana/
-    └── provisioning/
-        ├── datasources/
-        │   └── prometheus.yml  ← auto-connect Prometheus
-        └── dashboards/
-            ├── dashboard.yml   ← dashboard provider
-            └── ventourkids-system-health.json  ← main dashboard
+```bash
+docker compose --profile monitoring up -d prometheus grafana
 ```
 
----
+URLs:
 
-## Kafka Topics
+| Service | URL | Notes |
+| --- | --- | --- |
+| API metrics | http://localhost:18080/actuator/prometheus | Spring Boot, JVM, Hikari, business metrics |
+| Prometheus | http://localhost:9090 | Profile: `monitoring` |
+| Grafana | http://localhost:3000 | admin / ventourkids |
 
-| Topic               | Domain         | Event Types                                      |
-|---------------------|----------------|--------------------------------------------------|
-| `media.events`      | Media          | MEDIA_UPLOADED, MEDIA_FACE_PROCESSED, MEDIA_APPROVED, MEDIA_REJECTED, MEDIA_HIDDEN, MEDIA_DELETED_BY_POLICY |
-| `attendance.events` | Attendance     | FACE_CHECKED, MANUAL_CONFIRMED                   |
-| `notification.events`| Notification  | NOTIFICATION_REQUESTED                           |
-| `audit.events`      | Audit          | SECURITY_LOGGED                                  |
-| `incident.events`   | Incident       | INCIDENT_REPORTED, MISSING_STUDENT_ESCALATED     |
-| `operation.events`  | Operation      | BOOKING_CONFIRMED, ROSTER_IMPORTED               |
+Prometheus scrapes only:
 
----
+| Job | Target | Purpose |
+| --- | --- | --- |
+| `ventourkid-api` | `ventourkid-api:8080/actuator/prometheus` | API uptime, HTTP status, p95/p99, JVM, Hikari, Supabase-through-app, auth/business/media metrics |
+| `kafka` | `kafka-exporter:9308` | Kafka topic throughput and consumer lag |
+| `prometheus` | `localhost:9090` | Prometheus self-monitoring |
 
-## Grafana Dashboards
+Alert rules live in `monitoring/prometheus/rules/ventourkids-alerts.yml`.
 
-Dashboard `VentourKids — System Health` bao gồm:
+## Optional old/heavy exporters
 
-### 🏥 System Health
-- API Status (UP/DOWN)
-- HTTP Request Rate
-- HTTP Response Time (p95)
-- HTTP Error Rate (4xx + 5xx)
-- JVM Memory Usage
-- HikariCP Connection Pool
+These are no longer part of the default monitoring path.
 
-### 🚌 Kafka Events
-- Producer Records Sent (rate/s per topic)
-- Producer Error Rate
+```bash
+docker compose --profile infra-observability up -d \
+  redis-exporter node-exporter cadvisor elasticsearch-exporter
 
-### 📸 Face Attendance & Media
-- Media Upload Rate
-- Face Processing Time (p95 histogram)
-- Face Match Results (MATCHED / UNKNOWN / LOW_CONFIDENCE)
-- Shared Face Core: attendance local ONNX sync and media server AI worker use the same InsightFace-compatible embedding contract
+docker compose --profile cloud-observability up -d cloudwatch-exporter
+```
 
-### 💾 Redis Cache
-- Cache Hit/Miss Rate
-- JVM GC Pause Time
+Use them only when debugging host/container/S3 infrastructure. The main project
+signals should come from the API and managed-provider dashboards.
 
----
+## What is monitored
 
-## Custom Prometheus Metrics
+- API Spring Boot: uptime, request rate, 4xx/5xx, p95/p99 latency.
+- Supabase/Postgres through app: Hikari pool usage/timeouts, lock waiters, slow active queries.
+- Auth/security: login/OTP failures through HTTP status, 401/403 spikes, rate-limit hits, admin role/permission audit activity.
+- Booking/operation: stuck bookings, near-date operation plans that are not ready, roster not locked, missing lead operator.
+- Roster/student data: import status, failed recent imports, duplicate roster identities, missing parent contact hash, retention overdue.
+- Media/face: upload counters already in API, face processing latency, failed/stuck face processing, match quality.
+- Kafka: producer send/error counters from the API plus consumer lag from Kafka exporter.
+- LiveKit: production uses LiveKit Cloud. Keep local LiveKit under the `livekit` profile. The API exposes active rooms, viewer count, join failures, publish/control failures, stuck live sessions, and webhook failures through `/actuator/prometheus`.
 
-| Metric | Type | Tags | Description |
-|--------|------|------|-------------|
-| `ventourkids_media_upload_total` | Counter | `media_type` | Số media upload thành công |
-| `ventourkids_face_processing_seconds` | Timer (histogram) | `outcome` | Thời gian xử lý face recognition |
-| `ventourkids_face_match_total` | Counter | `status` | Kết quả face match per status |
-| `kafka_producer_topic_record_send_total` | Counter | `topic` | Kafka messages sent |
-| `kafka_producer_topic_record_error_total` | Counter | `topic` | Kafka send errors |
+## Metric safety
 
----
-
-## Grafana Alerts (cần cấu hình thêm trong UI)
-
-Theo tài liệu KTBMS-OPS-IMP-001, nên cấu hình alerts cho:
-
-- [ ] Kafka consumer lag quá cao
-- [ ] API error rate > 5%
-- [ ] Face attendance xử lý > 5s
-- [ ] Database connection pool > 80%
-- [ ] JVM heap > 85%
-
----
-
-## Chạy không có Kafka (local dev)
-
-Đặt `KAFKA_ENABLED=false` trong `.env` — Spring Boot sẽ dùng `NoopKafkaEventPublisher`
-(silent drop, không ảnh hưởng business logic).
+Keep labels low-cardinality and privacy-safe. Do not add labels such as
+`studentId`, `mediaId`, `accountId`, `filename`, face vectors, or signed S3 URLs.
