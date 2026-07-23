@@ -135,53 +135,62 @@ build-backend:
   stage: build
   image: docker:24.0.5
   services:
-    - docker:24.0.5-dind
+    - name: docker:24.0.5-dind
+      alias: docker
   variables:
     DOCKER_DRIVER: overlay2
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_BUILDKIT: "1"
+  before_script:
+    - until docker info >/dev/null 2>&1; do sleep 1; done
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
-    - docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -t $CI_REGISTRY_IMAGE/ventourkid-api:latest -f 05-Development/ventourkid-api/Dockerfile 05-Development/ventourkid-api
-    - docker push $CI_REGISTRY_IMAGE/ventourkid-api:latest
+    - docker build -t "$CI_REGISTRY_IMAGE/ventourkid-api:latest" -f 05-Development/ventourkid-api/Dockerfile 05-Development/ventourkid-api
+    - docker push "$CI_REGISTRY_IMAGE/ventourkid-api:latest"
   rules: *backend-rules
 
 build-frontend:
   stage: build
   image: docker:24.0.5
   services:
-    - docker:24.0.5-dind
+    - name: docker:24.0.5-dind
+      alias: docker
   variables:
     DOCKER_DRIVER: overlay2
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_BUILDKIT: "1"
+  before_script:
+    - until docker info >/dev/null 2>&1; do sleep 1; done
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
-    - docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -t $CI_REGISTRY_IMAGE/ventourkid-web:latest -f 05-Development/ventourkid-web/Dockerfile 05-Development/ventourkid-web
-    - docker push $CI_REGISTRY_IMAGE/ventourkid-web:latest
+    - docker build -t "$CI_REGISTRY_IMAGE/ventourkid-web:latest" -f 05-Development/ventourkid-web/Dockerfile 05-Development/ventourkid-web
+    - docker push "$CI_REGISTRY_IMAGE/ventourkid-web:latest"
   rules: *frontend-rules
 
 build-insightface:
   stage: build
   image: docker:24.0.5
   services:
-    - docker:24.0.5-dind
+    - name: docker:24.0.5-dind
+      alias: docker
   variables:
     DOCKER_DRIVER: overlay2
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_BUILDKIT: "1"
+  before_script:
+    - until docker info >/dev/null 2>&1; do sleep 1; done
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
-    - docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -t $CI_REGISTRY_IMAGE/ventourkid-insightface:latest -f 05-Development/insightface-service/Dockerfile 05-Development/insightface-service
-    - docker push $CI_REGISTRY_IMAGE/ventourkid-insightface:latest
+    - docker build -t "$CI_REGISTRY_IMAGE/ventourkid-insightface:latest" -f 05-Development/insightface-service/Dockerfile 05-Development/insightface-service
+    - docker push "$CI_REGISTRY_IMAGE/ventourkid-insightface:latest"
   rules: *insightface-rules
 
 trivy-backend:
   stage: scan
   image: aquasec/trivy:latest
   variables:
-    TRIVY_USERNAME: $REGISTRY_USER
-    TRIVY_PASSWORD: $REGISTRY_PASSWORD
+    TRIVY_USERNAME: $CI_REGISTRY_USER
+    TRIVY_PASSWORD: $CI_REGISTRY_PASSWORD
   script:
     - trivy image --no-progress --severity HIGH,CRITICAL $CI_REGISTRY_IMAGE/ventourkid-api:latest
   allow_failure: true
@@ -191,8 +200,8 @@ trivy-frontend:
   stage: scan
   image: aquasec/trivy:latest
   variables:
-    TRIVY_USERNAME: $REGISTRY_USER
-    TRIVY_PASSWORD: $REGISTRY_PASSWORD
+    TRIVY_USERNAME: $CI_REGISTRY_USER
+    TRIVY_PASSWORD: $CI_REGISTRY_PASSWORD
   script:
     - trivy image --no-progress --severity HIGH,CRITICAL $CI_REGISTRY_IMAGE/ventourkid-web:latest
   allow_failure: true
