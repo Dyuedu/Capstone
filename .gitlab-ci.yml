@@ -77,6 +77,9 @@ validate-backend:
 validate-frontend:
   stage: validate
   image: node:22-alpine
+  variables:
+    # saas-linux-small ~2GB default heap; eslint OOM'd while parsing tracked dist-* bundles
+    NODE_OPTIONS: "--max-old-space-size=3072"
   cache:
     key:
       files:
