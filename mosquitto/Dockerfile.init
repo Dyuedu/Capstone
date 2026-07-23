@@ -3,6 +3,6 @@ FROM eclipse-mosquitto:2.0.22
 USER root
 RUN apk add --no-cache openssl
 COPY init /init
-RUN chmod 0755 /init/init.sh
+RUN sed -i 's/\r$//' /init/init.sh && chmod 0755 /init/init.sh
 
 ENTRYPOINT ["/init/init.sh"]
