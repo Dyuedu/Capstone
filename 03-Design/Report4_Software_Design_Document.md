@@ -16,13 +16,14 @@
     - [1.1 System Architecture](#11-system-architecture)
     - [1.2 Package Diagram](#12-package-diagram)
   - [2. Database Design](#2-database-design)
-  - [3. Detailed Design](#3-detailed-design)
-    - [3.1 Authentication and Account Management](#31-authentication-and-account-management)
+    - [3. Detailed Design](#3-detailed-design)
+    - [3.1 Account Registration Authentication Lifecycle](#31-account-registration-authentication-lifecycle)
     - [3.2 School Booking and Operation Planning](#32-school-booking-and-operation-planning)
     - [3.3 Roster and School-Managed Authorization](#33-roster-and-school-managed-authorization)
     - [3.4 Vehicle Tracking and QR-based Device Replacement](#34-vehicle-tracking-and-qr-based-device-replacement)
     - [3.5 Attendance and Field Execution](#35-attendance-and-field-execution)
     - [3.6 Media, Livestream, Incident and Notification](#36-media-livestream-incident-and-notification)
+    - [3.7 Blog, News and Announcements](#37-blog-news-and-announcements)
 
 ---
 

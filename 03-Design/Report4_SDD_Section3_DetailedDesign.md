@@ -3,6 +3,8 @@
 > **Nguồn tham chiếu:** EDS v2.0 (`00-Policy/PHASE-3_EDS.md`), class diagram (`03-Design/class_diagram.md`), ERD (`03-Design/Report4_Software_Design_Document.md §2`), và các EDS feature file trong `04-Implement/`.
 >
 > **Quy ước:** Tất cả diagram được viết bằng PlantUML (UML 2.5.1). Mỗi feature bao gồm: Class Diagram → Class Specifications → Sequence Diagram(s). Các feature có cùng cấu trúc class/sequence thì chỉ vẽ một lần, feature khác tham chiếu lại.
+>
+> **Cập nhật 2026-07-20:** §3.1 được viết lại theo implementation thực tế (`AuthController`, `SchoolRepresentativeRegistrationController`, `RefreshTokenService`, …) và EDS IAM-001/002/004. §3.8 Blog bổ sung theo `KTBMS-BLOG-EDS-001`.
 
 ---
 
@@ -132,405 +134,499 @@ Notification "1" *-- "*" NotificationRecipient
 
 ---
 
-## 3.1 Authentication and Account Management
+## 3.1 Account Registration Authentication Lifecycle
 
-> **EDS Reference:** [`04-Implement/authentication/KTBMS-IAM-EDS-001`](../04-Implement/authentication/KTBMS-IAM-EDS-001_school_representative_registration.md)
+> **EDS Reference:**
+> - [`KTBMS-IAM-EDS-004`](../04-Implement/authentication/KTBMS-IAM-EDS-004_authentication-session.md) — Parent/public registration, login, JWT, refresh rotation, logout
+> - [`KTBMS-IAM-EDS-001`](../04-Implement/authentication/KTBMS-IAM-EDS-001_school_representative_registration.md) — School Representative self-registration
+> - [`KTBMS-IAM-EDS-002`](../04-Implement/admin/KTBMS-IAM-EDS-002_admin_school_representative_approval.md) — Admin review/approve/reject/revision
+> - [`ADR-IAM-01`](./ADR/ADR-IAM-01_authentication-and-session-architecture.md) — Stateless JWT + opaque refresh token in Redis
 >
-> Quản lý login, JWT, RBAC, session, OTP, và luồng School Representative tự đăng ký → Admin duyệt tài khoản.
+> Module MF01 cung cấp **hai luồng đăng ký độc lập** và **một lifecycle phiên dùng chung**:
+> 1. **Parent (public):** OTP → register → role `PARENT` tự động (BR-AUTH-003).
+> 2. **School Representative:** multipart submit → phone OTP → Admin duyệt → role `SCHOOL_REPRESENTATIVE` (BR-SR-002/005).
+> 3. **Session:** login (local/Google) → access JWT + opaque refresh → rotate/revoke (BR-AUTH-006..009).
 
-### 3.1.1 Class Diagram
+### 3.1.1 Lifecycle Overview
 
-**Figure 3.1: Authentication and Account Management Class Diagram**
+**Figure 3.1: Account Registration & Authentication Lifecycle Overview**
 
 ```plantuml
-@startuml MF01_IAM_Detailed
+@startuml IAM_Lifecycle_Overview
+skinparam backgroundColor #FAFAFA
+skinparam activityBackgroundColor #EBF5FB
+skinparam activityBorderColor #2C6EAB
+
+title MF01 - Account Registration & Authentication Lifecycle
+
+|Guest / Parent|
+start
+:Send register OTP\nPOST /api/v1/auth/register/otp/send;
+:Verify OTP + register\nPOST /api/v1/auth/register;
+note right: BR-AUTH-003\nAuto assign PARENT
+:Account ACTIVE;
+
+|School Representative|
+start
+:Submit request + proof\nPOST /api/v1/auth/school-representative-requests;
+:Verify phone OTP\nPOST .../phone-verification;
+:Status PHONE_VERIFIED\nor UNDER_REVIEW;
+
+|Admin|
+:Review list\nGET /api/v1/admin/school-registrations;
+if (Decision?) then (approve)
+  :Approve\nPOST .../{id}/approve;
+  note right: BR-SR-005\nCreate Account +\nSCHOOL_REPRESENTATIVE
+elseif (revision) then
+  :Request revision\nPOST .../{id}/request-revision;
+  :Applicant resubmit via revision token;
+else (reject)
+  :Final reject\nPOST .../{id}/reject;
+endif
+
+|Any authenticated user|
+:Login local/Google\nPOST /api/v1/auth/login|google-login;
+:Receive access JWT +\nopaque refresh token;
+note right: Web: HttpOnly cookies\nMobile: secure storage
+repeat
+  :Call protected API\nAuthorization: Bearer;
+  if (401 expired?) then (yes)
+    :Refresh\nPOST /api/v1/auth/refresh;
+    note right: BR-AUTH-007/008\nSingle-use rotation
+  endif
+repeat while (session active?) is (yes)
+:Logout\nPOST /api/v1/auth/logout;
+note right: BR-AUTH-009\nBlacklist JTI +\nrevoke refresh
+stop
+
+@enduml
+```
+
+### 3.1.2 Class Diagram
+
+**Figure 3.2: Account Registration & Authentication Class Diagram**
+
+```plantuml
+@startuml MF01_IAM_Registration_Auth
 skinparam classAttributeIconSize 0
-skinparam classFontSize 11
+skinparam classFontSize 10
 skinparam classBackgroundColor #EBF5FB
 skinparam classBorderColor #2C6EAB
 skinparam arrowColor #2C6EAB
 skinparam linetype ortho
 hide empty members
 
-title MF01 - Authentication & Account Management
+title MF01 - Registration & Authentication (as implemented)
 
-class AuthController <<Controller>> {
-    + login(req: LoginRequest): LoginResponse
-    + logout(token: String): void
-    + refreshToken(token: String): TokenResponse
-    + verifyOtp(req: OtpRequest): void
-    + resendOtp(phone: String): void
+package "com.ventourkids.features.identity" {
+  class AuthController <<Controller>> {
+    + sendRegisterOtp()
+    + register()
+    + login()
+    + googleLogin()
+    + refresh()
+    + logout()
+    + getSession()
+  }
+  class ProfileController <<Controller>>
+  class AuthService <<Service>> {
+    + sendRegisterOtp()
+    + register()
+    + login()
+    + googleLogin()
+    + refresh()
+    + logout()
+  }
+  class OtpService <<Service>>
+  class RateLimitService <<Service>>
+  class RefreshTokenService <<Service>>
+  class ProfileService <<Service>>
+  class Account <<Entity>>
+  class ParentProfile <<Entity>>
+  class SchoolRepresentativeRegistrationRequest <<Entity>>
+  class SchoolRepresentativeProfile <<Entity>>
 }
 
-class AccountController <<Controller>> {
-    + getProfile(accountId: UUID): AccountProfileResponse
-    + updateProfile(accountId: UUID, req: UpdateProfileRequest): void
-    + changePassword(req: ChangePasswordRequest): void
-    + listPendingRegistrations(): List<RegistrationSummary>
-    + approveRegistration(id: UUID): void
-    + rejectRegistration(id: UUID, reason: String): void
-    + requestRevision(id: UUID, note: String): void
+package "com.ventourkids.features.schoolregistration" {
+  class SchoolRepresentativeRegistrationController <<Controller>> {
+    + submitRegistration()
+    + verifyPhoneOtp()
+    + getStatus()
+    + requestRevisionOtp()
+    + resubmitRevision()
+  }
+  class AdminSchoolRepresentativeApprovalController <<Controller>> {
+    + getRegistrations()
+    + approveRequest()
+    + requestRevision()
+    + rejectRegistration()
+    + getProofDocumentUrl()
+  }
+  class SchoolRepresentativeRegistrationService <<Service>>
+  class RegistrationRevisionService <<Service>>
+  class AdminSchoolRepresentativeApprovalService <<Service>>
+  class AwsS3ProofDocumentStorageService <<Service>>
 }
 
-class RegistrationController <<Controller>> {
-    + submitSchoolRepRegistration(req: RegistrationRequest): void
-    + continueRegistration(token: String, otp: String): void
-    + uploadProofDocument(id: UUID, file: MultipartFile): void
+package "com.ventourkids.security.jwt" {
+  class JwtTokenProvider <<Component>>
+  class JwtAuthenticationFilter <<Filter>>
+  class JwtBlacklistService <<Component>>
+  class GoogleTokenProvider <<Component>>
 }
 
-class AuthService <<Service>> {
-    - accountRepository: AccountRepository
-    - tokenProvider: JwtTokenProvider
-    - passwordEncoder: PasswordEncoder
-    - rolePermissionService: RolePermissionService
-    - auditLogService: AuditLogService
-    + authenticate(email: String, password: String): LoginResponse
-    + generateToken(account: Account): TokenPair
-    + validateToken(token: String): Claims
-    + refreshAccessToken(refreshToken: String): TokenResponse
-    + logout(accountId: UUID, tokenHash: String): void
-}
-
-class OtpService <<Service>> {
-    - redisCache: RedisCache
-    - notificationService: NotificationService
-    + generateOtp(phone: String, purpose: String): void
-    + verifyOtp(phone: String, otp: String, purpose: String): Boolean
-    + enforceResendCooldown(phone: String): void
-    + enforceMaxFailedAttempts(phone: String): void
-}
-
-class RegistrationService <<Service>> {
-    - accountRepository: AccountRepository
-    - registrationRepository: RegistrationRepository
-    - otpService: OtpService
-    - fileStorageService: FileStorageService
-    - auditLogService: AuditLogService
-    - notificationService: NotificationService
-    + submitRegistration(req: RegistrationRequest): Registration
-    + verifyPhone(phone: String, otp: String): void
-    + uploadProof(id: UUID, file: File): void
-    + approveRegistration(id: UUID, adminId: UUID): Account
-    + requestRevision(id: UUID, note: String): void
-    + finalReject(id: UUID, reason: String): void
-}
-
-class RolePermissionService <<Service>> {
-    - roleRepository: RoleRepository
-    - permissionRepository: PermissionRepository
-    + loadRolesForAccount(accountId: UUID): Set<Role>
-    + assignRole(accountId: UUID, roleCode: String): void
-    + hasPermission(accountId: UUID, featureCode: String, action: String): Boolean
-}
-
-class JwtTokenProvider <<Component>> {
-    - secret: String
-    - accessTokenTtl: Duration
-    + generateAccessToken(account: Account, roles: Set<Role>): String
-    + generateRefreshToken(accountId: UUID): String
-    + validateToken(token: String): Claims
-}
-
-class AuditLogService <<Service>> {
-    - auditLogRepository: AuditLogRepository
-    + record(actorId: UUID, action: String, targetType: String, targetId: UUID): void
-}
-
-class Account <<Entity>> {
-    - id: UUID
-    - email: String
-    - passwordHash: String
-    - fullName: String
-    - phone: String
-    - status: AccountStatus
-    - lastLoginAt: DateTime
-}
-
-enum AccountStatus {
-    ACTIVE
-    LOCKED
-    DEACTIVATED
-    PENDING_VERIFICATION
-}
-
-class Registration <<Entity>> {
-    - id: UUID
-    - email: String
-    - phoneHash: String
-    - schoolName: String
-    - proofFileId: UUID
-    - status: RegistrationStatus
-    - revisionCount: Integer
-    - expiresAt: DateTime
-}
-
-enum RegistrationStatus {
-    SUBMITTED
-    PHONE_VERIFIED
-    UNDER_REVIEW
-    REVISION_REQUIRED
-    APPROVED
-    FINAL_REJECTED
-    EXPIRED
-}
-
-class AuditLog <<Entity>> {
-    - id: UUID
-    - actorAccountId: UUID
-    - action: String
-    - targetType: String
-    - targetId: UUID
-    - ipAddress: String
-    - createdAt: DateTime
-}
-
-interface AccountRepository <<Repository>> {
-    + findByEmail(email: String): Optional<Account>
-    + save(account: Account): Account
-}
-
-interface RegistrationRepository <<Repository>> {
-    + findByEmailOrPhone(email: String, phone: String): Optional<Registration>
-    + findByStatus(status: RegistrationStatus): List<Registration>
-}
+database PostgreSQL
+database "Redis 7" as Redis
 
 AuthController --> AuthService
-AccountController --> RegistrationService
-AccountController --> RolePermissionService
-RegistrationController --> RegistrationService
+AuthService --> OtpService
+AuthService --> RateLimitService
+AuthService --> RefreshTokenService
 AuthService --> JwtTokenProvider
-AuthService --> AccountRepository
-AuthService --> RolePermissionService
-AuthService --> AuditLogService
-RegistrationService --> OtpService
-RegistrationService --> RegistrationRepository
-RegistrationService --> AccountRepository
-RegistrationService --> AuditLogService
-Account .. AccountStatus
-Registration .. RegistrationStatus
+AuthService --> JwtBlacklistService
+AuthService --> GoogleTokenProvider
 
-note right of Registration
-  BR-SR-002: Role SCHOOL_REPRESENTATIVE
-  chi duoc gan sau khi Admin APPROVED.
-  BR-SR-003: OTP phai xac minh truoc khi
-  Admin co the duyet.
-  BR-SR-009: Password & proof file bytes
-  TUYET DOI khong duoc log.
+SchoolRepresentativeRegistrationController --> SchoolRepresentativeRegistrationService
+SchoolRepresentativeRegistrationController --> RegistrationRevisionService
+AdminSchoolRepresentativeApprovalController --> AdminSchoolRepresentativeApprovalService
+
+SchoolRepresentativeRegistrationService --> OtpService
+SchoolRepresentativeRegistrationService --> AwsS3ProofDocumentStorageService
+AdminSchoolRepresentativeApprovalService --> AuthService : creates Account on approve
+
+JwtAuthenticationFilter --> JwtTokenProvider
+JwtAuthenticationFilter --> JwtBlacklistService
+
+OtpService --> Redis
+RateLimitService --> Redis
+RefreshTokenService --> Redis
+JwtBlacklistService --> Redis
+AuthService --> PostgreSQL
+SchoolRepresentativeRegistrationService --> PostgreSQL
+
+note bottom of SchoolRepresentativeRegistrationRequest
+  status: SUBMITTED → PHONE_VERIFIED
+  → UNDER_REVIEW → APPROVED | REVISION_REQUIRED
+  | FINAL_REJECTED | EXPIRED
 end note
 
-note right of JwtTokenProvider
-  BR-SR-011: OTP hash, khong plaintext.
-  BR-SR-012: Cooldown + max failed attempts.
-  BR-SR-013: AWS credentials KHONG
-  duoc gui sang React/Flutter.
+note bottom of RefreshTokenService
+  BR-AUTH-007: opaque refresh, hash in Redis
+  BR-AUTH-008: reuse → revoke all sessions
 end note
 
 @enduml
 ```
 
-### 3.1.2 Class Specifications
+### 3.1.3 Class Specifications
 
-| Class                      | Responsibility                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| `AuthController`         | Nhận login, logout, refresh token, verify OTP.                                             |
-| `AccountController`      | Quản lý profile, Admin duyệt/từ chối đăng ký.                                       |
-| `RegistrationController` | Luồng School Representative tự đăng ký và upload minh chứng.                         |
-| `AuthService`            | Xác thực tài khoản, kiểm tra trạng thái, tạo token JWT.                             |
-| `OtpService`             | Tạo, xác minh OTP, enforce cooldown và max failed attempts.                              |
-| `RegistrationService`    | Điều phối toàn bộ luồng: submit → verify phone → review → approve/reject/revision. |
-| `RolePermissionService`  | Load roles/permissions cho RBAC, gán role sau khi duyệt.                                  |
-| `JwtTokenProvider`       | Tạo và validate access token + refresh token.                                             |
-| `AuditLogService`        | Ghi lại mọi thao tác nhạy cảm (login, approve, reject, password change).               |
-| `Account`                | Entity tài khoản hệ thống.                                                              |
-| `Registration`           | Entity yêu cầu đăng ký School Representative đang chờ duyệt.                        |
-| `AuditLog`               | Entity bất biến (immutable) ghi lại hành động của actor.                             |
+| Class | Package | Responsibility |
+|-------|---------|----------------|
+| `AuthController` | `features.identity` | Public auth API: OTP, register, login, Google login, refresh, logout, session probe. Web nhận HttpOnly cookies. |
+| `AuthService` | `features.identity` | Orchestrate registration/login; enforce BR-AUTH-001..012; issue token pair; load RBAC từ DB khi tạo JWT. |
+| `OtpService` | `features.identity` | Sinh/xác minh OTP 6 số; lưu hash trong Redis; cooldown + max attempts (BR-AUTH-002). |
+| `RateLimitService` | `features.identity` | Rate limit theo operation + identifier/IP. |
+| `RefreshTokenService` | `features.identity` | Tạo/rotate/revoke opaque refresh token; replay detection (BR-AUTH-007/008). |
+| `JwtTokenProvider` | `security.jwt` | Ký access JWT (subject, JTI, roles, permissions, TTL). |
+| `JwtBlacklistService` | `security.jwt` | Blacklist JTI khi logout hoặc refresh (BR-AUTH-009). |
+| `GoogleTokenProvider` | `security.jwt` | Validate Google access token qua UserInfo endpoint. |
+| `JwtAuthenticationFilter` | `security.jwt` | Parse Bearer/cookie JWT; populate `SecurityContext`. |
+| `SchoolRepresentativeRegistrationController` | `features.schoolregistration` | Public multipart submit, phone OTP, status, revision OTP/resubmit. |
+| `AdminSchoolRepresentativeApprovalController` | `features.schoolregistration` | Admin list/filter, approve, request revision, reject, presigned proof URL (`APPROVAL_VIEW`). |
+| `SchoolRepresentativeRegistrationService` | `features.schoolregistration` | Validate duplicate email/phone; persist request; upload proof to S3 private bucket. |
+| `AdminSchoolRepresentativeApprovalService` | `features.schoolregistration` | Approve → tạo `Account` + `SchoolRepresentativeProfile` + gán role; audit events. |
+| `RegistrationRevisionService` | `features.schoolregistration` | Revision token flow khi status = `REVISION_REQUIRED`. |
+| `AwsS3ProofDocumentStorageService` | `features.schoolregistration` | Backend-only AWS credentials; presigned GET cho Admin (BR-SR-008/013). |
+| `Account` | `features.identity` | Core identity: email/phone, password hash, provider, status, terms acceptance. |
+| `SchoolRepresentativeRegistrationRequest` | `features.identity` | Pending onboarding request trước khi có account. |
 
-### 3.1.3 Login Sequence Diagram
+### 3.1.4 Parent Registration Sequence
 
-**Figure 3.2: Login — Happy Path**
+**Figure 3.3: Parent Public Registration (OTP → Account)**
 
 ```plantuml
-@startuml Auth_Login_HappyPath
+@startuml IAM_Parent_Registration
 skinparam sequenceArrowThickness 2
 skinparam roundcorner 10
-skinparam backgroundColor #FAFAFA
 
-title MF01 - Login (Happy Path)
+title MF01 - Parent Registration (BR-AUTH-003)
 
-actor "User (Any Role)" as User
-participant "AuthController" as C
-participant "AuthService" as S
-participant "AccountRepository" as R
-participant "PasswordEncoder" as PE
-participant "JwtTokenProvider" as JWT
-participant "AuditLogService" as Audit
-database "PostgreSQL" as DB
-database "Redis" as Redis
+actor Parent
+participant AuthController as C
+participant AuthService as S
+participant RateLimitService as RL
+participant OtpService as OTP
+participant "EmailClient / SmsClient" as Notify
+database Redis
+database PostgreSQL as DB
 
-User -> C : POST /api/v1/auth/login\n{email, password}
-activate C
+== Send OTP ==
+Parent -> C : POST /api/v1/auth/register/otp/send\n{identifier}
+C -> S : sendRegisterOtp(request, context)
+S -> RL : check(rate key)
+S -> OTP : generate(identifier, REGISTER)
+OTP -> Redis : SET auth:otp:{id} = hash, TTL 300s
+OTP -> Notify : email or SMS OTP
+C --> Parent : 200 OTP sent
 
-C -> S : authenticate(email, password)
-activate S
-
-S -> R : findByEmail(email)
-activate R
-R -> DB : SELECT FROM account WHERE email = ?
-DB --> R : account row
-R --> S : Optional<Account>
-deactivate R
-
-S -> S : check account.status == ACTIVE
-S -> PE : matches(rawPassword, account.passwordHash)
-PE --> S : true
-
-S -> JWT : generateAccessToken(account, roles)
-JWT --> S : accessToken (JWT)
-
-S -> JWT : generateRefreshToken(account.id)
-JWT --> S : refreshToken
-
-S -> Redis : store refresh token hash (TTL)
-S -> Audit : record(account.id, LOGIN_SUCCESS, ...)
-S --> C : LoginResponse{accessToken, refreshToken, roles}
-deactivate S
-
-C --> User : HTTP 200 {accessToken, refreshToken, roles, expiresIn}
-deactivate C
+== Register after OTP verified on client ==
+Parent -> C : POST /api/v1/auth/register\n{identifier, otp, password, fullName, termsAccepted}
+C -> S : register(request)
+S -> OTP : verify(identifier, otp)
+S -> DB : uniqueness check email/phone
+S -> DB : INSERT Account{ACTIVE, authProvider=LOCAL}
+S -> DB : INSERT ParentProfile
+S -> DB : INSERT account_roles → PARENT
+note right of S: rejectRole() if client sends role\nBR-AUTH-003 enforced server-side
+C --> Parent : 201 AccountResponse
 
 @enduml
 ```
 
-### 3.1.4 School Representative Registration Sequence Diagram
+### 3.1.5 School Representative Registration & Admin Approval
 
-**Figure 3.3: School Representative Registration & Admin Approval**
+**Figure 3.4: School Representative Registration & Admin Approval**
 
 ```plantuml
-@startuml Auth_SchoolRep_Registration
+@startuml IAM_SchoolRep_Registration
 skinparam sequenceArrowThickness 2
 skinparam roundcorner 10
-skinparam backgroundColor #FAFAFA
 
-title MF01 - School Representative Registration & Admin Approval
+title MF01 - School Representative Registration & Approval
 
-actor "School Rep" as SchoolRep
-actor "Admin" as Admin
-participant "RegistrationController" as RC
-participant "RegistrationService" as RS
-participant "OtpService" as OTP
-participant "FileStorageService" as FS
-participant "RegistrationRepository" as RR
-participant "AccountRepository" as AR
-participant "RolePermissionService" as RBAC
-participant "NotificationService" as NS
-participant "AuditLogService" as Audit
-database "PostgreSQL" as DB
-database "S3 (Private)" as S3
+actor "School Rep" as SR
+actor Admin
+participant SchoolRepresentativeRegistrationController as RC
+participant AdminSchoolRepresentativeApprovalController as AC
+participant SchoolRepresentativeRegistrationService as RS
+participant AdminSchoolRepresentativeApprovalService as AS
+participant OtpService as OTP
+participant AwsS3ProofDocumentStorageService as S3
+database PostgreSQL as DB
 
-== Step 1: Submit Registration ==
-SchoolRep -> RC : POST /api/v1/registrations\n{email, phone, schoolName, password, ...}
-activate RC
-RC -> RS : submitRegistration(request)
-RS -> RR : findByEmailOrPhone(email, phone)
-RR --> RS : empty (no duplicate)
-RS -> RS : hash password
-RS -> RR : save(Registration{status=SUBMITTED})
-RS -> OTP : generateOtp(phone, "SCHOOL_REP_REGISTRATION")
-OTP -> NS : send OTP via SMS
-RS --> RC : registrationId
-RC --> SchoolRep : HTTP 201 {registrationId}
-deactivate RC
+== Submit ==
+SR -> RC : POST /api/v1/auth/school-representative-requests\nmultipart(payload + proofDocument)
+RC -> RS : submitRequest(payload, file, clientIp)
+RS -> DB : check duplicate email/phone
+RS -> S3 : upload private proof
+RS -> DB : save request{status=SUBMITTED}
+RS -> OTP : generate(phone, SCHOOL_REP_REGISTRATION)
+RC --> SR : 201 {requestId}
 
-== Step 2: Verify Phone OTP ==
-SchoolRep -> RC : POST /api/v1/registrations/{id}/verify-phone {otp}
-RC -> RS : verifyPhone(registrationId, otp)
-RS -> OTP : verifyOtp(phone, otp, purpose)
-OTP --> RS : verified
-RS -> RR : update(status=PHONE_VERIFIED)
-RC --> SchoolRep : HTTP 200
+== Phone verification (BR-SR-003) ==
+SR -> RC : POST .../phone-verification\n{requestId, phone, otpCode}
+RC -> RS : verifyPhoneOtp(...)
+RS -> OTP : verify(phone, otp)
+RS -> DB : update status=PHONE_VERIFIED
+RC --> SR : 200
 
-== Step 3: Upload Proof Document ==
-SchoolRep -> RC : POST /api/v1/registrations/{id}/proof {file: multipart}
-activate RC
-RC -> RS : uploadProof(registrationId, file)
-RS -> FS : upload(file) to S3 private bucket
-S3 --> FS : fileKey
-FS --> RS : FileResource
-RS -> RR : update(proofFileId, status=UNDER_REVIEW)
-RS -> NS : notifyAdmin("New registration pending review")
-RC --> SchoolRep : HTTP 200
-deactivate RC
+== Admin approval (BR-SR-005) ==
+Admin -> AC : GET /api/v1/admin/school-registrations
+AC --> Admin : page of pending requests
 
-== Step 4: Admin Reviews & Approves ==
-Admin -> RC : GET /api/v1/admin/registrations (list pending)
-RC --> Admin : registrations list
+Admin -> AC : GET .../{id}/proof-document
+AC -> S3 : presigned GET URL (short TTL)
+AC --> Admin : proof URL
 
-Admin -> RC : GET /api/v1/admin/registrations/{id}/proof-url
-note right: Short-lived Presigned GET URL\nS3 credentials NEVER to client
-
-Admin -> RC : POST /api/v1/admin/registrations/{id}/approve
-activate RC
-RC -> RS : approveRegistration(registrationId, adminId)
-RS -> AR : create Account{status=ACTIVE}
-RS -> RBAC : assignRole(accountId, "SCHOOL_REPRESENTATIVE")
-RS -> RR : update(status=APPROVED)
-RS -> NS : notifySchoolRep("Registration approved")
-RS -> Audit : record(adminId, APPROVE_REGISTRATION, ...)
-RC --> Admin : HTTP 200
-deactivate RC
+Admin -> AC : POST .../{id}/approve
+AC -> AS : approveRegistration(id, adminId)
+AS -> DB : create Account{ACTIVE}
+AS -> DB : create SchoolRepresentativeProfile
+AS -> DB : assign role SCHOOL_REPRESENTATIVE
+AS -> DB : update request status=APPROVED
+AC --> Admin : 200
 
 @enduml
 ```
 
-### 3.1.5 Registration Status State Machine
+### 3.1.6 Login and Token Issue
 
-**Figure 3.4: Registration Status State Machine**
+**Figure 3.5: Login — Local Credentials (Happy Path)**
 
 ```plantuml
-@startuml Auth_Registration_StateMachine
-skinparam backgroundColor #FAFAFA
+@startuml IAM_Login_HappyPath
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+
+title MF01 - Login & Token Issue (BR-AUTH-005/006)
+
+actor Client
+participant AuthController as C
+participant AuthService as S
+participant RateLimitService as RL
+participant "AccountRepository +\nPermissionRepository" as DB
+participant JwtTokenProvider as JWT
+participant RefreshTokenService as RTS
+database Redis
+
+Client -> C : POST /api/v1/auth/login\n{identifier, password}
+C -> S : login(request, context)
+S -> RL : check(login rate key)
+S -> DB : find account + roles + permissions
+S -> S : BCrypt verify + status == ACTIVE
+S -> JWT : generateAccessToken(account, rbac)
+S -> RTS : create(accountId, device, ip, ua)
+RTS -> Redis : store refresh hash + TTL
+C -> C : set HttpOnly cookies (Web)
+C --> Client : 200 AuthTokensResponse
+
+@enduml
+```
+
+### 3.1.7 Refresh Token Rotation
+
+**Figure 3.6: Refresh with Replay Detection**
+
+```plantuml
+@startuml IAM_Refresh_Rotation
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+
+title MF01 - Refresh Token Rotation (BR-AUTH-007/008)
+
+actor Client
+participant AuthService as S
+participant RefreshTokenService as RTS
+participant JwtTokenProvider as JWT
+participant JwtBlacklistService as BL
+database Redis
+database PostgreSQL as DB
+
+Client -> S : POST /api/v1/auth/refresh\n{refreshToken, oldAccessToken}
+S -> RTS : rotate(rawRefresh)
+RTS -> Redis : lookup hash status
+
+alt token ACTIVE
+  RTS -> DB : load account + RBAC
+  RTS -> Redis : mark old REVOKED; store new hash
+  S -> JWT : issue new access token
+  S -> BL : blacklist old access JTI if parseable
+  S --> Client : 200 new token pair
+else token REVOKED / reused
+  RTS -> Redis : revoke all account refresh sessions
+  S --> Client : 401 AUTH_REFRESH_REUSE_DETECTED
+else missing / expired
+  S --> Client : 401 AUTH_REFRESH_INVALID
+end
+
+@enduml
+```
+
+### 3.1.8 Logout
+
+**Figure 3.7: Logout — Revoke Session**
+
+```plantuml
+@startuml IAM_Logout
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+
+title MF01 - Logout (BR-AUTH-009)
+
+actor Client
+participant AuthController as C
+participant AuthService as S
+participant JwtBlacklistService as BL
+participant RefreshTokenService as RTS
+database Redis
+
+Client -> C : POST /api/v1/auth/logout\nAuthorization + refresh cookie/body
+C -> S : logout(accessToken, refreshToken)
+S -> BL : blacklist access JTI (remaining TTL)
+S -> RTS : revoke(refreshToken)
+RTS -> Redis : mark session REVOKED
+C -> C : clear HttpOnly cookies
+C --> Client : 200
+
+@enduml
+```
+
+### 3.1.9 State Machines
+
+**Figure 3.8: School Representative Registration Request Status**
+
+```plantuml
+@startuml IAM_RegistrationRequest_StateMachine
 skinparam StateBackgroundColor #D5E8F0
 skinparam StateBorderColor #2E75B6
 
-title MF01 - Registration Status State Machine
+title MF01 - RegistrationRequestStatus (School Rep)
 
-[*] --> SUBMITTED : Guest submits form
+[*] --> SUBMITTED : multipart submit
 
 SUBMITTED --> PHONE_VERIFIED : OTP verified (BR-SR-003)
-SUBMITTED --> FINAL_REJECTED : Max OTP attempts exceeded
-SUBMITTED --> EXPIRED : TTL reached
+SUBMITTED --> FINAL_REJECTED : max OTP failures
+SUBMITTED --> EXPIRED : retention TTL
 
-PHONE_VERIFIED --> UNDER_REVIEW : Proof document uploaded
-PHONE_VERIFIED --> EXPIRED : TTL reached
+PHONE_VERIFIED --> UNDER_REVIEW : proof uploaded / auto review queue
+PHONE_VERIFIED --> EXPIRED : TTL
 
-UNDER_REVIEW --> APPROVED : Admin approves (BR-SR-005)
-UNDER_REVIEW --> REVISION_REQUIRED : Admin requests revision
-UNDER_REVIEW --> FINAL_REJECTED : Admin final rejects
+UNDER_REVIEW --> APPROVED : Admin approve (BR-SR-005)
+UNDER_REVIEW --> REVISION_REQUIRED : Admin request revision
+UNDER_REVIEW --> FINAL_REJECTED : Admin reject
 
-REVISION_REQUIRED --> UNDER_REVIEW : Resubmit via revision token + OTP
-REVISION_REQUIRED --> FINAL_REJECTED : Max revision count exceeded
-REVISION_REQUIRED --> EXPIRED : TTL reached
+REVISION_REQUIRED --> UNDER_REVIEW : resubmit + revision token + OTP
+REVISION_REQUIRED --> FINAL_REJECTED : max revisions
+REVISION_REQUIRED --> EXPIRED : TTL
 
-APPROVED --> [*] : Account activated, role SCHOOL_REPRESENTATIVE assigned
+APPROVED --> [*] : Account ACTIVE + SCHOOL_REPRESENTATIVE
 FINAL_REJECTED --> [*]
 EXPIRED --> [*]
 
-note right of APPROVED
-  BR-SR-005: Assign exactly 1 role
-  SCHOOL_REPRESENTATIVE on approval.
-  Account status set to ACTIVE.
-end note
+@enduml
+```
 
-note right of FINAL_REJECTED
-  Cleanup/anonymization applied
-  after retention period.
+**Figure 3.9: Authentication Session State**
+
+```plantuml
+@startuml IAM_Session_StateMachine
+skinparam StateBackgroundColor #E8F5E9
+skinparam StateBorderColor #388E3C
+
+title MF01 - Session State (Refresh Token in Redis)
+
+[*] --> NO_SESSION
+
+NO_SESSION --> ACTIVE : login / googleLogin / register+login
+
+ACTIVE --> ROTATED : refresh success
+ROTATED --> ACTIVE : new pair issued
+
+ACTIVE --> REVOKED : logout
+ROTATED --> REVOKED : logout
+ACTIVE --> EXPIRED : TTL elapsed
+
+ROTATED --> COMPROMISED : old refresh reused
+COMPROMISED --> REVOKED : revoke all account sessions
+
+REVOKED --> NO_SESSION
+EXPIRED --> NO_SESSION
+
+note right of COMPROMISED
+  BR-AUTH-008: replay detection
+  triggers global session revoke
 end note
 
 @enduml
 ```
 
----
+### 3.1.10 Key Business Rules (Traceability)
 
+| Rule ID | Áp dụng tại | Mô tả ngắn |
+|---------|-------------|------------|
+| BR-AUTH-001 | `AuthService` | Identifier normalize: email lowercase hoặc phone E.164 |
+| BR-AUTH-002 | `OtpService` | OTP 6 số, TTL 300s, cooldown 60s, max 5 sai |
+| BR-AUTH-003 | `AuthService.register` | Public registration luôn gán `PARENT`; client không chọn role |
+| BR-AUTH-005 | `AuthService.login` | Chỉ `ACTIVE` account được login/refresh |
+| BR-AUTH-006 | `JwtTokenProvider` | Access JWT signed, chứa JTI + roles + permissions |
+| BR-AUTH-007/008 | `RefreshTokenService` | Single-use refresh; reuse → revoke all |
+| BR-AUTH-009 | `AuthService.logout` | Blacklist JTI + revoke refresh |
+| BR-SR-002 | Registration flow | Không gán `SCHOOL_REPRESENTATIVE` khi submit |
+| BR-SR-003 | `verifyPhoneOtp` | Phone OTP bắt buộc trước Admin approve |
+| BR-SR-005 | `approveRegistration` | Approve → 1 role `SCHOOL_REPRESENTATIVE` |
+| BR-SR-008/013 | S3 proof storage | Private bucket; presigned URL; no AWS creds to client |
+
+---
 ## 3.2 School Booking and Operation Planning
 
 > **EDS Reference:** [`04-Implement/booking/KTBMS-BOOKING-EDS-000_Overview.md`](../04-Implement/booking/KTBMS-BOOKING-EDS-000_Overview.md), [`KTBMS-BOOKING-EDS-001_Backend.md`](../04-Implement/booking/KTBMS-BOOKING-EDS-001_Backend.md)
@@ -2148,13 +2244,188 @@ deactivate C
 
 ---
 
-## 3.7 Summary — Feature-to-Module Mapping
+## 3.7 Blog, News and Announcements
+
+> **EDS Reference:** [`04-Implement/blog/KTBMS-BLOG-EDS-001_blog_management.md`](../04-Implement/blog/KTBMS-BLOG-EDS-001_blog_management.md)
+>
+> Guest xem bài `PUBLISHED` qua public API; admin có `BLOG_MANAGE` tạo draft, publish, archive. HTML được sanitize; media lưu S3 qua `/api/v1/public/blog-media/{id}`.
+
+### 3.7.1 Class Diagram
+
+**Figure 3.22: Blog Management Class Diagram**
+
+```plantuml
+@startuml MF_Blog_Management
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam classBackgroundColor #FFF8E1
+skinparam classBorderColor #F9A825
+skinparam linetype ortho
+hide empty members
+
+title Blog - Public Content & Management
+
+class PublicBlogController <<Controller>> {
+  + findPublished(category, keyword)
+  + findPublishedBySlug(slug)
+}
+
+class BlogPostController <<Controller>> {
+  + create(req): BlogPostResponse
+  + update(id, req)
+  + publish(id)
+  + archive(id)
+  + findAdmin(status, keyword)
+}
+
+class BlogMediaController <<Controller>> {
+  + upload(file, usage)
+}
+
+class BlogPostServiceImpl <<Service>> {
+  + create()
+  + update()
+  + publish()
+  + archive()
+  + findPublished()
+  + findPublishedBySlug()
+}
+
+class BlogHtmlSanitizer <<Component>> {
+  + sanitize(html): String
+}
+
+class BlogMediaService <<Service>> {
+  + upload(file, usage, actorId)
+  + generatePublicUrl(assetId)
+}
+
+class BlogMediaLibraryStore <<Service>> {
+  + findById(assetId)
+  + append(entry, actorId)
+}
+
+class BlogPost <<Entity>> {
+  - slug, title, excerpt, content
+  - status: DRAFT|PUBLISHED|ARCHIVED
+  - publishedAt
+}
+
+PublicBlogController --> BlogPostServiceImpl
+BlogPostController --> BlogPostServiceImpl
+BlogPostController --> BlogMediaController
+BlogPostServiceImpl --> BlogHtmlSanitizer
+BlogMediaController --> BlogMediaService
+BlogMediaService --> BlogMediaLibraryStore
+BlogPostServiceImpl --> BlogPost
+
+note right of BlogPostServiceImpl
+  BLOG-BR-001: public chỉ PUBLISHED
+  BLOG-BR-002: slug unique/stable
+end note
+
+note right of BlogHtmlSanitizer
+  BLOG-BR-003: strip script,
+  chỉ giữ blog-media URL nội bộ
+end note
+
+@enduml
+```
+
+### 3.7.2 Class Specifications
+
+| Class | Responsibility |
+|-------|----------------|
+| `PublicBlogController` | `permitAll` GET list/detail; không bao giờ trả draft/archived. |
+| `BlogPostController` | CRUD lifecycle; yêu cầu authority `BLOG_MANAGE`. |
+| `BlogPostServiceImpl` | Slug generation, FSM DRAFT→PUBLISHED→ARCHIVED, keyword search có fold tiếng Việt. |
+| `BlogHtmlSanitizer` | Jsoup safelist; loại XSS và URL media ngoài hệ thống. |
+| `BlogMediaService` | Upload ảnh/video lên S3; catalog trong `system_policies.MEDIA_LIBRARY`; trả URL ổn định `/api/v1/public/blog-media/{assetId}`. |
+| `BlogPost` | Entity bài viết; `publishedAt` set khi publish. |
+
+### 3.7.3 Create and Publish Sequence
+
+**Figure 3.23: Blog Post Create → Publish → Public Read**
+
+```plantuml
+@startuml Blog_Create_Publish_Public
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+
+title Blog - Create Draft, Publish, Public Read
+
+actor Admin
+actor Guest
+participant BlogPostController as MC
+participant PublicBlogController as PC
+participant BlogPostServiceImpl as S
+participant BlogHtmlSanitizer as San
+database PostgreSQL as DB
+
+== Management: create draft ==
+Admin -> MC : POST /api/v1/blog-posts\n{BLOG_MANAGE}
+MC -> S : create(request, actorId)
+S -> San : sanitize(content)
+S -> S : nextSlug(title) → DRAFT
+S -> DB : INSERT blog_posts
+MC --> Admin : 201 {slug, status=DRAFT}
+
+== Publish ==
+Admin -> MC : PATCH /api/v1/blog-posts/{id}/publish
+MC -> S : publish(id)
+S -> DB : UPDATE status=PUBLISHED, publishedAt=now
+MC --> Admin : 200
+
+== Public read ==
+Guest -> PC : GET /api/v1/public/blog-posts/{slug}
+PC -> S : findPublishedBySlug(slug)
+S -> DB : SELECT WHERE slug AND status=PUBLISHED
+PC --> Guest : 200 BlogPostResponse
+
+note over Guest, DB
+  Draft/archived → BLOG_POST_NOT_FOUND (404)
+  không tiết lộ tồn tại bài nháp
+end note
+
+@enduml
+```
+
+### 3.7.4 Blog Post Status State Machine
+
+**Figure 3.24: BlogPostStatus State Machine**
+
+```plantuml
+@startuml Blog_Post_StateMachine
+skinparam StateBackgroundColor #FFF9C4
+skinparam StateBorderColor #F9A825
+
+title Blog - Post Lifecycle
+
+[*] --> DRAFT : create()
+
+DRAFT --> PUBLISHED : publish()\nset publishedAt
+PUBLISHED --> ARCHIVED : archive()
+DRAFT --> ARCHIVED : archive()
+
+PUBLISHED --> PUBLISHED : update() allowed
+ARCHIVED --> ARCHIVED : read-only\n(update → BLOG_ARCHIVED_READ_ONLY)
+
+PUBLISHED --> [*] : visible on public API
+ARCHIVED --> [*] : hidden from public API
+
+@enduml
+```
+
+---
+
+## 3.8 Summary — Feature-to-Module Mapping
 
 |  No | Feature                                    | Module (MF) | Key Classes                                                                                                            | Key Sequences                                                |
 | --: | ------------------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 3.1 | Authentication & Account Management        | MF01        | `AuthService`, `RegistrationService`, `OtpService`, `JwtTokenProvider`                                         | Login, School Rep Registration, Registration State Machine   |
+| 3.1 | Account Registration & Auth Lifecycle      | MF01        | `AuthService`, `SchoolRepresentativeRegistrationService`, `AdminSchoolRepresentativeApprovalService`, `RefreshTokenService`, `JwtTokenProvider` | Parent Register, School Rep Approval, Login, Refresh, Logout |
 | 3.2 | School Booking & Operation Planning        | MF02, MF05  | `BookingService`, `BookingVersionService`, `ContractService`, `OperationPlanService`, `PlanLockService`      | Create Booking, Booking State Machine, Create & Approve Plan |
 | 3.3 | Roster & School-Managed Authorization      | MF03, MF04  | `RosterImportService`, `AuthorizationService`, `FaceEnrollmentService`                                           | Confirm Authorization                                        |
 | 3.4 | Vehicle Tracking & QR Device Replacement   | MF07        | `TrackerAssignmentService`, `QRDeviceService`, `TelemetryService`, `TrackingAlertService`, `RealtimeGateway` | QR Replace, Telemetry Ingestion                              |
 | 3.5 | Attendance & Field Execution               | MF06        | `AttendanceService`, `FaceRecognitionService`, `AuthorizationValidationService`, `ManualOverrideService`       | Face Attendance, Manual Override                             |
 | 3.6 | Media, Livestream, Incident & Notification | MF06, MF07  | `MediaService`, `LivestreamService`, `IncidentService`, `NotificationService`                                  | Missing Student Incident, Media Visibility                   |
+| 3.7 | Blog, News and Announcements               | Public CMS  | `BlogPostServiceImpl`, `BlogHtmlSanitizer`, `BlogMediaService`, `PublicBlogController`                         | Create→Publish→Public Read, Post State Machine               |
