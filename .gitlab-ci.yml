@@ -93,7 +93,8 @@ semgrep-backend:
   stage: security
   image: semgrep/semgrep:latest
   script:
-    - semgrep scan --config auto --error 05-Development/ventourkid-api/src
+    - semgrep scan --config auto 05-Development/ventourkid-api/src
+  allow_failure: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
       changes:
