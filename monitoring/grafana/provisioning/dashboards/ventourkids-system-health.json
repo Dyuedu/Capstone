@@ -1,6 +1,4 @@
 {
-  "__inputs": [],
-  "__requires": [],
   "annotations": {
     "list": [
       {
@@ -10,1625 +8,214 @@
         "hide": true,
         "iconColor": "rgba(0, 211, 255, 1)",
         "name": "Annotations & Alerts",
+        "target": { "limit": 100, "matchAny": false, "tags": [], "type": "dashboard" },
         "type": "dashboard"
       }
     ]
   },
   "editable": true,
   "fiscalYearStartMonth": 0,
-  "graphTooltip": 1,
+  "graphTooltip": 0,
   "id": null,
   "links": [],
+  "liveNow": false,
   "panels": [
-
-    {
-      "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
-      "id": 100,
-      "title": "🟢 System Health Overview",
-      "type": "row"
-    },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "thresholds" },
+          "mappings": [
+            { "options": { "0": { "text": "DOWN" }, "1": { "text": "UP" } }, "type": "value" }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               { "color": "red", "value": null },
               { "color": "green", "value": 1 }
             ]
-          },
-          "mappings": [
-            {
-              "options": {
-                "0": { "text": "DOWN" },
-                "1": { "text": "UP" }
-              },
-              "type": "value"
-            }
-          ]
-        }
+          }
+        },
+        "overrides": []
       },
-      "gridPos": { "h": 4, "w": 3, "x": 0, "y": 1 },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
       "id": 1,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": { "calcs": ["lastNotNull"] }
-      },
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "targets": [{ "expr": "up{job=\"ventourkid-api\"}", "refId": "A" }],
       "title": "API Status",
-      "type": "stat",
-      "targets": [
-        {
-          "expr": "up{job=\"ventourkid-api\"}",
-          "legendFormat": "API"
-        }
-      ]
+      "type": "stat"
     },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "red", "value": null },
-              { "color": "green", "value": 1 }
-            ]
-          },
-          "mappings": [
-            {
-              "options": {
-                "0": { "text": "DOWN" },
-                "1": { "text": "UP" }
-              },
-              "type": "value"
-            }
-          ]
-        }
-      },
-      "gridPos": { "h": 4, "w": 3, "x": 3, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "gridPos": { "h": 4, "w": 5, "x": 4, "y": 0 },
       "id": 2,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": { "calcs": ["lastNotNull"] }
-      },
-      "title": "Kafka Status",
-      "type": "stat",
-      "targets": [
-        {
-          "expr": "up{job=\"kafka\"}",
-          "legendFormat": "Kafka"
-        }
-      ]
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "targets": [{ "expr": "sum(rate(http_server_requests_seconds_count{job=\"ventourkid-api\"}[5m]))", "refId": "A" }],
+      "title": "Request Rate",
+      "type": "stat"
     },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "red", "value": null },
-              { "color": "green", "value": 1 }
-            ]
-          },
-          "mappings": [
-            {
-              "options": {
-                "0": { "text": "DOWN" },
-                "1": { "text": "UP" }
-              },
-              "type": "value"
-            }
-          ]
-        }
-      },
-      "gridPos": { "h": 4, "w": 3, "x": 6, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
+      "gridPos": { "h": 4, "w": 5, "x": 9, "y": 0 },
       "id": 3,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": { "calcs": ["lastNotNull"] }
-      },
-      "title": "Node Exporter",
-      "type": "stat",
-      "targets": [
-        {
-          "expr": "up{job=\"node\"}",
-          "legendFormat": "Node"
-        }
-      ]
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "targets": [{ "expr": "sum(rate(http_server_requests_seconds_count{job=\"ventourkid-api\",status=~\"4..|5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{job=\"ventourkid-api\"}[5m])) or vector(0)", "refId": "A" }],
+      "title": "HTTP Error Ratio",
+      "type": "stat"
     },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "red", "value": null },
-              { "color": "green", "value": 1 }
-            ]
-          },
-          "mappings": [
-            {
-              "options": {
-                "0": { "text": "DOWN" },
-                "1": { "text": "UP" }
-              },
-              "type": "value"
-            }
-          ]
-        }
-      },
-      "gridPos": { "h": 4, "w": 3, "x": 9, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 4, "w": 5, "x": 14, "y": 0 },
       "id": 4,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": { "calcs": ["lastNotNull"] }
-      },
-      "title": "cAdvisor",
-      "type": "stat",
-      "targets": [
-        {
-          "expr": "up{job=\"cadvisor\"}",
-          "legendFormat": "cAdvisor"
-        }
-      ]
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"ventourkid-api\"}[5m])))", "refId": "A" }],
+      "title": "API p95",
+      "type": "stat"
     },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 10 },
-              { "color": "red", "value": 50 }
-            ]
-          }
-        }
-      },
-      "gridPos": { "h": 4, "w": 3, "x": 12, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 4, "w": 5, "x": 19, "y": 0 },
       "id": 5,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": { "calcs": ["lastNotNull"] }
-      },
-      "title": "Req/s (1m)",
-      "type": "stat",
-      "targets": [
-        {
-          "expr": "sum(rate(http_server_requests_seconds_count{job=\"ventourkid-api\"}[1m]))",
-          "legendFormat": "req/s"
-        }
-      ]
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+      "targets": [{ "expr": "hikaricp_connections_active{job=\"ventourkid-api\"} / hikaricp_connections_max{job=\"ventourkid-api\"} or vector(0)", "refId": "A" }],
+      "title": "DB Pool Usage",
+      "type": "stat"
     },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 0.01 },
-              { "color": "red", "value": 0.05 }
-            ]
-          }
-        }
-      },
-      "gridPos": { "h": 4, "w": 3, "x": 15, "y": 1 },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "linear", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true }, "unit": "reqps" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
       "id": 6,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": { "calcs": ["lastNotNull"] }
-      },
-      "title": "Error Rate",
-      "type": "stat",
+      "options": { "legend": { "calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
       "targets": [
-        {
-          "expr": "sum(rate(http_server_requests_seconds_count{job=\"ventourkid-api\",status=~\"4..|5..\"}[1m])) / sum(rate(http_server_requests_seconds_count{job=\"ventourkid-api\"}[1m])) or vector(0)",
-          "legendFormat": "error rate"
-        }
-      ]
+        { "expr": "sum by (status) (rate(http_server_requests_seconds_count{job=\"ventourkid-api\"}[5m]))", "legendFormat": "{{status}}", "refId": "A" }
+      ],
+      "title": "HTTP Rate By Status",
+      "type": "timeseries"
     },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 70 },
-              { "color": "red", "value": 90 }
-            ]
-          }
-        }
-      },
-      "gridPos": { "h": 4, "w": 3, "x": 18, "y": 1 },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "linear", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true }, "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
       "id": 7,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": { "calcs": ["lastNotNull"] }
-      },
-      "title": "Host CPU Usage",
-      "type": "stat",
+      "options": { "legend": { "calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
       "targets": [
-        {
-          "expr": "100 - (avg(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[2m])) * 100)",
-          "legendFormat": "CPU%"
-        }
-      ]
+        { "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"ventourkid-api\"}[5m])))", "legendFormat": "p95", "refId": "A" },
+        { "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"ventourkid-api\"}[5m])))", "legendFormat": "p99", "refId": "B" }
+      ],
+      "title": "API Latency",
+      "type": "timeseries"
     },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 70 },
-              { "color": "red", "value": 90 }
-            ]
-          }
-        }
-      },
-      "gridPos": { "h": 4, "w": 3, "x": 21, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 12 },
       "id": 8,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": { "calcs": ["lastNotNull"] }
-      },
-      "title": "Host Memory Usage",
-      "type": "stat",
+      "options": { "displayMode": "gradient", "minVizHeight": 10, "minVizWidth": 0, "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "showUnfilled": true, "valueMode": "color" },
       "targets": [
-        {
-          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{job=\"node\"} / node_memory_MemTotal_bytes{job=\"node\"}))",
-          "legendFormat": "Memory%"
-        }
-      ]
+        { "expr": "ventourkids_booking_status", "legendFormat": "{{status}}", "refId": "A" }
+      ],
+      "title": "Bookings By Status",
+      "type": "bargauge"
     },
-
-    {
-      "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
-      "id": 101,
-      "title": "🌐 Spring Boot API",
-      "type": "row"
-    },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 12 },
+      "id": 9,
+      "options": { "displayMode": "gradient", "minVizHeight": 10, "minVizWidth": 0, "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "showUnfilled": true, "valueMode": "color" },
+      "targets": [
+        { "expr": "ventourkids_operation_plan_risk", "legendFormat": "{{check}}", "refId": "A" }
+      ],
+      "title": "Operation Risks",
+      "type": "bargauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 12 },
       "id": 10,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "HTTP Request Rate (req/s) by Endpoint",
-      "type": "timeseries",
+      "options": { "displayMode": "gradient", "minVizHeight": 10, "minVizWidth": 0, "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "showUnfilled": true, "valueMode": "color" },
       "targets": [
-        {
-          "expr": "sum by (uri, method, status) (rate(http_server_requests_seconds_count{job=\"ventourkid-api\"}[1m]))",
-          "legendFormat": "{{method}} {{uri}} [{{status}}]"
-        }
-      ]
+        { "expr": "ventourkids_roster_import_status", "legendFormat": "{{status}}", "refId": "A" },
+        { "expr": "ventourkids_roster_students_missing_parent_contact", "legendFormat": "missing parent contact", "refId": "B" },
+        { "expr": "ventourkids_roster_retention_overdue", "legendFormat": "retention overdue", "refId": "C" }
+      ],
+      "title": "Roster Health",
+      "type": "bargauge"
     },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "linear", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true }, "unit": "ops" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 19 },
       "id": 11,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "HTTP Response Time p50/p95/p99",
-      "type": "timeseries",
+      "options": { "legend": { "calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
       "targets": [
-        {
-          "expr": "histogram_quantile(0.50, sum by (le, uri) (rate(http_server_requests_seconds_bucket{job=\"ventourkid-api\"}[5m])))",
-          "legendFormat": "p50 {{uri}}"
-        },
-        {
-          "expr": "histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_bucket{job=\"ventourkid-api\"}[5m])))",
-          "legendFormat": "p95 {{uri}}"
-        },
-        {
-          "expr": "histogram_quantile(0.99, sum by (le, uri) (rate(http_server_requests_seconds_bucket{job=\"ventourkid-api\"}[5m])))",
-          "legendFormat": "p99 {{uri}}"
-        }
-      ]
+        { "expr": "sum(rate(http_server_requests_seconds_count{job=\"ventourkid-api\",uri=~\".*/auth/login\",status=~\"4..\"}[5m]))", "legendFormat": "login fail", "refId": "A" },
+        { "expr": "sum(rate(http_server_requests_seconds_count{job=\"ventourkid-api\",uri=~\".*otp.*\",status=~\"4..|5..\"}[5m]))", "legendFormat": "otp fail", "refId": "B" },
+        { "expr": "sum(rate(http_server_requests_seconds_count{job=\"ventourkid-api\",status=~\"401|403|429\"}[5m]))", "legendFormat": "auth/rate-limit status", "refId": "C" }
+      ],
+      "title": "Auth/Security Signals",
+      "type": "timeseries"
     },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "color": { "fixedColor": "red", "mode": "fixed" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 14 },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "linear", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true }, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 19 },
       "id": 12,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "HTTP Error Rate 4xx + 5xx",
-      "type": "timeseries",
+      "options": { "legend": { "calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
       "targets": [
-        {
-          "expr": "sum by (status, uri) (rate(http_server_requests_seconds_count{job=\"ventourkid-api\",status=~\"4..|5..\"}[1m])) or vector(0)",
-          "legendFormat": "{{status}} {{uri}}"
-        }
-      ]
+        { "expr": "histogram_quantile(0.95, sum by (le) (rate(ventourkids_face_processing_seconds_bucket[5m])))", "legendFormat": "face p95", "refId": "A" },
+        { "expr": "ventourkids_media_face_processing_failed_recent", "legendFormat": "failed recent", "refId": "B" },
+        { "expr": "ventourkids_media_face_processing_stuck", "legendFormat": "stuck", "refId": "C" }
+      ],
+      "title": "Media & Face Processing",
+      "type": "timeseries"
     },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 14 },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "linear", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true }, "unit": "ops" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 19 },
       "id": 13,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "JVM Memory Usage (Heap & Non-Heap)",
-      "type": "timeseries",
+      "options": { "legend": { "calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
       "targets": [
-        {
-          "expr": "jvm_memory_used_bytes{job=\"ventourkid-api\",area=\"heap\"}",
-          "legendFormat": "Heap Used"
-        },
-        {
-          "expr": "jvm_memory_committed_bytes{job=\"ventourkid-api\",area=\"heap\"}",
-          "legendFormat": "Heap Committed"
-        },
-        {
-          "expr": "jvm_memory_max_bytes{job=\"ventourkid-api\",area=\"heap\"}",
-          "legendFormat": "Heap Max"
-        },
-        {
-          "expr": "jvm_memory_used_bytes{job=\"ventourkid-api\",area=\"nonheap\"}",
-          "legendFormat": "NonHeap Used"
-        }
-      ]
+        { "expr": "sum by (topic) (rate(kafka_producer_topic_record_send_total[5m]))", "legendFormat": "sent {{topic}}", "refId": "A" },
+        { "expr": "sum by (topic) (rate(kafka_producer_topic_record_error_total[5m]))", "legendFormat": "error {{topic}}", "refId": "B" },
+        { "expr": "kafka_consumergroup_lag or vector(0)", "legendFormat": "consumer lag", "refId": "C" }
+      ],
+      "title": "Kafka Events",
+      "type": "timeseries"
     },
-
     {
       "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 14 },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "linear", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true }, "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 27 },
       "id": 14,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "HikariCP Connection Pool",
-      "type": "timeseries",
+      "options": { "legend": { "calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
       "targets": [
-        {
-          "expr": "hikaricp_connections_active{job=\"ventourkid-api\"}",
-          "legendFormat": "Active"
-        },
-        {
-          "expr": "hikaricp_connections_idle{job=\"ventourkid-api\"}",
-          "legendFormat": "Idle"
-        },
-        {
-          "expr": "hikaricp_connections_pending{job=\"ventourkid-api\"}",
-          "legendFormat": "Pending"
-        },
-        {
-          "expr": "hikaricp_connections_max{job=\"ventourkid-api\"}",
-          "legendFormat": "Max"
-        },
-        {
-          "expr": "hikaricp_connections_min{job=\"ventourkid-api\"}",
-          "legendFormat": "Min"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 22 },
-      "id": 15,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "JVM GC Pause Time",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "rate(jvm_gc_pause_seconds_sum{job=\"ventourkid-api\"}[1m])",
-          "legendFormat": "{{action}} {{cause}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 22 },
-      "id": 16,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "JVM Threads",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "jvm_threads_live_threads{job=\"ventourkid-api\"}",
-          "legendFormat": "Live"
-        },
-        {
-          "expr": "jvm_threads_daemon_threads{job=\"ventourkid-api\"}",
-          "legendFormat": "Daemon"
-        },
-        {
-          "expr": "jvm_threads_peak_threads{job=\"ventourkid-api\"}",
-          "legendFormat": "Peak"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 22 },
-      "id": 17,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "JVM CPU Usage",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "process_cpu_usage{job=\"ventourkid-api\"}",
-          "legendFormat": "Process CPU"
-        },
-        {
-          "expr": "system_cpu_usage{job=\"ventourkid-api\"}",
-          "legendFormat": "System CPU"
-        }
-      ]
-    },
-
-    {
-      "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 30 },
-      "id": 102,
-      "title": "📨 Kafka Events",
-      "type": "row"
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 31 },
-      "id": 20,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Kafka Producer - Records Sent Rate (per/s)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "sum by (result) (rate(spring_kafka_template_seconds_count{job=\"ventourkid-api\"}[1m])) or vector(0)",
-          "legendFormat": "{{result}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "fixedColor": "red", "mode": "fixed" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 31 },
-      "id": 21,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Kafka Producer - Error Rate",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "sum(rate(spring_kafka_template_seconds_count{job=\"ventourkid-api\",result!=\"success\"}[1m])) or vector(0)",
-          "legendFormat": "errors/s"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 31 },
-      "id": 22,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Kafka Consumer Lag (by Topic & Partition)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "kafka_consumer_group_lag{job=\"kafka\"} or vector(0)",
-          "legendFormat": "{{topic}} [{{partition}}] {{consumergroup}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 39 },
-      "id": 23,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Kafka Topic - Messages In Rate",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "sum by (topic) (rate(kafka_topic_partition_current_offset{job=\"kafka\"}[1m])) or vector(0)",
-          "legendFormat": "{{topic}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 39 },
-      "id": 24,
-      "options": {
-        "legend": {
-          "calcs": ["lastNotNull"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Kafka Broker - Topic Partitions",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "kafka_topic_partitions{job=\"kafka\"} or vector(0)",
-          "legendFormat": "{{topic}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 39 },
-      "id": 25,
-      "options": {
-        "legend": {
-          "calcs": ["lastNotNull"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Kafka Consumer Group - Current Offset",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "kafka_topic_partition_current_offset{job=\"kafka\"} or vector(0)",
-          "legendFormat": "{{topic}} partition {{partition}}"
-        }
-      ]
-    },
-
-    {
-      "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 47 },
-      "id": 103,
-      "title": "🖥️ Host / Node Resources",
-      "type": "row"
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "color": { "mode": "palette-classic" },
-          "min": 0,
-          "max": 100
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 48 },
-      "id": 30,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Host CPU Usage by Mode",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "100 - (avg by (cpu) (rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[2m])) * 100)",
-          "legendFormat": "CPU {{cpu}} busy %"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 48 },
-      "id": 31,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Host Memory Usage",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "node_memory_MemTotal_bytes{job=\"node\"}",
-          "legendFormat": "Total"
-        },
-        {
-          "expr": "node_memory_MemTotal_bytes{job=\"node\"} - node_memory_MemAvailable_bytes{job=\"node\"}",
-          "legendFormat": "Used"
-        },
-        {
-          "expr": "node_memory_MemAvailable_bytes{job=\"node\"}",
-          "legendFormat": "Available"
-        },
-        {
-          "expr": "node_memory_Cached_bytes{job=\"node\"}",
-          "legendFormat": "Cached"
-        },
-        {
-          "expr": "node_memory_Buffers_bytes{job=\"node\"}",
-          "legendFormat": "Buffers"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 56 },
-      "id": 32,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Host Disk I/O (Read/Write bytes/s)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "rate(node_disk_read_bytes_total{job=\"node\"}[1m])",
-          "legendFormat": "Read {{device}}"
-        },
-        {
-          "expr": "rate(node_disk_written_bytes_total{job=\"node\"}[1m])",
-          "legendFormat": "Write {{device}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 56 },
-      "id": 33,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Host Network I/O (Rx/Tx bytes/s)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "rate(node_network_receive_bytes_total{job=\"node\",device!~\"lo\"}[1m])",
-          "legendFormat": "RX {{device}}"
-        },
-        {
-          "expr": "rate(node_network_transmit_bytes_total{job=\"node\",device!~\"lo\"}[1m])",
-          "legendFormat": "TX {{device}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 0.7 },
-              { "color": "red", "value": 0.9 }
-            ]
-          },
-          "min": 0,
-          "max": 1
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 64 },
-      "id": 34,
-      "options": {
-        "legend": {
-          "calcs": ["lastNotNull"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Host Disk Usage by Mountpoint",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "1 - (node_filesystem_avail_bytes{job=\"node\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{job=\"node\",fstype!~\"tmpfs|overlay\"})",
-          "legendFormat": "{{mountpoint}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 64 },
-      "id": 35,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Host Load Average (1m/5m/15m)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "node_load1{job=\"node\"}",
-          "legendFormat": "Load 1m"
-        },
-        {
-          "expr": "node_load5{job=\"node\"}",
-          "legendFormat": "Load 5m"
-        },
-        {
-          "expr": "node_load15{job=\"node\"}",
-          "legendFormat": "Load 15m"
-        }
-      ]
-    },
-
-    {
-      "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 72 },
-      "id": 104,
-      "title": "🐳 Docker Containers (cAdvisor)",
-      "type": "row"
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "color": { "mode": "palette-classic" },
-          "min": 0,
-          "max": 1
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 73 },
-      "id": 40,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Container CPU Usage (%)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "sum by (id) (rate(container_cpu_usage_seconds_total{job=\"cadvisor\",id!=\"/\"}[1m]))",
-          "legendFormat": "{{id}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 73 },
-      "id": 41,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Container Memory Usage",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "container_memory_working_set_bytes{job=\"cadvisor\",id!=\"/\"}",
-          "legendFormat": "{{id}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 81 },
-      "id": 42,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Container Network I/O (Rx/Tx bytes/s)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "sum by (interface) (rate(container_network_receive_bytes_total{job=\"cadvisor\"}[1m]))",
-          "legendFormat": "RX {{interface}}"
-        },
-        {
-          "expr": "sum by (interface) (rate(container_network_transmit_bytes_total{job=\"cadvisor\"}[1m]))",
-          "legendFormat": "TX {{interface}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 81 },
-      "id": 43,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Container Filesystem I/O (Read/Write bytes/s)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "sum by (id) (rate(container_fs_reads_bytes_total{job=\"cadvisor\",id!=\"/\"}[1m]))",
-          "legendFormat": "Read {{id}}"
-        },
-        {
-          "expr": "sum by (id) (rate(container_fs_writes_bytes_total{job=\"cadvisor\",id!=\"/\"}[1m]))",
-          "legendFormat": "Write {{id}}"
-        }
-      ]
-    },
-
-    {
-      "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 89 },
-      "id": 105,
-      "title": "🧠 Face Attendance & Media Processing",
-      "type": "row"
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 90 },
-      "id": 50,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Media Upload Rate (uploads/s)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "sum by (media_type) (rate(ventourkids_media_upload_total[1m])) or vector(0)",
-          "legendFormat": "{{media_type}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 90 },
-      "id": 51,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Face Processing Time p50/p95/p99",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "histogram_quantile(0.50, sum by (le) (rate(ventourkids_face_processing_seconds_bucket[5m]))) or vector(0)",
-          "legendFormat": "p50"
-        },
-        {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(ventourkids_face_processing_seconds_bucket[5m]))) or vector(0)",
-          "legendFormat": "p95"
-        },
-        {
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(ventourkids_face_processing_seconds_bucket[5m]))) or vector(0)",
-          "legendFormat": "p99"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 90 },
-      "id": 52,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Face Match Results (rate/s)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "rate(ventourkids_face_match_total{status=\"MATCHED\"}[1m]) or vector(0)",
-          "legendFormat": "Matched"
-        },
-        {
-          "expr": "rate(ventourkids_face_match_total{status=\"UNKNOWN\"}[1m]) or vector(0)",
-          "legendFormat": "Unknown"
-        },
-        {
-          "expr": "rate(ventourkids_face_match_total{status=\"LOW_CONFIDENCE\"}[1m]) or vector(0)",
-          "legendFormat": "Low Confidence"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "red", "value": null },
-              { "color": "yellow", "value": 0.7 },
-              { "color": "green", "value": 0.9 }
-            ]
-          },
-          "min": 0,
-          "max": 1
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 98 },
-      "id": 53,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": { "calcs": ["lastNotNull"] }
-      },
-      "title": "Face Match Success Rate",
-      "type": "stat",
-      "targets": [
-        {
-          "expr": "sum(rate(ventourkids_face_match_total{status=\"MATCHED\"}[5m])) / sum(rate(ventourkids_face_match_total[5m])) or vector(0)",
-          "legendFormat": "match rate"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 16, "x": 8, "y": 98 },
-      "id": 54,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Face Processing Failure Rate",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "sum(rate(ventourkids_face_processing_seconds_count{outcome=\"failed\"}[1m])) or vector(0)",
-          "legendFormat": "failed/s"
-        }
-      ]
-    },
-
-    {
-      "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 106 },
-      "id": 106,
-      "title": "🗄️ Redis Cache",
-      "type": "row"
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 107 },
-      "id": 60,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Redis Cache Hit/Miss Rate (per/s)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "rate(redis_keyspace_hits_total{job=\"redis\"}[1m])",
-          "legendFormat": "hits"
-        },
-        {
-          "expr": "rate(redis_keyspace_misses_total{job=\"redis\"}[1m])",
-          "legendFormat": "misses"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "red", "value": null },
-              { "color": "yellow", "value": 0.5 },
-              { "color": "green", "value": 0.8 }
-            ]
-          },
-          "min": 0,
-          "max": 1
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 107 },
-      "id": 61,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": { "calcs": ["lastNotNull"] }
-      },
-      "title": "Redis Cache Hit Ratio",
-      "type": "stat",
-      "targets": [
-        {
-          "expr": "rate(redis_keyspace_hits_total{job=\"redis\"}[5m]) / (rate(redis_keyspace_hits_total{job=\"redis\"}[5m]) + rate(redis_keyspace_misses_total{job=\"redis\"}[5m])) or vector(0)",
-          "legendFormat": "hit ratio"
-        }
-      ]
-    },
-
-    {
-      "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 115 },
-      "id": 107,
-      "title": "☁️ AWS S3 Storage (CloudWatch)",
-      "type": "row"
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 116 },
-      "id": 70,
-      "options": {
-        "legend": {
-          "calcs": ["lastNotNull"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "S3 Bucket Size (bytes)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "aws_s3_bucket_size_bytes_average{job=\"s3\"} or vector(0)",
-          "legendFormat": "{{bucket_name}} {{storage_type}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 116 },
-      "id": 71,
-      "options": {
-        "legend": {
-          "calcs": ["lastNotNull"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "S3 Number of Objects",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "aws_s3_number_of_objects_average{job=\"s3\"} or vector(0)",
-          "legendFormat": "{{bucket_name}} {{storage_type}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 124 },
-      "id": 72,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "S3 Request Rate (All Requests)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "aws_s3_all_requests_sum{job=\"s3\"} or vector(0)",
-          "legendFormat": "{{bucket_name}} {{filter_id}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "fixedColor": "red", "mode": "fixed" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 124 },
-      "id": 73,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "S3 Error Rate (4xx + 5xx)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "aws_s3_4xx_errors_sum{job=\"s3\"} or vector(0)",
-          "legendFormat": "4xx {{bucket_name}}"
-        },
-        {
-          "expr": "aws_s3_5xx_errors_sum{job=\"s3\"} or vector(0)",
-          "legendFormat": "5xx {{bucket_name}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 124 },
-      "id": 74,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "S3 First Byte Latency (ms)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "aws_s3_first_byte_latency_average{job=\"s3\"} or vector(0)",
-          "legendFormat": "avg {{bucket_name}}"
-        },
-        {
-          "expr": "aws_s3_first_byte_latency_p95{job=\"s3\"} or vector(0)",
-          "legendFormat": "p95 {{bucket_name}}"
-        }
-      ]
-    },
-
-    {
-      "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 132 },
-      "id": 108,
-      "title": "🔭 Prometheus Self-Monitoring",
-      "type": "row"
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 133 },
-      "id": 80,
-      "options": {
-        "legend": {
-          "calcs": ["lastNotNull"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Prometheus Time Series Count",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "prometheus_tsdb_head_series{job=\"prometheus\"}",
-          "legendFormat": "Active Series"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "palette-classic" }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 133 },
-      "id": 81,
-      "options": {
-        "legend": {
-          "calcs": ["mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Prometheus Scrape Duration (s)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "scrape_duration_seconds",
-          "legendFormat": "{{job}}"
-        }
-      ]
-    },
-
-    {
-      "datasource": { "type": "prometheus", "uid": "ventourkids-prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "red", "value": 1 }
-            ]
-          }
-        }
-      },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 133 },
-      "id": 82,
-      "options": {
-        "legend": {
-          "calcs": ["lastNotNull"],
-          "displayMode": "table",
-          "placement": "bottom"
-        }
-      },
-      "title": "Prometheus Scrape Failures",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "1 - up",
-          "legendFormat": "down {{job}}"
-        },
-        {
-          "expr": "scrape_series_added",
-          "legendFormat": "series added {{job}}"
-        }
-      ]
+        { "expr": "ventourkids_livestream_active_rooms", "legendFormat": "active rooms", "refId": "A" },
+        { "expr": "ventourkids_livestream_viewer_count", "legendFormat": "viewers", "refId": "B" },
+        { "expr": "sum(rate(ventourkids_livestream_room_join_total{outcome=\"failure\"}[5m]))", "legendFormat": "join fail/s", "refId": "C" },
+        { "expr": "sum(rate(ventourkids_livestream_publish_total{outcome=\"failure\"}[5m]))", "legendFormat": "publish fail/s", "refId": "D" },
+        { "expr": "sum(rate(ventourkids_livestream_webhook_total{outcome=\"failure\"}[5m]))", "legendFormat": "webhook fail/s", "refId": "E" }
+      ],
+      "title": "LiveKit Livestream",
+      "type": "timeseries"
     }
-
   ],
-  "refresh": "30s",
+  "refresh": "15s",
   "schemaVersion": 39,
-  "tags": ["ventourkids", "spring-boot", "kafka", "node", "cadvisor", "s3", "redis", "face-attendance"],
-  "templating": {
-    "list": []
-  },
-  "time": {
-    "from": "now-1h",
-    "to": "now"
-  },
+  "style": "dark",
+  "tags": ["ventourkids", "lightweight"],
+  "templating": { "list": [] },
+  "time": { "from": "now-6h", "to": "now" },
   "timepicker": {},
-  "timezone": "browser",
-  "title": "VentourKids - System Health",
-  "uid": "ventourkids-system-health",
-  "version": 3
+  "timezone": "",
+  "title": "VentourKids - Lightweight Operations",
+  "uid": "ventourkids-lightweight-ops",
+  "version": 1,
+  "weekStart": ""
 }
