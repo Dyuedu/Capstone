@@ -16,13 +16,14 @@
     - [1.1 System Architecture](#11-system-architecture)
     - [1.2 Package Diagram](#12-package-diagram)
   - [2. Database Design](#2-database-design)
-  - [3. Detailed Design](#3-detailed-design)
-    - [3.1 Authentication and Account Management](#31-authentication-and-account-management)
+    - [3. Detailed Design](#3-detailed-design)
+    - [3.1 Account Registration Authentication Lifecycle](#31-account-registration-authentication-lifecycle)
     - [3.2 School Booking and Operation Planning](#32-school-booking-and-operation-planning)
     - [3.3 Roster and School-Managed Authorization](#33-roster-and-school-managed-authorization)
     - [3.4 Vehicle Tracking and QR-based Device Replacement](#34-vehicle-tracking-and-qr-based-device-replacement)
     - [3.5 Attendance and Field Execution](#35-attendance-and-field-execution)
     - [3.6 Media, Livestream, Incident and Notification](#36-media-livestream-incident-and-notification)
+    - [3.7 Blog, News and Announcements](#37-blog-news-and-announcements)
 
 ---
 
@@ -776,6 +777,10 @@ entity "health_notes" as health_notes {
   updated_at : timestamp
 }
 
+' Current implementation note: face_enrollments/face_samples/face_embeddings
+' are conceptual legacy entities. Physical implementation uses
+' booking_roster_students + face_embedding as defined in
+' 04-Implement/face-filter/KTBMS-FACE-MEDIA-SHARED-CORE.md.
 entity "face_enrollments" as face_enrollments {
   *id : UUID <<PK>>
   student_id : UUID <<FK>>
@@ -1206,9 +1211,9 @@ operation_plans ||--o{ feedbacks
 | 17 | `student_class_enrollments` | Maps students to school classes over time.<br>Primary keys: `id`<br>Foreign keys: `student_id, class_id` |
 | 18 | `parent_child_links` | Stores verified links between parents and students.<br>Primary keys: `id`<br>Foreign keys: `parent_profile_id, student_id` |
 | 19 | `health_notes` | Stores permitted health, allergy, medication, or safety notes.<br>Primary keys: `id`<br>Foreign keys: `student_id, created_by_account_id` |
-| 20 | `face_enrollments` | Stores face enrollment sessions for students.<br>Primary keys: `id`<br>Foreign keys: `student_id, created_by_account_id` |
-| 21 | `face_samples` | Stores face image sample metadata for each enrollment.<br>Primary keys: `id`<br>Foreign keys: `enrollment_id` |
-| 22 | `face_embeddings` | Stores model embedding metadata for face recognition matching.<br>Primary keys: `id`<br>Foreign keys: `sample_id` |
+| 20 | `face_enrollments` | Conceptual legacy entity for face enrollment sessions. Current implementation uses `booking_roster_students` enrollment/profile fields.<br>Primary keys: `id`<br>Foreign keys: `student_id, created_by_account_id` |
+| 21 | `face_samples` | Conceptual legacy entity for face image metadata. Current implementation stores image metadata in `document_metadata` and profile URL on `booking_roster_students`.<br>Primary keys: `id`<br>Foreign keys: `enrollment_id` |
+| 22 | `face_embeddings` | Conceptual legacy entity for face recognition vectors. Current implementation uses `face_embedding.roster_student_id -> booking_roster_students.id`.<br>Primary keys: `id`<br>Foreign keys: `sample_id` |
 | 23 | `destinations` | Stores destination partner and venue information.<br>Primary keys: `id`<br>Foreign keys: `-` |
 | 24 | `activities` | Stores activities available at destinations.<br>Primary keys: `id`<br>Foreign keys: `destination_id` |
 | 25 | `tour_packages` | Stores reusable tour package definitions.<br>Primary keys: `id`<br>Foreign keys: `destination_id` |

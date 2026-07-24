@@ -1,0 +1,1110 @@
+// KTBMS - App-wide overview DBML
+// Paste this file into https://dbdiagram.io
+// Purpose: temporary high-level ERD that represents prominent tables across app functions.
+// This is a documentation overview, not a full migration replacement.
+
+Table accounts {
+  id uuid [pk]
+  phone_number varchar
+  email varchar
+  password_hash varchar
+  full_name varchar
+  status varchar
+  auth_provider varchar
+  provider_subject varchar
+  terms_accepted_at timestamptz
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table roles {
+  id uuid [pk]
+  code varchar [unique]
+  name varchar
+  description varchar
+  is_system_role boolean
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table permissions {
+  id uuid [pk]
+  code varchar [unique]
+  name varchar
+  description varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table account_roles {
+  account_id uuid [not null]
+  role_id uuid [not null]
+  assigned_at timestamptz
+
+  indexes {
+    (account_id, role_id) [pk]
+  }
+}
+
+Table role_permissions {
+  role_id uuid [not null]
+  permission_id uuid [not null]
+  granted_at timestamptz
+
+  indexes {
+    (role_id, permission_id) [pk]
+  }
+}
+
+Table account_audit_events {
+  id uuid [pk]
+  account_id uuid
+  actor_account_id uuid
+  action varchar
+  reason text
+  metadata jsonb
+  created_at timestamptz
+}
+
+Table data_anonymization_requests {
+  id uuid [pk]
+  requester_account_id uuid
+  target_account_id uuid
+  status varchar
+  reason text
+  reviewed_by_account_id uuid
+  reviewed_at timestamptz
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table schools {
+  id uuid [pk]
+  name varchar
+  school_code varchar
+  address_line varchar
+  phone varchar
+  email varchar
+  website_url varchar
+  status varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table document_metadata {
+  id uuid [pk]
+  storage_provider varchar
+  bucket_name varchar
+  object_key varchar
+  original_filename varchar
+  mime_type varchar
+  size_bytes bigint
+  checksum_sha256 varchar
+  etag varchar
+  version_id varchar
+  visibility varchar
+  created_at timestamptz
+}
+
+Table parent_profiles {
+  id uuid [pk]
+  account_id uuid [not null, unique]
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table teacher_profiles {
+  id uuid [pk]
+  account_id uuid [not null, unique]
+  school_id uuid
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table school_representative_profiles {
+  id uuid [pk]
+  account_id uuid [not null, unique]
+  school_id uuid
+  participation_reason varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table sales_staff_profiles {
+  id uuid [pk]
+  account_id uuid [not null, unique]
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table tour_manager_profiles {
+  id uuid [pk]
+  account_id uuid [not null, unique]
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table tour_operator_staff_profiles {
+  id uuid [pk]
+  account_id uuid [not null, unique]
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table tour_guide_profiles {
+  id uuid [pk]
+  account_id uuid [not null, unique]
+  guide_code varchar [unique]
+  license_url varchar
+  status varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table admin_profiles {
+  id uuid [pk]
+  account_id uuid [not null, unique]
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table school_representative_registration_requests {
+  id uuid [pk]
+  account_id uuid [not null]
+  profile_id uuid [not null]
+  school_id uuid [not null]
+  proof_document_id uuid [not null]
+  status varchar
+  reviewed_by_account_id uuid
+  reviewed_at timestamptz
+  revision_reason varchar
+  final_rejection_reason varchar
+  revision_count integer
+  existing_school_selected boolean
+  version bigint
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table registration_revision_sessions {
+  id uuid [pk]
+  registration_request_id uuid [not null]
+  revision_token_hash varchar
+  expires_at timestamptz
+  used_at timestamptz
+  created_at timestamptz
+}
+
+Table destinations {
+  id uuid [pk]
+  destination_name varchar
+  contact_full_name varchar
+  phone varchar
+  email varchar
+  address varchar
+  last_updated_price numeric
+  latitude double
+  longitude double
+  status varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table activity_templates {
+  id uuid [pk]
+  destination_id uuid [not null]
+  name varchar
+  detail text
+  kind varchar
+  status varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table tour_packages {
+  id uuid [pk]
+  name varchar
+  target_grade varchar
+  description text
+  duration_days integer
+  min_capacity integer
+  max_capacity integer
+  base_price numeric
+  status varchar
+  created_by_staff_profile_id uuid
+  updated_by_staff_profile_id uuid
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table tour_package_itinerary_item {
+  id uuid [pk]
+  tour_package_id uuid [not null]
+  activity_id uuid
+  kind varchar
+  title varchar
+  description text
+  start_time timestamptz
+  sort_order integer
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table tour_package_images {
+  id uuid [pk]
+  tour_package_id uuid [not null]
+  document_metadata_id uuid [not null]
+  caption varchar
+  sort_order integer
+  is_cover boolean
+  created_by_account_id uuid
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table tags {
+  id uuid [pk]
+  name varchar [unique]
+  created_at timestamptz
+}
+
+Table tour_package_tags {
+  tour_package_id uuid [not null]
+  tag_id uuid [not null]
+
+  indexes {
+    (tour_package_id, tag_id) [pk]
+  }
+}
+
+Table bookings {
+  id uuid [pk]
+  school_representative_profile_id uuid [not null]
+  tour_package_id uuid
+  sales_staff_profile_id uuid
+  school_id uuid
+  status varchar
+  expected_student_count integer
+  target_grade varchar
+  desired_tour_date date
+  special_requirements varchar
+  version bigint
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table booking_versions {
+  id uuid [pk]
+  booking_id uuid [not null]
+  version_no integer
+  representative_full_name varchar
+  number_of_students integer
+  number_of_tour_guides integer
+  number_of_trackers integer
+  price_per_student numeric
+  deposit_amount numeric
+  payment_due_date date
+  proposal_valid_until date
+  payment_terms varchar
+  status varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table booking_itinerary_items {
+  id uuid [pk]
+  booking_version_id uuid [not null]
+  activity_id uuid
+  kind varchar
+  title varchar
+  description text
+  start_datetime timestamptz
+  sort_order integer
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table booking_additional_items {
+  id uuid [pk]
+  booking_version_id uuid [not null]
+  name varchar
+  quantity integer
+  unit_price numeric
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table booking_version_vehicles {
+  id uuid [pk]
+  booking_version_id uuid [not null]
+  vehicle_type_id uuid
+  vehicle_type_name varchar
+  quantity integer
+  unit_price numeric
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table contract_templates {
+  id uuid [pk]
+  name varchar
+  version integer
+  status varchar
+  content text
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table contract_template_clauses {
+  id uuid [pk]
+  template_id uuid [not null]
+  sort_order integer
+  heading varchar
+  body text
+  editable boolean
+  required boolean
+}
+
+Table contracts {
+  id uuid [pk]
+  booking_version_id uuid [not null]
+  contract_template_id uuid
+  template_version integer
+  signed_document_id uuid
+  status varchar
+  rejection_reason varchar
+  clauses jsonb
+  variables jsonb
+  submitted_at timestamptz
+  reviewed_by_tour_manager_profile_id uuid
+  reviewed_at timestamptz
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table booking_status_history {
+  id uuid [pk]
+  booking_id uuid [not null]
+  from_status varchar
+  to_status varchar
+  actor_account_id uuid
+  reason varchar
+  occurred_at timestamptz
+}
+
+Table transactions {
+  id uuid [pk]
+  contract_id uuid [not null]
+  amount numeric
+  type varchar
+  created_at timestamptz
+}
+
+Table roster_import_batches {
+  id uuid [pk]
+  operation_plan_id uuid
+  school_id uuid [not null]
+  uploaded_by_account_id uuid
+  file_name varchar
+  file_hash varchar
+  status varchar
+  total_rows integer
+  success_rows integer
+  failed_rows integer
+  retention_expires_at timestamptz
+  started_at timestamptz
+  completed_at timestamptz
+}
+
+Table booking_roster_students {
+  id uuid [pk]
+  operation_plan_id uuid [not null]
+  school_id uuid [not null]
+  import_batch_id uuid [not null]
+  operation_group_id uuid
+  row_number integer
+  full_name_encrypted varchar
+  full_name_masked varchar
+  gender varchar
+  student_id uuid
+  student_code_hash varchar
+  roster_identity_hash varchar
+  class_id uuid
+  class_name varchar
+  normalized_class_name varchar
+  parent_phone_hash varchar
+  profile_image_url text
+  profile_image_document_metadata_id uuid
+  profile_image_uploaded_at timestamptz
+  roster_status varchar
+  retention_expires_at timestamptz
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table roster_audit_events {
+  id uuid [pk]
+  batch_id uuid
+  operation_plan_id uuid
+  school_id uuid
+  actor_account_id uuid
+  action varchar
+  status varchar
+  total_rows integer
+  success_rows integer
+  failed_rows integer
+  metadata jsonb
+  created_at timestamptz
+}
+
+Table parent_child_links {
+  id uuid [pk]
+  parent_profile_id uuid [not null]
+  roster_student_id uuid [not null]
+  student_display_name varchar
+  status varchar
+  guardian_name varchar
+  relationship varchar
+  contact_phone varchar
+  note text
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table parent_trip_links {
+  id uuid [pk]
+  parent_profile_id uuid [not null]
+  operation_plan_id uuid [not null]
+  roster_student_id uuid [not null]
+  status varchar
+  guardian_name varchar
+  relationship varchar
+  contact_phone varchar
+  linked_at timestamptz
+  expires_at timestamptz
+  revoked_at timestamptz
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table transport_providers {
+  id uuid [pk]
+  name varchar
+  contact_person_full_name varchar
+  contact varchar
+  address varchar
+  status varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table vehicle_types {
+  id uuid [pk]
+  name varchar [unique]
+  capacity integer
+  last_updated_price numeric
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table vehicles {
+  id uuid [pk]
+  plate_number varchar [unique]
+  vehicle_type_id uuid [not null]
+  provider_id uuid [not null]
+  status varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table trackers {
+  id uuid [pk]
+  device_code varchar [unique]
+  status varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table operation_plans {
+  id uuid [pk]
+  booking_id uuid [not null]
+  planned_date date
+  lead_operator_staff_profile_id uuid
+  roster_locked_at timestamptz
+  status varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table operation_checkpoints {
+  id uuid [pk]
+  operation_plan_id uuid [not null]
+  activity_id uuid
+  sort_order integer
+  kind varchar
+  name varchar
+  description text
+  planned_start timestamptz
+  planned_end timestamptz
+  latitude double
+  longitude double
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table operation_vehicles {
+  id uuid [pk]
+  operation_plan_id uuid [not null]
+  vehicle_id uuid
+  vehicle_type varchar
+  seat_capacity integer
+  plate_number varchar
+  driver_name varchar
+  driver_phone varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table operation_groups {
+  id uuid [pk]
+  operation_plan_id uuid [not null]
+  operation_vehicle_id uuid
+  tour_guide_profile_id uuid
+  tracker_id uuid
+  name varchar
+  teacher_name varchar
+  teacher_phone varchar
+  tracker_device_code varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table operation_prep_tasks {
+  id uuid [pk]
+  operation_plan_id uuid [not null]
+  assignee_account_id uuid
+  title varchar
+  description varchar
+  category varchar
+  quantity integer
+  status varchar
+  source varchar
+  important boolean
+  due_offset_days integer
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table operation_plan_status_history {
+  id uuid [pk]
+  operation_plan_id uuid [not null]
+  from_status varchar
+  to_status varchar
+  actor_account_id uuid
+  reason varchar
+  occurred_at timestamptz
+}
+
+Table face_embedding {
+  id uuid [pk]
+  roster_student_id uuid [not null]
+  embedding vector
+  quality_score numeric
+  is_primary boolean
+  status varchar
+  created_at timestamptz
+}
+
+Table face_enrollment_capture {
+  id uuid [pk]
+  enrollment_batch_id uuid
+  roster_student_id uuid [not null]
+  document_metadata_id uuid [not null]
+  image_url text
+  storage_provider varchar
+  pose varchar
+  quality_score numeric
+  detected_face_count integer
+  provider_face_id varchar
+  accepted boolean
+  captured_by uuid
+  captured_at timestamptz
+  created_at timestamptz
+}
+
+Table attendance_sessions {
+  id uuid [pk]
+  tour_id uuid [not null, note: "Maps to operation_plans.id"]
+  school_id uuid
+  checkpoint_id uuid
+  session_type varchar
+  status varchar
+  started_by uuid
+  closed_by uuid
+  started_at timestamptz
+  closed_at timestamptz
+  summary jsonb
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table attendance_records {
+  id uuid [pk]
+  session_id uuid [not null]
+  checkpoint_id uuid
+  roster_student_id uuid [not null]
+  final_status varchar
+  method varchar
+  confidence numeric
+  override_reason text
+  overridden_by uuid
+  recorded_at timestamptz
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table attendance_audit_events {
+  id uuid [pk]
+  session_id uuid [not null]
+  checkpoint_id uuid
+  roster_student_id uuid
+  actor_id uuid
+  action varchar
+  reason text
+  payload jsonb
+  created_at timestamptz
+}
+
+Table tour_media {
+  id uuid [pk]
+  tour_id uuid [not null, note: "Maps to operation_plans.id"]
+  activity_id uuid
+  checkpoint_id uuid
+  group_id uuid
+  uploader_account_id uuid
+  uploader_role varchar
+  document_metadata_id uuid [not null]
+  media_type varchar
+  status varchar
+  caption varchar
+  rejection_reason varchar
+  face_processing_status varchar
+  face_processing_error varchar
+  reviewed_by_account_id uuid
+  reviewed_at timestamptz
+  captured_at timestamptz
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table media_face_matches {
+  id uuid [pk]
+  media_id uuid [not null]
+  student_id uuid [note: "Maps to booking_roster_students.id after V38"]
+  student_display_name varchar
+  confidence numeric
+  bounding_box text
+  provider varchar
+  provider_face_id varchar
+  match_status varchar
+  created_at timestamptz
+}
+
+Table media_audit_events {
+  id uuid [pk]
+  media_id uuid [not null]
+  actor_account_id uuid
+  action varchar
+  detail varchar
+  created_at timestamptz
+}
+
+Table elasticsearch_sync_outbox {
+  id uuid [pk]
+  event_type varchar
+  aggregate_type varchar
+  aggregate_id uuid
+  payload jsonb
+  sync_status varchar
+  retry_count integer
+  last_error text
+  created_at timestamptz
+  synced_at timestamptz
+  processed_at timestamptz
+}
+
+Table livestream_sessions {
+  id uuid [pk]
+  tour_id uuid [not null, note: "Operation/tour context"]
+  guide_id uuid [not null]
+  livekit_room_id varchar
+  egress_id varchar
+  title varchar
+  description text
+  status varchar
+  s3_url text
+  viewer_count integer
+  started_at timestamptz
+  ended_at timestamptz
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table livestream_interactions {
+  id uuid [pk]
+  session_id uuid [not null]
+  user_id uuid [not null]
+  type varchar
+  payload text
+  created_at timestamptz
+}
+
+Table blog_posts {
+  id uuid [pk]
+  slug varchar [unique]
+  title varchar
+  excerpt varchar
+  content text
+  cover_image_url varchar
+  author_id uuid [not null]
+  author_name varchar
+  category varchar
+  status varchar
+  published_at timestamptz
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table blog_media_assets {
+  id uuid [pk]
+  document_metadata_id uuid [not null, unique]
+  uploaded_by uuid [not null]
+  media_type varchar
+  usage varchar
+  created_at timestamptz
+}
+
+Table ai_chatbot_config {
+  id uuid [pk]
+  welcome_message text
+  disclaimer text
+  fallback_message text
+  suggested_questions text
+  system_prompt text
+  updated_by uuid
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table ai_faq_entry {
+  id uuid [pk]
+  question text
+  answer text
+  enabled boolean
+  sort_order integer
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table ai_knowledge_document {
+  id uuid [pk]
+  original_file_name varchar
+  storage_path varchar
+  active boolean
+  uploaded_by uuid
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table ai_knowledge_chunk {
+  id uuid [pk]
+  document_id uuid
+  chunk_key varchar [unique]
+  section varchar
+  audience text
+  question text
+  answer text
+  embedding vector
+  enabled boolean
+  source_type varchar
+  source_ref varchar
+  updated_by uuid
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table ai_conversation {
+  id uuid [pk]
+  session_id varchar [unique]
+  account_id uuid
+  status varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table ai_message {
+  id uuid [pk]
+  conversation_id uuid [not null]
+  role varchar
+  content text
+  response_type varchar
+  grounded boolean
+  created_at timestamptz
+}
+
+Table ai_chat_query_log {
+  id uuid [pk]
+  account_id uuid
+  user_message text
+  detected_intent varchar
+  response_type varchar
+  grounded boolean
+  tool_code varchar
+  created_at timestamptz
+}
+
+Table system_policies {
+  id uuid [pk]
+  code varchar [unique]
+  name varchar
+  category varchar
+  enabled boolean
+  description text
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table data_retention_policies {
+  id uuid [pk]
+  data_category varchar [unique]
+  description text
+  retention_days integer
+  expiration_action varchar
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Ref: account_roles.account_id > accounts.id
+Ref: account_roles.role_id > roles.id
+Ref: role_permissions.role_id > roles.id
+Ref: role_permissions.permission_id > permissions.id
+Ref: account_audit_events.account_id > accounts.id
+Ref: account_audit_events.actor_account_id > accounts.id
+Ref: data_anonymization_requests.requester_account_id > accounts.id
+Ref: data_anonymization_requests.target_account_id > accounts.id
+Ref: data_anonymization_requests.reviewed_by_account_id > accounts.id
+
+Ref: parent_profiles.account_id > accounts.id
+Ref: teacher_profiles.account_id > accounts.id
+Ref: teacher_profiles.school_id > schools.id
+Ref: school_representative_profiles.account_id > accounts.id
+Ref: school_representative_profiles.school_id > schools.id
+Ref: sales_staff_profiles.account_id > accounts.id
+Ref: tour_manager_profiles.account_id > accounts.id
+Ref: tour_operator_staff_profiles.account_id > accounts.id
+Ref: tour_guide_profiles.account_id > accounts.id
+Ref: admin_profiles.account_id > accounts.id
+Ref: school_representative_registration_requests.account_id > accounts.id
+Ref: school_representative_registration_requests.profile_id > school_representative_profiles.id
+Ref: school_representative_registration_requests.school_id > schools.id
+Ref: school_representative_registration_requests.proof_document_id > document_metadata.id
+Ref: school_representative_registration_requests.reviewed_by_account_id > accounts.id
+Ref: registration_revision_sessions.registration_request_id > school_representative_registration_requests.id
+
+Ref: activity_templates.destination_id > destinations.id
+Ref: tour_package_itinerary_item.tour_package_id > tour_packages.id
+Ref: tour_package_itinerary_item.activity_id > activity_templates.id
+Ref: tour_package_images.tour_package_id > tour_packages.id
+Ref: tour_package_images.document_metadata_id > document_metadata.id
+Ref: tour_package_images.created_by_account_id > accounts.id
+Ref: tour_package_tags.tour_package_id > tour_packages.id
+Ref: tour_package_tags.tag_id > tags.id
+
+Ref: bookings.school_representative_profile_id > school_representative_profiles.id
+Ref: bookings.sales_staff_profile_id > sales_staff_profiles.id
+Ref: bookings.school_id > schools.id
+Ref: bookings.tour_package_id > tour_packages.id
+Ref: booking_versions.booking_id > bookings.id
+Ref: booking_itinerary_items.booking_version_id > booking_versions.id
+Ref: booking_itinerary_items.activity_id > activity_templates.id
+Ref: booking_additional_items.booking_version_id > booking_versions.id
+Ref: booking_version_vehicles.booking_version_id > booking_versions.id
+Ref: booking_version_vehicles.vehicle_type_id > vehicle_types.id
+Ref: contract_template_clauses.template_id > contract_templates.id
+Ref: contracts.booking_version_id > booking_versions.id
+Ref: contracts.contract_template_id > contract_templates.id
+Ref: contracts.signed_document_id > document_metadata.id
+Ref: contracts.reviewed_by_tour_manager_profile_id > tour_manager_profiles.id
+Ref: booking_status_history.booking_id > bookings.id
+Ref: booking_status_history.actor_account_id > accounts.id
+Ref: transactions.contract_id > contracts.id
+
+Ref: operation_plans.booking_id > bookings.id
+Ref: operation_plans.lead_operator_staff_profile_id > tour_operator_staff_profiles.id
+Ref: roster_import_batches.operation_plan_id > operation_plans.id
+Ref: roster_import_batches.school_id > schools.id
+Ref: roster_import_batches.uploaded_by_account_id > accounts.id
+Ref: booking_roster_students.operation_plan_id > operation_plans.id
+Ref: booking_roster_students.school_id > schools.id
+Ref: booking_roster_students.import_batch_id > roster_import_batches.id
+Ref: booking_roster_students.operation_group_id > operation_groups.id
+Ref: booking_roster_students.profile_image_document_metadata_id > document_metadata.id
+Ref: roster_audit_events.batch_id > roster_import_batches.id
+Ref: roster_audit_events.operation_plan_id > operation_plans.id
+Ref: roster_audit_events.school_id > schools.id
+Ref: roster_audit_events.actor_account_id > accounts.id
+Ref: parent_child_links.parent_profile_id > parent_profiles.id
+Ref: parent_child_links.roster_student_id > booking_roster_students.id
+Ref: parent_trip_links.parent_profile_id > parent_profiles.id
+Ref: parent_trip_links.operation_plan_id > operation_plans.id
+Ref: parent_trip_links.roster_student_id > booking_roster_students.id
+
+Ref: vehicles.vehicle_type_id > vehicle_types.id
+Ref: vehicles.provider_id > transport_providers.id
+Ref: operation_checkpoints.operation_plan_id > operation_plans.id
+Ref: operation_checkpoints.activity_id > activity_templates.id
+Ref: operation_vehicles.operation_plan_id > operation_plans.id
+Ref: operation_vehicles.vehicle_id > vehicles.id
+Ref: operation_groups.operation_plan_id > operation_plans.id
+Ref: operation_groups.operation_vehicle_id > operation_vehicles.id
+Ref: operation_groups.tour_guide_profile_id > tour_guide_profiles.id
+Ref: operation_groups.tracker_id > trackers.id
+Ref: operation_prep_tasks.operation_plan_id > operation_plans.id
+Ref: operation_prep_tasks.assignee_account_id > accounts.id
+Ref: operation_plan_status_history.operation_plan_id > operation_plans.id
+Ref: operation_plan_status_history.actor_account_id > accounts.id
+
+Ref: face_embedding.roster_student_id > booking_roster_students.id
+Ref: face_enrollment_capture.roster_student_id > booking_roster_students.id
+Ref: face_enrollment_capture.document_metadata_id > document_metadata.id
+Ref: face_enrollment_capture.captured_by > accounts.id
+Ref: attendance_sessions.tour_id > operation_plans.id
+Ref: attendance_sessions.school_id > schools.id
+Ref: attendance_sessions.started_by > accounts.id
+Ref: attendance_sessions.closed_by > accounts.id
+Ref: attendance_records.session_id > attendance_sessions.id
+Ref: attendance_records.roster_student_id > booking_roster_students.id
+Ref: attendance_records.overridden_by > accounts.id
+Ref: attendance_audit_events.session_id > attendance_sessions.id
+Ref: attendance_audit_events.roster_student_id > booking_roster_students.id
+Ref: attendance_audit_events.actor_id > accounts.id
+
+Ref: tour_media.tour_id > operation_plans.id
+Ref: tour_media.activity_id > activity_templates.id
+Ref: tour_media.checkpoint_id > operation_checkpoints.id
+Ref: tour_media.group_id > operation_groups.id
+Ref: tour_media.uploader_account_id > accounts.id
+Ref: tour_media.document_metadata_id > document_metadata.id
+Ref: tour_media.reviewed_by_account_id > accounts.id
+Ref: media_face_matches.media_id > tour_media.id
+Ref: media_face_matches.student_id > booking_roster_students.id
+Ref: media_audit_events.media_id > tour_media.id
+Ref: media_audit_events.actor_account_id > accounts.id
+
+Ref: livestream_sessions.tour_id > operation_plans.id
+Ref: livestream_sessions.guide_id > accounts.id
+Ref: livestream_interactions.session_id > livestream_sessions.id
+Ref: livestream_interactions.user_id > accounts.id
+
+Ref: blog_posts.author_id > accounts.id
+Ref: blog_media_assets.document_metadata_id > document_metadata.id
+Ref: blog_media_assets.uploaded_by > accounts.id
+
+Ref: ai_chatbot_config.updated_by > accounts.id
+Ref: ai_knowledge_document.uploaded_by > accounts.id
+Ref: ai_knowledge_chunk.document_id > ai_knowledge_document.id
+Ref: ai_knowledge_chunk.updated_by > accounts.id
+Ref: ai_conversation.account_id > accounts.id
+Ref: ai_message.conversation_id > ai_conversation.id
+Ref: ai_chat_query_log.account_id > accounts.id
+
+TableGroup identity_access {
+  accounts
+  roles
+  permissions
+  account_roles
+  role_permissions
+  account_audit_events
+  data_anonymization_requests
+}
+
+TableGroup profiles_schools {
+  schools
+  parent_profiles
+  teacher_profiles
+  school_representative_profiles
+  sales_staff_profiles
+  tour_manager_profiles
+  tour_operator_staff_profiles
+  tour_guide_profiles
+  admin_profiles
+  school_representative_registration_requests
+  registration_revision_sessions
+  document_metadata
+}
+
+TableGroup tour_catalog_booking_contract {
+  destinations
+  activity_templates
+  tour_packages
+  tour_package_itinerary_item
+  tour_package_images
+  tags
+  tour_package_tags
+  bookings
+  booking_versions
+  booking_itinerary_items
+  booking_additional_items
+  booking_version_vehicles
+  contract_templates
+  contract_template_clauses
+  contracts
+  booking_status_history
+  transactions
+}
+
+TableGroup operation_roster_resources {
+  operation_plans
+  operation_checkpoints
+  operation_vehicles
+  operation_groups
+  operation_prep_tasks
+  operation_plan_status_history
+  roster_import_batches
+  booking_roster_students
+  roster_audit_events
+  parent_child_links
+  parent_trip_links
+  transport_providers
+  vehicle_types
+  vehicles
+  trackers
+}
+
+TableGroup attendance_face_media_live {
+  face_embedding
+  face_enrollment_capture
+  attendance_sessions
+  attendance_records
+  attendance_audit_events
+  tour_media
+  media_face_matches
+  media_audit_events
+  elasticsearch_sync_outbox
+  livestream_sessions
+  livestream_interactions
+}
+
+TableGroup content_ai_admin {
+  blog_posts
+  blog_media_assets
+  ai_chatbot_config
+  ai_faq_entry
+  ai_knowledge_document
+  ai_knowledge_chunk
+  ai_conversation
+  ai_message
+  ai_chat_query_log
+  system_policies
+  data_retention_policies
+}

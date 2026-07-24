@@ -43,7 +43,7 @@ Option B là thay đổi tối thiểu để vừa đáp ứng đúng yêu cầu
 - Cần các việc tiên quyết **ngoài phạm vi trực tiếp của 3 feature này**, phải được flag rõ cho team trước/khi implement:
   1. Rework `RolePermissionService` để đọc `role_permissions` từ DB runtime (thay map tĩnh đã bị xác nhận là dead code ở Booking EDS-001 §11.1).
   2. Xây dựng backend CRUD cho `management/rolepermission` (UC-ADM-01, màn hình ADM-04/05) — nếu không có, admin không có cách nào thực sự sửa `role_permissions`, lời hứa "phân quyền động" chỉ tồn tại trên giấy.
-  3. Seed idempotent các dòng `Permission` mới cho mỗi permission code do 3 feature này giới thiệu (dùng `ApplicationRunner`/`CommandLineRunner`, KHÔNG dùng file migration SQL — dự án không dùng Flyway).
+  3. Seed idempotent các dòng `Permission` mới cho mỗi permission code do 3 feature này giới thiệu (dùng `ApplicationRunner`/`CommandLineRunner`, KHÔNG dùng file migration SQL — dự án không có công cụ migration tự động).
 - Permission thay đổi chỉ có hiệu lực sau lần đăng nhập/refresh token kế tiếp của user bị ảnh hưởng (độ trễ tương tự role hiện tại).
 - ADR này **không tự triển khai** 3 việc tiên quyết ở trên — chỉ thiết lập pattern (`hasAuthority(code)` + seed `Permission` row) mà endpoint của 3 catalog feature phải tuân theo. Việc tiên quyết là dependency liên-module cần nêu rõ trong EDS §11 Prerequisites của từng feature.
 
@@ -67,7 +67,7 @@ Option B là thay đổi tối thiểu để vừa đáp ứng đúng yêu cầu
 Theo ADR-05:
 1. PHẢI dùng @PreAuthorize("hasAuthority('<CODE>')") cho mọi endpoint của Destination/Activity/Tour Package — KHÔNG dùng hasRole('X') hardcode theo pattern Booking (ADR-04).
 2. KHÔNG tạo cơ chế phân quyền mới ngoài bảng permissions/role_permissions/account_roles đã có trong com.ventourkids.features.identity.
-3. Dùng ApplicationRunner/CommandLineRunner idempotent (upsert theo permissions.code) để seed Permission mặc định — KHÔNG dùng file migration SQL (dự án không dùng Flyway).
+3. Dùng ApplicationRunner/CommandLineRunner idempotent (upsert theo permissions.code) để seed Permission mặc định — KHÔNG dùng file migration SQL (dự án không có công cụ migration tự động).
 4. Identity/authorities PHẢI lấy từ SecurityContext (JWT), và JWT authorities phải phản ánh đúng role_permissions từ DB tại thời điểm issue token — KHÔNG hardcode danh sách permission theo role trong code.
 5. Trước khi bật hasAuthority(code) trên bất kỳ endpoint nào, PHẢI xác nhận RolePermissionService/JwtTokenProvider đã rework để đọc DB runtime (xem §Consequences Negative) — nếu chưa, ghi rõ trong EDS §11 Prerequisites là BLOCKED, không được coi như đã sẵn sàng.
 ```

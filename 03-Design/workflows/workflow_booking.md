@@ -11,6 +11,7 @@
 Workflow này mô tả toàn bộ luồng thương mại từ khi SchoolRep gửi yêu cầu đặt tour đến khi TourInstance được xác nhận chính thức. Trạng thái booking phải chuyển tuần tự (BR-117).
 
 **Booking Status Progression:**
+
 ```
 DRAFT → PENDING → IN_CONSULTATION → PROPOSAL_SENT → ACCEPTED
       → CONTRACT_UPLOADED → CONTRACT_APPROVED → CONFIRMED
@@ -50,7 +51,7 @@ sequenceDiagram
         SYS->>SYS: Validate: booking PENDING/IN_CONSULTATION (BR-08)
         SYS->>SYS: Booking status = PROPOSAL_SENT
         SYS->>SCH: Notification: Có đề xuất báo giá mới
-        
+      
         alt SchoolRep Chấp nhận
             SCH->>SYS: Accept Proposal
             SYS->>SYS: Proposal status = ACCEPTED (immutable – BR-112)
@@ -72,7 +73,7 @@ sequenceDiagram
         SYS->>SYS: Booking status = CONTRACT_UPLOADED
         SAL->>SYS: Submit for Approval
         SYS->>TM: Notification: Hợp đồng chờ duyệt
-        
+      
         alt Tour Manager Duyệt
             TM->>SYS: Approve Contract (BR-12: TM only)
             SYS->>SYS: Contract status = APPROVED
@@ -134,7 +135,7 @@ flowchart LR
     PAY1 --> PARTIAL[Invoice PARTIALLY_PAID]
     PARTIAL --> PAY2[Ghi nhận thanh toán đủ]
     PAY2 --> PAID[Invoice PAID]
-    
+  
     PAID -->|Refund| REFUND[Ghi nhận hoàn tiền]
     REFUND --> PAID
 ```
@@ -143,32 +144,32 @@ flowchart LR
 
 ## Actors & Responsibilities
 
-| Phase | Actor chính | Actor phụ | Output |
-|---|---|---|---|
-| Booking Request | SchoolRep hoặc Sales Staff | – | BookingRequest (PENDING) |
-| Consultation | Sales Staff | SchoolRep | Roster uploaded |
-| Proposal | Sales Staff | SchoolRep | Proposal (ACCEPTED) |
-| Contract | Sales Staff + Tour Manager | – | Contract (APPROVED) |
-| Confirmation | Tour Manager | – | TourInstance (CONFIRMED) |
-| Invoice | Tour Manager / Operator | SchoolRep (view) | Invoice + Payments |
+| Phase           | Actor chính                | Actor phụ       | Output                   |
+| --------------- | --------------------------- | ---------------- | ------------------------ |
+| Booking Request | SchoolRep hoặc Sales Staff | –               | BookingRequest (PENDING) |
+| Consultation    | Sales Staff                 | SchoolRep        | Roster uploaded          |
+| Proposal        | Sales Staff                 | SchoolRep        | Proposal (ACCEPTED)      |
+| Contract        | Sales Staff + Tour Manager  | –               | Contract (APPROVED)      |
+| Confirmation    | Tour Manager                | –               | TourInstance (CONFIRMED) |
+| Invoice         | Tour Manager / Operator     | SchoolRep (view) | Invoice + Payments       |
 
 ---
 
 ## Business Rules Summary
 
-| BR-ID | Rule | Enforcement Point |
-|---|---|---|
-| BR-02 | Chỉ authenticated SchoolRep/Sales tạo booking | Phase 1 |
-| BR-05–07 | Roster validation | Phase 2 |
-| BR-08 | Proposal chỉ khi PENDING/IN_CONSULTATION | Phase 3 |
-| BR-09 | Proposal đủ trường bắt buộc | Phase 3 |
-| BR-10 | Chỉ 1 active proposal/booking | Phase 3 |
-| BR-11 | Contract phải upload trước submit approval | Phase 4 |
-| BR-12 | Chỉ TM approve contract | Phase 4 |
-| BR-13 | Tour confirmed sau: proposal accepted + contract approved | Phase 5 |
-| BR-49 | Sales Staff chỉ thấy booking của mình | Phase 1–4 |
-| BR-74 | Invoice chỉ tạo cho CONFIRMED TourInstance | Invoice sub-flow |
-| BR-110 | Proposal void khi reject/expire | Phase 3 |
-| BR-112 | Accepted proposal bất biến | Phase 3 |
-| BR-117 | Status transition tuần tự | All phases |
-| BR-118 | Log lịch sử mọi status transition | All phases |
+| BR-ID     | Rule                                                      | Enforcement Point |
+| --------- | --------------------------------------------------------- | ----------------- |
+| BR-02     | Chỉ authenticated SchoolRep/Sales tạo booking           | Phase 1           |
+| BR-05–07 | Roster validation                                         | Phase 2           |
+| BR-08     | Proposal chỉ khi PENDING/IN_CONSULTATION                 | Phase 3           |
+| BR-09     | Proposal đủ trường bắt buộc                         | Phase 3           |
+| BR-10     | Chỉ 1 active proposal/booking                            | Phase 3           |
+| BR-11     | Contract phải upload trước submit approval             | Phase 4           |
+| BR-12     | Chỉ TM approve contract                                  | Phase 4           |
+| BR-13     | Tour confirmed sau: proposal accepted + contract approved | Phase 5           |
+| BR-49     | Sales Staff chỉ thấy booking của mình                 | Phase 1–4        |
+| BR-74     | Invoice chỉ tạo cho CONFIRMED TourInstance              | Invoice sub-flow  |
+| BR-110    | Proposal void khi reject/expire                           | Phase 3           |
+| BR-112    | Accepted proposal bất biến                              | Phase 3           |
+| BR-117    | Status transition tuần tự                               | All phases        |
+| BR-118    | Log lịch sử mọi status transition                      | All phases        |

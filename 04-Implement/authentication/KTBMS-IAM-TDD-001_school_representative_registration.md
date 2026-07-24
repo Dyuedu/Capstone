@@ -1073,7 +1073,7 @@ SubmitSchoolRepresentativeRegistrationInput makeValidInput({
 **Preconditions:**
 
 - PostgreSQL Testcontainer running.
-- Flyway migrations applied.
+- SQL tham chiếu đã được áp dụng thủ công.
 - Mock S3 storage adapter and mock S3 presigner.
 - Mock SMS sender captures phone OTP.
 - Admin user seeded.
@@ -1699,7 +1699,7 @@ git checkout -- mobile/test/features/auth/school_representative_registration
 
 ```bash
 cd backend
-./mvnw flyway:clean flyway:migrate
+psql -f database/sql-reference/<file>.sql
 ```
 
 - In staging/production, prefer feature flag disable:
