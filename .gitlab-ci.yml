@@ -114,7 +114,8 @@ validate-mobile:
     - cd 05-Development/ventourkid-mobile
     - flutter pub get
   script:
-    - flutter analyze
+    # info-level lints (style hints) should not fail the pipeline
+    - flutter analyze --no-fatal-infos
     - flutter test
   rules: *mobile-rules
 
