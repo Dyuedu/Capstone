@@ -34,6 +34,16 @@ default:
       - 05-Development/ventourkid-web/**/*
       - .gitlab-ci.yml
 
+.mobile-rules: &mobile-rules
+  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+      - 05-Development/ventourkid-mobile/**/*
+      - .gitlab-ci.yml
+  - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    changes:
+      - 05-Development/ventourkid-mobile/**/*
+      - .gitlab-ci.yml
+
 .insightface-rules: &insightface-rules
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     changes:
@@ -88,6 +98,25 @@ validate-frontend:
     paths:
       - 05-Development/ventourkid-web/dist/
   rules: *frontend-rules
+
+validate-mobile:
+  stage: validate
+  image: ghcr.io/cirruslabs/flutter:stable
+  cache:
+    key:
+      files:
+        - 05-Development/ventourkid-mobile/pubspec.lock
+    paths:
+      - .pub-cache/
+  variables:
+    PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+  before_script:
+    - cd 05-Development/ventourkid-mobile
+    - flutter pub get
+  script:
+    - flutter analyze
+    - flutter test
+  rules: *mobile-rules
 
 semgrep-backend:
   stage: security
