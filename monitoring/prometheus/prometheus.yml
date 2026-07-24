@@ -27,10 +27,37 @@ scrape_configs:
           service: 'kafka'
           env: 'local'
 
+  # Host CPU/memory/disk/network (prod monitoring profile).
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          service: 'node'
+
+  # Container resource metrics (prod monitoring profile).
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+        labels:
+          service: 'cadvisor'
+
+  # Redis metrics (prod monitoring profile).
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+        labels:
+          service: 'redis'
+
+  # Elasticsearch metrics (prod monitoring profile).
+  - job_name: 'elasticsearch'
+    static_configs:
+      - targets: ['elasticsearch-exporter:9114']
+        labels:
+          service: 'elasticsearch'
+
   # Prometheus self-monitoring.
   - job_name: 'prometheus'
     static_configs:
       - targets: ['localhost:9090']
         labels:
           service: 'prometheus'
-          env: 'local'

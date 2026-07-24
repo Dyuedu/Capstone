@@ -237,6 +237,9 @@ trivy-frontend:
   allow_failure: true
   rules: *frontend-rules
 
+# Production VPS deploy
+# - Local:  docker compose up                         (.env.example)
+# - Prod:   docker compose -f docker-compose.prod.yml (.env.prod.example / DEPLOY_ENV_FILE)
 deploy-vps:
   stage: deploy
   image: alpine:latest
@@ -255,8 +258,9 @@ deploy-vps:
       EOF
     - chmod 600 ~/.ssh/config
   script:
-    - ssh $VPS_USER@$VPS_HOST "mkdir -p ~/ventourkid/data/npm ~/ventourkid/data/letsencrypt && rm -rf ~/ventourkid/livekit.yaml"
-    - scp docker-compose.yml docker-compose.prod.yml livekit.yaml $VPS_USER@$VPS_HOST:~/ventourkid/
+    - ssh $VPS_USER@$VPS_HOST "mkdir -p ~/ventourkid/data/npm ~/ventourkid/data/letsencrypt"
+    - scp docker-compose.prod.yml $VPS_USER@$VPS_HOST:~/ventourkid/
+    - scp -r mosquitto monitoring $VPS_USER@$VPS_HOST:~/ventourkid/
     - |
       if [ -f "$DEPLOY_ENV_FILE" ]; then
         cp "$DEPLOY_ENV_FILE" .env
@@ -268,7 +272,12 @@ deploy-vps:
       else
         printf '\nCI_REGISTRY_IMAGE=%s\n' "$CI_REGISTRY_IMAGE" >> .env
       fi
+      grep -q '^APP_ENV=' .env && sed -i 's|^APP_ENV=.*|APP_ENV=prod|' .env || printf '\nAPP_ENV=prod\n' >> .env
     - scp .env $VPS_USER@$VPS_HOST:~/ventourkid/.env
-    - ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && cd ~/ventourkid && docker compose -f docker-compose.yml -f docker-compose.prod.yml pull && docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-orphans"
+    - |
+      ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && \
+        cd ~/ventourkid && \
+        docker compose -f docker-compose.prod.yml --profile monitoring pull && \
+        docker compose -f docker-compose.prod.yml --profile monitoring up -d --remove-orphans"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $DEPLOY_ENV_FILE && $VPS_HOST && $VPS_USER && $SSH_PRIVATE_KEY && $REGISTRY_USER && $REGISTRY_PASSWORD'
