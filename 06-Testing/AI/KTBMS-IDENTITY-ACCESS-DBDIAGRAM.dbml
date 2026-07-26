@@ -1,0 +1,172 @@
+// KTBMS - Identity Access DBML
+// Paste this file into https://dbdiagram.io
+// Scope: accounts, RBAC roles, profiles, onboarding, audit, and privacy requests.
+
+Table "accounts" {
+  "id" uuid [pk, not null]
+  "phone_number" varchar(20) [unique]
+  "password_hash" varchar(255)
+  "full_name" varchar(255)
+  "status" varchar(64) [not null, default: 'ACTIVE']
+  "created_at" timestamptz [not null]
+  "updated_at" timestamptz [not null]
+  "username" varchar(50) [unique]
+  "email" varchar(254)
+  "terms_accepted_at" timestamptz
+  "terms_version" varchar(40)
+  "auth_provider" varchar(32) [not null, default: 'LOCAL']
+}
+
+Table "roles" {
+  "id" uuid [pk, not null]
+  "code" varchar(100) [unique, not null]
+  "name" varchar(150) [not null]
+  "description" varchar(500)
+  "is_system_role" bool [not null, default: true]
+  "permissions" jsonb [not null, default: `[]`, note: "Current schema stores permissions here"]
+  "created_at" timestamptz [not null]
+  "updated_at" timestamptz [not null]
+}
+
+Table "account_roles" {
+  "account_id" uuid [not null]
+  "role_id" uuid [not null]
+  "assigned_at" timestamptz [not null]
+
+  Indexes {
+    (account_id, role_id) [pk, type: btree, name: "account_roles_pkey"]
+  }
+}
+
+Table "user_profiles" {
+  "id" uuid [pk, not null]
+  "account_id" uuid
+  "role_type" varchar(40) [not null]
+  "school_id" uuid [note: "School context; FK not enforced in current dump"]
+  "contact_email" varchar(254)
+  "contact_phone" varchar(20)
+  "department" varchar(150)
+  "full_name" varchar(150)
+  "position_title" varchar(150)
+  "participation_reason" varchar(1000)
+  "created_by_account_id" uuid
+  "guide_code" varchar(20) [unique]
+  "license_url" varchar(500)
+  "status" varchar(20)
+  "attrs" jsonb [not null, default: `{}`]
+  "created_at" timestamptz [not null]
+  "updated_at" timestamptz [not null]
+
+  Indexes {
+    (account_id, role_type) [type: btree, unique, name: "uq_user_profiles_account_role"]
+    account_id [type: btree, name: "idx_user_profiles_account"]
+    role_type [type: btree, name: "idx_user_profiles_role"]
+    school_id [type: btree, name: "idx_user_profiles_school"]
+  }
+}
+
+Table "schools" {
+  "id" uuid [pk, not null]
+  "name" varchar(255) [not null]
+  "school_code" varchar(64) [unique]
+  "address_line" varchar(500) [not null]
+  "phone" varchar(30) [not null]
+  "email" varchar(255)
+  "website_url" varchar(500)
+  "status" varchar(50) [not null]
+  "created_at" timestamptz [not null]
+  "updated_at" timestamptz [not null]
+}
+
+Table "document_metadata" {
+  "id" uuid [pk, not null]
+  "storage_provider" varchar(50) [not null]
+  "bucket_name" varchar(255) [not null]
+  "object_key" varchar(1024) [not null]
+  "original_filename" varchar(255)
+  "mime_type" varchar(100) [not null]
+  "size_bytes" int8 [not null]
+  "checksum_sha256" varchar(64)
+  "etag" varchar(255)
+  "version_id" varchar(255)
+  "visibility" varchar(20) [not null]
+  "created_at" timestamptz [not null]
+}
+
+Table "school_representative_registration_requests" {
+  "id" uuid [pk, not null]
+  "account_id" uuid [not null]
+  "profile_id" uuid [not null]
+  "school_id" uuid [not null]
+  "candidate_school_id" uuid
+  "proof_document_id" uuid [unique, not null]
+  "status" varchar(50) [not null]
+  "revision_reason" varchar(1000)
+  "final_rejection_reason" varchar(1000)
+  "reviewed_by_account_id" uuid
+  "reviewed_at" timestamptz
+  "revision_count" int4 [not null]
+  "version" int8 [not null]
+  "existing_school_selected" bool
+  "created_at" timestamptz [not null]
+  "updated_at" timestamptz [not null]
+}
+
+Table "audit_logs" {
+  "id" uuid [pk, not null, default: `gen_random_uuid()`]
+  "domain" varchar(40) [not null]
+  "action" varchar(80) [not null]
+  "actor_account_id" uuid
+  "target_id" uuid
+  "target_type" varchar(40)
+  "from_status" varchar(40)
+  "to_status" varchar(40)
+  "reason" text
+  "payload" jsonb [default: `{}`]
+  "created_at" timestamptz [not null, default: `now()`]
+
+  Indexes {
+    (actor_account_id, created_at) [type: btree, name: "idx_audit_logs_actor"]
+    (domain, created_at) [type: btree, name: "idx_audit_logs_domain_created"]
+    (target_id, domain) [type: btree, name: "idx_audit_logs_target"]
+  }
+}
+
+Table "data_anonymization_requests" {
+  "id" uuid [pk, not null]
+  "requester_account_id" uuid [not null]
+  "target_account_id" uuid [not null]
+  "status" varchar(40) [not null]
+  "reason" varchar(500)
+  "resolved_by" uuid
+  "resolved_at" timestamptz
+  "created_at" timestamptz [not null]
+
+  Indexes {
+    (target_account_id, status) [type: btree, name: "idx_data_anonymization_requests_target"]
+  }
+}
+
+Ref "fk_account_roles_account":"accounts"."id" < "account_roles"."account_id" [delete: cascade]
+Ref "fk_account_roles_role":"roles"."id" < "account_roles"."role_id" [delete: cascade]
+Ref "user_profiles_account_id_fkey":"accounts"."id" < "user_profiles"."account_id"
+Ref "fk_audit_logs_actor":"accounts"."id" < "audit_logs"."actor_account_id" [delete: set null]
+Ref "data_anonymization_requests_requester_account_id_fkey":"accounts"."id" < "data_anonymization_requests"."requester_account_id"
+Ref "data_anonymization_requests_target_account_id_fkey":"accounts"."id" < "data_anonymization_requests"."target_account_id"
+Ref "fk_school_rep_reg_profile":"user_profiles"."id" < "school_representative_registration_requests"."profile_id"
+Ref "fkb66u6ilve0nno0kag58csvatt":"schools"."id" < "school_representative_registration_requests"."school_id"
+Ref "fkdc1f8442gnspgiibwk5nt57gi":"schools"."id" < "school_representative_registration_requests"."candidate_school_id"
+Ref "fkdrn5t3ej92dsvdljkihp1rs5h":"accounts"."id" < "school_representative_registration_requests"."account_id"
+Ref "fki67uv4yeysrpec4cgbjbnya0m":"document_metadata"."id" < "school_representative_registration_requests"."proof_document_id"
+
+TableGroup identity_access {
+  accounts
+  roles
+  account_roles
+  user_profiles
+  schools
+  document_metadata
+  school_representative_registration_requests
+  audit_logs
+  data_anonymization_requests
+}
