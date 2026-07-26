@@ -1,7 +1,56 @@
+###############################################################################
+# LOCAL development stack only
+#   cp .env.example .env && docker compose up -d
+#   Face: docker compose --profile face up -d
+#   LiveKit self-host: docker compose --profile livekit up -d
+#
+# Production / VPS uses a separate file — do not overlay this:
+#   docker compose -f docker-compose.prod.yml up -d
+###############################################################################
 services:
+  mqtt-init:
+    build:
+      context: ./mosquitto
+      dockerfile: Dockerfile.init
+    restart: "no"
+    environment:
+      MQTT_DYNSEC_ADMIN_USERNAME: ${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}
+      MQTT_DYNSEC_ADMIN_PASSWORD: ${MQTT_DYNSEC_ADMIN_PASSWORD:-local-mqtt-service-password-change-me}
+      MQTT_TLS_TRUSTSTORE_PASSWORD: ${MQTT_TLS_TRUSTSTORE_PASSWORD:-local-mqtt-truststore-password-change-me}
+    volumes:
+      - ventourkid_mqtt_certs:/mosquitto/certs
+      - ventourkid_mqtt_dynsec:/mosquitto/dynamic-security
+      - ventourkid_mqtt_data:/mosquitto/data
+
+  mqtt:
+    image: eclipse-mosquitto:2.0.22
+    container_name: ventourkid-mqtt
+    restart: unless-stopped
+    environment:
+      MQTT_DYNSEC_ADMIN_USERNAME: ${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}
+      MQTT_DYNSEC_ADMIN_PASSWORD: ${MQTT_DYNSEC_ADMIN_PASSWORD:-local-mqtt-service-password-change-me}
+    ports:
+      - "${TRACKING_MQTT_TLS_PORT:-8883}:8883"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ventourkid_mqtt_certs:/mosquitto/certs:ro
+      - ventourkid_mqtt_dynsec:/mosquitto/dynamic-security
+      - ventourkid_mqtt_data:/mosquitto/data
+    depends_on:
+      mqtt-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [ "CMD-SHELL", "mosquitto_sub -h localhost -p 8883 --cafile /mosquitto/certs/ca.crt --insecure -u \"$${MQTT_DYNSEC_ADMIN_USERNAME}\" -P \"$${MQTT_DYNSEC_ADMIN_PASSWORD}\" -t '$$SYS/broker/uptime' -C 1 -W 5 >/dev/null" ]
+      interval: 10s
+      timeout: 7s
+      retries: 10
+      start_period: 10s
+
   livekit:
     image: livekit/livekit-server:latest
     container_name: ventourkid-livekit
+    profiles:
+      - livekit
     restart: unless-stopped
     command: --config /etc/livekit.yaml
     ports:
@@ -44,6 +93,8 @@ services:
   redis-exporter:
     image: oliver006/redis_exporter:v1.62.0
     container_name: ventourkid-redis-exporter
+    profiles:
+      - infra-observability
     restart: unless-stopped
     environment:
       REDIS_ADDR: redis://redis:6379
@@ -68,7 +119,8 @@ services:
       INSIGHTFACE_PROVIDERS: ${INSIGHTFACE_PROVIDERS:-CPUExecutionProvider}
       INSIGHTFACE_DET_WIDTH: ${INSIGHTFACE_DET_WIDTH:-960}
       INSIGHTFACE_DET_HEIGHT: ${INSIGHTFACE_DET_HEIGHT:-960}
-      INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.72}
+      INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.63}
+      INSIGHTFACE_CANDIDATE_THRESHOLD: ${INSIGHTFACE_CANDIDATE_THRESHOLD:-0.50}
       INSIGHTFACE_TOP_K: ${INSIGHTFACE_TOP_K:-1}
       INSIGHTFACE_DB_SEARCH_ENABLED: ${INSIGHTFACE_DB_SEARCH_ENABLED:-true}
       POSTGRES_URL: ${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}
@@ -99,8 +151,6 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-      SUPABASE_URL: ${SUPABASE_URL:?Set SUPABASE_URL in .env}
-      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?Set SUPABASE_SECRET_KEY in .env}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET in .env}
       JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:?Set JWT_ACCESS_TTL_SECONDS in .env}
@@ -109,8 +159,8 @@ services:
       AUTH_RATE_LIMIT_REGISTER: ${AUTH_RATE_LIMIT_REGISTER:?Set AUTH_RATE_LIMIT_REGISTER in .env}
       AUTH_RATE_LIMIT_LOGIN: ${AUTH_RATE_LIMIT_LOGIN:?Set AUTH_RATE_LIMIT_LOGIN in .env}
       AUTH_RATE_LIMIT_REFRESH: ${AUTH_RATE_LIMIT_REFRESH:?Set AUTH_RATE_LIMIT_REFRESH in .env}
-      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:18080,http://127.0.0.1:18080}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://ventourkids.io.vn,https://api.ventourkids.io.vn}
       OTP_TTL_SECONDS: ${OTP_TTL_SECONDS:?Set OTP_TTL_SECONDS in .env}
       OTP_RESEND_COOLDOWN_SECONDS: ${OTP_RESEND_COOLDOWN_SECONDS:?Set OTP_RESEND_COOLDOWN_SECONDS in .env}
       OTP_MAX_ATTEMPTS: ${OTP_MAX_ATTEMPTS:?Set OTP_MAX_ATTEMPTS in .env}
@@ -122,17 +172,49 @@ services:
       EMAIL_OTP_FROM_NAME: ${EMAIL_OTP_FROM_NAME:-${OTP_MAIL_FROM_NAME:-VentourKids}}
       EMAIL_OTP_SUBJECT: ${EMAIL_OTP_SUBJECT:-${OTP_MAIL_SUBJECT:-Mã xác thực VentourKids}}
       EMAIL_OTP_TEXT_TEMPLATE: ${EMAIL_OTP_TEXT_TEMPLATE:-${OTP_MAIL_TEXT_TEMPLATE:-Mã xác thực VentourKids của bạn là %s.}}
-      LIVEKIT_SERVER_URL: ${LIVEKIT_SERVER_URL:-ws://livekit:7880}
-      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
-      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-dev-local-livekit-secret-1234567890}
-      AWS_ACCESS_KEY: ${AWS_ACCESS_KEY:-dummy}
-      AWS_SECRET_KEY: ${AWS_SECRET_KEY:-dummy}
+      LIVEKIT_SERVER_URL: ${LIVEKIT_SERVER_URL:?Set LIVEKIT_SERVER_URL in .env}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY in .env}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET in .env}
+      AWS_ACCESS_KEY: ${AWS_ACCESS_KEY:?Set AWS_ACCESS_KEY in .env}
+      AWS_SECRET_KEY: ${AWS_SECRET_KEY:?Set AWS_SECRET_KEY in .env}
       AWS_REGION: ${AWS_REGION:-ap-southeast-1}
-      AWS_BUCKET_NAME: ${AWS_BUCKET_NAME:-ventourkids-local}
-      INSIGHTFACE_ENABLED: ${INSIGHTFACE_ENABLED:-false}
+      AWS_BUCKET_NAME: ${AWS_BUCKET_NAME:?Set AWS_BUCKET_NAME in .env}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-}
+      VENTOURKIDS_ROSTER_ENCRYPTION_KEY: ${VENTOURKIDS_ROSTER_ENCRYPTION_KEY:-${APP_ENCRYPTION_KEY:-}}
+      # Map4D (server-side proxy)
+      MAP4D_API_KEY: ${MAP4D_API_KEY:-}
+      MAP4D_WEB_API_KEY: ${MAP4D_WEB_API_KEY:-}
+      MAP4D_BASE_URL: ${MAP4D_BASE_URL:-https://api.map4d.vn/sdk}
+      MAP4D_AUTOSUGGEST_PATH: ${MAP4D_AUTOSUGGEST_PATH:-autosuggest}
+      MAP4D_DETAIL_PATH: ${MAP4D_DETAIL_PATH:-place/detail/{id}}
+      MAP4D_DEFAULT_SIZE: ${MAP4D_DEFAULT_SIZE:-5}
+      MAP4D_TIMEOUT_SECONDS: ${MAP4D_TIMEOUT_SECONDS:-10}
+      # SMS
+      SMS_GATEWAY_URL: ${SMS_GATEWAY_URL:-}
+      SMS_GATEWAY_TOKEN: ${SMS_GATEWAY_TOKEN:-}
+      SMS_GATEWAY_TIMEOUT_SECONDS: ${SMS_GATEWAY_TIMEOUT_SECONDS:-30}
+      SMS_OTP_TEMPLATE: ${SMS_OTP_TEMPLATE:-VK %s}
+      # Parent invitation
+      PARENT_INVITE_PUBLIC_BASE_URL: ${PARENT_INVITE_PUBLIC_BASE_URL:-https://ventourkids.io.vn}
+      PARENT_INVITE_TTL_HOURS: ${PARENT_INVITE_TTL_HOURS:-72}
+      PARENT_INVITE_CHALLENGE_TTL_SECONDS: ${PARENT_INVITE_CHALLENGE_TTL_SECONDS:-900}
+      PARENT_INVITE_SMS_OBFUSCATE_URL: ${PARENT_INVITE_SMS_OBFUSCATE_URL:-true}
+      PARENT_INVITE_SMS_TEMPLATE: ${PARENT_INVITE_SMS_TEMPLATE:-}
+      PARENT_INVITE_FIELD_SMS_TEMPLATE: ${PARENT_INVITE_FIELD_SMS_TEMPLATE:-}
+      # OpenAI / AI
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4o-mini}
+      OPENAI_TIMEOUT_SECONDS: ${OPENAI_TIMEOUT_SECONDS:-30}
+      AI_RETRIEVAL_TOP_K: ${AI_RETRIEVAL_TOP_K:-3}
+      AI_RETRIEVAL_SIMILARITY_THRESHOLD: ${AI_RETRIEVAL_SIMILARITY_THRESHOLD:-0.55}
+      AI_CACHE_ENABLED: ${AI_CACHE_ENABLED:-true}
+      AI_CACHE_FILE_PATH: ${AI_CACHE_FILE_PATH:-./data/ai-knowledge-vectors.json}
+      INSIGHTFACE_ENABLED: ${INSIGHTFACE_ENABLED:-true}
       INSIGHTFACE_BASE_URL: ${INSIGHTFACE_BASE_URL:-http://insightface:8088}
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
-      INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.72}
+      INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.63}
       ELASTICSEARCH_HOST: elasticsearch
       ELASTICSEARCH_PORT: 9200
       ELASTICSEARCH_ENABLED: ${ELASTICSEARCH_ENABLED:-true}
@@ -141,21 +223,38 @@ services:
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: ${SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE:-2}
       SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT: ${SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT:-30000}
       SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT: ${SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT:-600000}
-      # Kafka
+      # Kafka (in-compose hostname)
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_ENABLED: ${KAFKA_ENABLED:-true}
+      # MQTT — always Docker Mosquitto TLS (ignore local tcp://localhost from .env)
+      TRACKING_MQTT_ENABLED: ${TRACKING_MQTT_ENABLED:-true}
+      TRACKING_MQTT_BROKER_URL: ssl://mqtt:8883
+      TRACKING_MQTT_TOPIC: ${TRACKING_MQTT_TOPIC:-$$share/ventourkids-ingestors/ventourkids/v1/devices/+/telemetry}
+      TRACKING_MQTT_CLIENT_ID: ${TRACKING_MQTT_CLIENT_ID:-ventourkids-api-tracking-ingestion}
+      TRACKING_MQTT_USERNAME: ${TRACKING_MQTT_USERNAME:-${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}}
+      TRACKING_MQTT_PASSWORD: ${TRACKING_MQTT_PASSWORD:-${MQTT_DYNSEC_ADMIN_PASSWORD:-local-mqtt-service-password-change-me}}
+      TRACKING_MQTT_QOS: ${TRACKING_MQTT_QOS:-1}
+      TRACKING_MQTT_COMPLETION_TIMEOUT_MILLIS: ${TRACKING_MQTT_COMPLETION_TIMEOUT_MILLIS:-5000}
+      TRACKING_MQTT_REQUIRE_TLS: "true"
+      TRACKING_MQTT_TRUST_STORE: /run/mqtt-certs/truststore.p12
+      TRACKING_MQTT_TRUST_STORE_PASSWORD: ${TRACKING_MQTT_TRUST_STORE_PASSWORD:-${MQTT_TLS_TRUSTSTORE_PASSWORD:-local-mqtt-truststore-password-change-me}}
+      TRACKING_MQTT_TRUST_STORE_TYPE: PKCS12
+      TRACKING_BROKER_PROVISIONING_ENABLED: ${TRACKING_BROKER_PROVISIONING_ENABLED:-true}
+      MQTT_DYNSEC_ADMIN_USERNAME: ${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}
+      MQTT_DYNSEC_ADMIN_PASSWORD: ${MQTT_DYNSEC_ADMIN_PASSWORD:-local-mqtt-service-password-change-me}
     expose:
       - "8080"
-    ports:
-      - "${API_PORT:-8080}:8080"
     volumes:
       - ventourkid_api_data:/app/data
+      - ventourkid_mqtt_certs:/run/mqtt-certs:ro
     depends_on:
       redis:
         condition: service_healthy
       kafka:
         condition: service_healthy
       elasticsearch:
+        condition: service_healthy
+      mqtt:
         condition: service_healthy
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP" ]
@@ -170,6 +269,8 @@ services:
   kafka-exporter:
     image: danielqsj/kafka-exporter:v1.7.0
     container_name: ventourkid-kafka-exporter
+    profiles:
+      - monitoring
     restart: unless-stopped
     command:
       - "--kafka.server=kafka:9092"
@@ -186,6 +287,8 @@ services:
   node-exporter:
     image: prom/node-exporter:v1.8.1
     container_name: ventourkid-node-exporter
+    profiles:
+      - infra-observability
     restart: unless-stopped
     pid: host
     command:
@@ -206,6 +309,8 @@ services:
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
     container_name: ventourkid-cadvisor
+    profiles:
+      - infra-observability
     restart: unless-stopped
     privileged: true
     expose:
@@ -223,6 +328,8 @@ services:
   cloudwatch-exporter:
     image: prom/cloudwatch-exporter:v0.15.5
     container_name: ventourkid-cloudwatch-exporter
+    profiles:
+      - cloud-observability
     restart: unless-stopped
     environment:
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY:-}
@@ -244,10 +351,14 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-local}
       WEB_APP_ENV: ${WEB_APP_ENV:-${APP_ENV:-local}}
+      # Behind compose nginx use /api; override in .env for direct Vite → API
       API_BASE_URL: ${API_BASE_URL:-/api}
       WEB_API_BASE_URL: ${WEB_API_BASE_URL:-${API_BASE_URL:-/api}}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-${VITE_GOOGLE_CLIENT_ID:-}}
+      VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
       MAP4D_WEB_API_KEY: ${MAP4D_WEB_API_KEY:-${WEB_MAP4D_API_KEY:-}}
+      APK_DOWNLOAD_URL: ${APK_DOWNLOAD_URL:-}
+      VITE_APK_DOWNLOAD_URL: ${VITE_APK_DOWNLOAD_URL:-${APK_DOWNLOAD_URL:-}}
     expose:
       - "80"
     healthcheck:
@@ -318,6 +429,8 @@ services:
   elasticsearch-exporter:
     image: quay.io/prometheuscommunity/elasticsearch-exporter:v1.7.0
     container_name: ventourkid-es-exporter
+    profiles:
+      - infra-observability
     restart: unless-stopped
     command: ["--es.uri=http://elasticsearch:9200", "--web.listen-address=:9114"]
     expose:
@@ -332,31 +445,24 @@ services:
   prometheus:
     image: prom/prometheus:v2.51.2
     container_name: ventourkid-prometheus
+    profiles:
+      - monitoring
     restart: unless-stopped
     ports:
       - "${PROMETHEUS_PORT:-9090}:9090"
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/rules:/etc/prometheus/rules:ro
       - ventourkid_prometheus_data:/prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
-      - "--storage.tsdb.retention.time=7d"
+      - "--storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-3d}"
       - "--web.enable-lifecycle"
     depends_on:
       ventourkid-api:
         condition: service_healthy
       kafka-exporter:
-        condition: service_started
-      node-exporter:
-        condition: service_started
-      cadvisor:
-        condition: service_started
-      cloudwatch-exporter:
-        condition: service_started
-      redis-exporter:
-        condition: service_started
-      elasticsearch-exporter:
         condition: service_started
 
   # ---------------------------------------------------------------------------
@@ -365,6 +471,8 @@ services:
   grafana:
     image: grafana/grafana:10.4.2
     container_name: ventourkid-grafana
+    profiles:
+      - monitoring
     restart: unless-stopped
     ports:
       - "${GRAFANA_PORT:-3000}:3000"
@@ -400,3 +508,6 @@ volumes:
   ventourkid_insightface_models:
   ventourkid_es_data:
   ventourkid_api_data:
+  ventourkid_mqtt_certs:
+  ventourkid_mqtt_dynsec:
+  ventourkid_mqtt_data:

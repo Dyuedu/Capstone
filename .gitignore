@@ -62,4 +62,7 @@ E-Development/
 # node_modules
 node_modules
 
+supabase_backup.sql
+
+# .m2
 .m2/

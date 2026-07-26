@@ -1,0 +1,292 @@
+groups:
+  - name: ventourkids-api
+    rules:
+      - alert: VentourKidsApiDown
+        expr: up{job="ventourkid-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          area: api
+        annotations:
+          summary: "VentourKids API is down"
+          description: "Prometheus cannot scrape /actuator/prometheus from ventourkid-api."
+
+      - alert: VentourKidsApi5xxSpike
+        expr: sum(rate(http_server_requests_seconds_count{job="ventourkid-api",status=~"5.."}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          area: api
+        annotations:
+          summary: "API 5xx responses are increasing"
+          description: "5xx rate is above 0.05 req/s for 5 minutes."
+
+      - alert: VentourKidsApi4xxSpike
+        expr: sum(rate(http_server_requests_seconds_count{job="ventourkid-api",status=~"4.."}[5m])) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+          area: api
+        annotations:
+          summary: "API 4xx responses are unusually high"
+          description: "4xx rate is above 0.5 req/s for 10 minutes."
+
+      - alert: VentourKidsApiP95LatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="ventourkid-api"}[5m]))) > 2
+        for: 10m
+        labels:
+          severity: warning
+          area: api
+        annotations:
+          summary: "API p95 latency is high"
+          description: "HTTP p95 latency is above 2 seconds for 10 minutes."
+
+      - alert: VentourKidsApiP99LatencyHigh
+        expr: histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job="ventourkid-api"}[5m]))) > 5
+        for: 10m
+        labels:
+          severity: critical
+          area: api
+        annotations:
+          summary: "API p99 latency is high"
+          description: "HTTP p99 latency is above 5 seconds for 10 minutes."
+
+  - name: ventourkids-supabase-through-app
+    rules:
+      - alert: VentourKidsHikariPoolSaturated
+        expr: hikaricp_connections_active{job="ventourkid-api"} / hikaricp_connections_max{job="ventourkid-api"} > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          area: db
+        annotations:
+          summary: "Supabase connection pool is near saturation"
+          description: "Hikari active connections are above 80% of max."
+
+      - alert: VentourKidsHikariConnectionTimeout
+        expr: increase(hikaricp_connections_timeout_total{job="ventourkid-api"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          area: db
+        annotations:
+          summary: "Database connection timeout"
+          description: "The API timed out while waiting for a Supabase/Postgres connection."
+
+      - alert: VentourKidsPostgresLockWait
+        expr: ventourkids_db_lock_waiters > 0
+        for: 5m
+        labels:
+          severity: warning
+          area: db
+        annotations:
+          summary: "Postgres lock wait detected"
+          description: "Supabase/Postgres has active sessions waiting on locks."
+
+      - alert: VentourKidsSlowQueries
+        expr: ventourkids_db_slow_queries > 0
+        for: 5m
+        labels:
+          severity: warning
+          area: db
+        annotations:
+          summary: "Slow active Postgres queries detected"
+          description: "One or more active queries have been running longer than the configured threshold."
+
+  - name: ventourkids-auth-security
+    rules:
+      - alert: VentourKidsLoginFailureRateHigh
+        expr: sum(rate(http_server_requests_seconds_count{job="ventourkid-api",uri=~".*/auth/login",status=~"4.."}[5m])) > 0.2
+        for: 5m
+        labels:
+          severity: warning
+          area: auth
+        annotations:
+          summary: "Login failure rate is high"
+          description: "Login 4xx responses are above 0.2 req/s."
+
+      - alert: VentourKidsOtpFailureRateHigh
+        expr: sum(rate(http_server_requests_seconds_count{job="ventourkid-api",uri=~".*otp.*",status=~"4..|5.."}[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          area: auth
+        annotations:
+          summary: "OTP send/verify failures are high"
+          description: "OTP endpoints are returning elevated 4xx/5xx responses."
+
+      - alert: VentourKidsUnauthorizedForbiddenSpike
+        expr: sum(rate(http_server_requests_seconds_count{job="ventourkid-api",status=~"401|403"}[5m])) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+          area: auth
+        annotations:
+          summary: "401/403 spike detected"
+          description: "Unauthorized or forbidden responses are unusually high."
+
+      - alert: VentourKidsRateLimitHit
+        expr: sum(rate(http_server_requests_seconds_count{job="ventourkid-api",status="429"}[5m])) > 0
+        for: 2m
+        labels:
+          severity: warning
+          area: auth
+        annotations:
+          summary: "Rate limit is being hit"
+          description: "One or more API clients are receiving HTTP 429 responses."
+
+      - alert: VentourKidsAdminPermissionChanges
+        expr: ventourkids_security_admin_permission_changes_recent > 0
+        for: 1m
+        labels:
+          severity: info
+          area: auth
+        annotations:
+          summary: "Admin permission or role changes detected"
+          description: "Audit logs show admin role/permission changes in the recent window."
+
+  - name: ventourkids-business-workflow
+    rules:
+      - alert: VentourKidsBookingStuck
+        expr: ventourkids_booking_stuck > 0
+        for: 30m
+        labels:
+          severity: warning
+          area: booking
+        annotations:
+          summary: "Booking workflow may be stuck"
+          description: "One or more bookings have stayed in a waiting workflow state too long."
+
+      - alert: VentourKidsOperationPlanRisk
+        expr: ventourkids_operation_plan_risk > 0
+        for: 30m
+        labels:
+          severity: warning
+          area: operation
+        annotations:
+          summary: "Operation plan readiness risk"
+          description: "A near-date tour is not ready, missing a lead operator, or has an unlocked roster."
+
+      - alert: VentourKidsRosterImportFailed
+        expr: ventourkids_roster_import_failed_recent > 0
+        for: 5m
+        labels:
+          severity: warning
+          area: roster
+        annotations:
+          summary: "Roster import failures detected"
+          description: "Roster import batches failed in the recent window."
+
+      - alert: VentourKidsRosterParentContactMissing
+        expr: ventourkids_roster_students_missing_parent_contact > 0
+        for: 1h
+        labels:
+          severity: warning
+          area: roster
+        annotations:
+          summary: "Roster rows missing parent contact hash"
+          description: "Active student roster rows are missing parent contact lookup data."
+
+      - alert: VentourKidsRosterRetentionOverdue
+        expr: ventourkids_roster_retention_overdue > 0
+        for: 1h
+        labels:
+          severity: critical
+          area: roster
+        annotations:
+          summary: "Roster retention/anonymization overdue"
+          description: "Student roster rows passed retention expiry but are not anonymized."
+
+  - name: ventourkids-media-face-kafka
+    rules:
+      - alert: VentourKidsFaceProcessingSlow
+        expr: histogram_quantile(0.95, sum by (le) (rate(ventourkids_face_processing_seconds_bucket[5m]))) > 5
+        for: 5m
+        labels:
+          severity: warning
+          area: media
+        annotations:
+          summary: "Face processing p95 is above 5 seconds"
+          description: "InsightFace/media recognition latency is above the target threshold."
+
+      - alert: VentourKidsFaceProcessingFailures
+        expr: ventourkids_media_face_processing_failed_recent > 0
+        for: 5m
+        labels:
+          severity: warning
+          area: media
+        annotations:
+          summary: "Face processing failures detected"
+          description: "tour_media rows have FAILED face processing in the recent window."
+
+      - alert: VentourKidsFaceUnknownOrLowConfidenceSpike
+        expr: sum(rate(ventourkids_face_match_total{status=~"UNKNOWN|LOW_CONFIDENCE"}[10m])) > sum(rate(ventourkids_face_match_total{status="MATCHED"}[10m]))
+        for: 15m
+        labels:
+          severity: warning
+          area: media
+        annotations:
+          summary: "Face match quality is degrading"
+          description: "UNKNOWN/LOW_CONFIDENCE matches exceed MATCHED results."
+
+      - alert: VentourKidsKafkaProducerErrors
+        expr: increase(kafka_producer_topic_record_error_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          area: kafka
+        annotations:
+          summary: "Kafka producer errors detected"
+          description: "The API failed to publish one or more domain events."
+
+      - alert: VentourKidsKafkaConsumerLag
+        expr: kafka_consumergroup_lag > 100
+        for: 10m
+        labels:
+          severity: warning
+          area: kafka
+        annotations:
+          summary: "Kafka consumer lag is high"
+          description: "A consumer group lag is above 100 messages for 10 minutes."
+
+  - name: ventourkids-livekit
+    rules:
+      - alert: VentourKidsLiveKitJoinFailures
+        expr: sum(rate(ventourkids_livestream_room_join_total{outcome="failure"}[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          area: livestream
+        annotations:
+          summary: "LiveKit room join failures are increasing"
+          description: "Viewer token generation/join attempts are failing."
+
+      - alert: VentourKidsLiveKitPublishFailures
+        expr: increase(ventourkids_livestream_publish_total{outcome="failure"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          area: livestream
+        annotations:
+          summary: "LiveKit publish/control operation failed"
+          description: "Room creation, egress start, delete, or stream start failed."
+
+      - alert: VentourKidsLiveKitWebhookFailures
+        expr: increase(ventourkids_livestream_webhook_total{outcome="failure"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          area: livestream
+        annotations:
+          summary: "LiveKit webhook handling failed"
+          description: "LiveKit webhook signature verification or egress handling failed."
+
+      - alert: VentourKidsLiveKitStreamStuck
+        expr: ventourkids_livestream_stuck > 0
+        for: 10m
+        labels:
+          severity: warning
+          area: livestream
+        annotations:
+          summary: "LiveKit stream may be stuck"
+          description: "A LIVE livestream session has not updated for more than 30 minutes."
