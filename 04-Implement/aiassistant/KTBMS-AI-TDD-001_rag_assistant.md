@@ -2,7 +2,7 @@
 # KTBMS-AI-TDD-001 — AI Assistant RAG Query
 
 **Document ID:** `KTBMS-AI-TDD-001`  
-**Version:** `1.14`  
+**Version:** `1.15`  
 **Date:** `2026-07-11`  
 **Status:** `Draft`  
 **Standard:** `ISO/IEC/IEEE 29119-3:2021 — Software Testing Part 3: Test Documentation`  
@@ -28,6 +28,7 @@
 
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
+| 2026-07-26 | Cursor Agent | v1.15 — Partial reindex: `KnowledgeBaseIndexerPartialReindexTest`, import ổn định `source_ref`, `AiKnowledgeChunkServiceTest` scope SOURCE_REF/CHUNK_KEY; manual AI-UI-022 |
 | 2026-07-11 | Cursor Agent | v1.14 — Phase 4 E2E: force reindex AfterCommit, role isolation tests (`AiDataToolRoleIsolationTest`), PII LLM guardrails; manual AI-UI-018..020 |
 | 2026-07-11 | Cursor Agent | v1.13 — Role-scoped data tools: `SchoolTourRequestSummaryDataToolTest`, `ParentAssignedToursDataToolTest`, audience gating in `AiDataToolRouterTest`; audit `tool_code` (V30) |
 | 2026-07-11 | Cursor Agent | v1.12 — Data tools pilot: `PublicTourCountDataToolTest`, `AiDataToolRouterTest`, `AiQueryServiceTest` data tool path; manual AI-UI-016 |
@@ -529,6 +530,7 @@ AI Assistant RAG bao gồm:
 | `AI-UI-019` | **PII** — sau data-tool query, kiểm tra `audit_logs` (`domain=AI`, `action=QUERY`) | Chỉ `tool_code` trong payload + question trong `reason`; không facts nhạy cảm; câu trả lời chat không lộ email/SĐT/UUID học sinh khác |
 | `AI-UI-020` | Admin sửa answer chunk → đợi ~10s (reindex OpenAI) → hỏi lại cùng câu | RAG trả nội dung answer **mới** (không còn bản cũ trong vector store) |
 | `AI-UI-021` | So sánh số "có bao nhiêu tour" với `SELECT count(*) FROM tour_packages WHERE status='PUBLISHED'` | Số khớp DB tại thời điểm truy vấn |
+| `AI-UI-022` | Import `Parent_FAQ.md` → sửa file → import lại cùng tên → hỏi câu trong file | Chỉ chunks `source_ref=parent-faq` đổi; câu trả lời phản ánh nội dung mới; không cần Reindex all |
 
 ---
 

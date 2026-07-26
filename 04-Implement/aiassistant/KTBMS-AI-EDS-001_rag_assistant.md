@@ -4,7 +4,7 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `VTK-AI-EDS-001` |
-| **Version** | `1.14` (implementation) / `2.0-draft` (Phase 3 design) |
+| **Version** | `1.15` (implementation) / `2.0-draft` (Phase 3 design) |
 | **Date** | `2026-07-11` |
 | **Status** | `Draft — Phase 3 design (KB-DB + Data Tools)` |
 | **Document Owner** | `AI Assistant Module Team` |
@@ -21,6 +21,7 @@
 
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
+| 2026-07-26 | Cursor Agent | **v1.15** — Partial reindex theo `source_ref` / `chunk_key`: import markdown dùng slug tên file ổn định; `AiKnowledgeReindexEvent` scope FULL\|CHUNK_KEY\|SOURCE_REF; chỉ embed chunk/file đổi; stamp global content hash |
 | 2026-07-11 | Cursor Agent | **v1.14** — Phase 4 E2E: `AiKnowledgeReindexEvent` AfterCommit + force reindex sau admin CRUD; `PublicTourCount` exclude câu scoped; PII guardrail LLM data tools; manual AI-UI-018..021 |
 | 2026-07-11 | Cursor Agent | **v1.13** — Phase 3d role-scoped tools `SCHOOL_TOUR_REQUEST_SUMMARY`, `PARENT_ASSIGNED_TOURS`; audit `tool_code` (V30); pilot tables V31 |
 | 2026-07-11 | Cursor Agent | **v1.12** — Phase 3 data tools pilot: `PUBLIC_TOUR_COUNT`, `AiDataToolRouter`, policy `AI_DATA_TOOLS_ENABLED` |
@@ -753,7 +754,7 @@ CREATE TABLE ai_knowledge_chunk (
     placeholder     BOOLEAN NOT NULL DEFAULT FALSE,
     sort_order      INTEGER NOT NULL DEFAULT 0,
     source_type     VARCHAR(32) NOT NULL DEFAULT 'ADMIN',  -- SEED | ADMIN | IMPORT
-    source_ref      VARCHAR(64),                           -- document id khi IMPORT
+    source_ref      VARCHAR(64),                           -- slug tài liệu khi IMPORT (vd. parent-faq); ổn định để re-import / partial reindex
     updated_by      UUID,
     created_at      TIMESTAMPTZ NOT NULL,
     updated_at      TIMESTAMPTZ NOT NULL
@@ -762,20 +763,25 @@ CREATE INDEX idx_ai_knowledge_chunk_enabled ON ai_knowledge_chunk (enabled, sort
 CREATE INDEX idx_ai_knowledge_chunk_section ON ai_knowledge_chunk (section);
 ```
 
-**Quan hệ với bảng hiện có:**
+**Metadata = nhãn trang giấy (vector library metaphor):** mỗi chunk phải gắn `source_ref` (cuốn sách / file) + `chunk_key` (trang). Không chỉ `content` + `embedding` — nếu không, sửa một file buộc embed lại cả kho.
 
-| Bảng cũ | Hướng xử lý đề xuất |
-|---------|---------------------|
-| `ai_faq_entry` | **Phase 3a:** giữ; chunk mới có flag `instant_faq_eligible`. **Phase 3b (tùy chọn):** migrate FAQ → chunk, deprecate FAQ CRUD |
-| `ai_knowledge_document` | **Giữ tạm** làm import; upload → parse → insert/update `ai_knowledge_chunk` (không chỉ lưu file) |
-| Classpath `.md` | Java bootstrap idempotent (`AiKnowledgeChunkService.ensureSeededFromClasspath`) khi bảng rỗng — **không** file `V27` SQL |
+**Partial reindex (v1.15):**
 
-**Luồng index mới:**
+| Trigger | Scope | Hành vi |
+|---------|-------|---------|
+| `POST/PUT` chunk admin | `CHUNK_KEY` | Embed (hoặc clear) đúng 1 `chunk_key` |
+| `DELETE` chunk | `CHUNK_KEY` | Xóa embedding / memory entry |
+| Import / re-import markdown | `SOURCE_REF` | `deleteBySourceRef` → insert → embed chỉ chunks của source; drop stale keys khỏi in-memory |
+| `POST .../reindex?sourceRef=` | `SOURCE_REF` | Embed lại một tài liệu |
+| `POST .../reindex` (không param) | `FULL` | Embed toàn bộ (startup / nút Reindex all) |
+
+Sau partial embed (pgvector): `stampContentHash(globalHash)` trên mọi row đã có embedding để startup `isIndexCurrent` không kích hoạt full re-embed không cần thiết.
+
+**Luồng index:**
 
 ```
-KnowledgeChunkRepository.findAllEnabled()
-  → map to KnowledgeChunk (giữ record model hiện tại)
-  → KnowledgeBaseIndexer.reindex() (không đổi vector logic phase 3a)
+CRUD/import → AiKnowledgeReindexEvent (AfterCommit)
+  → KnowledgeBaseIndexer.reindexChunkKey | reindexBySourceRef | reindex(full)
 ```
 
 **Re-index trigger:** sau CRUD chunk, sau import markdown, nút admin reindex (đã có), optional `@Async` với lock.
@@ -900,10 +906,10 @@ disabled → guardrail → intent
 | `GET` | `/api/v1/admin/ai-chatbot/chunks` | List (filter `section`, `enabled`) |
 | `GET` | `/api/v1/admin/ai-chatbot/chunks/{id}` | Chi tiết |
 | `POST` | `/api/v1/admin/ai-chatbot/chunks` | Tạo chunk |
-| `PUT` | `/api/v1/admin/ai-chatbot/chunks/{id}` | Sửa (trigger reindex async) |
-| `DELETE` | `/api/v1/admin/ai-chatbot/chunks/{id}` | Xóa hoặc soft-disable |
-| `POST` | `/api/v1/admin/ai-chatbot/chunks/import-markdown` | Parse upload → upsert chunks |
-| `POST` | `/api/v1/admin/ai-chatbot/reindex` | **Đã có** — giữ nguyên |
+| `PUT` | `/api/v1/admin/ai-chatbot/chunks/{id}` | Sửa → partial reindex theo `chunk_key` |
+| `DELETE` | `/api/v1/admin/ai-chatbot/chunks/{id}` | Xóa → clear embedding theo `chunk_key` |
+| `POST` | `/api/v1/admin/ai-chatbot/chunks/import-markdown` | Parse upload; `sourceRef` = slug tên file (ổn định); optional part `sourceRef` |
+| `POST` | `/api/v1/admin/ai-chatbot/reindex` | Full reindex; hoặc `?sourceRef=` để partial |
 
 **Auth:** `AI_CHATBOT_MANAGE` (giữ như FAQ).
 
@@ -947,6 +953,7 @@ Data tools chạy **nội bộ** trong `POST /api/v1/ai/query` và `POST /api/v1
 | **3c** | `PUBLIC_TOUR_COUNT` tool + policy flag + tests | `PublicTourPackageService` | ✅ pilot **v1.12** |
 | **3d** | Role-scoped tools + audit `tool_code` | 3c + security review | ✅ **v1.13** |
 | **4** | E2E manual + role/PII guardrails | 3d | ✅ **v1.14** |
+| **4b** | Partial reindex by `source_ref` / `chunk_key` | 4 | ✅ **v1.15** |
 | **3e** | Gộp / deprecate `ai_faq_entry` (tùy product) | 3a ổn định | Chưa |
 
 ---
