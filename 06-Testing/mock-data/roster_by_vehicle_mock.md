@@ -24,13 +24,15 @@ Chỉ thêm đúng 4 cột theo yêu cầu: **Tên phụ huynh, Quan hệ với 
 Xem `MockCsvRealWorldCheckTest.java` (`features/roster/service`) — đưa thẳng nội dung file này qua
 `RosterFileParser`/`RosterRowValidator` thật, không đoán mò.
 
-| Vấn đề | Kết quả thật khi chạy qua parser |
+| Vấn đề | Kết quả hiện tại (Phase 1 — import kèm xe, 2026-07-28) |
 |---|---|
-| Tên cột "Họ và tên HS" **+ thiếu hẳn 3 cột bắt buộc** | Lỗi thật: `ROSTER_TEMPLATE_MISMATCH — Roster template is missing required columns: fullName, identityNumber, studentCode, gender`. Không chỉ lệch tên cột `fullName` — tài liệu trường gửi **không có cột nào** cho `identityNumber`/`studentCode`/`gender` cả, đây là khoảng cách lớn hơn ban đầu tưởng. |
-| Định dạng ngày `DD/M/YYYY` (vd `22/8/2019`, không số 0 đệm) | **Không mất dữ liệu âm thầm như lo ngại ban đầu** — `parseDate()` trả về `LocalDate.MAX` khi parse lỗi, nhưng `RosterRowValidator` coi mọi ngày sau hôm nay là không hợp lệ nên vẫn bắt được (`ROSTER_INVALID_DATE_OF_BIRTH`). Chỉ là thông báo lỗi không nói rõ nguyên nhân thật (sai định dạng, không phải "ngày sinh vô lý") — vấn đề UX, không phải mất dữ liệu. |
-| Dòng PH/GVCN nằm chung bảng với học sinh | **Xác nhận thật, gặp lỗi thật khi người dùng thử (2026-07-24)**: modal "Import GV/PH đi kèm" gọi `importScope=ACCOMPANYING`, đọc header của CHÍNH file này và validate thẳng bằng `AccompanyingTemplateValidator` — không có bước "lọc dòng PH/GVCN sang luồng khác" nào cả → `ROSTER_TEMPLATE_MISMATCH`. **Đã sửa tận gốc (không phải né tránh)**: `RosterFileParser` giờ đọc từng dòng của sheet/CSV có header dạng học sinh, thử parse cột Ngày sinh thành vai trò (PH/GVCN/HDV/Y tế) TRƯỚC khi thử parse thành ngày — ra vai trò thì tách sang accompanying, không thì là học sinh. Không cần tách file nữa, 1 nút "Import danh sách" duy nhất xử lý cả 2 loại trong 1 lần. Xác nhận bằng test thật với TOÀN BỘ 52 dòng thật của file này, xem `MockCsvRealWorldCheckTest.realWorldCombinedFile_studentsAndAccompanyingExtractedInOneParse` (38 học sinh + 14 GV/PH, đúng số thật). |
+| Tên cột "Họ và tên HS" + thiếu mã HS/CCCD/giới tính | **Đã hỗ trợ**: alias `hovatenhs` → `fullName`; chỉ bắt buộc `fullName`, `dateOfBirth`, `className`, `parentPhone`. Thiếu mã HS/CCCD/giới tính → soft warning trong response, vẫn import. |
+| Định dạng ngày `DD/M/YYYY` (vd `22/8/2019`) | **Đã hỗ trợ**: `parseDate` nhận `d/M/yyyy` và `dd/MM/yyyy` (cùng ISO). |
+| Cột **Xe** (`Xe Số 01: Lớp 1B+1C`) | **Đã hỗ trợ**: map → `vehicleLabel` → tạo `operation_vehicles.external_label` + gán `operation_vehicle_rosters` / accompanying. |
+| Dòng PH/GVCN nằm chung bảng với học sinh | **Đã hỗ trợ** (2026-07-24): tách theo cột Ngày sinh (vai trò vs ngày). |
 
-3 điểm này là bằng chứng thật cho thấy khoảng cách giữa "trường thực tế gửi gì" và "hệ thống đang mong đợi gì".
+Xác nhận bằng `MockCsvRealWorldCheckTest.realWorldHeader_parsesWithVehicleColumnWithoutOptionalIdentityColumns`
+và `realWorldCombinedFile_studentsAndAccompanyingExtractedInOneParse` (38 HS + 14 GV/PH).
 
 **Sửa kèm theo (2026-07-24)**: `AccompanyingTemplateValidator.parseRole()` trước đó không nhận "PH"/"GVCN" (chỉ nhận "phdicung"/"gvtruong" đầy đủ) dù đây là viết tắt thật trường dùng — đã thêm alias. `AccompanyingRowValidator` trước đó chặn ký tự "+" trong `assignedClassName`, sẽ làm 2 dòng GVCN phụ trách nhiều lớp ghép ("1B+1C", "1D+1A+1E+1G+1H") — đúng định dạng tài liệu gốc — bị từ chối; đã nới regex cho phép "+". 2 nút import (học sinh / GV-PH) đã gộp thành 1 nút "Import danh sách" — `REPLACE` giờ ghi đè cả 2 danh sách cùng lúc thay vì chỉ đúng loại của nút đã bấm.
 
