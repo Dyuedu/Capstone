@@ -27,11 +27,15 @@ if [ ! -s "$CERT_DIR/server.crt" ] || [ ! -s "$CERT_DIR/server.key" ]; then
   rm -f "$CERT_DIR/server.csr"
 fi
 
-openssl pkcs12 -export -nokeys \
-  -in "$CERT_DIR/ca.crt" \
-  -name ventourkids-mqtt-ca \
-  -out "$CERT_DIR/truststore.p12" \
-  -passout "pass:$MQTT_TLS_TRUSTSTORE_PASSWORD"
+# Java KeyStore must contain the CA as a trustedCertEntry. `openssl pkcs12 -nokeys`
+# often produces a PKCS#12 that OpenJDK loads with 0 aliases, breaking MQTT TLS.
+rm -f "$CERT_DIR/truststore.p12"
+keytool -importcert -noprompt \
+  -alias ventourkids-mqtt-ca \
+  -file "$CERT_DIR/ca.crt" \
+  -keystore "$CERT_DIR/truststore.p12" \
+  -storetype PKCS12 \
+  -storepass "$MQTT_TLS_TRUSTSTORE_PASSWORD"
 
 if [ ! -s "$DYNSEC_DIR/dynamic-security.json" ]; then
   mosquitto_ctrl dynsec init \
