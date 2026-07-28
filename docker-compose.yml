@@ -128,6 +128,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set Supabase PostgreSQL password in .env}
     expose:
       - "8088"
+    ports:
+      - "${INSIGHTFACE_PORT:-8088}:8088"
     volumes:
       - ventourkid_insightface_models:/home/app/.insightface
     healthcheck:
