@@ -7,7 +7,7 @@
 title WF3 - Sub-flow Decomposition
 left to right direction
 rectangle "SF3.1\nStart Tour" as S31 #90EE90
-rectangle "SF3.2\nHandover" as S32 #FFCCCC
+rectangle "SF3.2\nHandover" as S32 #FFF2CC
 rectangle "SF3.3\nFace Attendance" as S33 #90EE90
 rectangle "SF3.4\nManual Override" as S34 #90EE90
 rectangle "SF3.5\nMissing Student" as S35 #90EE90
@@ -17,7 +17,7 @@ S33 --> S34
 S34 --> S35
 legend right
   |<#90EE90> Implemented |
-  |<#FFCCCC> Incomplete (empty) |
+  |<#FFF2CC> Designed (not implemented) |
 endlegend
 @enduml
 ```
@@ -129,19 +129,285 @@ end
 <a id="sf32"></a>
 # SF3.2 – Student Handover Teacher → Tour Guide
 
-**Status:** ❌ Chưa hoàn thành
+**Status:** 🟡 Designed (not implemented)  
+**API đề xuất:** `POST /api/v1/operation-plans/{planId}/handover-sessions`, `GET /api/v1/handover-sessions/{id}`, `PUT /api/v1/handover-sessions/{id}/students/{rosterStudentId}`, `POST /api/v1/handover-sessions/{id}/teacher-submit`, `POST /api/v1/handover-sessions/{id}/confirm`
+
+## Mục tiêu
+
+SF3.2 ghi nhận thời điểm nhà trường/teacher bàn giao học sinh cho tour guide trước khi bắt đầu các phiên điểm danh trong tour. Luồng này tạo bằng chứng vận hành: teacher xác nhận danh sách học sinh có mặt tại điểm tập kết, tour guide xác nhận tiếp nhận, hệ thống khóa snapshot bàn giao để SF3.3 dùng làm danh sách attendance ban đầu.
+
+## Quy tắc nghiệp vụ
+
+| Rule | Mô tả |
+| --- | --- |
+| HD-001 | Chỉ áp dụng cho `operation_plans.status = IN_PROGRESS` hoặc vừa được start từ SF3.1. |
+| HD-002 | Handover phải gắn với `operation_plan_id`; nếu có phân xe/nhóm thì gắn thêm `operation_vehicle_id`. |
+| HD-003 | Teacher chỉ có thể đánh dấu học sinh trong roster active của plan. |
+| HD-004 | Tour guide phải confirm sau khi teacher submit; thiếu confirm thì chưa được close handover. |
+| HD-005 | Nếu có học sinh `MISSING`, `NOT_HANDED_OVER`, hoặc số lượng teacher/guide lệch nhau thì session chuyển `DISPUTED` và có thể mở SF3.5 Missing Student. |
+| HD-006 | Handover record sau khi guide confirm chỉ sửa bằng correction có lý do và audit log. |
+| HD-007 | Khi session `CONFIRMED`, SF3.3 attendance session khởi tạo từ danh sách học sinh `HANDED_OVER`. |
 
 ## Class Diagram
 
-*(bỏ trống)*
+```plantuml
+@startuml SF32_Class
+skinparam classAttributeIconSize 0
+
+class HandoverSessionController {
+  + createSession(planId, vehicleId)
+  + updateStudentStatus(sessionId, rosterStudentId)
+  + confirmSession(sessionId)
+}
+
+class HandoverSessionService {
+  + createSession(planId, vehicleId, teacherId)
+  + markStudent(sessionId, rosterStudentId, status, note)
+  + submitTeacherCount(sessionId)
+  + confirmByGuide(sessionId, guideId)
+  + escalateMismatch(sessionId)
+}
+
+class OperationPlanRepository
+class BookingRosterStudentRepository
+class OperationVehicleRepository
+class HandoverSessionRepository
+class HandoverRecordRepository
+class AuditLogRepository
+class IncidentService
+
+class HandoverSession {
+  + id: UUID
+  + operationPlanId: UUID
+  + operationVehicleId: UUID
+  + status: HandoverSessionStatus
+  + teacherSubmittedAt: Instant
+  + guideConfirmedAt: Instant
+}
+
+class HandoverRecord {
+  + id: UUID
+  + sessionId: UUID
+  + rosterStudentId: UUID
+  + status: HandoverStudentStatus
+  + note: String
+}
+
+enum HandoverSessionStatus {
+  DRAFT
+  TEACHER_SUBMITTED
+  GUIDE_REVIEW
+  CONFIRMED
+  DISPUTED
+  CANCELLED
+}
+
+enum HandoverStudentStatus {
+  PENDING
+  HANDED_OVER
+  ABSENT
+  NOT_HANDED_OVER
+  MISSING
+}
+
+HandoverSessionController --> HandoverSessionService
+HandoverSessionService --> OperationPlanRepository
+HandoverSessionService --> BookingRosterStudentRepository
+HandoverSessionService --> OperationVehicleRepository
+HandoverSessionService --> HandoverSessionRepository
+HandoverSessionService --> HandoverRecordRepository
+HandoverSessionService --> AuditLogRepository
+HandoverSessionService ..> IncidentService : create missing/mismatch incident
+HandoverSession --> HandoverSessionStatus
+HandoverRecord --> HandoverStudentStatus
+HandoverSession "1" o-- "*" HandoverRecord
+@enduml
+```
 
 ## State Chart
 
-*(bỏ trống)*
+```plantuml
+@startuml SF32_State
+[*] --> DRAFT : create handover session
+DRAFT --> TEACHER_SUBMITTED : teacher submit roster count
+TEACHER_SUBMITTED --> GUIDE_REVIEW : guide opens session
+GUIDE_REVIEW --> CONFIRMED : guide confirms\n[all records resolved]
+GUIDE_REVIEW --> DISPUTED : mismatch / missing student
+DRAFT --> CANCELLED : cancel before submit
+TEACHER_SUBMITTED --> CANCELLED : cancel with reason
+DISPUTED --> GUIDE_REVIEW : issue resolved
+DISPUTED --> CONFIRMED : manager override\n[reason required]
+CONFIRMED --> [*]
+CANCELLED --> [*]
+
+state "Student Record" as StudentRecord {
+  [*] --> PENDING
+  PENDING --> HANDED_OVER : teacher marks present
+  PENDING --> ABSENT : teacher marks absent
+  HANDED_OVER --> NOT_HANDED_OVER : guide rejects
+  HANDED_OVER --> MISSING : guide cannot locate
+  NOT_HANDED_OVER --> HANDED_OVER : correction
+  MISSING --> HANDED_OVER : found before confirm
+}
+@enduml
+```
 
 ## Sequence Diagram
 
-*(bỏ trống)*
+```plantuml
+@startuml SF32_Seq
+actor "Teacher" as Teacher
+actor "Tour Guide" as Guide
+actor "Tour Manager" as TM
+boundary "VentourKids Mobile" as App
+control "HandoverSessionController" as Controller
+control "HandoverSessionService" as Service
+control "RosterDataAccess" as RosterRepo
+control "HandoverDataAccess" as HandoverRepo
+control "IncidentService" as IncidentSvc
+database "Database" as DB
+
+Teacher -> App : 1. openHandover(planId, vehicleId)
+activate App
+App -> Controller : 2. POST /operation-plans/{planId}/handover-sessions
+activate Controller
+Controller -> Service : 3. createSession(planId, vehicleId, teacherId)
+activate Service
+Service -> RosterRepo : 4. loadActiveRoster(planId, vehicleId)
+activate RosterRepo
+RosterRepo -> DB : 5. select booking_roster_students
+activate DB
+DB --> RosterRepo : 6. :RosterStudent[]
+deactivate DB
+RosterRepo --> Service : 7. :RosterStudent[]
+deactivate RosterRepo
+Service -> HandoverRepo : 8. save(session DRAFT, records PENDING)
+activate HandoverRepo
+HandoverRepo -> DB : 9. insert handover_session + handover_records
+activate DB
+DB --> HandoverRepo : 10. :HandoverSession
+deactivate DB
+HandoverRepo --> Service : 11. :HandoverSession
+deactivate HandoverRepo
+Service --> Controller : 12. :HandoverSessionDTO
+deactivate Service
+Controller --> App : 13. :ResponseDTO [sessionId, roster]
+deactivate Controller
+App --> Teacher : 14. displayHandoverRoster()
+deactivate App
+
+loop each student
+  Teacher -> App : 15. markStudent(rosterStudentId, status, note)
+  activate App
+  App -> Controller : 16. PUT /handover-sessions/{id}/students/{rosterStudentId}
+  activate Controller
+  Controller -> Service : 17. markStudent(sessionId, rosterStudentId, status, note)
+  activate Service
+  Service -> HandoverRepo : 18. update handover_record
+  activate HandoverRepo
+  HandoverRepo -> DB : 19. update status/note/audit
+  activate DB
+  DB --> HandoverRepo : 20. :HandoverRecord
+  deactivate DB
+  HandoverRepo --> Service : 21. :HandoverRecord
+  deactivate HandoverRepo
+  Service --> Controller : 22. :RecordDTO
+  deactivate Service
+  Controller --> App : 23. :ResponseDTO [recordStatus]
+  deactivate Controller
+  App --> Teacher : 24. updateRosterCounter()
+  deactivate App
+end
+
+Teacher -> App : 25. submitTeacherCount()
+activate App
+App -> Controller : 26. POST /handover-sessions/{id}/teacher-submit
+activate Controller
+Controller -> Service : 27. submitTeacherCount(sessionId)
+activate Service
+Service -> HandoverRepo : 28. save(status=TEACHER_SUBMITTED)
+activate HandoverRepo
+HandoverRepo -> DB : 29. update handover_session
+activate DB
+DB --> HandoverRepo : 30. :HandoverSession
+deactivate DB
+HandoverRepo --> Service : 31. :HandoverSession
+deactivate HandoverRepo
+Service --> Controller : 32. :HandoverSummary
+deactivate Service
+Controller --> App : 33. :ResponseDTO [teacherCount]
+deactivate Controller
+App --> Teacher : 34. displaySubmitted()
+deactivate App
+
+Guide -> App : 35. reviewHandover(sessionId)
+activate App
+App -> Controller : 36. GET /handover-sessions/{id}
+activate Controller
+Controller -> Service : 37. loadSessionForGuide(sessionId)
+activate Service
+Service --> Controller : 38. :HandoverSessionDTO
+deactivate Service
+Controller --> App : 39. :ResponseDTO [records, teacherCount]
+deactivate Controller
+App --> Guide : 40. displayGuideReview()
+deactivate App
+
+Guide -> App : 41. confirmHandover()
+activate App
+App -> Controller : 42. POST /handover-sessions/{id}/confirm
+activate Controller
+Controller -> Service : 43. confirmByGuide(sessionId, guideId)
+activate Service
+
+alt all handed-over records resolved
+  Service -> HandoverRepo : 44. save(status=CONFIRMED)
+  activate HandoverRepo
+  HandoverRepo -> DB : 45. update session, write audit
+  activate DB
+  DB --> HandoverRepo : 46. :HandoverSession
+  deactivate DB
+  HandoverRepo --> Service : 47. :HandoverSession
+  deactivate HandoverRepo
+  Service --> Controller : 48. :HandoverSummary [CONFIRMED]
+  deactivate Service
+  Controller --> App : 49. :ResponseDTO [status=CONFIRMED]
+  deactivate Controller
+  App --> Guide : 50. displayReadyForAttendance()
+  deactivate App
+else missing or mismatch
+  Service -> HandoverRepo : 44. save(status=DISPUTED)
+  activate HandoverRepo
+  HandoverRepo -> DB : 45. update session, write audit
+  activate DB
+  DB --> HandoverRepo : 46. :HandoverSession
+  deactivate DB
+  HandoverRepo --> Service : 47. :HandoverSession
+  deactivate HandoverRepo
+  Service -> IncidentSvc : 48. createMissingStudentOrMismatchIncident()
+  activate IncidentSvc
+  IncidentSvc --> Service : 49. :IncidentRef
+  deactivate IncidentSvc
+  Service --> Controller : 50. :HandoverSummary [DISPUTED, incidentId]
+  deactivate Service
+  Controller --> App : 51. :ResponseDTO [requiresResolution]
+  deactivate Controller
+  App --> Guide : 52. displayMismatchAlert()
+  deactivate App
+  App --> TM : 53. notifyTourManager()
+end
+@enduml
+```
+
+## Output cho SF3.3
+
+| Output | Consumer |
+| --- | --- |
+| `handoverSessionId` | Attendance session metadata / audit trail |
+| `operationPlanId` | `AttendanceSessionService.startSession` |
+| `operationVehicleId` | Vehicle-scoped attendance roster, nếu plan có phân xe |
+| `HANDED_OVER rosterStudentIds` | Danh sách seed `attendance_records` trạng thái `PENDING` |
+| `DISPUTED/MISSING rosterStudentIds` | SF3.5 incident escalation |
 
 ---
 

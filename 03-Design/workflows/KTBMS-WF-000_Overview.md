@@ -50,7 +50,7 @@ WF4 --> WF5
 | WF2 | SF2.6 Lock Roster, Ready Check & Lock READY | [WF2](./KTBMS-WF2_PreTour_Preparation.md#sf26) | ✅ |
 | WF2 | SF2.7 Assign Teachers to Groups | [WF2](./KTBMS-WF2_PreTour_Preparation.md#sf27) | ❌ Empty |
 | WF3 | SF3.1 Start Tour (READY → IN_PROGRESS) | [WF3](./KTBMS-WF3_Tour_Operation_Attendance.md#sf31) | ✅ |
-| WF3 | SF3.2 Student Handover Teacher → Guide | [WF3](./KTBMS-WF3_Tour_Operation_Attendance.md#sf32) | ❌ Empty |
+| WF3 | SF3.2 Student Handover Teacher → Guide | [WF3](./KTBMS-WF3_Tour_Operation_Attendance.md#sf32) | 🟡 Designed |
 | WF3 | SF3.3 Face Attendance Session | [WF3](./KTBMS-WF3_Tour_Operation_Attendance.md#sf33) | ✅ |
 | WF3 | SF3.4 Manual Override / Headcount | [WF3](./KTBMS-WF3_Tour_Operation_Attendance.md#sf34) | ✅ |
 | WF3 | SF3.5 Missing Student Escalation | [WF3](./KTBMS-WF3_Tour_Operation_Attendance.md#sf35) | ✅ |
