@@ -185,7 +185,7 @@ stateDiagram-v2
     IN_REVIEW --> PLANNING: TourManager trả lại kèm ghi chú
     IN_REVIEW --> APPROVED: TourManager duyệt (BR-37)
     APPROVED --> READY: lock — điều kiện: roster đã chốt (roster_locked_at)<br/>+ SchoolRep xác nhận sĩ số (BR-55) + đủ nhóm/xe/HDV/tọa độ
-    READY --> IN_PROGRESS: ngày đi — Guide bắt đầu tour<br/>(→ Booking ONGOING)
+    READY --> IN_PROGRESS: tự động khi mở AttendanceSession đầu tiên tại checkpoint PICKUP<br/>(guard: đúng planned_date; force-start thủ công dự phòng — §8.2)<br/>(→ Booking ONGOING)
     IN_PROGRESS --> COMPLETED: end-tour checklist đạt (→ Booking COMPLETED)
     PENDING_PLANNING --> CANCELLED: hủy chuyến
     PLANNING --> CANCELLED: hủy chuyến
@@ -552,6 +552,7 @@ Nguyên tắc: Parent chỉ nhận thông báo liên quan con mình; mọi thôn
 | Q18 | Notification priority từ vựng lệch                                                                                   | CRITICAL/HIGH/NORMAL/LOW                                                                                                                                                                                      | Theo business_rule.md BR-53                                                                                                                         |
 | Q19 | Điều khoản dịch vụ (bữa ăn/mũ/vé...) model đến đâu; ops nhắc việc kiểu gì | **3 tầng** (ADR-BOOKING-service-line-items): cột+gate (xe/HDV/#người lớn) · service line item catalog-backed + cờ `ops_relevant` (bữa ăn/mũ/vé) · clause (nghĩa vụ prose). Hợp đồng SINH từ line item (`{{danh_sach_dich_vu}}`); line `ops_relevant` → seed `operation_prep_tasks` (checkbox+due→remind). Tài chính tracking-only: không enforce thời điểm cọc; hoàn tiền manual + policy tùy chọn | Structure theo consumer, không theo đầy đủ; cấu trúc tối thiểu để remind = line item + 1 cờ, không cột-mỗi-loại |
 | Q20 | 2 mô hình itinerary lệch: `tour_package_itinerary_item` (có title/description/sort_order) vs `booking_itinerary_items` (không) — cái nào đúng | **Package giàu hơn là đúng** → booking THÊM `title/description/sort_order` để mô tả bước sống sót qua copy package→booking→operation_checkpoints. Package→booking hiện là **template-read** (`ProposalTemplateResponse` prefill form, sale sửa) — hợp lý; cần sửa: map giờ theo `desired_tour_date` (không `Instant.now()`), mang title/description, và (ADR-PLATFORM) package nên dùng giờ tương đối day_no+time_of_day | Booking đúng về THỜI GIAN (tuyệt đối, có ngày thật); package đúng về ĐỘ GIÀU; package `start_time` tuyệt đối là chỗ sai (template không nên có ngày thật) |
+| Q21 | Trigger `READY → IN_PROGRESS`: ADR chỉ ghi nhãn "ngày đi", chưa từng nghiên cứu ai/khi nào/cách nào kích hoạt — code xác nhận **không có nơi nào** (backend/web/mobile) từng gọi event `START` | **Tự động** khi mở `AttendanceSession` đầu tiên tại checkpoint `kind=PICKUP` của plan (guard: đúng `planned_date`) + Operator/TM có force-start thủ công dự phòng — chi tiết nghiên cứu §8.2 | Khớp thực tiễn ngành field-trip apps (start gắn liền lúc điểm danh lên xe, không phải nút rời dễ quên); nhiều xe → xe đầu boarding là đủ, không chờ đủ N xe (khớp convoy doctrine) |
 
 ---
 
@@ -576,6 +577,30 @@ Nghiên cứu thực tiễn ngành (CRM lead distribution + tour operations/fiel
 - **Operator ← operation plan:** **self-claim** từ pool `PENDING_PLANNING` (bê pattern `claim`/`nextSalesStaffAfter` của booking); thêm field `lead_operator_staff_profile_id`; sau này bổ sung cảnh báo trùng ngày. → quyết định của stakeholder 2026-07-19 (hướng self-claim).
 
 **Sources:** [LeanData — Round Robin Best Practices](https://www.leandata.com/blog/round-robin-lead-distribution-best-practices/) · [Default — Round Robin Assignment & khi nào hỏng](https://www.default.com/post/round-robin-assignment) · [Kubaru — Round Robin drawbacks](https://kubaru.io/blog/round-robin-salesforce-assignment-how-to-set-up-lead-distribution/) · [Bokun — Tour Operations Management](https://www.bokun.io/tour-operations-management) · [Atlasperk — Tour Operations stages](https://atlasperk.com/guides/operations-compliance-for-travel/operations-management/) · [item.com — Field Service Workload Balancing](https://www.item.com/field-management-system/technician-management-workload-balancing) · [Oracle Field Service — Work Skills & Conditions](https://docs.oracle.com/en/cloud/saas/field-service/farcu/c-work-skills-and-work-skill-conditions.html)
+
+---
+
+## 8.2 Nghiên cứu: khi nào Operation Plan nên chuyển READY → IN_PROGRESS (2026-07-23)
+
+Rà code xác nhận: state machine có sẵn transition `READY --START--> IN_PROGRESS`, nhưng **không có bất kỳ endpoint/nút bấm/job lịch nào trong toàn bộ backend, web, mobile từng gọi event này** — ADR gốc (`ADR-OPPLAN-state-machine-and-seed`) chỉ ghi nhãn "ngày đi", chưa từng nghiên cứu ai/khi nào/cách nào kích hoạt. Hệ quả đã xác minh: gate theo `IN_PROGRESS` (Livestream — `LIV-011`) không bao giờ dùng được; điểm danh vẫn "sống" nhờ fallback riêng trong `AttendanceSessionService.ensureActiveTour()` (kiểm `booking.status=ONGOING` HOẶC `desired_tour_date=hôm nay`, hoàn toàn không kiểm `plan.status`).
+
+**Nghiên cứu thực tiễn ngành** (4 nguồn, xem Sources cuối mục):
+
+| Ngành | Pattern quan sát được | Áp dụng vào KTBMS |
+|---|---|---|
+| Field service management (kỹ thuật viên hiện trường) | Người có mặt bấm 1 nút ("Started") đổi trạng thái real-time — không tự động theo lịch hẹn (giờ thực tế luôn lệch kế hoạch) | Actor tại hiện trường kích hoạt, không phải hệ thống tự theo `planned_date` |
+| App quản lý field trip trường học (đúng domain — SafeSteps Control, GoChaperone, FieldTripMe) | Tính năng "start/end trip one tap" do tài xế/chaperone bấm, luôn đi kèm bước check-in học sinh lên xe | Trigger nên gắn liền hành động điểm danh lúc lên xe, không phải một nút tách rời dễ quên |
+| Convoy doctrine (đoàn nhiều xe — sát tình huống nhiều xe/plan của KTBMS) | "Convoy begins only at convoy commander's signal" — 1 tín hiệu cho cả đoàn, không chờ từng xe báo riêng | Xe đầu tiên bắt đầu là đủ để coi cả plan "vận hành", không chờ đủ N xe |
+| Automation pattern (Jira: auto-chuyển "In Progress" khi phát hiện commit đầu tiên) | Trạng thái tự đổi theo **hành động thật đầu tiên đã xảy ra**, không cần thao tác thừa | Tận dụng hành động Guide đằng nào cũng phải làm (mở điểm danh Đón) làm trigger, thay vì thêm nút mới |
+
+**Quyết định (áp dụng):**
+- **Trigger chính**: tự động chuyển `READY → IN_PROGRESS` (đồng bộ `booking → ONGOING`) khi `AttendanceSession` **đầu tiên** của plan được mở tại checkpoint `kind=PICKUP`.
+- **Nhiều xe**: không chờ đủ mọi xe — phiên điểm danh Đón đầu tiên của **bất kỳ xe nào** trong plan là đủ để trigger toàn plan.
+- **Guard**: chỉ tự trigger nếu `plan.plannedDate` == hôm nay (tránh mở nhầm sớm/test).
+- **Dự phòng thủ công**: Operator hoặc Tour Manager có hành động force-start riêng cho trường hợp bất thường (lệch ngày có lý do, plan không qua flow điểm danh chuẩn).
+- **Vai trò**: actor thực tế kích hoạt là Guide/Teacher (gián tiếp, qua hành động điểm danh) — không phải Operator, không phải Tour Manager, không phải cron tự động theo ngày.
+
+**Sources:** [SafeSteps Control](https://apps.apple.com/no/app/safesteps-control/id6670721936?l=nb) · [Top 10 Best Field Trip Software of 2026](https://wifitalents.com/best/field-trip-software/) · [Best Field Trip Software 2026](https://gitnux.org/best/field-trip-software/) · [Repair-CRM — Real-Time Job Status Updates](https://www.repair-crm.com/2026/04/14/real-time-job-status-updates-the-field-service-guide-to-efficiency) · [Jira automation triggers](https://support.atlassian.com/cloud-automation/docs/jira-automation-triggers/) · [Convoy Commanders Guide (US Army Reserve)](https://www.usar.army.mil/Portals/98/Documents/Publications/PAMS/Convoy%20Commanders%20Guide.pdf) · [FM 55-65 Convoy Operations](https://www.globalsecurity.org/military/library/policy/army/fm/55-65/ch5.htm)
 
 ---
 
