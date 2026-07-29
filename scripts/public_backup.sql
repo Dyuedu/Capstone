@@ -838,7 +838,6 @@ CREATE TABLE public.operation_checkpoints (
     name character varying(200) NOT NULL,
     description text,
     planned_start timestamp with time zone,
-    planned_end timestamp with time zone,
     latitude double precision,
     longitude double precision,
     created_at timestamp with time zone NOT NULL,
@@ -4267,23 +4266,23 @@ COPY public.operation_checkpoint_events (id, journey_id, checkpoint_id, telemetr
 -- Data for Name: operation_checkpoints; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.operation_checkpoints (id, operation_plan_id, sort_order, kind, activity_id, name, description, planned_start, planned_end, latitude, longitude, created_at, updated_at, meal_allergy_confirmed_at, meal_allergy_confirmed_by) FROM stdin;
-90000000-2000-4000-8000-000000000207	90000000-2000-4000-8000-000000000205	0	PICKUP	\N	Don hoc sinh tai truong	Checkpoint 1 - teacher handover and attendance at school	2026-07-28 00:30:00+00	2026-07-28 01:00:00+00	21.028511	105.804817	2026-07-28 09:25:48.714525+00	2026-07-28 09:25:48.714525+00	\N	\N
-90000000-2000-4000-8000-000000000208	90000000-2000-4000-8000-000000000205	1	NORMAL	\N	Bao tang Thien nhien	Checkpoint 2 - destination attendance	2026-07-28 02:00:00+00	2026-07-28 04:00:00+00	21.04798	105.78336	2026-07-28 09:25:48.714525+00	2026-07-28 09:25:48.714525+00	\N	\N
-634efb0c-f447-47b7-84ad-17f949a8b702	746956e0-5658-4d42-a832-4962f50452ea	0	PICKUP	\N	Đón học sinh tại trường	\N	2026-08-15 08:00:00+00	\N	\N	\N	2026-07-28 09:30:23.68763+00	2026-07-28 09:30:23.68763+00	\N	\N
-5ffd59d6-f573-4600-877f-cb27e9db75e4	746956e0-5658-4d42-a832-4962f50452ea	1	NORMAL	a1000000-3000-4000-8000-00000000a201	Tham quan Lang co Duong Lam	Kham pha dinh, nha co va nghe thu cong dia phuong.	2026-08-15 09:30:00+00	\N	21.1525	105.4708	2026-07-28 09:30:23.736958+00	2026-07-28 09:30:23.736958+00	\N	\N
-8eb6b1fa-209d-4055-a9f6-924009320d1e	746956e0-5658-4d42-a832-4962f50452ea	2	NORMAL	a1000000-3000-4000-8000-00000000a202	An trua Son Tay	Dung suat an dat truoc, nghi va kiem tra si so.	2026-08-15 12:30:00+00	\N	21.1389	105.505	2026-07-28 09:30:23.786706+00	2026-07-28 09:30:23.786706+00	\N	\N
-81bc2158-ab84-4307-a49c-4d1803aa3770	746956e0-5658-4d42-a832-4962f50452ea	3	NORMAL	a1000000-3000-4000-8000-00000000a201	Hoat dong chieu tai lang co	Tiep tuc tham quan / hoat dong nhom va chup anh lop.	2026-08-15 14:00:00+00	\N	21.1525	105.4708	2026-07-28 09:30:23.787012+00	2026-07-28 09:30:23.787012+00	\N	\N
-79eecf24-cdc6-40f7-882b-e290cccb8598	746956e0-5658-4d42-a832-4962f50452ea	4	DROPOFF	\N	Trả học sinh tại trường	\N	2026-08-15 16:30:00+00	\N	\N	\N	2026-07-28 09:30:23.787112+00	2026-07-28 09:30:23.787112+00	\N	\N
-17573d9c-923c-407e-9a91-bb289fc6cd30	4ce0c579-a39f-4bed-b8f6-8ccfb828b0ea	0	PICKUP	\N	Đón học sinh tại trường	\N	2026-08-19 00:00:00+00	\N	\N	\N	2026-07-29 07:15:05.53485+00	2026-07-29 07:15:05.53485+00	\N	\N
-6110ce34-af0f-4ab9-9930-1afdff32d79f	4ce0c579-a39f-4bed-b8f6-8ccfb828b0ea	1	NORMAL	a1000000-3000-4000-8000-00000000a205	Nha tu Hoa Lo	Tham quan di tich, tim hieu lich su dau tranh cach mang.	2026-08-19 01:30:00+00	\N	21.0254	105.8465	2026-07-29 07:15:05.567778+00	2026-07-29 07:15:05.567778+00	\N	\N
-977bddd3-e9c6-4b96-869d-f08a2be5be8d	4ce0c579-a39f-4bed-b8f6-8ccfb828b0ea	2	NORMAL	a1000000-3000-4000-8000-00000000a207	An trua trung tam Ha Noi	Dung suat an dat truoc, kiem tra si so.	2026-08-19 04:00:00+00	\N	21.0248	105.8492	2026-07-29 07:15:05.601003+00	2026-07-29 07:15:05.601003+00	\N	\N
-9c77e045-a868-4e12-8d16-d67f08cf2eb6	4ce0c579-a39f-4bed-b8f6-8ccfb828b0ea	3	NORMAL	a1000000-3000-4000-8000-00000000a206	Bao tang Lich su Quan su	Tham quan hien vat va thao luan nhom.	2026-08-19 05:30:00+00	\N	21.0333	105.8383	2026-07-29 07:15:05.633164+00	2026-07-29 07:15:05.633164+00	\N	\N
-9620b275-35e8-4e09-87c7-76ffd12a5bbb	bfa4ca2e-e310-4806-b9f4-bfe42445d04c	0	PICKUP	\N	Đón học sinh tại trường	\N	2026-07-31 08:00:00+00	\N	\N	\N	2026-07-29 13:18:55.192588+00	2026-07-29 13:18:55.192588+00	\N	\N
-b2a9c0aa-7135-4b21-900b-890ce512851e	bfa4ca2e-e310-4806-b9f4-bfe42445d04c	1	NORMAL	a1000000-3000-4000-8000-00000000a210	Giao duc moi truong Ba Vi	Di bo duong mon, quan sat he sinh thai.	2026-07-31 10:00:00+00	\N	21.0733	105.3667	2026-07-29 13:18:55.254466+00	2026-07-29 13:18:55.254466+00	\N	\N
-c8fe61c1-d337-443b-8eaf-70dcd541e218	bfa4ca2e-e310-4806-b9f4-bfe42445d04c	2	NORMAL	a1000000-3000-4000-8000-00000000a211	Hoat dong ngoai troi	Team-building va tong ket bai hoc moi truong.	2026-07-31 13:00:00+00	\N	21.0733	105.3667	2026-07-29 13:18:55.254557+00	2026-07-29 13:18:55.254557+00	\N	\N
-a5220d8b-09c0-48bd-9c5a-3c88b8d75617	bfa4ca2e-e310-4806-b9f4-bfe42445d04c	3	DROPOFF	\N	Trả học sinh tại trường	\N	2026-07-31 16:00:00+00	\N	\N	\N	2026-07-29 13:18:55.254606+00	2026-07-29 13:18:55.254606+00	\N	\N
-bbf3aa93-100c-4502-a9a9-56e85d0864ad	4ce0c579-a39f-4bed-b8f6-8ccfb828b0ea	4	DROPOFF	\N	Trả học sinh tại trường	\N	2026-08-19 12:30:00+00	\N	\N	\N	2026-07-29 07:15:05.633754+00	2026-07-29 14:24:56.654588+00	\N	\N
+COPY public.operation_checkpoints (id, operation_plan_id, sort_order, kind, activity_id, name, description, planned_start, latitude, longitude, created_at, updated_at, meal_allergy_confirmed_at, meal_allergy_confirmed_by) FROM stdin;
+90000000-2000-4000-8000-000000000207	90000000-2000-4000-8000-000000000205	0	PICKUP	\N	Don hoc sinh tai truong	Checkpoint 1 - teacher handover and attendance at school	2026-07-28 00:30:00+00	21.028511	105.804817	2026-07-28 09:25:48.714525+00	2026-07-28 09:25:48.714525+00	\N	\N
+90000000-2000-4000-8000-000000000208	90000000-2000-4000-8000-000000000205	1	NORMAL	\N	Bao tang Thien nhien	Checkpoint 2 - destination attendance	2026-07-28 02:00:00+00	21.04798	105.78336	2026-07-28 09:25:48.714525+00	2026-07-28 09:25:48.714525+00	\N	\N
+634efb0c-f447-47b7-84ad-17f949a8b702	746956e0-5658-4d42-a832-4962f50452ea	0	PICKUP	\N	Đón học sinh tại trường	\N	2026-08-15 08:00:00+00	\N	\N	2026-07-28 09:30:23.68763+00	2026-07-28 09:30:23.68763+00	\N	\N
+5ffd59d6-f573-4600-877f-cb27e9db75e4	746956e0-5658-4d42-a832-4962f50452ea	1	NORMAL	a1000000-3000-4000-8000-00000000a201	Tham quan Lang co Duong Lam	Kham pha dinh, nha co va nghe thu cong dia phuong.	2026-08-15 09:30:00+00	21.1525	105.4708	2026-07-28 09:30:23.736958+00	2026-07-28 09:30:23.736958+00	\N	\N
+8eb6b1fa-209d-4055-a9f6-924009320d1e	746956e0-5658-4d42-a832-4962f50452ea	2	NORMAL	a1000000-3000-4000-8000-00000000a202	An trua Son Tay	Dung suat an dat truoc, nghi va kiem tra si so.	2026-08-15 12:30:00+00	21.1389	105.505	2026-07-28 09:30:23.786706+00	2026-07-28 09:30:23.786706+00	\N	\N
+81bc2158-ab84-4307-a49c-4d1803aa3770	746956e0-5658-4d42-a832-4962f50452ea	3	NORMAL	a1000000-3000-4000-8000-00000000a201	Hoat dong chieu tai lang co	Tiep tuc tham quan / hoat dong nhom va chup anh lop.	2026-08-15 14:00:00+00	21.1525	105.4708	2026-07-28 09:30:23.787012+00	2026-07-28 09:30:23.787012+00	\N	\N
+79eecf24-cdc6-40f7-882b-e290cccb8598	746956e0-5658-4d42-a832-4962f50452ea	4	DROPOFF	\N	Trả học sinh tại trường	\N	2026-08-15 16:30:00+00	\N	\N	2026-07-28 09:30:23.787112+00	2026-07-28 09:30:23.787112+00	\N	\N
+17573d9c-923c-407e-9a91-bb289fc6cd30	4ce0c579-a39f-4bed-b8f6-8ccfb828b0ea	0	PICKUP	\N	Đón học sinh tại trường	\N	2026-08-19 00:00:00+00	\N	\N	2026-07-29 07:15:05.53485+00	2026-07-29 07:15:05.53485+00	\N	\N
+6110ce34-af0f-4ab9-9930-1afdff32d79f	4ce0c579-a39f-4bed-b8f6-8ccfb828b0ea	1	NORMAL	a1000000-3000-4000-8000-00000000a205	Nha tu Hoa Lo	Tham quan di tich, tim hieu lich su dau tranh cach mang.	2026-08-19 01:30:00+00	21.0254	105.8465	2026-07-29 07:15:05.567778+00	2026-07-29 07:15:05.567778+00	\N	\N
+977bddd3-e9c6-4b96-869d-f08a2be5be8d	4ce0c579-a39f-4bed-b8f6-8ccfb828b0ea	2	NORMAL	a1000000-3000-4000-8000-00000000a207	An trua trung tam Ha Noi	Dung suat an dat truoc, kiem tra si so.	2026-08-19 04:00:00+00	21.0248	105.8492	2026-07-29 07:15:05.601003+00	2026-07-29 07:15:05.601003+00	\N	\N
+9c77e045-a868-4e12-8d16-d67f08cf2eb6	4ce0c579-a39f-4bed-b8f6-8ccfb828b0ea	3	NORMAL	a1000000-3000-4000-8000-00000000a206	Bao tang Lich su Quan su	Tham quan hien vat va thao luan nhom.	2026-08-19 05:30:00+00	21.0333	105.8383	2026-07-29 07:15:05.633164+00	2026-07-29 07:15:05.633164+00	\N	\N
+9620b275-35e8-4e09-87c7-76ffd12a5bbb	bfa4ca2e-e310-4806-b9f4-bfe42445d04c	0	PICKUP	\N	Đón học sinh tại trường	\N	2026-07-31 08:00:00+00	\N	\N	2026-07-29 13:18:55.192588+00	2026-07-29 13:18:55.192588+00	\N	\N
+b2a9c0aa-7135-4b21-900b-890ce512851e	bfa4ca2e-e310-4806-b9f4-bfe42445d04c	1	NORMAL	a1000000-3000-4000-8000-00000000a210	Giao duc moi truong Ba Vi	Di bo duong mon, quan sat he sinh thai.	2026-07-31 10:00:00+00	21.0733	105.3667	2026-07-29 13:18:55.254466+00	2026-07-29 13:18:55.254466+00	\N	\N
+c8fe61c1-d337-443b-8eaf-70dcd541e218	bfa4ca2e-e310-4806-b9f4-bfe42445d04c	2	NORMAL	a1000000-3000-4000-8000-00000000a211	Hoat dong ngoai troi	Team-building va tong ket bai hoc moi truong.	2026-07-31 13:00:00+00	21.0733	105.3667	2026-07-29 13:18:55.254557+00	2026-07-29 13:18:55.254557+00	\N	\N
+a5220d8b-09c0-48bd-9c5a-3c88b8d75617	bfa4ca2e-e310-4806-b9f4-bfe42445d04c	3	DROPOFF	\N	Trả học sinh tại trường	\N	2026-07-31 16:00:00+00	\N	\N	2026-07-29 13:18:55.254606+00	2026-07-29 13:18:55.254606+00	\N	\N
+bbf3aa93-100c-4502-a9a9-56e85d0864ad	4ce0c579-a39f-4bed-b8f6-8ccfb828b0ea	4	DROPOFF	\N	Trả học sinh tại trường	\N	2026-08-19 12:30:00+00	\N	\N	2026-07-29 07:15:05.633754+00	2026-07-29 14:24:56.654588+00	\N	\N
 \.
 
 
