@@ -5,7 +5,7 @@
 | Mã tài liệu | `KTBMS-AI-TECHNICAL-DOCUMENTATION` |
 | Phiên bản | `1.0` |
 | Ngày cập nhật | `2026-07-29` |
-| Phạm vi | Backend Spring Boot, Flutter mobile, InsightFace service, Supabase |
+| Phạm vi | Backend Spring Boot, Flutter mobile, InsightFace service, Kafka, Supabase |
 | Trạng thái | Đang triển khai |
 
 ## 1. Mục tiêu
@@ -19,6 +19,7 @@ Tài liệu này mô tả toàn bộ các chức năng liên quan đến AI tron
 - Điểm danh offline bằng ONNX trên mobile.
 - Phân loại ảnh tour/media bằng nhận diện khuôn mặt.
 - Tìm ảnh có học sinh theo tên/học sinh trong media.
+- Kafka event bus cho media face processing, attendance, Elasticsearch sync và các sự kiện liên quan AI/media.
 - Quan sát vận hành, cấu hình, schema và hướng dẫn kiểm thử.
 
 Nguyên tắc triển khai hiện tại:
@@ -50,7 +51,9 @@ flowchart LR
     API --> S3[(S3/Supabase-compatible Storage)]
     API --> OpenAI[OpenAI qua LangChain4j]
     API --> InsightFace[InsightFace Service]
+    API --> Kafka[(Kafka event bus nếu bật)]
     API --> ES[(Elasticsearch nếu bật)]
+    Kafka --> ES
 
     Mobile --> MLKit[Google ML Kit Face Detection]
     Mobile --> ONNX[ONNX Runtime Mobile]
@@ -499,6 +502,7 @@ Nếu Kafka bật:
 
 - `MediaFaceProcessingConsumer` nghe event `MEDIA_UPLOADED`.
 - Worker gọi `TourMediaService.processUploadedMediaFaces(mediaId)`.
+- Nếu `media.insightface.inline-processing-fallback=true`, API vẫn xử lý inline sau upload/retry để tránh media kẹt `PROCESSING` khi consumer chưa chạy.
 
 Nếu Kafka tắt:
 
@@ -548,7 +552,181 @@ Quyền truy cập:
 - Guide/Manager/Admin xem theo quyền media/tour.
 - Media phải ở trạng thái được phép hiển thị.
 
-## 9. InsightFace service
+## 9. Kafka event bus cho AI/media/search
+
+### 9.1 Vai trò trong nhóm chức năng AI
+
+Kafka không thay thế xử lý nghiệp vụ đồng bộ của API. Kafka được dùng để tách các tác vụ hậu xử lý và đồng bộ chỉ mục khỏi request chính:
+
+- Media upload phát event để worker nhận diện khuôn mặt xử lý ảnh.
+- Media moderation/face processing phát event để đồng bộ Elasticsearch/search.
+- Face attendance/session phát attendance events phục vụ audit/quan sát vận hành.
+- Parent-child linking/face search có thể phát Elasticsearch sync event để cập nhật chỉ mục tìm kiếm.
+- Livestream/media notification phát notification event cho luồng thông báo.
+
+Khi Kafka tắt, backend vẫn khởi động bằng `NoopKafkaEventPublisher`; các lời gọi publish không làm fail nghiệp vụ chính. Với media face processing, service có fallback xử lý inline để ảnh chờ duyệt không bị kẹt nếu worker Kafka chưa chạy.
+
+### 9.2 Cấu hình Spring/Kafka
+
+Cấu hình chính trong `application.yml`:
+
+```yaml
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: 1
+      retries: 3
+      properties:
+        spring.json.add.type.headers: false
+        max.block.ms: 3000
+    consumer:
+      group-id: ventourkid-api
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.ventourkids.*"
+        spring.json.value.default.type: com.ventourkids.integration.kafka.DomainEvent
+
+ventourkids:
+  kafka:
+    enabled: ${KAFKA_ENABLED:false}
+    topics:
+      media-events: media.events
+      attendance-events: attendance.events
+      notification-events: notification.events
+      audit-events: audit.events
+      incident-events: incident.events
+      operation-events: operation.events
+      elasticsearch-sync-events: elasticsearch.sync.events
+      parent-events: parent.events
+      consent-events: consent.events
+      tracking-events: tracking.telemetry.v1
+```
+
+Biến môi trường thường dùng:
+
+- `KAFKA_ENABLED=true|false`
+- `KAFKA_BOOTSTRAP_SERVERS=kafka:9092` khi chạy qua compose, hoặc `localhost:29092` nếu client ngoài container dùng listener host.
+
+### 9.3 Topic và publisher
+
+Class chính:
+
+- `KafkaEventPublisher`: producer trung tâm, publish theo domain helper.
+- `NoopKafkaEventPublisher`: no-op fallback khi `ventourkids.kafka.enabled=false`.
+- `KafkaTopicConfig`: khai báo topic khi Kafka bật.
+- `DomainEvent`: envelope JSON dùng chung.
+
+Các topic liên quan trực tiếp hoặc gián tiếp đến AI/media:
+
+| Topic | Producer helper | Consumer/luồng chính | Mục đích |
+| --- | --- | --- | --- |
+| `media.events` | `publishMediaEvent` | `MediaFaceProcessingConsumer` | Upload media, duyệt/reject/hide/delete, kết thúc face processing |
+| `attendance.events` | `publishAttendanceEvent` | Consumer ngoài/observability nếu có | Session attendance, override record, face checked |
+| `elasticsearch.sync.events` | `publishElasticsearchSyncEvent` | `ElasticsearchSyncConsumer` | Đồng bộ media/face/parent searchable index |
+| `notification.events` | `publishNotificationEvent` | Notification workers nếu bật | Livestream started, thông báo liên quan media/tour |
+| `parent.events` | `publishParentEvent` | Consumer ngoài/observability nếu có | Parent-child/trip link events |
+
+Envelope event:
+
+```json
+{
+  "eventId": "uuid",
+  "eventType": "MEDIA_UPLOADED",
+  "domain": "media",
+  "occurredAt": "2026-07-29T00:00:00Z",
+  "payload": {
+    "mediaId": "uuid",
+    "tourId": "uuid",
+    "mediaType": "IMAGE",
+    "status": "PENDING_REVIEW",
+    "faceProcessingStatus": "PROCESSING",
+    "detectedFaceCount": 0
+  }
+}
+```
+
+### 9.4 Media face processing qua Kafka
+
+Luồng image media:
+
+```mermaid
+sequenceDiagram
+    participant API as TourMediaService
+    participant DB as Supabase
+    participant K as Kafka media.events
+    participant W as MediaFaceProcessingConsumer
+    participant IF as InsightFace
+    participant ES as Elasticsearch sync
+
+    API->>DB: Lưu document_metadata + tour_media(PROCESSING)
+    API->>K: MEDIA_UPLOADED(mediaId)
+    K-->>W: consume MEDIA_UPLOADED
+    W->>API: processUploadedMediaFaces(mediaId)
+    API->>IF: /recognize image bytes
+    IF-->>API: faces + student matches
+    API->>DB: face_processing_status + face_matches
+    API->>K: MEDIA_FACE_PROCESSED
+    API->>ES: MEDIA_APPROVED sync nếu media đã approved
+```
+
+Event types của `MediaEventPayload`:
+
+- `MEDIA_UPLOADED`
+- `MEDIA_APPROVED`
+- `MEDIA_REJECTED`
+- `MEDIA_HIDDEN`
+- `MEDIA_DELETED_BY_POLICY`
+- `MEDIA_FACE_PROCESSED`
+
+Fallback quan trọng:
+
+- Nếu `KAFKA_ENABLED=false`, `NoopKafkaEventPublisher` bỏ qua event và service xử lý inline.
+- Nếu `KAFKA_ENABLED=true` nhưng muốn tránh media chờ duyệt bị kẹt khi worker lỗi, giữ `media.insightface.inline-processing-fallback=true`.
+- Nếu production muốn worker-only, có thể đặt `media.insightface.inline-processing-fallback=false` và phải giám sát consumer lag/stuck processing.
+
+### 9.5 Elasticsearch sync event
+
+Các luồng media/face/parent có thể gọi `publishElasticsearchSyncEvent`. `ElasticsearchSyncConsumer` nghe topic `elasticsearch.sync.events`, group `es-sync-group`, rồi gọi `ElasticsearchSyncService.handleSyncEvent(eventType, payload)`.
+
+Các event thường gặp:
+
+- `MEDIA_APPROVED`
+- `MEDIA_REJECTED`
+- `MEDIA_HIDDEN`
+- `MEDIA_DELETED_BY_POLICY`
+- Event sync từ face/parent service theo payload đã được làm sạch.
+
+Nguyên tắc dữ liệu:
+
+- Payload sync không được chứa raw face image, embedding vector đầy đủ, token, thông tin sức khỏe hoặc PII không cần thiết.
+- Search index chỉ nhận dữ liệu đã được backend lọc theo trạng thái/quyền hiển thị.
+
+### 9.6 Observability Kafka
+
+Metric producer hiện có:
+
+- `kafka.producer.topic.record.send.total{topic=...}`
+- `kafka.producer.topic.record.error.total{topic=...}`
+
+Metric/kiểm tra nên dùng thêm khi vận hành:
+
+- Consumer lag theo topic/group, đặc biệt `media-face-processing-worker` và `es-sync-group`.
+- Số media `face_processing_status=PROCESSING` quá lâu.
+- Log `[Kafka] Failed to send ...` từ `KafkaEventPublisher`.
+- Log lỗi trong `MediaFaceProcessingConsumer` hoặc `ElasticsearchSyncConsumer`.
+
+### 9.7 Ranh giới triển khai
+
+- AI Assistant RAG reindex hiện dùng Spring application event nội bộ (`AiKnowledgeReindexEvent`), chưa dùng Kafka.
+- Kafka đang phục vụ domain events và hậu xử lý media/search; không dùng để gửi trực tiếp prompt, raw answer, embedding RAG hoặc dữ liệu sinh trắc học thô.
+- Supabase vẫn là nguồn dữ liệu chính; Kafka chỉ là kênh event, không phải source of truth.
+
+## 10. InsightFace service
 
 Backend gọi InsightFace qua `HttpInsightFaceClient`.
 
@@ -573,6 +751,7 @@ media:
     embedding-model-name: ${INSIGHTFACE_EMBEDDING_MODEL_NAME:InsightFace}
     embedding-model-version: ${INSIGHTFACE_MODEL_NAME:buffalo_l}
     embedding-dimension: ${INSIGHTFACE_EMBEDDING_DIMENSION:512}
+    inline-processing-fallback: ${MEDIA_INSIGHTFACE_INLINE_PROCESSING_FALLBACK:true}
 ```
 
 Lưu ý vận hành:
@@ -582,9 +761,9 @@ Lưu ý vận hành:
 - Ảnh upload từ camera được backend normalize trước khi gửi InsightFace để giảm lỗi orientation/format.
 - Lỗi "không phát hiện khuôn mặt" thường đến từ ảnh bị crop sai, xoay sai, quá mờ, quá nhỏ hoặc InsightFace service không xử lý được file.
 
-## 10. Mobile AI implementation
+## 11. Mobile AI implementation
 
-### 10.1 Package Flutter liên quan
+### 11.1 Package Flutter liên quan
 
 ```yaml
 google_mlkit_face_detection: ^0.13.2
@@ -601,7 +780,7 @@ assets:
   - assets/models/insightface_mobile.onnx
 ```
 
-### 10.2 MobileFaceEmbeddingService
+### 11.2 MobileFaceEmbeddingService
 
 Chức năng:
 
@@ -616,7 +795,7 @@ Yêu cầu model ONNX:
 - Chuẩn màu: RGB, NCHW float, normalize `(pixel - 127.5) / 127.5`
 - Output: embedding 512 chiều
 
-### 10.3 LiveFaceCapturePanel
+### 11.3 LiveFaceCapturePanel
 
 Chức năng UX:
 
@@ -629,9 +808,9 @@ Chức năng UX:
 - Cần đủ số frame ổn định trước khi chụp.
 - Có fallback chụp file định kỳ nếu stream không dùng được.
 
-## 11. Bảo mật và quyền
+## 12. Bảo mật và quyền
 
-### 11.1 AI Assistant
+### 12.1 AI Assistant
 
 - Admin mới được quản lý config, FAQ, chunk, tài liệu RAG.
 - Câu hỏi người dùng được giới hạn độ dài.
@@ -639,7 +818,7 @@ Chức năng UX:
 - Data tool chỉ trả facts đã lọc quyền.
 - Audit query ghi metadata, không nên ghi full PII.
 
-### 11.2 Face AI
+### 12.2 Face AI
 
 - Enrollment và attendance gắn actor từ JWT.
 - Offline templates chỉ cho `TOUR_GUIDE` tải theo active tour.
@@ -647,7 +826,7 @@ Chức năng UX:
 - UI điểm danh thành công không hiển thị ID học sinh hoặc match rate.
 - Dữ liệu embedding là dữ liệu sinh trắc học, cần bảo vệ như dữ liệu nhạy cảm.
 
-## 12. Observability
+## 13. Observability
 
 Metric hiện có trong backend:
 
@@ -655,18 +834,21 @@ Metric hiện có trong backend:
 - `ventourkids.media.face.processing.failed.recent`
 - `ventourkids.media.face.processing.stuck`
 - Histogram `ventourkids.face.processing`
+- `kafka.producer.topic.record.send.total`
+- `kafka.producer.topic.record.error.total`
 
 Log quan trọng:
 
 - InsightFace unavailable/failed.
 - RAG index/reindex completed.
+- Kafka send failure theo topic.
 - Media face processing failed.
 - Offline sync conflict.
 - Attendance face match success/failure qua audit.
 
-## 13. Hướng dẫn kiểm thử
+## 14. Hướng dẫn kiểm thử
 
-### 13.1 Test RAG document metadata
+### 14.1 Test RAG document metadata
 
 1. Chạy backend với Supabase.
 2. Đảm bảo schema có `V67__ai_knowledge_chunk_document_metadata.sql` hoặc để `AiKnowledgeSchemaCompatibilityRunner` tự bổ sung.
@@ -699,7 +881,7 @@ POST /api/v1/admin/ai-chatbot/reindex?documentMetadataId=<document_metadata_id>
 
 6. Hỏi chatbot một câu nằm trong file vừa import.
 
-### 13.2 Test enrollment 5 góc
+### 14.2 Test enrollment 5 góc
 
 1. Mở màn đăng ký khuôn mặt học sinh trên mobile.
 2. Chụp đủ 5 góc: chính diện, phải, trái, lên, xuống.
@@ -707,7 +889,7 @@ POST /api/v1/admin/ai-chatbot/reindex?documentMetadataId=<document_metadata_id>
 4. Submit multi-angle.
 5. Kiểm tra backend trả thành công và `GET /api/v1/face/students/{studentId}/status` báo đã enroll.
 
-### 13.3 Test điểm danh online
+### 14.3 Test điểm danh online
 
 1. Thiết bị có mạng.
 2. Mở session điểm danh trong tour active.
@@ -720,7 +902,7 @@ POST /api/v1/admin/ai-chatbot/reindex?documentMetadataId=<document_metadata_id>
    - Không hiển thị ID học sinh hoặc match rate.
    - `GET /api/v1/attendance/sessions/{sessionId}/results` cập nhật `PRESENT`.
 
-### 13.4 Test điểm danh offline
+### 14.4 Test điểm danh offline
 
 1. Khi còn mạng, tải roster và face templates cho tour.
 2. Tắt mạng thiết bị.
@@ -732,7 +914,7 @@ POST /api/v1/admin/ai-chatbot/reindex?documentMetadataId=<document_metadata_id>
 8. Gọi sync pending.
 9. Kỳ vọng queue synced và backend có attendance record.
 
-### 13.5 Test điểm danh thủ công
+### 14.5 Test điểm danh thủ công
 
 1. Mở session `MANUAL`.
 2. Vào danh sách học sinh.
@@ -740,7 +922,7 @@ POST /api/v1/admin/ai-chatbot/reindex?documentMetadataId=<document_metadata_id>
 4. Khi online, record cập nhật ngay lên backend.
 5. Khi offline, record vào queue và sync sau.
 
-### 13.6 Test media face classification
+### 14.6 Test media face classification
 
 1. Upload ảnh tour có học sinh:
 
@@ -755,13 +937,56 @@ POST /api/v1/media/uploads
 6. Duyệt media.
 7. Tìm trong timeline bằng `studentName`.
 
-## 14. Checklist vận hành
+### 14.7 Test Kafka media/search events
+
+1. Chạy backend với Supabase và Kafka bật:
+
+```env
+KAFKA_ENABLED=true
+KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+```
+
+2. Kiểm tra topic tồn tại hoặc được auto-create:
+
+```bash
+kafka-topics --bootstrap-server kafka:9092 --list
+```
+
+Kỳ vọng có tối thiểu:
+
+- `media.events`
+- `attendance.events`
+- `elasticsearch.sync.events`
+- `notification.events`
+- `parent.events`
+
+3. Upload ảnh bằng `POST /api/v1/media/uploads`.
+4. Kiểm tra log producer có gửi `MEDIA_UPLOADED` vào `media.events`.
+5. Kiểm tra `MediaFaceProcessingConsumer` nhận event và gọi `processUploadedMediaFaces(mediaId)`.
+6. Kiểm tra DB:
+
+```sql
+SELECT id, face_processing_status, face_matches
+FROM tour_media
+ORDER BY created_at DESC
+LIMIT 5;
+```
+
+7. Duyệt media, sau đó kiểm tra `elasticsearch.sync.events` nhận event `MEDIA_APPROVED`.
+8. Nếu tắt worker hoặc Kafka lỗi, kiểm tra fallback:
+   - `media.insightface.inline-processing-fallback=true` thì ảnh vẫn chuyển `COMPLETED` hoặc `FAILED`.
+   - `media.insightface.inline-processing-fallback=false` thì cần giám sát media kẹt `PROCESSING`.
+
+## 15. Checklist vận hành
 
 Trước khi demo:
 
 - `OPENAI_API_KEY` đã cấu hình nếu demo AI Assistant.
 - `AI_VECTOR_STORE_MODE=pgvector` nếu muốn persist embedding trong Supabase.
 - Supabase đã có extension pgvector và migration RAG/face cần thiết.
+- Nếu demo Kafka/event processing: `KAFKA_ENABLED=true` và `KAFKA_BOOTSTRAP_SERVERS` trỏ đúng broker.
+- Topic Kafka `media.events`, `attendance.events`, `elasticsearch.sync.events`, `notification.events`, `parent.events` đã tồn tại hoặc broker cho phép auto-create.
+- Consumer `MediaFaceProcessingConsumer` và `ElasticsearchSyncConsumer` không có lag bất thường.
 - `INSIGHTFACE_ENABLED=true`.
 - `INSIGHTFACE_BASE_URL` trỏ đúng service.
 - Mobile có asset `assets/models/insightface_mobile.onnx`.
@@ -769,18 +994,19 @@ Trước khi demo:
 - Tour đang ở trạng thái active và có checkpoint.
 - Thiết bị đã cấp quyền camera.
 
-## 15. Rủi ro và hướng xử lý
+## 16. Rủi ro và hướng xử lý
 
 | Rủi ro | Triệu chứng | Hướng xử lý |
 | --- | --- | --- |
 | ONNX mobile không tương thích InsightFace | Offline không match hoặc output không phải 512 chiều | Thay model `insightface_mobile.onnx` bằng model ArcFace/InsightFace-compatible đúng preprocessing |
 | ML Kit detect được nhưng InsightFace không detect | Mobile tự chụp nhưng backend báo không có mặt | Kiểm tra ảnh upload đã normalize, mặt không bị crop, service InsightFace đọc được JPEG |
 | Vector RAG stale | Chatbot trả lời theo nội dung cũ | Gọi reindex theo `documentId` hoặc full reindex |
+| Kafka broker/consumer lỗi | Media chờ duyệt kẹt `PROCESSING`, Elasticsearch không cập nhật | Bật `media.insightface.inline-processing-fallback=true`, kiểm tra `media-face-processing-worker`, `es-sync-group`, producer error metric |
 | Mất mạng giữa lúc điểm danh | Online request fail, UI lag hoặc không cập nhật | Chuyển sang offline/manual queue và sync sau |
 | Dữ liệu media sai tour | FK hoặc search/filter sai | Kiểm tra `tour_media.tour_id` trỏ `operation_plans.id` |
 | Lộ dữ liệu sinh trắc học | Embedding/template bị trả sai vai trò | Giữ endpoint offline templates chỉ cho `TOUR_GUIDE`, không hiển thị match rate/id trên UI |
 
-## 16. File tham chiếu nhanh
+## 17. File tham chiếu nhanh
 
 ### Backend AI Assistant
 
@@ -794,6 +1020,7 @@ Trước khi demo:
 - `05-Development/ventourkid-api/src/main/java/com/ventourkids/features/attendance`
 - `05-Development/ventourkid-api/src/main/java/com/ventourkids/features/media`
 - `05-Development/ventourkid-api/src/main/java/com/ventourkids/features/search`
+- `05-Development/ventourkid-api/src/main/java/com/ventourkids/integration/kafka`
 
 ### Mobile
 
