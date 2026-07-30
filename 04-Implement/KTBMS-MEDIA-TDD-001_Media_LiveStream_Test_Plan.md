@@ -2,9 +2,11 @@
 # Mẫu Đặc tả Kiểm thử Hướng Phát triển
 
 **Document ID:** `KTBMS-MEDIA-TDD-001`
-**Version:** `1.0`
-**Date:** `2026-06-24`
-**Status:** `Draft`
+**Version:** `1.1`
+**Date:** `2026-07-29`
+**Status:** `Reconciled to code`
+
+> **⚠ Đối chiếu code (2026-07-29):** consent gate `LIVESTREAM_ACCESS` cho phụ huynh xem **đã BỎ** (commit f99f132) — test quyền xem nên bám **parent-link ACTIVE + audience scope** (`VEHICLE/SELECTED_VEHICLES/TOUR`) + staff `LIVESTREAM_MANAGE`, không phải consent. Status `PENDING/LIVE/ENDED/ERROR`; error `LIV-002..010`. Xem `KTBMS-MEDIA-IMP-001` v1.1.
 **Standard:** ISO/IEC/IEEE 29119-3:2021 — Software Testing Part 3: Test Documentation
 **Author:** `Antigravity — AI Engineer`
 **Reviewed by:** `[ ] [Tech Lead] — Pending`

@@ -3,9 +3,9 @@
 | Field                    | Value                                                                                                                                                                                                                                          |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Document ID**    | `KTBMS-OPPLAN-EDS-000`                                                                                                                                                                                                                       |
-| **Version**        | `1.0`                                                                                                                                                                                                                                        |
-| **Date**           | `2026-07-19`                                                                                                                                                                                                                                 |
-| **Status**         | Approved                                                                                                                                                                                                                                       |
+| **Version**        | `2.0`                                                                                                                                                                                                                                        |
+| **Date**           | `2026-07-29`                                                                                                                                                                                                                                 |
+| **Status**         | Approved — reconciled to code (`feature/tourprep_management`)                                                                                                                                                                              |
 | **Document Owner** | `GiapPQ` (Operation Plan core)                                                                                                                                                                                                               |
 | **Co-owner**       | `DuyHV` (creation + roster sync — EDS-001)                                                                                                                                                                                                  |
 | **Applies to**     | `05-Development/ventourkid-api`                                                                                                                                                                                                              |
@@ -24,11 +24,11 @@ Operation Plan là **feature lõi của GĐ Prep** (businessflow §11.3 node `OP
 
 | Lát cắt                                                                                                                                                                                                                                                                                                                                                              | Tài liệu           | Trạng thái                                              |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | --------------------------------------------------------- |
-| Tạo plan stub idempotent tại CONFIRMED + gate roster + gắn roster vào plan                                                                                                                                                                                                                                                                                         | `EDS-001_Backend`  | ✅ đã viết, code 🟢 (cần cập nhật staleness — §7) |
-| **Plan core**: mở rộng `operation_plans` (planned_date/roster_locked_at/lead), state machine đầy đủ §3.4, **seed** checkpoint/xe/**prep-task** từ booking, 4 bảng con (`operation_checkpoints/vehicles/groups` + `operation_prep_tasks`), gán học sinh vào nhóm, **operator self-claim**, **READY validator** + gates | `EDS-002_Backend`  | 🆕                                                        |
-| Màn Ops planning (kéo-thả nhóm/xe/HDV, checklist prep-task, READY)                                                                                                                                                                                                                                                                                                 | `EDS-003_Frontend` | 🆕 tài liệu này mở                                    |
+| Tạo plan stub idempotent tại CONFIRMED + gate roster + gắn roster vào plan                                                                                                                                                                                                                                                                                         | `EDS-001_Backend`  | ✅ code 🟢 (banner staleness — §7)                     |
+| **Plan core**: mở rộng `operation_plans`, state machine §3.4, **seed** checkpoint/xe/plan-item từ booking, bảng con (`operation_checkpoints/vehicles/vehicle_rosters/plan_items`), xếp học sinh vào **xe**, **operator self-claim**, xác nhận sĩ số 2 kênh, bảo hiểm (G16), **READY validator** + gates | `EDS-002_Backend`  | ✅ **code 🟢, đã đồng bộ v2.0**                  |
+| Màn Ops planning (workspace nhiều tab: xe/HDV/checkpoint/học sinh/người-lớn/prep-task/bảo hiểm/ready-check, TM review)                                                                                                                                                                                                                                    | `EDS-003_Frontend` | ✅ **code 🟢, đã đồng bộ v2.0**                  |
 
-**KHÔNG thuộc phạm vi** (feature/doc khác): registry HDV/xe/tracker (`resource-management/` — R1–R4), import roster (`student-roster-import/`), ủy quyền 4 scope (F3, feature riêng), bảo hiểm chuyến (`operation_plan_insurances` — EDS con/feature nhỏ riêng), điểm danh/media/livestream/tracking (GĐ Vận hành — chỉ tiêu thụ F1).
+**KHÔNG thuộc phạm vi** (feature/doc khác): registry HDV/xe/tracker (`resource-management/` — R1–R3), import roster + người-lớn-đi-kèm (`student-roster-import/`), ủy quyền field grant (feature parent), điểm danh/media/livestream/tracking (GĐ Vận hành — chỉ tiêu thụ F1). **Bảo hiểm chuyến (G16) NAY thuộc module** (jsonb `insurance_documents` + `…/insurances` API), không còn là feature riêng.
 
 ---
 
@@ -38,14 +38,14 @@ Operation Plan là **feature lõi của GĐ Prep** (businessflow §11.3 node `OP
 
 | #                   | Nội dung đóng băng                                                                                                                                                                                                                                                    | Consumer                                                  |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| **F1**        | `tour_id ≡ operation_plans.id` · `checkpoint_id ≡ operation_checkpoints.id` · `group_id ≡ operation_groups.id`                                                                                                                                                 | attendance, media, face, tracking, AI tool                |
-| **F2**        | Học sinh-trong-chuyến =`booking_roster_students WHERE operation_plan_id = <plan> AND roster_status='ACTIVE'`; nhóm qua `booking_roster_students.operation_group_id` (nullable). **Không** dùng bảng `operation_plan_students` (đã bỏ V37)            | roster sync, attendance, parent link                      |
-| **F-SERVICE** | Dịch vụ (bữa ăn/mũ/vé...) =`booking_additional_items` (line item, ADR-BOOKING-service-line-items); dòng `ops_relevant=true` → seed `operation_prep_tasks`. Số người lớn đi kèm = `booking_versions.accompanying_adults_count` (nuôi capacity gate) | Ops UI (checklist), READY validator                       |
-| **F-STATUS**  | Enum`OperationPlanStatus` = `PENDING_PLANNING, PLANNING, IN_REVIEW, APPROVED, READY, IN_PROGRESS, COMPLETED, CANCELLED` (§3.4 businessflow)                                                                                                                          | Ops UI, booking (đồng bộ ONGOING/COMPLETED), báo cáo |
-| **F-SEED**    | `operation_checkpoints` seed từ `booking_itinerary_items` (kind NORMAL/PICKUP/DROPOFF); `operation_vehicles` seed từ `booking_version_vehicles`                                                                                                                 | Ops UI, hiển thị lịch trình                           |
-| **F-CLAIM**   | `operation_plans.lead_operator_staff_profile_id` (nullable) = operator sở hữu; `PATCH /operation-plans/{id}/claim`                                                                                                                                                  | Ops queue UI, phân công                                 |
+| **F1**        | `tour_id ≡ operation_plans.id` · `checkpoint_id ≡ operation_checkpoints.id`. **(Bỏ `group_id ≡ operation_groups.id` — bảng `operation_groups` đã bị BỎ, xem §7.)** Đơn vị hiện trường = `operation_vehicles.id`                                        | attendance, media, face, tracking, AI tool                |
+| **F2**        | Học sinh-trong-chuyến =`booking_roster_students WHERE operation_plan_id = <plan> AND roster_status='ACTIVE'`; **xếp xe qua bảng `operation_vehicle_rosters` (dòng `active`)** thay cho cột `operation_group_id`. **Không** dùng `operation_plan_students` (bỏ V37)            | roster sync, attendance, parent link                      |
+| **F-SERVICE** | Người lớn đi kèm & capacity gate: `booking_roster_accompanying` (xếp xe qua `operation_vehicle_id`). *(Prep-task từ `booking_additional_items ops_relevant` là backlog — hiện prep-task chỉ tạo MANUAL, xem EDS-002 §4.)* | Ops UI (checklist), READY validator                       |
+| **F-STATUS**  | Enum`OperationPlanStatus` = `PENDING_PLANNING, PLANNING, IN_REVIEW, APPROVED, READY, IN_PROGRESS, COMPLETED, CANCELLED` (§3.4 businessflow) — ✅ khớp code                                                                                                          | Ops UI, booking (đồng bộ ONGOING/COMPLETED), báo cáo |
+| **F-SEED**    | `operation_checkpoints` seed từ `booking_versions.itinerary` (JSONB; NORMAL/PICKUP/DROPOFF/MEAL); `operation_vehicles` seed từ `booking_versions.vehicles` (JSONB); thêm `operation_plan_items` ATTENDANCE tự seed mỗi chặng                              | Ops UI, hiển thị lịch trình                           |
+| **F-CLAIM**   | `operation_plans.lead_operator_staff_profile_id` (nullable) = operator sở hữu; `PATCH /operation-plans/{id}/claim` (permission `OPERATIONPLAN_MANAGE`)                                                                                                            | Ops queue UI, phân công                                 |
 
-Nợ F1 hiện hữu: `attendance_sessions.tour_id` đang = `booking_id`, `checkpoint_id` uuid rời → team attendance reconcile theo F1 khi core xong.
+Nợ F1: attendance/tracking tiêu thụ `operation_plans.id`/`operation_checkpoints.id` — reconcile theo F1 do team attendance/media điều phối.
 
 ---
 
@@ -91,37 +91,48 @@ Nợ F1 hiện hữu: `attendance_sessions.tour_id` đang = `booking_id`, `check
 | Code                                 | HTTP | Khi nào                                                           |
 | ------------------------------------ | ---- | ------------------------------------------------------------------ |
 | `OPPLAN_NOT_FOUND`                 | 404  | plan id không tồn tại                                           |
+| `OPPLAN_BOOKING_NOT_FOUND`         | 404  | booking của plan không tồn tại                                |
 | `OPPLAN_INVALID_STATUS_TRANSITION` | 409  | transition ngoài state machine                                    |
 | `OPPLAN_ALREADY_CLAIMED`           | 409  | claim khi plan đã có lead khác                                 |
 | `OPPLAN_NOT_LEAD`                  | 403  | sửa/submit/lock khi không phải lead (và không phải TM/Admin) |
 | `OPPLAN_READY_PRECONDITION_FAILED` | 409  | lock→READY khi chưa đủ gate (kèm danh sách gate thiếu)      |
-| `OPPLAN_LOCKED_CHANGE_FORBIDDEN`   | 409  | sửa sau READY mà không qua TM authorize                         |
-| `OPPLAN_ROSTER_SYNC_PLAN_MISSING`  | 409  | (EDS-001) sync không thấy plan                                   |
+| `OPPLAN_LOCKED_CHANGE_FORBIDDEN`   | 409  | sửa sau READY/IN_PROGRESS/COMPLETED khi không phải TM/Admin    |
+| `OPPLAN_CHECKPOINT_NOT_FOUND` / `OPPLAN_VEHICLE_NOT_FOUND` / `OPPLAN_ITEM_NOT_FOUND` / `OPPLAN_PREP_TASK_NOT_FOUND` / `OPPLAN_INSURANCE_NOT_FOUND` | 404 | con của plan không tồn tại |
+| `OPPLAN_ITEM_KIND_INVALID` / `OPPLAN_ITEM_REQUIRED` / `OPPLAN_ITEM_REQUIRED_FORBIDDEN` | 409/403 | validate plan-item (ATTENDANCE/LIVESTREAM) |
+| `OPPLAN_ROSTER_EMPTY` / `OPPLAN_ROSTER_ALREADY_LOCKED` | 409 | lock-roster: danh sách rỗng / đã khoá |
+| `OPPLAN_ROSTER_CONFIRM_FORBIDDEN` / `OPPLAN_ROSTER_CONFIRM_OFFLINE_CHANNEL` / `OPPLAN_ROSTER_NOT_CONFIRMED_BY_SCHOOL` / `OPPLAN_ROSTER_PHONE_ATTESTATION_REQUIRED` | 403/409 | xác nhận sĩ số 2 kênh (School online / Ops phone-proxy, BR-55) |
+| `OPPLAN_MEAL_ALLERGY_INVALID` / `OPPLAN_PROFILE_NOT_FOUND` / `OPPLAN_SCHOOL_REP_NOT_FOUND` | 409/404 | meal-allergy confirm / resolve actor |
 | `ROSTER_BOOKING_NOT_CONFIRMED`     | 409  | (EDS-001) gate roster                                              |
 
-> Convention lỗi HTTP (map 401/403/409 → 200 body-status?) theo hiện trạng codebase — F5 chưa chốt (businessflow §10 mục 11); nếu F5 đổi thì đổi tập trung, không đổi từng module.
+> Lỗi mượn từ registry khi gán (bubble qua): `TGD_*` (HDV R1), `VHC_*` (xe R2), `TRK_*` (tracker R3), `ROSTER_STUDENT_NOT_FOUND`, `ACCOMPANYING_NOT_FOUND`.
+> Convention lỗi HTTP theo hiện trạng codebase — F5 chưa chốt (businessflow §10 mục 11); nếu F5 đổi thì đổi tập trung. `OPPLAN_ROSTER_SYNC_PLAN_MISSING` (thiết kế EDS-001 cũ) không còn trong code.
 
 ---
 
 ## 6. Domain event catalog
 
-| Event                               | Trigger                                | Publisher                              | Consumer                                                 |
-| ----------------------------------- | -------------------------------------- | -------------------------------------- | -------------------------------------------------------- |
-| `OperationPlanEnsured`            | tạo/tìm thấy plan tại CONFIRMED    | `OperationPlanServiceImpl` (EDS-001) | Ops notification                                         |
-| `OperationPlanClaimedEvent`       | operator claim                         | `OperationPlanServiceImpl`           | notification (TM)                                        |
-| `OperationPlanStatusChangedEvent` | mọi transition (from/to/actor/reason) | `OperationPlanStateMachine`          | audit (BR-118), notification                             |
-| `OperationPlanReadyEvent`         | plan → READY                          | `OperationPlanServiceImpl`           | publish kế hoạch xuống app Guide/Teacher; parent link |
-| `OperationPlanRosterSynced`       | sync sau import (EDS-001)              | `RosterImport`/sync                  | attendance readiness                                     |
+> **Hiện trạng code:** chỉ có 2 record trong `OperationPlanEvents` (nội bộ package). Lịch sử transition đi qua `AuditLog` (không có Spring event `StatusChanged` riêng).
+
+| Event (record `OperationPlanEvents`) | Trigger        | Publisher                    | Consumer                                                 |
+| ----------------------------------- | -------------- | ---------------------------- | -------------------------------------------------------- |
+| `Claimed(planId, operatorProfileId, actorAccountId, occurredAt)` | operator claim | `OperationPlanServiceImpl` | notification (TM) |
+| `Ready(planId, actorAccountId, occurredAt)` | plan → READY | `OperationPlanServiceImpl` | publish kế hoạch xuống app Guide/Teacher; parent link |
+
+*Audit (thay cho các event thiết kế cũ):* mỗi transition + roster-lock + lead-reassign ghi 1 dòng `AuditLog` (`entityType=OPERATION_PLAN`, action `STATUS_CHANGE`/`ROSTER_LOCKED`, from/to/reason). Đồng bộ Booking ONGOING/COMPLETED thực hiện trực tiếp trong state machine (`START`/`COMPLETE`).
 
 ---
 
 ## 7. Bảng dữ liệu — tổng quan (chi tiết ở EDS-002)
 
-**Nâng cấp** `operation_plans`: + `planned_date date`, `roster_locked_at timestamptz null`, `lead_operator_staff_profile_id uuid null`; mở rộng CHECK status theo F-STATUS.
-**Mới**: `operation_checkpoints`, `operation_vehicles`, `operation_groups`, `operation_prep_tasks` (+ cột `booking_roster_students.operation_group_id`).
-**Giữ nguyên/đổi ngữ nghĩa**: `booking_roster_students` (đã có `operation_plan_id` từ V37 — là F2).
+**`operation_plans` (nâng cấp):** + `planned_date`, `roster_locked_at`, `lead_operator_staff_profile_id`, `school_roster_confirmed_at/by`, `school_roster_confirmation_channel/note`, `tracking_policy` (jsonb), **`prep_tasks` (jsonb)**, **`staff` (jsonb)**, **`insurance_documents` (jsonb)**; CHECK status 8 giá trị.
+**Bảng con:** `operation_checkpoints` (bỏ `planned_end` từ 2026-07-30), `operation_vehicles` (HDV+tracker gộp vào đây), **`operation_vehicle_rosters`** (xếp học sinh vào xe, audit-preserving), **`operation_plan_items`** (ATTENDANCE/LIVESTREAM, V60 — phiên chạy thật `attendance_sessions`/`livestream_sessions` gắn `operation_plan_item_id`, có `PlanItemExecutionSummary` planned↔actual).
+**F2:** `booking_roster_students.operation_plan_id` (V37) + `operation_vehicle_rosters`.
 
-> ⚠ **Cảnh báo lỗi thời:** `ADR-BOOKING-roster-and-operation-plan-01/02` và `EDS-001` mô tả bảng `operation_plan_students` (participation_status REGISTERED/WITHDRAWN, group_id). **V37 đã DROP bảng này**; roster gắn thẳng `operation_plan_id`, nhóm qua `operation_group_id`. Khi đọc 2 ADR đó, bỏ qua phần `operation_plan_students` — thay bằng F2 ở đây.
+> ⚠ **Thay đổi mô hình so với thiết kế v1.0 (đã đồng bộ code 2026-07-29):**
+> 1. Bảng **`operation_groups` KHÔNG được tạo** — HDV/tracker gắn thẳng `operation_vehicles`; xếp học sinh qua `operation_vehicle_rosters` (không có cột `operation_group_id`).
+> 2. **`operation_prep_tasks` KHÔNG là bảng** — prep-task là mảng jsonb `operation_plans.prep_tasks` (`OperationPrepTaskItem`). Tương tự bảo hiểm (`insurance_documents` jsonb) và staff (`staff` jsonb).
+> 3. **`operation_plan_status_history` KHÔNG được tạo** — dùng `AuditLog` chung.
+> 4. `operation_plan_students` (ADR-BOOKING-roster-and-operation-plan-01/02, EDS-001) đã bị DROP (V37) — dùng F2.
 
 ---
 
@@ -145,23 +156,24 @@ Nợ F1 hiện hữu: `attendance_sessions.tour_id` đang = `booking_id`, `check
 | Hợp đồng đóng băng F1/F2/F-STATUS/F-SEED/F-CLAIM/F-SERVICE (§2)                                                                             | ✅ chốt                                                  |
 | Schema hiện tại đã verify từ dump (operation_plans stub, roster có operation_plan_id, KHÔNG còn operation_plan_students)                   | ✅                                                        |
 | Doc lỗi thời đã đánh dấu (EDS-001 §banner, TDD-001 §banner, ADR roster-01/02)                                                             | ✅                                                        |
-| Số migration:**V42 cao nhất** (2026-07-19); resource-management nhắm V43 → **OPPLAN core = V44** (điều phối trước khi commit) | ⚠ điều phối                                           |
+| Số migration: **as-built V54–V65** (V57 insurance jsonb, V58 meal-allergy, V60 plan-items, V61 roster-confirm, V65 vehicle external_label); bảng lõi tạo trước V49 | ✅ đã áp |
 | Phụ thuộc cross-team (xem §9.3)                                                                                                                 | ⚠ core chạy được không cần chờ (degrade graceful) |
 
-### 9.2 Trình tự build (hợp nhất EDS-001 đã code + EDS-002 mới)
+### 9.2 Trình tự build — **as-built (đã hoàn thành, đồng bộ code 2026-07-29)**
 
 ```
-[Chặng 0 ✅ đã có] ensureForConfirmedBooking tạo stub + gate roster CONFIRMED + roster gắn operation_plan_id
-[Chặng 1] Migration V44 (EDS-002 §2): nâng operation_plans (planned_date/roster_locked_at/lead + enum §3.4)
-          + operation_checkpoints/vehicles/groups/prep_tasks + operation_group_id + status_history
-          + entity/repo + enum OperationPlanStatus mở rộng
-[Chặng 2] OperationPlanStateMachine (transition×actor + ghi history, mẫu BookingStateMachine)
-[Chặng 3] Mở rộng ensureForConfirmedBooking: seed checkpoints/vehicles/prep-tasks từ booking (§4)
-[Chặng 4] Self-claim + TM assign (§5) — bê pattern claim booking
-[Chặng 5] CRUD groups/vehicles/checkpoints + xếp học sinh vào nhóm (operation_group_id) — check registry ACTIVE
-[Chặng 6] READY validator + gates (§6) — G16/G17/G-COORD gọi qua interface (feature-flag)
-[Chặng 7] Reconcile F1 (điều phối attendance/media): attendance_sessions.tour_id → operation_plans.id
-[Chặng 8] Frontend (EDS-003): queue+claim → workspace 7 tab → ready-check
+[Chặng 0 ✅] ensureForConfirmedBooking tạo stub + gate roster CONFIRMED + roster gắn operation_plan_id
+[Chặng 1 ✅] Schema: operation_plans (+planned_date/roster_locked_at/lead + jsonb prep_tasks/staff/insurance_documents
+             + school_roster_confirm*; enum 8 giá trị) + operation_checkpoints/vehicles/vehicle_rosters/plan_items
+             (migration V54–V65; KHÔNG có operation_groups/operation_prep_tasks/status_history riêng)
+[Chặng 2 ✅] OperationPlanStateMachine (transition×event + ghi AuditLog + đồng bộ Booking + expire field grants)
+[Chặng 3 ✅] seed checkpoints/vehicles từ booking_versions JSONB + boarding attendance plan-items (prep-task seed = backlog)
+[Chặng 4 ✅] Self-claim (MANAGE) + TM assign (APPROVE)
+[Chặng 5 ✅] CRUD vehicles/checkpoints/plan-items + gán HDV/tracker vào xe + xếp học sinh/người-lớn vào xe (vehicle_rosters)
+             + auto-assign theo lớp — check registry R1/R2/R3 ACTIVE
+[Chặng 6 ✅] READY validator + 8 gate (G-COORD/G16/G17 feature-flag) + insurance upload/verify (G16 nội bộ)
+[Chặng 7 ⚠] Reconcile F1 (điều phối attendance/media) — theo team tiêu thụ operation_plans.id/operation_checkpoints.id
+[Chặng 8 ✅] Frontend (EDS-003): queue+claim → workspace nhiều tab → ready-check → start/complete
 ```
 
 ### 9.3 Bắt đầu NGAY được vs chờ điều phối
@@ -174,7 +186,7 @@ Nợ F1 hiện hữu: `attendance_sessions.tour_id` đang = `booking_id`, `check
 
 ### 9.4 Definition of Done cho "core sẵn sàng vận hành"
 
-Booking CONFIRMED → plan PENDING_PLANNING seed sẵn checkpoint/xe → operator claim → xếp nhóm/xe/HDV/kéo học sinh → prep-task tick → ready-check pass các gate cứng → lock READY → (ngày đi) IN_PROGRESS. TDD-002 (Red-Gate) chuyển xanh; TDD-001 TC-006/007/008 refactor sang F2 hoặc bỏ.
+Booking CONFIRMED → plan PENDING_PLANNING seed sẵn checkpoint/xe/plan-item → operator claim → gán HDV/tracker vào xe + xếp học sinh/người-lớn vào xe → prep-task tick + bảo hiểm VERIFIED → xác nhận sĩ số + lock-roster → ready-check pass các gate cứng → lock READY → start IN_PROGRESS → complete COMPLETED (đồng bộ Booking). **Trạng thái: đã đạt (code 🟢).** Còn lại: viết test TDD-002 theo mô hình mới; TDD-001 TC-006/007/008 refactor sang F2 hoặc bỏ.
 
 ---
 

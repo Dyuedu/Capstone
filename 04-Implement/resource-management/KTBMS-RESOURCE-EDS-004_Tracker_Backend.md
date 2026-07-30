@@ -4,9 +4,11 @@
 | --------------------- | --------------------------------------------------------- |
 | **Document ID** | `KTBMS-RESOURCE-EDS-004`                                |
 | **Parent**      | `KTBMS-RESOURCE-EDS-000_Overview.md`                    |
-| **Version**     | `1.0`                                                   |
-| **Date**        | `2026-07-18`                                            |
-| **Status**      | Approved                                                  |
+| **Version**     | `1.1`                                                   |
+| **Date**        | `2026-07-29`                                            |
+| **Status**      | Approved — reconciled to code                             |
+
+> **✅/⚠ Đối chiếu code (2026-07-29):** `TrackerController` (`/api/v1/trackers`): `POST` · `GET` · `GET /{id}` · `GET /by-code/{deviceCode}` · **`PATCH /{id}/status`** (không activate/deactivate). Permission `TRACKER_MANAGE`/`TRACKER_VIEW`. **`TrackerStatus` = `AVAILABLE, IN_USE, MAINTENANCE, LOST, RETIRED` (5 giá trị — `IN_USE` ĐÃ tồn tại).** Error `TRK_DEVICE_CODE_DUPLICATE`/`TRK_DEVICE_NOT_FOUND`/`TRK_INVALID_STATUS_TRANSITION`/`TRK_REASON_REQUIRED`.
 | **Applies to**  | `05-Development/ventourkid-api`                         |
 | **Package**     | `com.ventourkids.management.gpsdevice` (scaffold rỗng) |
 | **ADR**         | `ADR-RESOURCE-04`, `ADR-RESOURCE-00`                  |
@@ -25,6 +27,7 @@ skinparam classAttributeIconSize 0
 
 enum TrackerStatus {
   AVAILABLE
+  IN_USE
   MAINTENANCE
   LOST
   RETIRED
@@ -41,8 +44,9 @@ class Tracker {
 Tracker ..> TrackerStatus
 
 note bottom of Tracker
-  IN_USE KHÔNG tồn tại trong registry — suy diễn từ
-  assignment (returned_at IS NULL) ở Operation context.
+  Cập nhật 2026-07-29: TrackerStatus có 5 giá trị — IN_USE ĐÃ TỒN TẠI
+  trong registry (set khi tracker được gán cho operation vehicle).
+  Chuyển status qua PATCH /trackers/{id}/status (TRK_INVALID_STATUS_TRANSITION).
   firmware/SIM/auth-secret/battery: ngoài phạm vi (ADR-RESOURCE-04).
 end note
 @enduml
@@ -53,7 +57,7 @@ end note
 | Field                                                               | Nguồn                                                                                                                                        | Độ tin cậy                                                                        |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `deviceCode`, `status`                                          | ERD v1 box`trackers`                                                                                                                        | **Cao**                                                                        |
-| 4 giá trị status (AVAILABLE/MAINTENANCE/LOST/RETIRED)             | UC-TRK-06 (deactivate/retire/lost/maintenance) + businessflow G10 ("AVAILABLE") — ERD chỉ vẽ cột`status` không định nghĩa giá trị | **Cao** — quyết định tại ADR-RESOURCE-04                                  |
+| 5 giá trị status (AVAILABLE/**IN_USE**/MAINTENANCE/LOST/RETIRED)             | UC-TRK-06 + IN_USE (gán vào operation vehicle) + businessflow G10 ("AVAILABLE") — ERD chỉ vẽ cột`status` không định nghĩa giá trị | **Cao** — quyết định tại ADR-RESOURCE-04                                  |
 | hardware_id, firmware, SIM, auth secret, qr_code_value, device_type | văn xuôi UC-TRK-01 / screen 09                                                                                                              | **Không đưa vào entity** — gap/ngoài phạm vi, chờ thiết kế telemetry |
 
 ### 5.3. JPA Entity
@@ -82,7 +86,7 @@ public class Tracker {
 ```
 
 ```java
-public enum TrackerStatus { AVAILABLE, MAINTENANCE, LOST, RETIRED }
+public enum TrackerStatus { AVAILABLE, IN_USE, MAINTENANCE, LOST, RETIRED }
 ```
 
 ---

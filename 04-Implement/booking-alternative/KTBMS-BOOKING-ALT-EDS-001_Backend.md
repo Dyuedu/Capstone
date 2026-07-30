@@ -4,9 +4,9 @@
 | --- | --- |
 | **Document ID** | `KTBMS-BOOKING-ALT-EDS-001` |
 | **Parent** | `KTBMS-BOOKING-ALT-EDS-000_Overview.md` |
-| **Version** | `0.1` |
-| **Date** | `2026-07-09` |
-| **Status** | `Draft — Proposed` (kế hoạch, CHƯA implement) |
+| **Version** | `1.0` |
+| **Date** | `2026-07-29` |
+| **Status** | ✅ **IMPLEMENTED** — luồng hợp đồng chính đang chạy (ADR-ALT-02/03). Đối chiếu `ContractController`/`ContractServiceImpl`, `ContractStatus`, `Contract.clauses/variables/templateVersion` trong `features/booking`. |
 | **ADR gốc** | `ADR-ALT-01`, `ADR-ALT-02`, `ADR-ALT-03` |
 | **Extends** | `KTBMS-BOOKING-EDS-001_Backend.md` — chỉ mô tả delta |
 

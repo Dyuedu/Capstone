@@ -2,9 +2,11 @@
 # VK-IAM-TDD-001 — School Representative Self-Registration & Admin Approval
 
 **Document ID:** `VK-IAM-TDD-001`  
-**Version:** `1.4`  
-**Date:** `2026-06-28`  
-**Status:** `Draft`  
+**Version:** `1.5`  
+**Date:** `2026-07-29`  
+**Status:** `Reconciled to code`  
+
+> **✅ Đối chiếu code (2026-07-29):** test bám đúng state machine `RegistrationRequestStatus` thực tế (`PENDING_PHONE_VERIFICATION → PENDING_ADMIN_APPROVAL → APPROVED/REVISION_REQUIRED/FINAL_REJECTED`, + `CANCELLED/EXPIRED`) trong feature `schoolregistration`. Endpoint dưới `POST /api/v1/auth/school-representative-requests` (+ `/phone-verification`, `/{id}/status`, `/place/*`). Phần admin duyệt: xem `04-Implement/admin/KTBMS-IAM-TDD-002`. `ddl-auto: none`; phân quyền permission-based (`hasAuthority`).
 **Standard:** `ISO/IEC/IEEE 29119-3:2021 — Software Testing Part 3: Test Documentation`  
 **Author:** `ChatGPT — Technical Documentation Assistant`  
 **Reviewed by:** `[ ] Tech Lead — Pending`  

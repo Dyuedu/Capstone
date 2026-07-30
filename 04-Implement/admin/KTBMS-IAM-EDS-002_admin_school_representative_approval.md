@@ -4,9 +4,9 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `VTK-IAM-EDS-002` |
-| **Version** | `1.0` |
-| **Date** | `2026-06-28` |
-| **Status** | `Draft` |
+| **Version** | `1.1` |
+| **Date** | `2026-07-29` |
+| **Status** | `⚠ CHƯA IMPLEMENT — thiết kế; code auto-approve` |
 | **Document Owner** | `Admin & Identity Team` |
 | **Author** | `Antigravity` |
 | **Reviewed by** | `Tech Lead` |
@@ -22,6 +22,18 @@
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
 | 2026-06-28 | Antigravity | Tạo tài liệu lần đầu cho tính năng Admin phê duyệt đại diện trường học |
+| 2026-07-29 | Claude (AI-assisted) | ⚠ Đánh dấu CHƯA IMPLEMENT — code hiện auto-approve sau xác minh SĐT, không có bước Admin duyệt. Xem banner. |
+
+---
+
+> ## ⚠ TÍNH NĂNG NÀY CHƯA ĐƯỢC IMPLEMENT (đối chiếu code 2026-07-29)
+> Toàn bộ luồng "Admin phê duyệt đại diện trường" trong tài liệu này **không tồn tại trong code**:
+> - **KHÔNG có** `AdminSchoolRepresentativeApprovalService` và **KHÔNG có** endpoint `/api/v1/admin/school-registrations/*` (approve / request-revision / reject / proof-document). Không controller nào expose các API §9.
+> - **Thực tế:** `SchoolRepresentativeRegistrationService.verifyPhoneOtp()` **AUTO-APPROVE** ngay sau khi xác minh OTP điện thoại: set `Account.status = ACTIVE`, gán role `SCHOOL_REPRESENTATIVE`, set request `APPROVED`. Không qua `PENDING_ADMIN_APPROVAL`.
+> - Các giá trị enum `RegistrationRequestStatus.PENDING_ADMIN_APPROVAL / REVISION_REQUIRED / FINAL_REJECTED` **tồn tại nhưng chưa được dùng** (vestigial); `RegistrationRevisionSession` entity có nhưng chưa có endpoint `/revision`.
+> - Admin hiện chỉ **xem** danh sách trường qua `GET /api/v1/admin/schools` (`SCHOOL_MANAGE`) — không duyệt hồ sơ đăng ký.
+> - State machine §6.1 (`ADMIN_APPROVAL_PENDING → ACTIVE/REVISION_REQUIRED/FINAL_REJECTED`) là **thiết kế tương lai**. Nếu triển khai: cần thêm service + controller + permission (vd `SCHOOL_MANAGE`/`ACCOUNT_MANAGE`), và đổi `verifyPhoneOtp` để dừng ở `PENDING_ADMIN_APPROVAL` thay vì auto-approve.
+> Giữ nội dung dưới đây làm ĐẶC TẢ THIẾT KẾ (chưa build).
 
 ---
 

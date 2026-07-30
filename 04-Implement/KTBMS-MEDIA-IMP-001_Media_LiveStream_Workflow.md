@@ -5,16 +5,25 @@
 | Field                    | Value                     |
 | ------------------------ | ------------------------- |
 | **Document ID**    | `KTBMS-MEDIA-IMP-001`   |
-| **Version**        | `1.0`                   |
-| **Date**           | `2026-06-24`            |
-| **Status**         | `Draft`                 |
+| **Version**        | `1.1`                   |
+| **Date**           | `2026-07-29`            |
+| **Status**         | `Reconciled to code`    |
 | **Document Owner** | `Backend Team`          |
 | **Author**         | `Antigravity`           |
 | **Reviewed by**    | `[Chien]`               |
 | **DPO Sign-off**   | `[ ] Pending`           |
 | **Approved by**    | `[Principal Architect]` |
-| **Last Review**    | `2026-06-24`            |
+| **Last Review**    | `2026-07-29`            |
 | **Based on EDS**   | `v2.0`                  |
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29)
+> Package `com.ventourkids.features.livestream` (LiveKit + Egress → S3). Điểm cần lưu ý so với tài liệu:
+> - **Consent gate cho phụ huynh XEM đã BỎ** (commit `f99f132` "simplify livestream parent access"): `LivestreamAccessService.canWatchSession` KHÔNG còn gọi `ConsentGateService`/`AuthorizationScope.LIVESTREAM_ACCESS`. Quyền xem nay = **staff override (`LIVESTREAM_MANAGE`) HOẶC parent-link ACTIVE + audience scope khớp** (`TripFieldGrantService` cho grant field). ⇒ `LIV-002` không còn nghĩa "thiếu consent"; màn `NoConsentPlaceholder`/CTA "Đến Trung tâm Đồng ý" (UI-001) đã lỗi thời.
+> - **Audience scope đa xe:** `LivestreamSession.audienceScope` = `VEHICLE | SELECTED_VEHICLES | TOUR` (xem `KTBMS-MEDIA-OPPLAN-001`). 1 tour có thể có nhiều session LIVE (mỗi xe 1 luồng) → API `watch`/`session` nhận `?sessionId`.
+> - **Status enum:** `LivestreamStatus = PENDING, LIVE, ENDED, ERROR`.
+> - **VOD replay đã implement** (xem `KTBMS-MEDIA-IMP-003`): `/{tourId}/replays`, `/replays/recent`, `/sessions/{id}/replay-url` (presigned 2h).
+> - **Phân quyền KHÔNG dùng `@PreAuthorize`** trên controller — kiểm tra ở `LivestreamAccessService` (Principal = JWT subject) + SecurityConfig. Guide start/stop; parent/staff watch.
+> - Error codes thực tế: `LIV-002..LIV-010` (xem §Error codes + service).
 
 ---
 
@@ -360,7 +369,7 @@ export interface ILivestreamService {
 | Code        | HTTP Status | Message (EN)               | Message (VI)               | Trigger Condition                                       |
 | ----------- | ----------- | -------------------------- | -------------------------- | ------------------------------------------------------- |
 | `LIV-001` | 400         | Tour is not active         | Tour chưa diễn ra        | Guide cố gắng start stream lúc tour chưa bắt đầu |
-| `LIV-002` | 403         | No consent for this viewer | Bạn không có quyền xem | Phụ huynh chưa được cấp quyền xem                |
+| `LIV-002` | 403         | Insufficient permissions | Bạn không có quyền xem | Viewer không thoả điều kiện xem: **không có parent-link ACTIVE + audience scope khớp** (VEHICLE/SELECTED_VEHICLES/TOUR) và không phải staff (`LIVESTREAM_MANAGE`). *(Consent gate `LIVESTREAM_ACCESS` đã BỎ 2026-07-29 — không còn là "thiếu consent".)* |
 | `LIV-003` | 409         | Livestream already running | Stream đang phát         | Guide tạo stream khi đang có 1 stream active         |
 | `LIV-004` | 404         | Livestream not found       | Không tìm thấy luồng   | Truy cập luồng đã end hoặc không tồn tại        |
 
@@ -474,3 +483,20 @@ curl -X POST https://api.ventourkids.com/api/v1/livestreams/start \
 | C1 | `Luôn sinh token LiveKit phân tách quyền PUBLISH (Guide) và SUBSCRIBE (Viewers)`        | `ADR-LIV-001` | `2026-06-24` |
 | C2 | `Cấu hình Egress S3 phải bao gồm config AWS lấy từ dotenv`                             | `ADR-LIV-002` | `2026-06-24` |
 | C3 | `Cập nhật s3Url PHẢI được xử lý bất đồng bộ qua Webhook, verify chữ ký SHA256` | `Security`    | `2026-06-24` |
+
+---
+
+## 🔗 NOTE THÊM MỚI (2026-07-30) — INTEGRATION: Livestream trong vòng đời tour
+
+> **Mục đích:** livestream đã scope theo HDV rất tốt; phần còn thiếu là **gắn vòng đời tour** (tự dừng khi kết thúc) và **thông báo phụ huynh khi bắt đầu phát**. Hub: Operation Plan (`KTBMS-OPPLAN-EDS-002` §NOTE).
+
+### Việc phải làm Ở PHÍA LIVESTREAM (module này)
+1. **Auto-end khi plan COMPLETE (mục tiêu 6):** nghe `OperationPlanCompletedEvent(planId)` → **end mọi `LivestreamSession` status LIVE** thuộc tour (đóng phòng LiveKit, kích Egress hoàn tất → S3). Hiện `assertCanStartGuide` đã chặn start khi tour chưa IN_PROGRESS ✅, nhưng **không có listener auto-end** khi tour kết thúc.
+2. **Notify-on-START (mục tiêu 5):** `LivestreamStartedEvent` **đã được publish** nhưng **chưa có listener** → notification. Cần nối: khi start, `resolveNotificationRecipientAccountIds(session)` (đã có, theo `audienceScope` VEHICLE/SELECTED_VEHICLES/TOUR) → gửi in-app notification (`NotificationType` phù hợp) cho phụ huynh audience. Phối hợp `KTBMS-NOT-EDS-001` §NOTE.
+3. **Giữ nguyên (đã đúng — mẫu chuẩn cho các module khác):** `LivestreamAccessService.assertCanStartGuide` scope HDV↔xe (`guideProfile.id == vehicle.tourGuideProfileId`), parent watch theo parent-link + audience scope. **KHÔNG nới lỏng.**
+4. **Gắn plan-item:** `livestream_sessions.operation_plan_item_id` đã có (pull `358e091`) — dùng để hiện "livestream theo checkpoint/chặng" trên UI HDV.
+
+### ⚠️ 3 BƯỚC BẮT BUỘC trước khi code phần integration này
+1. **Đọc lại code livestream hiện tại của bạn trên nhánh** và **so sánh với note này** — liệt kê: có listener plan-complete chưa, `LivestreamStartedEvent` có ai nghe chưa, scope start/watch đã đúng chưa.
+2. **So sánh với kế hoạch develop của bạn** — auto-end + notify khớp/xung đột/bổ sung gì với backlog livestream?
+3. **Phân tích kỹ note integration** và **cho ý kiến đánh giá**: rủi ro session LIVE bị treo khi tour kết thúc, cơ chế nghe event, phối hợp Notification, ước lượng công sức. Gửi đánh giá rồi mới code.

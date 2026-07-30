@@ -5,9 +5,9 @@
 | Field | Value |
 | --- | --- |
 | **Document ID** | `KTBMS-BOOKING-ALT-EDS-000` |
-| **Version** | `0.1` |
-| **Date** | `2026-07-09` |
-| **Status** | `Draft — Proposed` (kế hoạch implement, chờ review; CHƯA implement) |
+| **Version** | `1.0` |
+| **Date** | `2026-07-29` |
+| **Status** | ✅ **IMPLEMENTED — đây là luồng hợp đồng CHÍNH đang chạy** (ADR-ALT-02 đã merge vào `features/booking`; không còn là "phương án thay thế"). `ContractStatus` = DRAFT/PENDING_REVIEW/APPROVED_FOR_SIGNING/SIGNED/REJECTED; endpoint `submit-review`/`approve`/`reject`/`signed-file`/`finalize`/`clauses`/`export`. Xem `KTBMS-BOOKING-EDS-000` banner. |
 | **Document Owner** | `[Sales & Booking Domain Lead — TBD]` |
 | **Author** | `Claude (AI-assisted) — theo yêu cầu stakeholder GiapPQ 2026-07-09` |
 | **Reviewed by** | *(chờ)* GiapPQ |

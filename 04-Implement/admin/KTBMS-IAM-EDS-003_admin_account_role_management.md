@@ -4,9 +4,9 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `VTK-IAM-EDS-003` |
-| **Version** | `1.0` |
-| **Date** | `2026-06-29` |
-| **Status** | `Draft` |
+| **Version** | `1.1` |
+| **Date** | `2026-07-29` |
+| **Status** | `Reconciled to code` |
 | **Document Owner** | `Admin & Identity Team` |
 | **Author** | `Codex — Technical Writer` |
 | **Reviewed by** | `[ ] Tech Lead` |
@@ -46,6 +46,8 @@
 17. AI Prompt Constraints (CASE 2.0)
 
 ---
+
+> **✅ Đối chiếu code (2026-07-29):** tài liệu này KHỚP `AccountAdminController` (`/api/v1/admin/accounts`, class-level `hasAuthority('ACCOUNT_MANAGE')`): `GET /` (list keyword/status/role), `POST /{id}/lock`, `POST /{id}/unlock`, `PATCH /{id}/role` (đổi 1 role, giá trị trong `AccountRole`). Bổ sung so với tài liệu: **`POST /api/v1/admin/accounts/staff`** (tạo tài khoản nhân sự — `createStaffAccount`, 201). Đổi role ghi `AuditLog`; sau đổi role/lock nên thu hồi refresh session. `ddl-auto: none`.
 
 ## 1. Tổng quan Module
 

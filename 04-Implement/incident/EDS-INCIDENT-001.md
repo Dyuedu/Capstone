@@ -5,9 +5,20 @@
 | Field                    | Value                                                                   |
 | ------------------------ | ----------------------------------------------------------------------- |
 | **Document ID**    | `KTBMS-INCIDENT-IMP-001`                                              |
-| **Version**        | `1.0`                                                                 |
-| **Date**           | `2026-07-16`                                                          |
-| **Status**         | `In Review`                                                           |
+| **Version**        | `1.1` — đối chiếu code 2026-07-29                                 |
+| **Date**           | `2026-07-29`                                                          |
+| **Status**         | `Reconciled to code`                                                  |
+
+> ## ✅ ĐỐI CHIẾU CODE (2026-07-29)
+> Tài liệu KHỚP code `features.incident` (field-side) + `management.incidentreview` (management-side). Xác nhận đã triển khai:
+> - **Enum khớp:** `IncidentType{MEDICAL, BEHAVIORAL, INJURY, LOST_STUDENT, DELAY, PROPERTY_DAMAGE, OTHER}`, `IncidentSeverity{LOW, MEDIUM, HIGH, CRITICAL}`, `IncidentStatus{OPEN, ACKNOWLEDGED, ESCALATED, RESOLVED, CLOSED}`, `ReporterRole{TOUR_GUIDE, TEACHER, TOUR_OPERATOR_STAFF, TOUR_MANAGER, SYSTEM}`, `EvidenceType{IMAGE, VIDEO, NOTE, TRACKER_SNAPSHOT, ATTENDANCE_SNAPSHOT, DOCUMENT}`.
+> - **Field-side (`IncidentController` @ `/api/v1/incidents`):** `POST /` · `POST /{id}/evidence` · `POST /evidence-files` (multipart) · `POST /missing-student` · `GET /{id}` · `GET /` · `GET /my` · `GET /by-student/{studentId}`.
+> - **Management-side (`IncidentManagementController` @ `/api/v1/management/incidents`):** `PATCH /{id}/acknowledge` · `/escalate` · `/resolve` · `GET /statistics`.
+> - **Auto-escalation ĐÃ code** (BR-102): `IncidentReviewServiceImpl.autoEscalateStaleIncidents()` `@Scheduled(fixedDelayString="${incident.auto-escalate-check-ms:300000}")` (check mỗi 5') escalate incident quá `autoEscalateMinutes` chưa acknowledge.
+> - **Missing-student → notification ĐÃ wired** (BR-103): `MissingStudentEscalatedEvent` có listener `features/notification/event/IncidentNotificationListener`. *(Lưu ý: `KTBMS-WORKFLOW-DIAGRAMS-003 WF3.5` ghi "No @EventListener wired" — đã LỖI THỜI.)*
+> - **Permission thật (bổ sung):** field report = `hasAnyAuthority('INCIDENT_REPORT','INCIDENT_MANAGE','TRACKING_INCIDENT_MANAGE')`; field view = `INCIDENT_VIEW`/`INCIDENT_MANAGE`/`TRACKING_INCIDENT_MANAGE`; `GET /by-student` = `INCIDENT_VIEW_CHILD`/`INCIDENT_MANAGE`; management = `INCIDENT_MANAGE`.
+> - **Error codes thật (bổ sung):** `INC_NOT_FOUND`, `INC_ALREADY_CLOSED`, `INC_INVALID_FILE`, `INC_UPLOAD_FAILED`, `INC_TOUR_REQUIRED`, `INC_TOUR_NOT_FOUND`.
+> - `ddl-auto: none` (schema `V36__incident_management.sql`). *(Lưu ý phân biệt: `features.tracking` cũng có endpoint incident/SOS riêng — `TRACKING_INCIDENT_MANAGE` bắc cầu 2 nơi.)*
 | **Document Owner** | `G70 Team`                                                            |
 | **Author**         | ` Backend + Mobile + Web`                                             |
 | **Reviewed by**    | `[ ] chientx`                                                         |
@@ -752,3 +763,28 @@ Until the Tracker module lookup is wired, backend stores a JSON envelope with `l
 
 *EDS v2.0 — KTBMS-INCIDENT-IMP-001 — Epic 17 Incident & Emergency Management*
 *Tài liệu này được tạo bởi Antigravity AI + G70 Team ngày 2026-07-16*
+
+---
+
+## 🔗 NOTE THÊM MỚI (2026-07-30) — INTEGRATION: Incident là điểm hội tụ dữ liệu vận hành
+
+> **Mục đích:** khi HDV báo sự cố (hoặc hệ tự phát hiện), incident phải gom **ngữ cảnh thật** từ tracking + attendance + operation plan để ops xử lý nhanh. Hub: Operation Plan (`KTBMS-OPPLAN-EDS-002` §NOTE).
+
+### Việc phải làm Ở PHÍA INCIDENT (module này)
+1. **Lấp CONTEXT SNAPSHOT thật (P0 — quan trọng nhất):** hiện `IncidentServiceImpl` có TODO Phase 4 (dòng ~43, ~181): `TRACKER_SNAPSHOT`/`ATTENDANCE_SNAPSHOT` **vẫn là placeholder JSON**. Khi tạo `LOST_STUDENT`:
+   - Lấy **vị trí tracker cuối** của em (API tracking "last location by rosterStudentId" — xem `TRACKING_PRODUCT_INTEGRATION_EDS` §NOTE).
+   - Lấy **điểm danh gần nhất** của em (API attendance "last record by rosterStudentId" — xem `KTBMS-FACE-IMP-003` §NOTE).
+   - Lấy **xe/HDV/checkpoint** của em qua `TripContextService` (OPPLAN).
+   - `IncidentReport.last_checkpoint_id` đã có ✅ — chỉ cần điền thêm evidence thật.
+2. **Nhận `AttendanceMismatchEvent` (P1):** listener → tạo `IncidentReport` `LOST_STUDENT` tự động (kèm danh sách em thiếu) → auto-escalation `@Scheduled` + notification (`IncidentNotificationListener` đã wired ✅).
+3. **Nhận SOS/alert từ Tracking (P1 — chốt 1 nguồn):** Tracking có endpoint SOS/incident riêng; nên để **Tracking chỉ phát tín hiệu**, còn **`features.incident` là nơi tạo `IncidentReport` chuẩn** (tránh 2 nguồn sự thật). `TRACKING_INCIDENT_MANAGE` bắc cầu quyền.
+4. **Fix phân quyền (P1 — security):** `GET /incidents/by-student/{studentId}` có TODO (BR-59) — **chưa kiểm phụ huynh gọi có đúng là cha/mẹ của em đó**. Cần validate parent-link (`parent_links`/`parent_child_links`) trước khi trả.
+5. **Incident theo checkpoint (mục tiêu 5):** giữ `last_checkpoint_id`; UI HDV gắn checkpoint hiện tại khi báo (xem `KTBMS-OPPLAN-EDS-003` §NOTE).
+
+### Đã có sẵn (không phải làm lại)
+- Field/management-side: create/evidence/missing-student/acknowledge/escalate/resolve/statistics ✅; auto-escalation `@Scheduled` ✅; `MissingStudentEscalatedEvent` → `IncidentNotificationListener` ✅.
+
+### ⚠️ 3 BƯỚC BẮT BUỘC trước khi code phần integration này
+1. **Đọc lại code incident hiện tại của bạn trên nhánh** và **so sánh với note này** — liệt kê: snapshot còn placeholder ở đâu, listener mismatch/SOS có chưa, parent-link check ở `by-student` có chưa.
+2. **So sánh với kế hoạch develop của bạn** — snapshot thật + ingest event khớp/xung đột/bổ sung gì với backlog (Phase 4)?
+3. **Phân tích kỹ note integration** và **cho ý kiến đánh giá**: phụ thuộc `TripContextService`/API tracking/attendance (cross-team), rủi ro 2 nguồn incident, ưu tiên P0 snapshot, ước lượng công sức. Gửi đánh giá rồi mới code.

@@ -1,5 +1,7 @@
 # KTBMS-FACE-IMP-002 - Mobile Local ONNX Face Attendance Workflow
 
+> **⚠ Đối chiếu code (2026-07-29):** model canonical là **InsightFace ONNX 512-dim `buffalo_l`** (SHARED-CORE §3) — mobile phải xuất embedding **InsightFace-compatible 512-dim** (không phải mobilefacenet 192-dim của bản kế hoạch cũ `photoAlbum-mobilefacenet192-worker-plan`). **Mobile upload parity:** mobile có thể GỬI ẢNH để server tính embedding (`POST /api/v1/face/enrollments/image`, `/attendance/captures/image`) HOẶC gửi embedding on-device (`POST /enrollments` JSON) — cả 2 phải cùng không gian 512-dim. *(mobile Flutter + insightface-service Python ngoài phạm vi đối chiếu này.)*
+
 > Current implementation direction (2026-07-15): mobile attendance should use
 > local InsightFace-compatible ONNX inference and the shared face core described
 > in `KTBMS-FACE-MEDIA-SHARED-CORE.md`. Existing TensorFlow Lite references and

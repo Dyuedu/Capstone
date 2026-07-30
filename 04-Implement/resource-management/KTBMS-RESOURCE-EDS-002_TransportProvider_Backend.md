@@ -1,5 +1,7 @@
 # KTBMS-RESOURCE-EDS-002 — Transport Provider Management: Backend Specification
 
+> **✅ Đối chiếu code (2026-07-29):** KHỚP `TransportProviderController` (`/api/v1/transport-providers`): CRUD + `PATCH /{id}/activate`·`/deactivate`, no DELETE. Permission `TRANSPORT_PROVIDER_MANAGE`/`TRANSPORT_PROVIDER_VIEW`. Status ACTIVE/INACTIVE. Error `TSP_PROVIDER_NOT_FOUND`. `ddl-auto: none`.
+
 | Field                 | Value                                                                                                             |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | **Document ID** | `KTBMS-RESOURCE-EDS-002`                                                                                        |

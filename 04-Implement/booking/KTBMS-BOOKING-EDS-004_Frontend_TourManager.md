@@ -4,15 +4,19 @@
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | **Document ID**      | `KTBMS-BOOKING-EDS-004`                                                                                          |
 | **Parent**           | `KTBMS-BOOKING-EDS-000_Overview.md`                                                                              |
-| **Version**          | `1.0`                                                                                                            |
-| **Date**             | `2026-07-02`                                                                                                     |
-| **Status**           | `Approved`                                                                                                       |
-| **Applies to**       | `05-development/ventourkid-web` — `src/features/booking/`                                                     |
-| **Design reference** | `03-Design/ui_prototype/src/routes/tour-manager/pages/{PendingContracts,ContractReview,ConfirmTourInstance}.tsx` |
+| **Version**          | `2.0`                                                                                                            |
+| **Date**             | `2026-07-29`                                                                                                     |
+| **Status**           | `Approved — reconciled to code`                                                                                  |
+| **Applies to**       | `05-Development/ventourkid-web` — `src/features/booking/pages/tourManager/*`                                  |
 
-> Stack & convention giống `KTBMS-BOOKING-EDS-002_Frontend_Sales.md` §Header. Chỉ phần **UC-TM-07** (duyệt hợp đồng + xác nhận Tour Instance) thuộc phạm vi tài liệu Booking — toàn bộ Tour Manager Operations Governance khác (`UC-TM-01~06,08`, `AssignOperator.tsx`, `TransportProviderList.tsx`, v.v.) **ngoài phạm vi**, xem EDS-000 §Phạm vi.
+> Chỉ phần **duyệt NỘI DUNG hợp đồng** (ADR-ALT-02) thuộc phạm vi Booking. Trang TM thực tế: `PendingContractsPage`, `ContractReviewPage`.
 
-> **⚠ SUPERSEDED (2026-07-02) — UI đã redesign theo `ui_prototype` (Tailwind, không MUI).** Xem ghi chú đầy đủ trong `KTBMS-BOOKING-EDS-002_Frontend_Sales.md` §Header. Route Table §2 dưới đây khớp đúng implementation thật (`src/app/router.jsx`), không đổi.
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29) — TM chỉ duyệt NỘI DUNG trước ký; KHÔNG confirm tour
+> Vòng đời hợp đồng đổi sang ADR-ALT-02 (xem EDS-000 banner + EDS-001 §6.3). Hệ quả cho tài liệu này (các mục §2/§3 dưới là mô hình CŨ, giữ làm lịch sử):
+> - **`PendingContractsPage`** lọc `Contract.status === 'PENDING_REVIEW'` (`GET /contracts?status=PENDING_REVIEW`), KHÔNG phải `SUBMITTED`.
+> - **`ContractReviewPage`**: "Duyệt" → `PATCH /contracts/:id/approve` đưa contract sang **`APPROVED_FOR_SIGNING`** (duyệt NỘI DUNG để được in/ký), KHÔNG phải trạng thái cuối. "Từ chối" → `/reject` đưa về **DRAFT** + `rejectionReason` (không phải về ACCEPTED).
+> - **KHÔNG có `ConfirmTourInstancePage`** và route `/tour-manager/contracts/:id/confirm` — booking CONFIRMED do **Sales** `PATCH /contracts/:id/finalize` (sau khi đính scan → SIGNED). Permission `BOOKING_CONFIRM` không dùng trong luồng này.
+> - `ContractStatus` = `DRAFT/PENDING_REVIEW/APPROVED_FOR_SIGNING/SIGNED/REJECTED`. Guard dùng `hasAuthority('CONTRACT_APPROVE')`.
 
 ---
 

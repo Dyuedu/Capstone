@@ -1,5 +1,7 @@
 # KTBMS-FACE-IMP-004 — Tìm Kiếm Ảnh theo Tên & Tích hợp Elasticsearch
 
+> **✅ Đối chiếu code (2026-07-29):** Elasticsearch = **tìm kiếm ẢNH/media** (feature `features.search`: `ElasticsearchConfig`, `ElasticsearchSyncService`, `StudentImageSearchService`), sync qua Kafka `elasticsearch_sync_outbox` — **chỉ index metadata media đã duyệt**, KHÔNG index embedding/biometric. **KHÁC với face MATCHING (điểm danh) chạy trên pgvector** (`face_embedding`, xem `KTBMS-FACE-MEDIA-SHARED-CORE`). Dependency `co.elastic.clients:elasticsearch-java` có trong pom.
+
 > Current schema note (2026-07-15): search sync uses the existing public
 > `elasticsearch_sync_outbox`; media search indexes approved `tour_media`
 > enriched from `media_face_matches`. Do not create a separate

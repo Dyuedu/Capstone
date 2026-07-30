@@ -4,8 +4,9 @@
 | --- | --- |
 | **Document ID** | `KTBMS-BOOKING-ALT-TDD-001` |
 | **Parent** | `KTBMS-BOOKING-ALT-EDS-000_Overview.md` |
-| **Version** | `0.1` |
-| **Date** | `2026-07-09` |
+| **Version** | `1.0` |
+| **Date** | `2026-07-29` |
+| **Status** | ✅ **IMPLEMENTED** — luồng chính; test bám `ContractServiceImplTest` (+ template/export/managed-school) |
 | **Spec gốc** | `KTBMS-BOOKING-ALT-EDS-001_Backend.md` |
 | **Quy trình** | Red Gate TDD: viết test → chạy RED → implement → GREEN, theo đúng thứ tự implement EDS-001 §7 |
 

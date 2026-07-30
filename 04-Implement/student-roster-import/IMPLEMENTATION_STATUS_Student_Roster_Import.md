@@ -1,14 +1,15 @@
 # Student Roster Import - Implementation Status
 
+> **⚠ Cập nhật 2026-07-29:** phần dưới mô tả đợt refactor "booking-scoped privacy model" ban đầu (chỉ 3 bảng). Module NAY đã mở rộng thành hệ thống roster-chuyến đầy đủ — xem banner trong `EDS_Student_Roster_Import.md` v2.0. Không còn "chỉ 3 bảng".
+
 ## Current Model
 
-Status: refactored to booking-scoped privacy model.
+Status: booking-scoped privacy model + mở rộng roster-chuyến.
 
-The roster import feature now targets only:
+Bảng roster hiện có (không còn chỉ 3):
 
-- `roster_import_batches`
-- `booking_roster_students`
-- `roster_audit_events`
+- `roster_import_batches`, `booking_roster_students` (thêm `operation_plan_id`), `roster_audit_events`
+- `booking_roster_accompanying` (người lớn đi kèm), `roster_student_medical` (y tế), `parent_child_links`/`parent_links`
 
 The previous school-level master model is obsolete for roster import:
 
@@ -39,7 +40,12 @@ Commands run:
 
 Both passed after refactor.
 
-## Follow-Up
+## Đã bổ sung sau đợt refactor (2026-07-29)
 
-- Attendance, face, media, and tracking modules still use `student_id` concepts outside this roster refactor scope. If those flows need to consume imported roster rows, plan a separate migration to `booking_roster_student_id`.
-- Add a scheduled job wrapper for `RosterRetentionService` if automatic retention cleanup should run without manual/admin trigger.
+- **F2 linkage:** `booking_roster_students.operation_plan_id NOT NULL` — roster gắn Operation Plan; attendance/livestream/tracking/parent-link tiêu thụ qua đây (`booking_roster_student_id`).
+- **Accompanying adults** (`booking_roster_accompanying`), **medical** (`roster_student_medical`, severity NONE/LOW/MEDIUM/CRITICAL), **parent-child links**, **vehicle assignment** (`RosterVehicleAssignmentService`, scope `VEHICLE_ASSIGNMENT`).
+- **Re-import modes** (REPLACE/SKIP_EXISTING/UPDATE_EXISTING) + **scopes** (STUDENTS/ACCOMPANYING/VEHICLE_ASSIGNMENT).
+
+## Follow-Up còn lại
+
+- Kiểm tra `RosterRetentionService` đã có scheduled job wrapper chưa (retention tự động).
