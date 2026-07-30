@@ -25,21 +25,17 @@ Ghi chú kiểm chứng:
 - Không start Docker hoặc PostgreSQL local, theo instruction của dự án: dùng Supabase, không chạy Postgres Docker.
 - Các tỷ lệ bên dưới là ước lượng dựa trên bằng chứng tĩnh trong code: controller/service/page/route/test đã có, placeholder, TODO, bounded context rỗng và mức nối end-to-end giữa các layer.
 
-Ghi chú trạng thái git tại thời điểm cập nhật 2026-07-29:
+Ghi chú trạng thái git tại thời điểm cập nhật lại 2026-07-29:
 
-- Worktree đã có sẵn thay đổi chưa commit ngoài file report này:
-  - `05-Development/ventourkid-api/src/main/java/com/ventourkids/features/aiassistant/service/AiQueryService.java`
-  - `05-Development/ventourkid-api/src/main/java/com/ventourkids/features/aiassistant/service/AiStreamService.java`
-  - `05-Development/ventourkid-api/src/main/resources/application.yml`
-  - `05-Development/ventourkid-api/src/test/java/com/ventourkids/features/aiassistant/service/AiQueryServiceTest.java`
+- Trước khi cập nhật lại file report này, `git status --short --untracked-files=all` không hiển thị thay đổi chưa commit.
 
 ## 2. Ảnh chụp nhanh hiện trạng code
 
 | Khu vực | Bằng chứng tĩnh | Số lượng / ghi chú |
 | --- | --- | --- |
-| Backend main Java files | `05-Development/ventourkid-api/src/main/java` | 814 files |
+| Backend main Java files | `05-Development/ventourkid-api/src/main/java` | 815 files |
 | Backend controllers | `*Controller.java` | 60 controllers |
-| Backend tests | `src/test/java/**/*Test.java` | 110 test files |
+| Backend tests | `src/test/java/**/*Test.java` | 111 test files |
 | Web pages/screens | `*Page.jsx`, `*Page.tsx`, `*Screen.jsx`, `*Dashboard.jsx` | 79 page/screen files |
 | Web tests | `*.test.js`, `*.test.jsx`, `*.test.ts`, `*.test.tsx` | 11 test files |
 | Mobile screens | `*_page.dart`, `*_screen.dart` | 27 screen/page files |
@@ -55,6 +51,7 @@ Ghi chú trạng thái git tại thời điểm cập nhật 2026-07-29:
 - Incident được mở rộng: có upload/attach evidence, missing-student endpoint, manual escalation, auto-escalation scheduler và web incident management/statistics.
 - Tracking đã có HMAC telemetry verification, encrypted device credential, ETA/route fallback, replacement preview và mobile replacement/tracking flow.
 - Parent/authorization đã có `AuthorizationRecordController`, `ConsentGateService`, parent/field invitation, `TripFieldGrantService` cho teacher/accompanying parent.
+- AI assistant có thêm `AiQueryRateLimitService` và `AiQueryRateLimitServiceTest`, dùng rate limit theo account/IP và bỏ qua mềm khi Redis tạm thời unavailable.
 
 ## 3. Ước lượng mức độ hoàn thiện tổng thể
 
@@ -92,7 +89,7 @@ Chú giải:
 | --- | --- | --- | ---: | --- | --- |
 | EP01 | Public website và khám phá tour | Đã triển khai nhiều | 75% | Landing page, public tour package list/detail, public blog, package management APIs/pages | Handoff contact/advice sang sales, kiểm chứng SEO/prerender, public inquiry, E2E |
 | EP02 | Authentication, profile và privacy | Đã triển khai nhiều | 75% | `AuthController`, `ProfileController`, `AnonymizationController`, web/mobile auth pages, auth tests | Facebook OAuth nếu vẫn bắt buộc, IDOR/security regression mạnh hơn, session/admin edge cases |
-| EP03 | AI assistant và ranh giới trả lời | Đã triển khai nhiều | 75% | AI query/conversation/admin controllers, vector store, role-isolated data tools, admin pages, nhiều service/tool tests | Bằng chứng audit đầy đủ, regression lọc dữ liệu nhạy cảm, kiểm chứng config/model production |
+| EP03 | AI assistant và ranh giới trả lời | Đã triển khai nhiều | 75% | AI query/conversation/admin controllers, vector store, role-isolated data tools, query rate limit, admin pages, nhiều service/tool tests | Bằng chứng audit đầy đủ, regression lọc dữ liệu nhạy cảm, kiểm chứng config/model production |
 | EP04 | Notification management | Một phần | 45% | `NotificationController`, `NotificationService`, `NotificationRealtimePublisher`, `IncidentNotificationListener`, web notification bell/inbox, notification tests | Template/policy đầy đủ, push/email/SMS fallback, retry, ack/fallback tracker, notification admin policies |
 | EP05 | Parent portal, child linking và authorization | Một phần | 55% | `ParentChildController`, invitation/activation services, `AuthorizationRecordController`, `ConsentGateService`, `TripFieldGrantService`, mobile parent dashboard | Document submission/review riêng, child/tour detail/history sâu hơn, bỏ fallback sample data, E2E ownership/authorization |
 | EP06 | Accompanying parent media và livestream | Một phần | 55% | Field-adult invitation/grant, media upload, livestream token/session/replay code, parent livestream mobile/web viewer | Permission/audit riêng cho accompanying parent theo xe/tour, consent/retention hardening, viewer audit E2E |
@@ -141,7 +138,7 @@ Các mảng đã triển khai hoặc triển khai đáng kể:
 - Attendance/face/offline: active tour APIs, session start/override/close/results, offline attendance sync, face vector/enrollment, web FaceOps console, mobile face/offline attendance.
 - Notification: in-app inbox, unread count, SSE stream, notification bell/popover, read/read-all, incident and missing-student event listener, service/realtime/listener tests.
 - Incident/media/livestream: incident creation/review/statistics, evidence upload/attach, manual/auto escalation, media upload/moderation/S3 admin, LiveKit viewing/replay.
-- AI assistant: public/admin config, knowledge chunks, RAG/vector store, role-isolated data tools, guardrail/service tests.
+- AI assistant: public/admin config, knowledge chunks, RAG/vector store, role-isolated data tools, query rate limit theo account/IP, guardrail/service tests.
 
 ## 6. Gap và rủi ro chính
 
@@ -178,7 +175,7 @@ Các mảng đã triển khai hoặc triển khai đáng kể:
    - FaceOps/web/mobile vẫn cần rà soát cuối để loại bỏ sample/mock context khỏi production path.
 
 2. Tăng test frontend và mobile.
-   - Backend có 110 test files; web có 11; mobile có 11.
+   - Backend có 111 test files; web có 11; mobile có 11.
    - Cần thêm tests cho notification UI/SSE, field attendance offline, incident evidence, livestream replay, parent dashboard và tracking replacement.
 
 3. Tracking cần hardening bảo mật cuối.
