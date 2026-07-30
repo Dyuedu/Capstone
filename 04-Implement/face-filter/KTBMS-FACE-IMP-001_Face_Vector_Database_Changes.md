@@ -1,5 +1,7 @@
 # KTBMS-FACE-IMP-001 - Face Vector Database Changes
 
+> **✅ Đối chiếu code (2026-07-29):** face matching chạy trên **pgvector** — bảng `face_embedding` (embedding InsightFace **512-dim** `buffalo_l`, cosine `<=>`) + `face_attendance_match_log`; truy vấn qua `FaceVectorService`/`JdbcTemplate`. Enrollment/attendance/search qua `FaceVectorController` (`/api/v1/face`). Xem kiến trúc chung `KTBMS-FACE-MEDIA-SHARED-CORE` (đã đối chiếu). `ddl-auto: none`.
+
 > Superseded implementation note (2026-07-15): do not create the separate
 > `face_vector` media/enrollment schema from this draft. Current storage uses
 > `booking_roster_students`, `face_embedding.roster_student_id`, `tour_media`,

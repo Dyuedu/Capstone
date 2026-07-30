@@ -2,9 +2,11 @@
 # KTBMS-AI-TDD-001 — AI Assistant RAG Query
 
 **Document ID:** `KTBMS-AI-TDD-001`  
-**Version:** `1.15`  
-**Date:** `2026-07-11`  
-**Status:** `Draft`  
+**Version:** `1.16`  
+**Date:** `2026-07-29`  
+**Status:** `Reconciled to code`  
+
+> **✅ Đối chiếu code (2026-07-29):** provider là **OpenAI** (`OpenAiChatClient`/`OpenAiEmbeddingClient`, models `text-embedding-3-small` + `gpt-4o-mini`, `integration.openai`) — không phải Gemini (SRS cũ). Test mock 2 client này. Pipeline: `disabled → guardrail → intent → dataToolRouter → FAQ → RAG → LLM → fallback`. Vector store `memory|pgvector|auto` (`RoutingVectorStore`). Đã sửa lệnh rollback §cuối (`integration/gemini` → `integration/openai`).
 **Standard:** `ISO/IEC/IEEE 29119-3:2021 — Software Testing Part 3: Test Documentation`  
 **Author:** `Cursor Agent — Technical Assistant`  
 **Reviewed by:** `[ ] Tech Lead — Pending`  
@@ -538,7 +540,7 @@ AI Assistant RAG bao gồm:
 
 ```bash
 git checkout -- 05-Development/ventourkid-api/src/main/java/com/ventourkids/features/aiassistant
-git checkout -- 05-Development/ventourkid-api/src/main/java/com/ventourkids/integration/gemini
+git checkout -- 05-Development/ventourkid-api/src/main/java/com/ventourkids/integration/openai
 git checkout -- 05-Development/ventourkid-api/src/main/resources/ai
 ```
 

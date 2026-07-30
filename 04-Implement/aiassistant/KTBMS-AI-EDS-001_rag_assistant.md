@@ -4,9 +4,9 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `VTK-AI-EDS-001` |
-| **Version** | `1.15` (implementation) / `2.0-draft` (Phase 3 design) |
-| **Date** | `2026-07-11` |
-| **Status** | `Draft — Phase 3 design (KB-DB + Data Tools)` |
+| **Version** | `1.16` (implementation) |
+| **Date** | `2026-07-29` |
+| **Status** | `Reconciled to code` |
 | **Document Owner** | `AI Assistant Module Team` |
 | **Author** | `Cursor Agent — Technical Assistant` |
 | **Reviewed by** | `[ ] Tech Lead — Pending` |
@@ -21,7 +21,7 @@
 
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
-| 2026-07-26 | Cursor Agent | **v1.15** — Partial reindex theo `source_ref` / `chunk_key`: import markdown dùng slug tên file ổn định; `AiKnowledgeReindexEvent` scope FULL\|CHUNK_KEY\|SOURCE_REF; chỉ embed chunk/file đổi; stamp global content hash |
+| 2026-07-29 | Claude (AI-assisted) | **v1.16** — Đối chiếu code: (a) sửa các sơ đồ §5.1/§6.1/§6.2 và rollback §12.2 còn tham chiếu **Gemini** → **OpenAI** (`OpenAiChatClient`/`OpenAiEmbeddingClient`/`integration/openai`; models `text-embedding-3-small` + `gpt-4o-mini`); `integration/gemini` nay chỉ còn `.gitkeep` rỗng. (b) Cập nhật theo commit "Enhance AI query services with rate limiting and error handling": `AI_SERVICE_UNAVAILABLE`/`AI_KB_NOT_LOADED` fallback nhẹ nhàng thay vì 503; rate limit bỏ qua khi Redis down (§10). Phần còn lại (pipeline, pgvector, data tools, DB refactor §19) đã khớp code. |
 | 2026-07-11 | Cursor Agent | **v1.14** — Phase 4 E2E: `AiKnowledgeReindexEvent` AfterCommit + force reindex sau admin CRUD; `PublicTourCount` exclude câu scoped; PII guardrail LLM data tools; manual AI-UI-018..021 |
 | 2026-07-11 | Cursor Agent | **v1.13** — Phase 3d role-scoped tools `SCHOOL_TOUR_REQUEST_SUMMARY`, `PARENT_ASSIGNED_TOURS`; audit `tool_code` (V30); pilot tables V31 |
 | 2026-07-11 | Cursor Agent | **v1.12** — Phase 3 data tools pilot: `PUBLIC_TOUR_COUNT`, `AiDataToolRouter`, policy `AI_DATA_TOOLS_ENABLED` |
@@ -265,8 +265,8 @@ class AiQueryController {
 
 class AiQueryService {
   - ragRetrievalService: RagRetrievalService
-  - geminiChatClient: GeminiChatClient
-  + answerQuestion(question: String): String
+  - openAiChatClient: OpenAiChatClient
+  + answerQuestion(question: String, context: AiQueryClientContext): AiQueryResponse
 }
 
 class KnowledgeChunkingService {
@@ -274,8 +274,8 @@ class KnowledgeChunkingService {
 }
 
 class RagRetrievalService {
-  - vectorStore: VectorStore
-  - embeddingClient: GeminiEmbeddingClient
+  - vectorStore: VectorStore  ' RoutingVectorStore → InMemory | PgVector
+  - embeddingClient: OpenAiEmbeddingClient
   + retrieve(question: String): List<ScoredChunk>
 }
 
@@ -285,12 +285,12 @@ class InMemoryVectorStore {
   + upsertAll(chunks): void
 }
 
-class GeminiEmbeddingClient {
-  + embed(text: String): float[]
+class OpenAiEmbeddingClient {
+  + embed(text: String): float[]  ' text-embedding-3-small
 }
 
-class GeminiChatClient {
-  + generate(systemPrompt, userPrompt): String
+class OpenAiChatClient {
+  + generate(systemPrompt, userPrompt): String  ' gpt-4o-mini
 }
 
 record KnowledgeChunk {
@@ -309,13 +309,16 @@ record AiQueryRequest {
 
 record AiQueryResponse {
   + answer: String
+  + grounded: boolean
+  + sourceDisclaimer: String
+  + sources: List<AiSourceItem>
 }
 
 AiQueryController --> AiQueryService
 AiQueryService --> RagRetrievalService
-AiQueryService --> GeminiChatClient
+AiQueryService --> OpenAiChatClient
 RagRetrievalService --> InMemoryVectorStore
-RagRetrievalService --> GeminiEmbeddingClient
+RagRetrievalService --> OpenAiEmbeddingClient
 KnowledgeChunkingService ..> KnowledgeChunk
 @enduml
 ```
@@ -349,21 +352,21 @@ actor Client
 participant AiQueryController
 participant AiQueryService
 participant RagRetrievalService
-participant GeminiEmbeddingClient
+participant OpenAiEmbeddingClient
 participant InMemoryVectorStore
-participant GeminiChatClient
+participant OpenAiChatClient
 
 Client -> AiQueryController : POST /api/v1/ai/query\n{ "question": "..." }
-AiQueryController -> AiQueryService : answerQuestion(question)
+AiQueryController -> AiQueryService : answerQuestion(question, context)
 AiQueryService -> RagRetrievalService : retrieve(question)
-RagRetrievalService -> GeminiEmbeddingClient : embed(question)
-GeminiEmbeddingClient --> RagRetrievalService : queryEmbedding
+RagRetrievalService -> OpenAiEmbeddingClient : embed(question)
+OpenAiEmbeddingClient --> RagRetrievalService : queryEmbedding
 RagRetrievalService -> InMemoryVectorStore : search(embedding, topK, threshold)
 InMemoryVectorStore --> RagRetrievalService : scoredChunks
 alt score >= threshold
   RagRetrievalService --> AiQueryService : context
-  AiQueryService -> GeminiChatClient : generate(system, context+question)
-  GeminiChatClient --> AiQueryService : answer
+  AiQueryService -> OpenAiChatClient : generate(system, context+question)
+  OpenAiChatClient --> AiQueryService : answer
 else score < threshold
   RagRetrievalService --> AiQueryService : empty
   AiQueryService --> AiQueryService : return FALLBACK_MESSAGE
@@ -382,8 +385,8 @@ AiQueryController --> Client : 400 VALIDATION_FAILED
 
 Client -> AiQueryController : POST /api/v1/ai/query\n{ "question": "..." }
 AiQueryController -> AiQueryService : answerQuestion
-AiQueryService -> GeminiChatClient : generate(...)
-GeminiChatClient --> AiQueryService : AppException AI_SERVICE_UNAVAILABLE
+AiQueryService -> OpenAiChatClient : generate(...)
+OpenAiChatClient --> AiQueryService : AppException AI_SERVICE_UNAVAILABLE
 AiQueryService --> Client : 503 AI_SERVICE_UNAVAILABLE
 @enduml
 ```
@@ -490,6 +493,10 @@ public interface VectorStore {
 | `AI_KB_NOT_LOADED` | 503 | Knowledge base is not ready | Startup indexing failed |
 | `INTERNAL_ERROR` | 500 | Unexpected server error | Unhandled exception |
 
+> **Cập nhật 2026-07-29 (commit "Enhance AI query services with rate limiting and error handling") — degrade graceful:**
+> - **`AI_SERVICE_UNAVAILABLE` và `AI_KB_NOT_LOADED` NAY được coi là "recoverable infrastructure error"** trong `AiQueryService`/`AiStreamService`: thay vì ném 503, pipeline **fallback nhẹ nhàng** (trả `FALLBACK_MESSAGE`, `grounded=false`) để không vỡ trải nghiệm chat khi KB chưa index xong / OpenAI tạm lỗi. (`isRecoverableAiInfrastructureError()` kiểm 2 code này.) → sơ đồ §6.2 "return 503" chỉ còn đúng cho lỗi KHÔNG recoverable.
+> - **Rate limit degrade khi Redis down:** `AiQueryRateLimitService` bắt `RedisConnectionFailureException` → **bỏ qua rate limit** (log warn) thay vì chặn query; không ném `AUTH_RATE_LIMITED` khi Redis không sẵn sàng.
+
 ---
 
 ## 11. Quy trình Triển khai (Step-by-Step)
@@ -556,7 +563,7 @@ curl -X POST http://localhost:8080/api/v1/ai/query \
 
 ```bash
 git checkout -- 05-Development/ventourkid-api/src/main/java/com/ventourkids/features/aiassistant
-git checkout -- 05-Development/ventourkid-api/src/main/java/com/ventourkids/integration/gemini
+git checkout -- 05-Development/ventourkid-api/src/main/java/com/ventourkids/integration/openai
 ```
 
 ---

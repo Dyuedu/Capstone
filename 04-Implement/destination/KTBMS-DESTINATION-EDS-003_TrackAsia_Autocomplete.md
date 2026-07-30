@@ -1,11 +1,18 @@
-# KTBMS-DESTINATION-EDS-003 — TrackAsia Autocomplete for Tour Manager Destination Creation
+# KTBMS-DESTINATION-EDS-003 — Map Autocomplete for Tour Manager Destination Creation
 
 | Field | Value |
 |-------|-------|
 | **Document ID** | `KTBMS-DESTINATION-EDS-003` |
-| **Version** | `1.0` |
-| **Date** | `2026-07-15` |
-| **Status** | `Draft` |
+| **Version** | `2.0` |
+| **Date** | `2026-07-29` |
+| **Status** | `Reconciled to code — provider đổi TrackAsia → Map4D` |
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29) — nhà cung cấp bản đồ đã đổi
+> Tài liệu này viết cho **TrackAsia** Place API, nhưng code FE thực tế dùng **Map4D** (`05-Development/ventourkid-web/src/features/destination/api/map4dApi.js` + test). "TrackAsia" **không xuất hiện ở đâu** trong code (FE lẫn BE). Thay mọi chỗ "TrackAsia" ở dưới bằng **Map4D**:
+> - FE gọi Map4D autocomplete + place details → fill `address`, `latitude`, `longitude` vào form tạo/sửa destination.
+> - **Backend KHÔNG geocode và KHÔNG có endpoint autocomplete** — chỉ nhận payload (`CreateDestinationRequest` có `address`/`latitude`/`longitude`) và lưu bảng `destinations` (đúng như mô tả). Đây là tích hợp **FE-only**.
+> - API key/env: khoá Map4D cấu hình phía Vite env của FE (không phải TrackAsia).
+> Phần còn lại (backend chỉ lưu toạ độ, không geocode) vẫn đúng.
 | **Document Owner** | `DuyHV` |
 | **Author** | `Codex — Engineering Assistant` |
 | **Reviewed by** | `[ ] Pending` |

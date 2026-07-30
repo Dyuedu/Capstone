@@ -1,5 +1,7 @@
 # KTBMS-RESOURCE-TDD-004 — Tracker Management: Backend Test Cases
 
+> **⚠ Đối chiếu code (2026-07-29):** `TrackerStatus` thực tế = **`AVAILABLE, IN_USE, MAINTENANCE, LOST, RETIRED`** (`IN_USE` ĐÃ tồn tại — set khi gán operation vehicle). Test status transition qua `PATCH /trackers/{id}/status` (`TRK_INVALID_STATUS_TRANSITION`, `TRK_REASON_REQUIRED`). Xem `KTBMS-RESOURCE-EDS-004` v1.1.
+
 | Field | Value |
 | --------------- | ---------------------------------------- |
 | **Document ID** | `KTBMS-RESOURCE-TDD-004` |

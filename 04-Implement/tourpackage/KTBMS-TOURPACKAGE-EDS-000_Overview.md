@@ -5,13 +5,15 @@
 | Field                    | Value                                   |
 | ------------------------ | --------------------------------------- |
 | **Document ID**    | `KTBMS-TOURPACKAGE-EDS-000`           |
-| **Version**        | `1.0`                                 |
-| **Date**           | `2026-07-02`                          |
-| **Status**         | Approved                                |
+| **Version**        | `1.1`                                 |
+| **Date**           | `2026-07-29`                          |
+| **Status**         | Approved — reconciled to code           |
 | **Document Owner** | `[Tour Catalog Domain Lead — TBD]`   |
 | **Author**         | `Claude (AI-assisted)`                |
 | **Reviewed by**    | GiapPQ                                  |
 | **DPO Sign-off**   | `N/A`                                 |
+
+> **✅/⚠ Đối chiếu code (2026-07-29):** package `com.ventourkids.management.tourcatalog`. Status `TourPackageStatus{DRAFT, PUBLISHED, ARCHIVED, DEACTIVATED}` (transition: `publish`/`deactivate`/`reactivate`/`archive`). Permission `TOURPACKAGE_MANAGE`/`TOURPACKAGE_VIEW`. Error prefix `PKG_`. Public browse KHÔNG cần auth (`GET /api/v1/public/tour-packages` — `permitAll`, chỉ trả PUBLISHED). **Bổ sung so với tài liệu (xem EDS-001 banner):** (1) **quản lý ẢNH** đầy đủ (`with-images`, add/reorder/set-cover/delete, lỗi `PKG_IMAGE_*`) — tài liệu chưa mô tả; (2) **tag là chuỗi** (`/tags/{tag}` string), KHÔNG phải `tagId`; (3) itinerary-item có `title`/`description`/`sortOrder`. FE: `src/features/tourpackage/{api(public+mgmt),components,pages}`. `ddl-auto: none`.
 | **Approved by**    | GiapPQ                                  |
 | **Last Review**    | `2026-07-02`                          |
 | **Based on EDS**   | `v2.0` (`00-Policy/PHASE-3_EDS.md`) |

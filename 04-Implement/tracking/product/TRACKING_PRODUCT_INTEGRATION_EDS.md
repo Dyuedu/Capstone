@@ -5,9 +5,24 @@
 | Field                    | Value                                                                                      |
 | ------------------------ | ------------------------------------------------------------------------------------------ |
 | **Document ID**    | `VTK-TRK-PROD-IMP-001`                                                                   |
-| **Version**        | `1.0`                                                                                    |
-| **Date**           | `2026-06-25`                                                                             |
-| **Status**         | `Approved`                                                                               |
+| **Version**        | `1.1` — đối chiếu code 2026-07-29                                                     |
+| **Date**           | `2026-07-29`                                                                             |
+| **Status**         | `Approved — reconciled to code (surface đã mở rộng)`                                |
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29) — API surface thực tế (12 controller, `features.tracking`)
+> Tài liệu gốc (v1.0, 2026-06-25) đúng về kiến trúc nhưng surface đã lớn hơn nhiều. Endpoint thật (base `/api/v1/tracking`):
+> - **Telemetry ingest** (`TelemetryController`): `POST /telemetry`, `/telemetry/batch`, `/device-telemetry` (device tách khỏi JWT user; HMAC + replay protection). Nguồn: **MQTT** (`MqttTelemetryListener`) + REST. `TelemetryIngestService`/`TelemetrySignatureVerifier`/`TelemetrySyncProcessor`.
+> - **Realtime** (`TrackingRealtimeController`): `POST /realtime-tickets` + `GET /stream` (**SSE**, `TrackingSseService`).
+> - **Location/trail** (`LocationSnapshotController`/`TrackingTrailController`): `GET /locations[/{assignmentId}]`, `/route`, `/assignments/{assignmentId}/trail`.
+> - **Operations** (`TrackingOperationController`): `GET /operations`, `/operations/{opId}/snapshot`, `/staff`, `POST /operations/{opId}/claim`.
+> - **Assignments** (`TrackingAdminController` @ `/assignments`): `GET /operations/{opId}`, `DELETE /{id}`, `POST /replace`, `/{id}/replacement-preview`, `/{id}/replace-device` (`TrackerAssignmentService`/`TrackerReplacementService`).
+> - **Devices** (`TrackingDeviceAdminController` @ `/devices`): **`GET /available`** (MỚI — pull 2026-07, liệt kê device rảnh để gán), `GET /{deviceCode}`, `PATCH /{deviceCode}/credential`, `GET /provisioning-bundle`, `GET /qr`, `POST /broker-sync/retry`, `POST /revoke`. Cấp phát qua **Mosquitto dynamic security** (`MosquittoDynamicSecurityClient`, `BrokerProvisioningWorker`); credential mã hoá (`DeviceCredentialCryptoService`); QR (`DeviceQrCodeService`).
+> - **Alerts** (`TrackingAlertController`): `GET /operations/{opId}/alerts`, acknowledge/resolve (per-op + `/alerts/ack`,`/alerts/resolve`).
+> - **Incidents/SOS** (`TrackingIncidentController`): `POST /incidents`, `/operations/{opId}/incidents`, `/incidents/{id}/resolve`, **`POST /operations/{opId}/sos`**.
+> - **Vehicle journeys** (`VehicleJourneyController`): `POST /journeys/start`, `PATCH /journeys/{id}/status`, `GET /journeys/operations/{opId}`, `POST /operations/{opId}/vehicles/{vId}/journeys/departure`·`/arrival`.
+> - **Policy** (`OperationTrackingPolicyController` @ `/operations/{opId}/policy`); **ETA** (`RouteEtaService`/`TrackingEtaService`, `GeoMath`).
+> - `GpsDevice`: `credentialStatus` (ACTIVE), `provisioningStatus` (READY) — chuỗi. Tracker registry status (AVAILABLE/IN_USE/…) xem `KTBMS-RESOURCE-EDS-004`. F1: `operationPlanId` = `operation_plans.id`. `ddl-auto: none`.
+> Các mục §5–§9 dưới đây là nền tảng ban đầu — đọc kèm surface thực tế ở trên.
 | **Document Owner** | `DuyHV — Tech Lead`                                                                     |
 | **Author**         | `AI Agent — Engineering Spec Generator`                                                 |
 | **Reviewed by**    | `[ ] Pending — Tech Lead`                                                               |
@@ -1965,3 +1980,25 @@ Theo VTK-TRK-PROD-IMP-001 và các ADR/BR liên quan:
 | 4 | Geofence zones được tạo từ đâu: itinerary_items/checkpoints hay cấu hình riêng?     | Optional/Future              | Tech Lead / Product Owner | TBD                                                                                                                                                       |
 | 5 | Phone-as-tracker mode có cần trong tương lai không, và Tour Guide nào có quyền bật? | Deferred/Future              | Product Owner / DPO       | TBD                                                                                                                                                       |
 | 6 | TrackAsia forward geocoding cần dùng cho trường hợp nào?                                | Pending product confirmation | Product Owner             | TBD                                                                                                                                                       |
+
+---
+
+## 🔗 NOTE THÊM MỚI (2026-07-30) — INTEGRATION: Tracking bật/tắt theo vòng đời tour
+
+> **Mục đích:** để giai đoạn vận hành trơn tru, tracking phải **tự bật khi HDV bắt đầu tour và tự dừng + trả thiết bị khi kết thúc**, thay vì chạy độc lập theo telemetry thiết bị. Hub là Operation Plan (`KTBMS-OPPLAN-EDS-002` §NOTE).
+
+### Việc phải làm Ở PHÍA TRACKING (module này)
+1. **Nghe `OperationPlanStartedEvent(planId)`** (do OPPLAN phát khi READY→IN_PROGRESS):
+   - Mở "cửa sổ tracking" cho plan: đánh dấu các `TrackerAssignment` của plan là active; (tuỳ chọn) tự tạo/mở `VehicleJourney` cho từng xe. Từ đây telemetry của thiết bị gán vào plan được nhận/hiển thị realtime.
+   - Hiện: **KHÔNG có listener** — telemetry chạy độc lập, không gắn mốc bắt đầu tour.
+2. **Nghe `OperationPlanCompletedEvent(planId)`** (READY... IN_PROGRESS→COMPLETED):
+   - **Release tracker**: gọi `TrackerAssignmentService.unassignTracker(...)` cho mọi assignment của plan → thiết bị về registry `AVAILABLE` (để chuyến sau dùng). Hiện `unassignTracker` **có sẵn nhưng KHÔNG được gọi từ vòng đời plan** → tracker kẹt `IN_USE`.
+   - Đóng `VehicleJourney` chưa đóng; dừng ingest-gate/alert cho plan.
+3. **(Mục tiêu 6 chiều ngược) Journey DEPARTURE đầu tiên → gợi ý plan START:** khi `VehicleJourneyService` ghi departure đầu tiên của chuyến mà plan còn READY → phát tín hiệu/gọi để OPPLAN auto-`START` (loose coupling: tracking chỉ báo, OPPLAN quyết định).
+4. **(Phục vụ Incident P0) API "vị trí cuối theo `rosterStudentId`":** trả telemetry mới nhất của em (giải qua xe của em trong plan) để Incident điền `TRACKER_SNAPSHOT`. `TrackingSnapshotService` đã có — cần expose theo student, cross-context với OPPLAN (`operation_vehicle_rosters`).
+5. **Scope quyền:** đảm bảo HDV chỉ xem tracking của **xe/chuyến mình phụ trách** (mẫu: livestream `assertCanStartGuide`).
+
+### ⚠️ 3 BƯỚC BẮT BUỘC trước khi code phần integration này
+1. **Đọc lại code tracking hiện tại của bạn trên nhánh** và **so sánh với note này** — liệt kê: có listener nào cho vòng đời plan chưa, `unassignTracker` được gọi ở đâu, journey có sync plan status không, snapshot-theo-student có chưa.
+2. **So sánh với kế hoạch develop của bạn** — cascade start/stop này khớp/xung đột/bổ sung gì với backlog tracking hiện tại?
+3. **Phân tích kỹ note integration** và **cho ý kiến đánh giá**: cơ chế event (Spring event vs Kafka), rủi ro thiết bị không release, thứ tự làm, phối hợp với OPPLAN (ai phát event, payload gì), ước lượng công sức. Gửi đánh giá rồi mới code.

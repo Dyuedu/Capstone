@@ -1,5 +1,7 @@
 # KTBMS-RESOURCE-EDS-001 — Tour Guide Management: Backend Specification
 
+> **✅ Đối chiếu code (2026-07-29):** KHỚP `TourGuideController` (`/api/v1/tour-guides`): `POST` · `POST /quick-add` · `GET` · `GET /unregistered-accounts` · `GET /{id}` · `PATCH /{id}` · `PATCH /{id}/activate`·`/deactivate`. Permission `TOURGUIDE_MANAGE`/`TOURGUIDE_VIEW`; `TOUR_OPERATOR_STAFF` cũng có `TOURGUIDE_MANAGE` (tự thêm HDV, 2026-07-24). `TourGuideStatus{ACTIVE, INACTIVE}`. Error `TGD_*` (`GUIDE_NOT_FOUND`, `GUIDE_CODE_ALREADY_EXISTS`, `PHONE_ALREADY_EXISTS`, `PROFILE_ALREADY_EXISTS`, `ACCOUNT_NOT_FOUND`, `ACCOUNT_NOT_TOUR_GUIDE`). `ddl-auto: none`.
+
 | Field                 | Value                                                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | **Document ID** | `KTBMS-RESOURCE-EDS-001`                                                                                                      |

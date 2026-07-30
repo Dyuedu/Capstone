@@ -4,13 +4,17 @@
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Document ID**      | `KTBMS-BOOKING-EDS-002`                                                                                                            |
 | **Parent**           | `KTBMS-BOOKING-EDS-000_Overview.md`                                                                                                |
-| **Version**          | `1.0`                                                                                                                              |
-| **Date**             | `2026-07-02`                                                                                                                       |
-| **Status**           | `Approved`                                                                                                                         |
-| **Applies to**       | `05-development/ventourkid-web` — `src/features/booking/` (hiện là scaffold rỗng, chỉ `.gitkeep`)                         |
+| **Version**          | `2.0`                                                                                                                              |
+| **Date**             | `2026-07-29`                                                                                                                       |
+| **Status**           | `Approved — reconciled to code`                                                                                                    |
+| **Applies to**       | `05-Development/ventourkid-web` — `src/features/booking/pages/sales/*` (đã implement)                                          |
 | **Design reference** | `03-Design/ui_prototype/src/routes/sales/` (React+TS+Tailwind, KHÔNG phải code thật — chỉ dùng để lấy field/UX reference) |
 
-> Stack thật của `ventourkid-web`: **React 19.2.6, MUI v9.1.1, Zustand v5 (state), react-hook-form v7 + zod v4 (form), react-router-dom v7, plain JS/JSX** (không phải TypeScript, không phải React 18/MUI v5/Redux như tài liệu cũ đã xoá từng ghi sai). API calls qua `core/network/axiosClient`, unwrap `response.data?.data`. Route guard qua `<AccessRoute roles=[...] permissions=[...]>`.
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29)
+> Trang Sales thực tế (`src/features/booking/pages/sales/`): `BookingQueuePage`, `BookingDetailPage`, `CreateOfflineBookingPage`, `CreateProposalPage`, `UploadContractPage`, `SubmitApprovalPage`. **Không có** `SalesPerformancePage`/`ProposalDetailPage` (proposal xem trong tab của `BookingDetailPage`; performance chưa implement).
+> **Vòng đời hợp đồng đã đổi (ADR-ALT-02 — xem EDS-000 banner + EDS-001 §6.3):** `SubmitApprovalPage` gọi **`PATCH /contracts/:id/submit-review`** (gửi TM duyệt NỘI DUNG trước ký), KHÔNG phải `/submit`. Sau khi duyệt + đính scan → **Sales tự `PATCH /contracts/:id/finalize`** để xác nhận tour (không cần TM `confirm`). `ContractStatus` = `DRAFT/PENDING_REVIEW/APPROVED_FOR_SIGNING/SIGNED/REJECTED`. Có thêm `PATCH /contracts/:id/clauses` (sửa câu chữ) + `GET /contracts/:id/export` (xuất .doc). Permission dùng `hasAuthority('BOOKING_MANAGE'/'CONTRACT_MANAGE')`. `BookingStatus` 9 giá trị (thêm `ONGOING`, bỏ `CONTRACT_UPLOADED/CONTRACT_APPROVED`). Các mục §2/§4 dưới đây giữ nguyên làm lịch sử UX.
+
+> Stack thật của `ventourkid-web`: **React 19, MUI + Tailwind, react-hook-form + zod, react-router-dom v7, plain JS/JSX** (không phải TypeScript, không phải React 18/MUI v5/Redux như tài liệu cũ đã xoá từng ghi sai). API calls qua `core/network/axiosClient`, unwrap `response.data?.data`. Route guard qua `<AccessRoute roles=[...] permissions=[...]>`.
 
 > **⚠ SUPERSEDED (2026-07-02, sau khi tài liệu này Approved) — UI đã được redesign, KHÔNG dùng MUI cho feature booking nữa.** Theo yêu cầu bổ sung "thiết kế lại UI theo `03-Design/ui_prototype`, không dùng UI cũ", toàn bộ trang booking đã được viết lại bằng Tailwind v4 + bộ component dùng chung port từ `ui_prototype` (`src/shared/components/ui/{Button,Card,PageHeader,StatusPill,EmptyState,DataTable,Tabs,FilterBar}.jsx`, TSX→JSX). `DashboardLayout` (shell MUI) giữ nguyên — chỉ nội dung trang đổi. Hệ quả cụ thể so với §2/§3 dưới đây (giữ nguyên để tham khảo ý định UX ban đầu, KHÔNG còn đúng chi tiết implementation):
 > - `BookingStatusPill.jsx` (MUI Chip riêng cho booking) **không tồn tại** — thay bằng `shared/components/ui/StatusPill.jsx` dùng chung toàn app.

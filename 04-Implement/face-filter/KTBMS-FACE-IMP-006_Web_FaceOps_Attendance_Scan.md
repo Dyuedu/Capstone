@@ -1,5 +1,7 @@
 # KTBMS-FACE-IMP-006 - Web FaceOps Face Attendance Scan
 
+> **✅ Đối chiếu code (2026-07-29):** web scan gọi `POST /api/v1/face/attendance/captures/image` (multipart) + `POST /search`; gác quyền `AttendanceSecurityExpressions.CAN_OPERATE_ATTENDANCE` (role hoặc `ATTENDANCE_OPERATE`). Server tính embedding InsightFace (`InsightFaceClient`) → cosine pgvector → `face_attendance_match_log`. Xem `KTBMS-FACE-MEDIA-SHARED-CORE`.
+
 | Field | Value |
 | --- | --- |
 | Document ID | `KTBMS-FACE-IMP-006` |

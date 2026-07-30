@@ -4,9 +4,9 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `VK-IAM-EDS-001` |
-| **Version** | `1.4` |
-| **Date** | `2026-06-28` |
-| **Status** | `Draft` |
+| **Version** | `1.5` |
+| **Date** | `2026-07-29` |
+| **Status** | `Reconciled to code` |
 | **Document Owner** | `Hoang Van Duy — Backend / Requirements Owner` |
 | **Author** | `ChatGPT — Technical Documentation Assistant` |
 | **Reviewed by** | `[ ] Tech Lead — Pending` |
@@ -15,6 +15,16 @@
 | **Last Review** | `2026-06-28` |
 | **Based on EDS** | `PHASE-3_EDS.md v2.0` |
 | **Tech Stack** | `Spring Boot + Spring Security + Spring Data JPA`, `Vite + React`, `Flutter` |
+
+---
+
+> ## ✅ ĐỐI CHIẾU CODE (2026-07-29)
+> Tài liệu này bám sát code — state machine khớp enum `RegistrationRequestStatus` thực tế (`PENDING_PHONE_VERIFICATION → PENDING_ADMIN_APPROVAL → {APPROVED | REVISION_REQUIRED → PENDING_ADMIN_APPROVAL | FINAL_REJECTED} `, + `CANCELLED`/`EXPIRED`). Ghi chú vị trí code để tra cứu:
+> - **Feature:** `com.ventourkids.features.schoolregistration` (controller/service/dto) + entity ở `identity` (`SchoolRepresentativeRegistrationRequest`, `RegistrationRequestStatus`, `RegistrationRevisionSession`, `AccountStatus`).
+> - **Endpoint (self-registration):** base `POST /api/v1/auth/school-representative-requests` (submit) · `POST …/phone-verification` · `GET …/{requestId}/status` · place autocomplete/details `GET …/place/autocomplete` · `GET …/place/details` (nhà cung cấp bản đồ). Tìm trường qua `PublicSchoolController`.
+> - **Phía Admin duyệt/từ chối/yêu-cầu-sửa** đặc tả ở bộ `04-Implement/admin/KTBMS-IAM-EDS-002_admin_school_representative_approval.md` (không lặp ở đây).
+> - `AccountStatus` liên quan: `PENDING_SCHOOL_REVIEW, PHONE_VERIFICATION_PENDING, ADMIN_APPROVAL_PENDING, REVISION_REQUIRED, FINAL_REJECTED` (+ `ACTIVE` sau khi duyệt). File proof lưu S3 qua `AwsS3ProofDocumentStorageService` (`documentId` → `DocumentMetadata`, presigned URL regenerate).
+> - `ddl-auto: none` — schema qua SQL tay `database/sql-reference/V*`.
 
 ---
 

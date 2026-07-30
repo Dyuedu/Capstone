@@ -3,9 +3,12 @@
 | Field                | Value                                         |
 | -------------------- | --------------------------------------------- |
 | **Document ID**      | `KTBMS-MEDIA-UI-001`                          |
-| **Version**          | `1.1`                                         |
-| **Date**             | `2026-06-26`                                  |
-| **Status**           | `Updated — Reflects Implemented Code`         |
+| **Version**          | `1.2`                                         |
+| **Date**             | `2026-07-29`                                  |
+| **Status**           | `Reconciled to code`                          |
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29)
+> **Màn `NoConsentPlaceholder` + CTA "Đến Trung tâm Đồng ý" (§consent, LIV-002) đã LỖI THỜI** — commit `f99f132` BỎ consent gate `LIVESTREAM_ACCESS` cho phụ huynh xem livestream. Phụ huynh có **liên kết con ACTIVE + audience scope khớp** (VEHICLE/SELECTED_VEHICLES/TOUR) xem trực tiếp, không qua bước consent. `LIV-002` (403) nay là "không đủ quyền xem" chung (không phải "thiếu consent") — UI có thể hiển thị placeholder "không có quyền xem" thay vì luồng đồng ý. Phần multi-luồng theo xe (chọn `sessionId`) + VOD replay là hiện hành.
 | **Module**           | `Media Livestream Management`                  |
 | **Platform**         | `Mobile (Flutter) + Web (React/Vite)`         |
 | **Document Owner**   | `Frontend Team`                               |

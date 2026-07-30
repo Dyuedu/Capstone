@@ -5,9 +5,11 @@
 | Field                    | Value                                |
 | ------------------------ | ------------------------------------ |
 | **Document ID**    | `KTBMS-MEDIA-IMP-003`              |
-| **Version**        | `1.0`                              |
-| **Date**           | `2026-07-20`                       |
-| **Status**         | `Draft`                            |
+| **Version**        | `1.1`                              |
+| **Date**           | `2026-07-29`                       |
+| **Status**         | `Reconciled to code`               |
+
+> **✅ Đối chiếu code (2026-07-29):** VOD replay đã implement trong `LivestreamController` + `LivestreamService`: `GET /{tourId}/replays` (session ENDED có `s3Url`), `GET /replays/recent?limit=` (toàn platform, max 50), `GET /sessions/{sessionId}/replay-url` (presigned S3 **2 giờ**). Egress → S3 qua `LivestreamWebhookController` (LiveKit webhook). Error: `LIV-007` (replay session not found), `LIV-008` (recording chưa sẵn sàng / no vehicles). **Lưu ý:** consent gate `LIVESTREAM_ACCESS` cho phụ huynh đã BỎ (commit f99f132) — `LIV-002` không còn nghĩa "thiếu consent" (xem `KTBMS-MEDIA-IMP-001` banner).
 | **Document Owner** | `Backend Team`                     |
 | **Author**         | `Antigravity — AI Engineer`       |
 | **Reviewed by**    | `[Tech Lead] — Pending`           |
@@ -690,7 +692,7 @@ function useReplayPlayer(sessionId: string): UseQueryResult<ReplayUrlResponse>
 | `LIV-007` | 404         | Replay session not found   | Không tìm thấy phiên xem lại     | `sessionId` không tồn tại trong DB                              |
 | `LIV-008` | 404         | Recording is not ready yet | Video chưa sẵn sàng, thử lại sau | Session tồn tại nhưng`s3Url = null` (Egress chưa hoàn thành) |
 | `LIV-001` | 401         | Unauthorized               | Chưa đăng nhập                    | Không có JWT hoặc JWT hết hạn                                   |
-| `LIV-002` | 403         | Insufficient permissions   | Không đủ quyền                    | Parent không có consent cho tour (xử lý bởi backend)            |
+| `LIV-002` | 403         | Insufficient permissions   | Không đủ quyền                    | Viewer không thoả parent-link ACTIVE + audience scope (không phải staff). *(Consent gate `LIVESTREAM_ACCESS` đã BỎ 2026-07-29.)* |
 
 > **Lưu ý:** Các mã `LIV-001` đến `LIV-006` đã được định nghĩa trong `KTBMS-MEDIA-IMP-001`. Tính năng VOD Replay thêm `LIV-007` và `LIV-008`.
 

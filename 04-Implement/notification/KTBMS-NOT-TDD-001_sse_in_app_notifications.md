@@ -3,9 +3,11 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `KTBMS-NOT-TDD-001` |
-| **Version** | `2.1` |
-| **Date** | `2026-07-26` |
-| **Status** | `Draft — GREEN (implementation in progress)` |
+| **Version** | `2.2` |
+| **Date** | `2026-07-29` |
+| **Status** | `Reconciled to code` |
+
+> **✅ Đối chiếu code (2026-07-29):** khớp `NotificationController` (list/unread-count/stream/read/read-all/demo, tự-scope accountId). Cần phủ thêm: vòng đời `DeliveryStatus{PENDING,DELIVERED,FAILED,RETRYING,ESCALATED}`; tích hợp `@EventListener` (vd `IncidentNotificationListener` incident→notification); SSE `NotificationRealtimePublisher`. Xem `KTBMS-NOT-EDS-001` v2.2.
 | **Standard** | ISO/IEC/IEEE 29119-3:2021 |
 | **Author** | `Cursor Agent — Technical Assistant` |
 | **Reviewed by** | `[ ] Tech Lead — Pending` |

@@ -2,6 +2,8 @@
 
 # Đặc tả Kỹ thuật — GPS Tracking Production Readiness Part 2
 
+> **✅ Đối chiếu code (2026-07-29):** realtime/vận hành (SSE `GET /stream` + `realtime-tickets`, alerts ack/resolve, incidents/SOS, vehicle journeys departure/arrival, snapshot/trail/ETA) khớp `features.tracking` (12 controller). API surface đầy đủ: xem banner `TRACKING_PRODUCT_INTEGRATION_EDS` v1.1.
+
 | Field | Value |
 | --- | --- |
 | **Document ID** | `VTK-TRK-GPS-PROD-P2-EDS-001` |
