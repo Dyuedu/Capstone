@@ -1,325 +1,311 @@
-/*
- * VentourKids GPS tracker: Quectel cellular + GPS + MQTT + battery monitor.
- *
- * GPIO declarations below are intentionally kept from GPS_MQTT.ino and
- * battery_percent.ino. Change only the provisioning values in the CONFIG block.
- *
- * Required provisioning values come from the backend device provisioning bundle:
- * DEVICE_CODE, DEVICE_SECRET, MQTT_HOST, MQTT_PORT, MQTT_CLIENT_ID,
- * MQTT_USERNAME, MQTT_PASSWORD and MQTT_TOPIC.
- *
- * Dependencies: ESP32 Arduino core (mbedTLS is included with the core).
- */
+/* VentourKids GPS tracker: Quectel cellular + GPS/LBS + MQTT + battery. */
 #include <HardwareSerial.h>
+#include <Preferences.h>
+#include <LittleFS.h>
+#include <esp_task_wdt.h>
+#include <esp_idf_version.h>
 #include "mbedtls/md.h"
 #include "mbedtls/base64.h"
 
-// ---- GPIO: retained unchanged from the supplied sketches -------------------
 #define BAT_ADC_PIN 4
-#define simSerial                 Serial0
-#define MCU_SIM_BAUDRATE          115200
-#define MCU_SIM_TX_PIN            21
-#define MCU_SIM_RX_PIN            20
-#define MCU_SIM_EN_PIN            2 // Module_V2 IO2
-#define MCU_LED                   10
+#define simSerial Serial0
+#define MCU_SIM_BAUDRATE 115200
+#define MCU_SIM_TX_PIN 21
+#define MCU_SIM_RX_PIN 20
+#define MCU_SIM_EN_PIN 2
+#define MCU_LED 10
 
-// ---- Device provisioning config ---------------------------------------------
-#define MQTT_HOST       "YOUR_MQTT_HOST"
-#define MQTT_PORT       8883
-#define DEVICE_CODE     "YOUR_TRACKER_CODE"
-#define DEVICE_SECRET   "PASTE_DEVICE_CREDENTIAL_SECRET"
-#define MQTT_CLIENT_ID  "PASTE_MQTT_CLIENT_ID"
-#define MQTT_USERNAME   "PASTE_MQTT_USERNAME"
-#define MQTT_PASSWORD   "PASTE_MQTT_PASSWORD"
-// Copy mqttTopic exactly from the provisioning bundle. Its device segment is
-// the MQTT username; the backend resolves that credential to DEVICE_CODE.
-#define MQTT_TOPIC      "ventourkids/v1/devices/PASTE_MQTT_USERNAME/telemetry"
+// Bootstrap values only. A production unit must have its credentials provisioned
+// into NVS before deployment; NVS values take precedence over these defaults.
+#define MQTT_HOST "YOUR_MQTT_HOST"
+#define MQTT_PORT 8883
+#define DEVICE_CODE "YOUR_TRACKER_CODE"
+#define DEVICE_SECRET "PASTE_DEVICE_CREDENTIAL_SECRET"
+#define MQTT_CLIENT_ID "PASTE_MQTT_CLIENT_ID"
+#define MQTT_USERNAME "PASTE_MQTT_USERNAME"
+#define MQTT_PASSWORD "PASTE_MQTT_PASSWORD"
+#define MQTT_TOPIC "ventourkids/v1/devices/PASTE_MQTT_USERNAME/telemetry"
 #define MQTT_TLS_ENABLED 1
-// Upload the Mosquitto CA certificate to the Quectel module's UFS first.
 #define MQTT_CA_CERT_PATH "UFS:ventourkids-ca.pem"
 #define CELLULAR_APN "v-internet"
 
-#define FIRMWARE_VERSION "gps-mqtt-battery-1.0.0"
+#define FIRMWARE_VERSION "gps-mqtt-battery-2.0.0"
 #define PUBLISH_INTERVAL_MS 15000UL
-#define BUF_SIZE 512
-#define PAYLOAD_SIZE 768
+#define RETRY_1_MS 5000UL
+#define RETRY_2_MS 15000UL
+#define RETRY_3_MS 60000UL
+#define SEQUENCE_CHECKPOINT 32UL
+#define MAX_QUEUE_EVENTS 50
+#define LBS_ACCURACY_METERS 1500.0
+#define MIN_GPS_SATELLITES 4
+#define MAX_GPS_HDOP 5.0
+#define BUF_SIZE 768
+#define PAYLOAD_SIZE 900
 
-// Battery divider values retained unchanged from battery_percent.ino.
 const float R1 = 220000.0;
 const float R2 = 100000.0;
+const char *QUEUE_FILE = "/telemetry.queue";
+const char *QUEUE_TMP_FILE = "/telemetry.queue.tmp";
 
+Preferences prefs;
 char modemData[BUF_SIZE];
 char payload[PAYLOAD_SIZE];
 bool publishing = false;
+bool storageReady = false;
+bool mqttConnected = false;
 bool hasFix = false;
-double latitude = 0.0;
-double longitude = 0.0;
-double accuracyMeters = 0.0;
-double altitudeMeters = 0.0;
-double speedKph = 0.0;
-double headingDegrees = 0.0;
+bool hasLbsFix = false;
+double latitude = 0.0, longitude = 0.0, accuracyMeters = 0.0;
+double altitudeMeters = 0.0, speedKph = 0.0, headingDegrees = 0.0;
 uint32_t sequenceNo = 0;
+unsigned long nextAttemptAt = 0;
+uint8_t consecutiveFailures = 0;
+String recordedAtUtc;
+String sourceType = "GPS";
+
+String readSetting(const char *key, const char *fallback) {
+  String value = prefs.getString(key, "");
+  return value.length() ? value : String(fallback);
+}
 
 float readBatteryVoltage() {
-  const int samples = 20;
   uint32_t mvSum = 0;
-  for (int i = 0; i < samples; i++) {
-    mvSum += analogReadMilliVolts(BAT_ADC_PIN);
-    delay(5);
-  }
-  const float vAdc = (mvSum / (float)samples) / 1000.0f;
-  return vAdc * ((R1 + R2) / R2);
+  for (int i = 0; i < 20; i++) { mvSum += analogReadMilliVolts(BAT_ADC_PIN); delay(5); }
+  return (mvSum / 20.0f / 1000.0f) * ((R1 + R2) / R2);
 }
 
 int batteryPercentFromVoltage(float v) {
-  if (v >= 4.20) return 100;
-  if (v >= 4.10) return 90;
-  if (v >= 4.00) return 80;
-  if (v >= 3.92) return 70;
-  if (v >= 3.85) return 60;
-  if (v >= 3.80) return 50;
-  if (v >= 3.75) return 40;
-  if (v >= 3.70) return 30;
-  if (v >= 3.60) return 20;
-  if (v >= 3.50) return 10;
-  if (v >= 3.30) return 5;
-  return 0;
+  if (v >= 4.20) return 100; if (v >= 4.10) return 90; if (v >= 4.00) return 80;
+  if (v >= 3.92) return 70; if (v >= 3.85) return 60; if (v >= 3.80) return 50;
+  if (v >= 3.75) return 40; if (v >= 3.70) return 30; if (v >= 3.60) return 20;
+  if (v >= 3.50) return 10; if (v >= 3.30) return 5; return 0;
 }
 
-void drainModem() {
-  while (simSerial.available()) simSerial.read();
-}
+void drainModem() { while (simSerial.available()) simSerial.read(); }
 
 void readModem(unsigned long timeoutMs) {
-  memset(modemData, 0, sizeof(modemData));
-  size_t length = 0;
-  const unsigned long startedAt = millis();
+  memset(modemData, 0, sizeof(modemData)); size_t length = 0; unsigned long startedAt = millis();
   while (millis() - startedAt < timeoutMs) {
-    while (simSerial.available()) {
-      const char c = (char)simSerial.read();
-      if (length < sizeof(modemData) - 1) modemData[length++] = c;
-    }
-    delay(5);
-    yield();
+    while (simSerial.available()) { char c = (char)simSerial.read(); if (length < sizeof(modemData) - 1) modemData[length++] = c; }
+    delay(5); yield();
   }
   modemData[length] = '\0';
-  if (length) {
-    Serial.print("[MODEM] ");
-    Serial.println(modemData);
-  }
+  if (length) { Serial.print("[MODEM] "); Serial.println(modemData); }
 }
 
 bool atCommand(const String &command, unsigned long timeoutMs = 2000) {
-  drainModem();
-  Serial.print("[AT] ");
-  Serial.println(command);
-  simSerial.println(command);
-  readModem(timeoutMs);
+  drainModem(); Serial.print("[AT] "); Serial.println(command); simSerial.println(command); readModem(timeoutMs);
   return strstr(modemData, "OK") != nullptr || strstr(modemData, ">") != nullptr;
 }
 
 bool waitForPrompt(unsigned long timeoutMs) {
-  const unsigned long startedAt = millis();
-  while (millis() - startedAt < timeoutMs) {
-    if (simSerial.available() && simSerial.read() == '>') return true;
-    delay(5);
-    yield();
-  }
+  unsigned long startedAt = millis();
+  while (millis() - startedAt < timeoutMs) { if (simSerial.available() && simSerial.read() == '>') return true; delay(5); yield(); }
   return false;
 }
 
 void canonicalDecimal(double value, char *out, size_t outSize) {
-  snprintf(out, outSize, "%.6f", value);
-  char *end = out + strlen(out) - 1;
-  while (end > out && *end == '0') *end-- = '\0';
-  if (*end == '.') *end = '\0';
+  snprintf(out, outSize, "%.6f", value); char *end = out + strlen(out) - 1;
+  while (end > out && *end == '0') *end-- = '\0'; if (*end == '.') *end = '\0';
 }
 
 void randomHex(char *out, size_t bytes) {
   static const char hex[] = "0123456789abcdef";
-  for (size_t i = 0; i < bytes; i++) {
-    const uint8_t value = (uint8_t)esp_random();
-    out[i * 2] = hex[value >> 4];
-    out[i * 2 + 1] = hex[value & 0x0F];
-  }
+  for (size_t i = 0; i < bytes; i++) { uint8_t value = (uint8_t)esp_random(); out[i * 2] = hex[value >> 4]; out[i * 2 + 1] = hex[value & 15]; }
   out[bytes * 2] = '\0';
 }
 
 bool hmacBase64(const char *message, char *out, size_t outSize) {
-  unsigned char digest[32];
+  String secret = readSetting("secret", DEVICE_SECRET); unsigned char digest[32];
   const mbedtls_md_info_t *info = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
-  if (info == nullptr || mbedtls_md_hmac(info,
-          (const unsigned char *)DEVICE_SECRET, strlen(DEVICE_SECRET),
-          (const unsigned char *)message, strlen(message), digest) != 0) {
-    return false;
-  }
+  if (!info || mbedtls_md_hmac(info, (const unsigned char *)secret.c_str(), secret.length(),
+      (const unsigned char *)message, strlen(message), digest) != 0) return false;
   size_t encodedLength = 0;
-  return mbedtls_base64_encode((unsigned char *)out, outSize, &encodedLength,
-          digest, sizeof(digest)) == 0;
+  return mbedtls_base64_encode((unsigned char *)out, outSize, &encodedLength, digest, sizeof(digest)) == 0;
+}
+
+bool formatGpsUtc(const char *timeValue, const char *dateValue, String &out) {
+  // Quectel QGPSLOC uses hhmmss.sss and ddmmyy. Keep timestamp absent if malformed.
+  if (!timeValue || !dateValue || strlen(timeValue) < 6 || strlen(dateValue) != 6) return false;
+  for (int i = 0; i < 6; i++) if (!isdigit(timeValue[i]) || !isdigit(dateValue[i])) return false;
+  int day = atoi(String(dateValue).substring(0, 2).c_str()); int month = atoi(String(dateValue).substring(2, 4).c_str());
+  int year = 2000 + atoi(String(dateValue).substring(4, 6).c_str());
+  if (day < 1 || day > 31 || month < 1 || month > 12) return false;
+  char iso[32]; snprintf(iso, sizeof(iso), "%04d-%02d-%02dT%c%c:%c%c:%c%cZ", year, month, day,
+      timeValue[0], timeValue[1], timeValue[2], timeValue[3], timeValue[4], timeValue[5]);
+  out = iso; return true;
 }
 
 bool parseQgpsloc() {
-  const char *prefix = strstr(modemData, "+QGPSLOC:");
-  if (prefix == nullptr) return false;
-
-  char line[BUF_SIZE];
-  strncpy(line, prefix + strlen("+QGPSLOC:"), sizeof(line) - 1);
-  line[sizeof(line) - 1] = '\0';
-  char *lineEnd = strpbrk(line, "\r\n");
-  if (lineEnd) *lineEnd = '\0';
-
-  // Quectel QGPSLOC: utc,latitude,longitude,hdop,altitude,fix,cog,speed,...
-  char *fields[10] = { nullptr };
-  size_t count = 0;
-  char *token = strtok(line, ",");
-  while (token != nullptr && count < 10) {
-    fields[count++] = token;
-    token = strtok(nullptr, ",");
-  }
-  if (count < 8 || atof(fields[1]) == 0.0 || atof(fields[2]) == 0.0) return false;
-
-  latitude = atof(fields[1]);
-  longitude = atof(fields[2]);
-  const double hdop = atof(fields[3]);
-  accuracyMeters = hdop > 0.0 ? hdop * 5.0 : 0.0;
-  altitudeMeters = atof(fields[4]);
-  headingDegrees = atof(fields[6]);
-  speedKph = atof(fields[7]);
-  return true;
+  const char *prefix = strstr(modemData, "+QGPSLOC:"); if (!prefix) return false;
+  char line[BUF_SIZE]; strncpy(line, prefix + strlen("+QGPSLOC:"), sizeof(line) - 1); line[sizeof(line) - 1] = '\0';
+  char *lineEnd = strpbrk(line, "\r\n"); if (lineEnd) *lineEnd = '\0';
+  char *fields[12] = { nullptr }; size_t count = 0; char *token = strtok(line, ",");
+  while (token && count < 12) { fields[count++] = token; token = strtok(nullptr, ","); }
+  // utc,lat,lon,hdop,altitude,fix,cog,speed,spkm,date,nsat (module variants may omit tail fields).
+  if (count < 10 || atoi(fields[5]) <= 0) return false;
+  double lat = atof(fields[1]), lon = atof(fields[2]), hdop = atof(fields[3]);
+  int satellites = count > 10 ? atoi(fields[10]) : MIN_GPS_SATELLITES;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat == 0.0 && lon == 0.0) ||
+      hdop <= 0.0 || hdop > MAX_GPS_HDOP || satellites < MIN_GPS_SATELLITES) return false;
+  latitude = lat; longitude = lon; accuracyMeters = hdop * 5.0; altitudeMeters = atof(fields[4]);
+  headingDegrees = atof(fields[6]); speedKph = atof(fields[7]); sourceType = "GPS";
+  recordedAtUtc = ""; formatGpsUtc(fields[0], fields[9], recordedAtUtc); return true;
 }
 
-void readGps() {
-  hasFix = atCommand("AT+QGPSLOC=0", 2500) && parseQgpsloc();
-  if (hasFix) {
-    Serial.printf("[GPS] %.6f, %.6f | accuracy %.1fm\n", latitude, longitude, accuracyMeters);
-  } else {
-    Serial.println("[GPS] No fix; publishing a HEARTBEAT without coordinates.");
-  }
+bool parseLbsLocation() {
+  const char *prefix = strstr(modemData, "+QCELLLOC:"); if (!prefix) return false;
+  char line[BUF_SIZE]; strncpy(line, prefix + strlen("+QCELLLOC:"), sizeof(line) - 1); line[sizeof(line) - 1] = '\0';
+  char *lineEnd = strpbrk(line, "\r\n"); if (lineEnd) *lineEnd = '\0';
+  // QCELLLOC variants return latitude,longitude[,accuracy...] or result,latitude,longitude,... .
+  double previous = 999.0; bool hasPrevious = false; char *token = strtok(line, ",");
+  while (token) { double value = atof(token); if (hasPrevious && previous >= -90 && previous <= 90 && value >= -180 && value <= 180) {
+      if (!(previous == 0.0 && value == 0.0)) { latitude = previous; longitude = value; accuracyMeters = LBS_ACCURACY_METERS;
+        altitudeMeters = speedKph = headingDegrees = 0.0; sourceType = "LBS"; recordedAtUtc = ""; return true; }
+    } previous = value; hasPrevious = true; token = strtok(nullptr, ","); }
+  return false;
+}
+
+void readLocation() {
+  hasFix = atCommand("AT+QGPSLOC=0", 3000) && parseQgpsloc(); hasLbsFix = false;
+  if (!hasFix) hasLbsFix = atCommand("AT+QCELLLOC=1", 15000) && parseLbsLocation();
+  if (hasFix || hasLbsFix) Serial.printf("[LOCATION] %s %.6f, %.6f | accuracy %.1fm\n", sourceType.c_str(), latitude, longitude, accuracyMeters);
+  else Serial.println("[LOCATION] No GPS or LBS fix; publishing HEARTBEAT.");
 }
 
 int readSignalQuality() {
-  if (!atCommand("AT+CSQ", 1500)) return 0;
-  const char *value = strstr(modemData, "+CSQ:");
-  if (value == nullptr) return 0;
-  const int rssi = atoi(value + strlen("+CSQ:"));
-  return rssi == 99 ? 0 : constrain(rssi, 0, 31);
+  if (!atCommand("AT+CSQ", 1500)) return 0; const char *value = strstr(modemData, "+CSQ:");
+  if (!value) return 0; int rssi = atoi(value + strlen("+CSQ:")); return rssi == 99 ? 0 : constrain(rssi, 0, 31);
 }
 
 bool networkReady() {
   if (!atCommand("AT+CGREG?", 1500)) return false;
-  return strstr(modemData, "+CGREG: 0,1") != nullptr || strstr(modemData, "+CGREG: 0,5") != nullptr;
+  return strstr(modemData, "+CGREG: 0,1") || strstr(modemData, "+CGREG: 0,5");
 }
 
 bool configureMqttTls() {
   if (!MQTT_TLS_ENABLED) return true;
-  // Quectel SSL context 1, TLS 1.2, server certificate validation enabled.
-  // The CA file must be uploaded to UFS before flashing this sketch.
-  return atCommand("AT+QSSLCFG=\"sslversion\",1,4", 1500)
-      && atCommand("AT+QSSLCFG=\"seclevel\",1,1", 1500)
-      && atCommand("AT+QSSLCFG=\"cacert\",1,\"" + String(MQTT_CA_CERT_PATH) + "\"", 2000)
-      && atCommand("AT+QMTCFG=\"SSL\",0,1", 1500);
+  return atCommand("AT+QSSLCFG=\"sslversion\",1,4", 1500) && atCommand("AT+QSSLCFG=\"seclevel\",1,1", 1500) &&
+      atCommand("AT+QSSLCFG=\"cacert\",1,\"" + String(MQTT_CA_CERT_PATH) + "\"", 2000) && atCommand("AT+QMTCFG=\"SSL\",0,1", 1500);
 }
 
+void closeMqtt() {
+  // Both commands are deliberately attempted: after a failed publish the module
+  // may be connected, disconnected, or only have its network socket open.
+  atCommand("AT+QMTDISC=0", 1500);
+  atCommand("AT+QMTCLOSE=0", 3000);
+  mqttConnected = false;
+}
+
+bool ensureMqttConnected() {
+  if (mqttConnected) return true;
+  if (!networkReady()) return false;
+  String host = readSetting("host", MQTT_HOST), clientId = readSetting("client", MQTT_CLIENT_ID);
+  String username = readSetting("user", MQTT_USERNAME), password = readSetting("pass", MQTT_PASSWORD);
+  if (!atCommand("AT+QMTOPEN=0,\"" + host + "\"," + String(MQTT_PORT), 30000) || !strstr(modemData, "+QMTOPEN: 0,0")) { closeMqtt(); return false; }
+  if (!atCommand("AT+QMTCONN=0,\"" + clientId + "\",\"" + username + "\",\"" + password + "\"", 15000) || !strstr(modemData, "+QMTCONN: 0,0,0")) { closeMqtt(); return false; }
+  mqttConnected = true; return true;
+}
+
+uint32_t nextSequence() { sequenceNo++; if (sequenceNo % SEQUENCE_CHECKPOINT == 0) prefs.putULong("seq", sequenceNo); return sequenceNo; }
+
 bool buildPayload() {
-  const int batteryLevel = batteryPercentFromVoltage(readBatteryVoltage());
-  const int signalQuality = readSignalQuality();
+  int batteryLevel = batteryPercentFromVoltage(readBatteryVoltage()), signalQuality = readSignalQuality();
   char nonce[33], lat[24] = "", lon[24] = "", accuracy[24] = "", speed[24] = "", heading[24] = "", altitude[24] = "";
-  char signatureInput[512], signature[80];
-  randomHex(nonce, 16);
-  sequenceNo++;
-
-  if (hasFix) {
-    canonicalDecimal(latitude, lat, sizeof(lat));
-    canonicalDecimal(longitude, lon, sizeof(lon));
-    canonicalDecimal(accuracyMeters, accuracy, sizeof(accuracy));
-    canonicalDecimal(speedKph, speed, sizeof(speed));
-    canonicalDecimal(headingDegrees, heading, sizeof(heading));
-    canonicalDecimal(altitudeMeters, altitude, sizeof(altitude));
-  }
-
-  // Protocol v1 canonical form: do not set protocolVersion, credentialRef or bootId.
-  snprintf(signatureInput, sizeof(signatureInput), "%s||%lu|%s|%s|%s||%s|GPS|%d|%d",
-      DEVICE_CODE, (unsigned long)sequenceNo, nonce, lat, lon, accuracy, batteryLevel, signalQuality);
+  char signatureInput[600], signature[80]; randomHex(nonce, 16); uint32_t sequence = nextSequence();
+  bool position = hasFix || hasLbsFix;
+  if (position) { canonicalDecimal(latitude, lat, sizeof(lat)); canonicalDecimal(longitude, lon, sizeof(lon)); canonicalDecimal(accuracyMeters, accuracy, sizeof(accuracy));
+    canonicalDecimal(speedKph, speed, sizeof(speed)); canonicalDecimal(headingDegrees, heading, sizeof(heading)); canonicalDecimal(altitudeMeters, altitude, sizeof(altitude)); }
+  String deviceCode = readSetting("code", DEVICE_CODE);
+  // Protocol v1 canonical form; recordedAt is ISO-8601 if the GPS supplied a valid UTC date/time.
+  snprintf(signatureInput, sizeof(signatureInput), "%s||%lu|%s|%s|%s|%s|%s|%d|%d", deviceCode.c_str(), (unsigned long)sequence,
+      nonce, lat, lon, recordedAtUtc.c_str(), accuracy, batteryLevel, signalQuality);
   if (!hmacBase64(signatureInput, signature, sizeof(signature))) return false;
-
-  if (hasFix) {
-    snprintf(payload, sizeof(payload),
-        "{\"deviceCode\":\"%s\",\"eventType\":\"POSITION\",\"sourceType\":\"GPS\","
-        "\"latitude\":%s,\"longitude\":%s,\"accuracyMeters\":%s,\"speedKph\":%s,"
-        "\"headingDegrees\":%s,\"altitudeMeters\":%s,\"batteryLevel\":%d,\"signalQuality\":%d,"
-        "\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false,"
-        "\"nonce\":\"%s\",\"signature\":\"%s\"}",
-        DEVICE_CODE, lat, lon, accuracy, speed, heading, altitude, batteryLevel, signalQuality,
-        (unsigned long)sequenceNo, FIRMWARE_VERSION, nonce, signature);
-  } else {
-    snprintf(payload, sizeof(payload),
-        "{\"deviceCode\":\"%s\",\"eventType\":\"HEARTBEAT\",\"sourceType\":\"GPS\","
-        "\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,"
-        "\"firmwareVersion\":\"%s\",\"buffered\":false,\"nonce\":\"%s\",\"signature\":\"%s\"}",
-        DEVICE_CODE, batteryLevel, signalQuality, (unsigned long)sequenceNo,
-        FIRMWARE_VERSION, nonce, signature);
-  }
-  Serial.print("[TELEMETRY] ");
-  Serial.println(payload);
+  if (position) snprintf(payload, sizeof(payload), "{\"deviceCode\":\"%s\",\"eventType\":\"POSITION\",\"sourceType\":\"%s\",\"latitude\":%s,\"longitude\":%s,\"accuracyMeters\":%s,\"speedKph\":%s,\"headingDegrees\":%s,\"altitudeMeters\":%s,\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false%s%s,\"nonce\":\"%s\",\"signature\":\"%s\"}",
+      deviceCode.c_str(), sourceType.c_str(), lat, lon, accuracy, speed, heading, altitude, batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION,
+      recordedAtUtc.length() ? ",\"recordedAt\":\"" : "", recordedAtUtc.length() ? (recordedAtUtc + "\"").c_str() : "", nonce, signature);
+  else snprintf(payload, sizeof(payload), "{\"deviceCode\":\"%s\",\"eventType\":\"HEARTBEAT\",\"sourceType\":\"GPS\",\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false,\"nonce\":\"%s\",\"signature\":\"%s\"}", deviceCode.c_str(), batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION, nonce, signature);
   return strlen(payload) < PAYLOAD_SIZE - 1;
 }
 
-bool publishTelemetry() {
-  if (!networkReady() || !buildPayload()) return false;
-  publishing = true;
-  atCommand("AT+QMTCLOSE=0", 1000); // harmless when no previous session exists
+bool publishRaw(const String &message) {
+  if (!ensureMqttConnected()) return false; String topic = readSetting("topic", MQTT_TOPIC); publishing = true; drainModem();
+  simSerial.println("AT+QMTPUBEX=0,0,1,0,\"" + topic + "\"," + String(message.length()));
+  if (!waitForPrompt(3000)) { publishing = false; closeMqtt(); return false; }
+  simSerial.print(message); simSerial.write(0x1A); readModem(12000); publishing = false;
+  bool acknowledged = strstr(modemData, "+QMTPUBEX: 0,0,0") != nullptr;
+  if (!acknowledged) closeMqtt();
+  return acknowledged;
+}
 
-  if (!atCommand("AT+QMTOPEN=0,\"" + String(MQTT_HOST) + "\"," + String(MQTT_PORT), 7000)) goto failed;
-  if (!atCommand("AT+QMTCONN=0,\"" + String(MQTT_CLIENT_ID) + "\",\"" + String(MQTT_USERNAME)
-          + "\",\"" + String(MQTT_PASSWORD) + "\"", 6000)) goto failed;
+int queuedCount() {
+  if (!storageReady) return 0; File file = LittleFS.open(QUEUE_FILE, FILE_READ); if (!file) return 0; int count = 0;
+  while (file.available()) { file.readStringUntil('\n'); count++; } file.close(); return count;
+}
 
-  drainModem();
-  simSerial.println("AT+QMTPUBEX=0,0,1,0,\"" + String(MQTT_TOPIC) + "\"," + String(strlen(payload)));
-  if (!waitForPrompt(2500)) goto failed;
-  simSerial.print(payload);
-  simSerial.write(0x1A);
-  readModem(5000);
-  atCommand("AT+QMTDISC=0", 1500);
-  publishing = false;
-  return strstr(modemData, "+QMTPUBEX: 0,0,0") != nullptr || strstr(modemData, "OK") != nullptr;
+bool readQueued(String &line) {
+  if (!storageReady) return false; File file = LittleFS.open(QUEUE_FILE, FILE_READ); if (!file) return false;
+  line = file.readStringUntil('\n'); file.close(); line.trim(); return line.length() > 0;
+}
 
-failed:
-  atCommand("AT+QMTDISC=0", 1000);
-  publishing = false;
-  return false;
+bool removeQueuedHead() {
+  File in = LittleFS.open(QUEUE_FILE, FILE_READ); if (!in) return false; File out = LittleFS.open(QUEUE_TMP_FILE, FILE_WRITE); if (!out) { in.close(); return false; }
+  in.readStringUntil('\n'); while (in.available()) { String line = in.readStringUntil('\n'); line.trim(); if (line.length()) out.println(line); }
+  in.close(); out.close(); LittleFS.remove(QUEUE_FILE); return LittleFS.rename(QUEUE_TMP_FILE, QUEUE_FILE);
+}
+
+String markBuffered(String message) { message.replace("\"buffered\":false", "\"buffered\":true"); return message; }
+
+bool queuePayload(const String &message) {
+  if (!storageReady) return false;
+  while (queuedCount() >= MAX_QUEUE_EVENTS && !removeQueuedHead()) return false;
+  File file = LittleFS.open(QUEUE_FILE, FILE_APPEND); if (!file) return false; file.println(markBuffered(message)); file.close(); return true;
+}
+
+void flushOneQueued() { String queued; if (readQueued(queued) && publishRaw(queued)) removeQueuedHead(); }
+
+void recoverModem() {
+  closeMqtt(); digitalWrite(MCU_SIM_EN_PIN, LOW); delay(1000); digitalWrite(MCU_SIM_EN_PIN, HIGH); delay(2000);
+  atCommand("AT"); atCommand("AT+QIACT=1", 5000); atCommand("AT+QGPS=1", 3000); configureMqttTls();
+}
+
+void scheduleRetry() {
+  consecutiveFailures++; unsigned long delayMs = consecutiveFailures == 1 ? RETRY_1_MS : (consecutiveFailures == 2 ? RETRY_2_MS : RETRY_3_MS);
+  nextAttemptAt = millis() + delayMs; if (consecutiveFailures >= 3) { recoverModem(); consecutiveFailures = 0; }
 }
 
 void setup() {
-  pinMode(BAT_ADC_PIN, INPUT);
-  analogSetPinAttenuation(BAT_ADC_PIN, ADC_11db);
-  pinMode(MCU_SIM_EN_PIN, OUTPUT);
-  digitalWrite(MCU_SIM_EN_PIN, HIGH);
-  pinMode(MCU_LED, OUTPUT);
-  digitalWrite(MCU_LED, HIGH);
-
-  Serial.begin(115200);
-  delay(1000);
-  simSerial.begin(MCU_SIM_BAUDRATE, SERIAL_8N1, MCU_SIM_RX_PIN, MCU_SIM_TX_PIN);
-  delay(1000);
-  atCommand("AT");
-  atCommand("AT+QICSGP=1,1,\"" + String(CELLULAR_APN) + "\",\"\",\"\",1", 2000);
-  atCommand("AT+QIACT=1", 4000);
-  atCommand("AT+QGPS=1", 2500);
-  if (!configureMqttTls()) {
-    Serial.println("[WARN] MQTT TLS is not configured. Check CA file and Quectel SSL AT support.");
-  }
-  Serial.println("VentourKids GPS + MQTT + battery tracker started.");
+  pinMode(BAT_ADC_PIN, INPUT); analogSetPinAttenuation(BAT_ADC_PIN, ADC_11db); pinMode(MCU_SIM_EN_PIN, OUTPUT); digitalWrite(MCU_SIM_EN_PIN, HIGH); pinMode(MCU_LED, OUTPUT); digitalWrite(MCU_LED, HIGH);
+  Serial.begin(115200); delay(1000); prefs.begin("tracker", false); sequenceNo = prefs.getULong("seq", 0);
+  storageReady = LittleFS.begin(false); if (!storageReady) Serial.println("[WARN] LittleFS unavailable: failed events cannot be persisted.");
+  // Keep the main task recoverable if a modem/driver defect stops feeding the loop.
+#if ESP_IDF_VERSION_MAJOR >= 5
+  esp_task_wdt_config_t watchdogConfig = {};
+  watchdogConfig.timeout_ms = 30000;
+  watchdogConfig.idle_core_mask = 0;
+  watchdogConfig.trigger_panic = true;
+  esp_task_wdt_init(&watchdogConfig);
+#else
+  esp_task_wdt_init(30, true);
+#endif
+  esp_task_wdt_add(NULL);
+  simSerial.begin(MCU_SIM_BAUDRATE, SERIAL_8N1, MCU_SIM_RX_PIN, MCU_SIM_TX_PIN); delay(1000); atCommand("AT");
+  atCommand("AT+QICSGP=1,1,\"" + String(CELLULAR_APN) + "\",\"\",\"\",1", 2000); atCommand("AT+QIACT=1", 5000); atCommand("AT+QGPS=1", 3000);
+  if (!configureMqttTls()) Serial.println("[WARN] MQTT TLS is not configured. Check CA file and Quectel SSL AT support.");
+  Serial.println("VentourKids tracker 2.0 started: GPS with LBS fallback, queued MQTT telemetry.");
 }
 
 void loop() {
-  if (Serial.available()) simSerial.write(Serial.read()); // manual AT passthrough
-  if (simSerial.available()) Serial.write(simSerial.read());
-
-  static unsigned long lastPublishAt = 0;
-  if (!publishing && millis() - lastPublishAt >= PUBLISH_INTERVAL_MS) {
-    readGps();
-    publishTelemetry();
-    lastPublishAt = millis();
+  esp_task_wdt_reset();
+  if (Serial.available()) simSerial.write(Serial.read()); if (simSerial.available()) Serial.write(simSerial.read());
+  static unsigned long lastSampleAt = 0;
+  if (!publishing && millis() >= nextAttemptAt && millis() - lastSampleAt >= PUBLISH_INTERVAL_MS) {
+    lastSampleAt = millis(); readLocation();
+    if (!buildPayload()) { scheduleRetry(); return; }
+    // Preserve a new observation first when backlog exists, then release one queued item in FIFO order.
+    if (queuedCount() > 0) { queuePayload(payload); flushOneQueued(); nextAttemptAt = millis() + 1000; return; }
+    if (publishRaw(payload)) { consecutiveFailures = 0; nextAttemptAt = 0; }
+    else { queuePayload(payload); scheduleRetry(); }
   }
   yield();
 }
