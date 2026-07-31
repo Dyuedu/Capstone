@@ -2,8 +2,8 @@
 
 > **Tên tài liệu:** Bản đối chiếu pháp lý (Legal Compliance Traceability)
 > **Hệ thống:** VenTourKid — Nền tảng quản lý tour trải nghiệm/dã ngoại cho học sinh (KTBMS)
-> **Phiên bản:** v1.0 — 2026-07-31
-> **Trạng thái:** ✅ Bản đối chiếu đầy đủ vòng đời (Catalog → Booking → Prep → Vận hành → Auth → Kết luận)
+> **Phiên bản:** v1.1 — 2026-07-31
+> **Trạng thái:** ✅ Đầy đủ vòng đời + **rà soát độ mới văn bản 2026** (bổ sung Luật 91/2025 & NĐ 356/2025 thay NĐ 13/2023)
 > **Đã bao phủ:** Destination · Activity · Tour Package · Booking/Hợp đồng · Prep §5A–§5H · Vận hành §6A–§6G · Auth §7 · Kết luận §8
 > **Có thể bổ sung sau:** Admin/Dashboard · AI-assistant · Blog · các workflow phụ
 
@@ -35,12 +35,12 @@ Tài liệu này **đối chiếu từng chức năng đã cài đặt trong cod
 
 | # | Số hiệu | Tên gọi | Cơ quan / hiệu lực | Nguồn tra cứu |
 |---|---|---|---|---|
-| L1 | 09/2017/QH14 | **Luật Du lịch 2017** | Quốc hội — hiệu lực 01/01/2018 | https://vanban.chinhphu.vn (tra "Luật Du lịch 2017") · https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Luat-du-lich-2017-322936.aspx |
+| L1 | 09/2017/QH14 | **Luật Du lịch 2017** (vẫn hiệu lực; sửa phân cấp hành chính bởi NĐ 137/2025 & 138/2025) | Quốc hội — hiệu lực 01/01/2018 | https://vanban.chinhphu.vn (tra "Luật Du lịch 2017") · https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Luat-du-lich-2017-322936.aspx |
 | L2 | 168/2017/NĐ-CP | Nghị định quy định chi tiết một số điều của Luật Du lịch | Chính phủ — 31/12/2017 (được sửa bởi NĐ 142/2018, NĐ 94/2021) | https://thuvienphapluat.vn (tra "168/2017/NĐ-CP") |
 | L3 | 06/2017/TT-BVHTTDL | Thông tư quy định chi tiết một số điều của Luật Du lịch | Bộ VHTTDL | https://thuvienphapluat.vn (tra "06/2017/TT-BVHTTDL") |
-| L4 | 102/2016/QH13 | **Luật Trẻ em 2016** | Quốc hội — hiệu lực 01/06/2017 | https://thuvienphapluat.vn/van-ban/Giao-duc/Luat-tre-em-2016-303313.aspx |
+| L4 | 102/2016/QH13 | **Luật Trẻ em 2016** (vẫn hiệu lực; bản hợp nhất **108/VBHN-VPQH 27/8/2025**, Đ.21 không đổi) | Quốc hội — hiệu lực 01/06/2017 | https://thuvienphapluat.vn/van-ban/Giao-duc/Luat-tre-em-2016-303313.aspx |
 | L5 | 56/2017/NĐ-CP | Nghị định quy định chi tiết một số điều của Luật Trẻ em | Chính phủ — 09/05/2017 | https://thuvienphapluat.vn (tra "56/2017/NĐ-CP") |
-| L6 | 13/2023/NĐ-CP | **Nghị định Bảo vệ dữ liệu cá nhân (PDPD)** | Chính phủ — hiệu lực 01/07/2023 | https://thuvienphapluat.vn (tra "13/2023/NĐ-CP") |
+| L6 | 13/2023/NĐ-CP | Nghị định Bảo vệ dữ liệu cá nhân — ⚠️ **ĐÃ BỊ THAY THẾ từ 01/01/2026** bởi L21+L22 (đọc thay bằng Luật 91/2025 + NĐ 356/2025) | Chính phủ — hết hiệu lực 31/12/2025 | *(chỉ để đối chiếu dữ liệu cũ)* |
 | L7 | 19/2023/QH15 | **Luật Bảo vệ quyền lợi người tiêu dùng 2023** | Quốc hội — hiệu lực 01/07/2024 | https://thuvienphapluat.vn (tra "19/2023/QH15") |
 | L8 | 16/2023/QH15 | **Luật Giá 2023** | Quốc hội — hiệu lực 01/07/2024 | https://thuvienphapluat.vn (tra "Luat Gia 2023") |
 | L9 | 32/2018/TT-BGDĐT | Thông tư ban hành **Chương trình giáo dục phổ thông 2018** (có Hoạt động trải nghiệm) | Bộ GD&ĐT | https://thuvienphapluat.vn (tra "32/2018/TT-BGDĐT") |
@@ -55,10 +55,41 @@ Tài liệu này **đối chiếu từng chức năng đã cài đặt trong cod
 | L18 | 13/2016/TT-BYT | Thông tư quy định điều kiện an toàn thực phẩm trong trường học | Bộ Y tế | https://thuvienphapluat.vn (tra "13/2016/TT-BYT") |
 | L19 | 147/2024/NĐ-CP | Nghị định quản lý, cung cấp, sử dụng dịch vụ Internet và thông tin trên mạng (trách nhiệm nền tảng/người dùng) | Chính phủ — 2024 | https://thuvienphapluat.vn (tra "147/2024/NĐ-CP") |
 | L20 | 24/2018/QH14 | Luật An ninh mạng 2018 | Quốc hội — hiệu lực 01/01/2019 | https://thuvienphapluat.vn (tra "Luat An ninh mang 2018") |
+| **L21** | **91/2025/QH15** | ⭐ **Luật Bảo vệ dữ liệu cá nhân 2025** (nâng NĐ 13/2023 lên cấp Luật; 5 chương 39 điều; Đ.2 định nghĩa dữ liệu nhạy cảm gồm sinh trắc học/vị trí/sức khỏe; có quy định dữ liệu trẻ em + rút đồng ý của cha mẹ) | Quốc hội — **hiệu lực 01/01/2026** | https://chinhphu.vn/?pageid=27160&docid=214590 · https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Luat-Bao-ve-du-lieu-ca-nhan-2025-so-91-2025-QH15-625628.aspx |
+| **L22** | **356/2025/NĐ-CP** | ⭐ Nghị định quy định chi tiết Luật BVDLCN (**THAY NĐ 13/2023**; 5 chương 42 điều) | Chính phủ — **hiệu lực 01/01/2026** | https://vanban.chinhphu.vn/?pageid=27160&docid=216387 |
 | S1 | ISO 21101:2014 | *Adventure tourism — Safety management systems — Requirements* | ISO (tiêu chuẩn quốc tế) | https://www.iso.org/standard/54857.html |
 | S2 | ISO 31000:2018 | *Risk management — Guidelines* | ISO | https://www.iso.org/standard/65694.html |
 
 *(Bảng này sẽ được mở rộng khi bổ sung các module về vận tải, y tế, an toàn thực phẩm, dữ liệu sinh trắc học…)*
+
+> ### ⏱️ CẬP NHẬT ĐỘ MỚI VĂN BẢN (rà soát 2026-07-31)
+>
+> **Thay đổi lớn — Bảo vệ dữ liệu cá nhân:** từ **01/01/2026**, khung pháp lý là **Luật 91/2025/QH15 (L21) + Nghị định 356/2025/NĐ-CP (L22)** — **NĐ 13/2023/NĐ-CP (L6) đã bị THAY THẾ**. Tài liệu này soạn khi L6 còn hiệu lực, nên **mọi trích dẫn "NĐ 13/2023 (L6) Điều X" trong các phần dưới nay phải đọc là Luật 91/2025 + NĐ 356/2025**.
+>
+> **Nguyên tắc GIỮ NGUYÊN giá trị** (Luật mới kế thừa & nâng cấp NĐ 13/2023): đồng ý theo mục đích, dữ liệu nhạy cảm, dữ liệu trẻ em cần đồng ý cha mẹ, quyền rút đồng ý & xóa, lưu trữ có thời hạn. **Chỉ khác:** căn cứ nay là **Luật (cấp cao hơn nghị định)** + NĐ 356/2025; số điều **đã ánh xạ** sang Luật 91/2025 — xem bảng dưới.
+>
+> **📌 Bảng ánh xạ số điều (NĐ 13/2023 → Luật 91/2025):**
+>
+> | Chủ đề trích trong tài liệu | Cũ — NĐ 13/2023 | **Mới — Luật 91/2025/QH15** |
+> |---|---|---|
+> | Dữ liệu cá nhân nhạy cảm (định nghĩa) | Đ.2 | **Đ.2** (giải thích) + **Đ.26** (sức khỏe) + **Đ.31** (vị trí & sinh trắc học) |
+> | Quyền chủ thể / đồng ý | Đ.9, Đ.11 | **Đ.4** (quyền & nghĩa vụ chủ thể) + **Đ.10** (rút lại đồng ý, hạn chế xử lý) |
+> | Quyền xóa dữ liệu | Đ.16 | **Đ.4** + **Đ.14** (xóa/hủy/khử nhận dạng) |
+> | Dữ liệu trẻ em + đồng ý cha mẹ | Đ.20 | **Đ.24** (bảo vệ dữ liệu trẻ em; trẻ ≥7 tuổi cần đồng ý của **trẻ + người đại diện**; rút đồng ý tại **K.3**) |
+> | Nguyên tắc (mục đích/tối thiểu/thời hạn) · biện pháp bảo vệ · xử lý để bảo vệ tính mạng | Đ.3 · Đ.26–28 · Đ.17 | Có điều tương ứng trong Luật 91/2025 + NĐ 356/2025 — **số điều cụ thể cần chốt từ bản PDF chính thức** |
+>
+> *Nguồn ánh xạ: đối chiếu nội dung Luật 91/2025 qua nguồn phụ (atld.vn bản VN-EN, luatvietnam); **nên xác nhận lần cuối với PDF chính thức** trên bocongan.gov.vn / chinhphu.vn (các cổng trả 403 khi tự động lấy toàn văn).*
+>
+> **Điểm mới của Luật 91/2025 CỦNG CỐ phân tích của tài liệu (không làm sai, mà làm mạnh hơn):**
+> - **Điều 2** xác định dữ liệu nhạy cảm gồm **dữ liệu sinh trắc học · dữ liệu vị trí · dữ liệu sức khỏe** → củng cố trực tiếp §6B (khuôn mặt), §5H/§6C (định vị trẻ), §5A (y tế) — các phần này càng đúng hướng.
+> - **Quyền rút đồng ý của cha/mẹ** cho dữ liệu trẻ được quy định **minh thị ở cấp Luật** → củng cố BF-04 (vòng đời đồng ý → rút → xóa).
+> - **Chế tài mạnh:** phạt hành chính tới **10 lần** khoản thu từ mua bán dữ liệu trái phép → rủi ro tuân thủ tăng đáng kể, các GAP về consent-gate/scope (GAP-30/40/41/46/48/50) càng cấp thiết.
+>
+> **Currency các văn bản khác (đã rà 2026-07-31):**
+> - Luật Du lịch 2017 (L1): **còn hiệu lực** — chưa có luật thay; chỉ sửa phân cấp hành chính bởi NĐ 137/2025 & 138/2025 (không đụng nội dung Đ.37/39/45/58 đã trích).
+> - Luật Trẻ em 2016 (L4): **còn hiệu lực** — bản hợp nhất 108/VBHN-VPQH (27/8/2025); Điều 21 (bí mật đời tư) không đổi.
+> - NĐ 56/2017 (L5), Luật ATTP 2010 (L17), Luật GTĐB 2024 (L16), BVQLNTD 2023 (L7), GDĐT 2023 (L12): **chưa thấy thay thế**.
+> - **Khuyến nghị:** rà lại độ mới định kỳ (mỗi 6 tháng) — luật số hoá/dữ liệu đang thay đổi nhanh.
 
 ---
 
@@ -1200,7 +1231,9 @@ IN_REVIEW ─RETURN→ PLANNING   (trả lại chỉnh sửa)
 
 **Nhận xét: ✅ ĐỦ / 🔵 điểm sáng lớn nhất.** Đây là **tương phản quan trọng** với §5A (roster thiếu consent): với dữ liệu **nhạy cảm nhất** (sinh trắc), hệ thống **có** cơ chế đồng ý theo (plan × học sinh × phạm vi) — đúng tinh thần Điều 20/11. **Cần xác minh** (khuyến nghị kiểm khi làm sâu): (1) cổng consent được thực thi trên **mọi đường ghi/đọc sinh trắc** (enrollment, capture, search, media-match), không chỉ một nhánh; (2) mỗi **mục đích** (điểm danh vs gắn thẻ ảnh) có **scope đồng ý riêng** (Điều 11 — đồng ý theo từng mục đích).
 
-**Nguồn:** L6 Điều 20, 11
+> **⚠️ Bổ sung (2026-07-31) — khâu LẤY MẪU khuôn mặt thuộc PREP, không phải vận hành:** ghi danh (enrollment) phải xong **trước chuyến** để §6B chỉ *so khớp*. Theo thiết kế `face-filter/FACE-IMP-005` (UC-PAR-12), **phụ huynh tự upload ảnh con từ nhà (đường chính)**, **giáo viên lấy hộ khi bất khả kháng (đường phụ)** — nhưng **luôn cần đồng ý FACE của phụ huynh trước** (bất kể ai lấy mẫu). *Khoảng trống:* READY validator (§5E) **không có gate face-enrollment** → nên thêm gate/cảnh báo "đã lấy mẫu cho HS đồng ý". Xem luồng lý tưởng **BF-05** (businessflow). (GAP-51)
+
+**Nguồn:** L6 Điều 20, 11; L5 Điều 36 (đưa hình ảnh trẻ); FACE-IMP-005 UC-PAR-05/12
 
 ---
 
@@ -1718,3 +1751,4 @@ Sau khi đối chiếu toàn hệ thống (Danh mục catalog → Booking/Hợp 
 | 2026-07-31 | v0.14 | Viết **6E Incident**. Điểm mạnh: bản ghi bất biến (BR-58), evidence append-only, LOST_STUDENT auto-snapshot vị trí (Đ.17 NĐ13 vì tính mạng trẻ), offline. Khoảng trống: **BR-59 parent-link check còn TODO** → phụ huynh xem sự cố trẻ khác; retention evidence. GAP-43,44. |
 | 2026-07-31 | v0.15 | Viết **6F Notification** (cross-cutting — ghi chú tách §7 sau) + **6G Media** (upload→moderation→face-grouping→phụ huynh xem ảnh con). Media: moderation là điểm cộng nhưng thiếu consent ảnh trẻ + consent sinh trắc riêng + xác minh parent-link + retention. **Hoàn tất PHẦN 6 (6A–6G).** GAP-45→49. |
 | 2026-07-31 | **v1.0** | Viết **PHẦN 7 Auth** (OTP/rate-limit/BCrypt/JWT mạnh; **consent F3 4 scope** đã có nhưng chỉ face thực thi; authority≠scope-hàng) + **PHẦN 8 Kết luận** (3 chủ đề hệ thống + ưu tiên). GAP-50 gốc rễ. Dọn header. **Hoàn tất bản đối chiếu đầy đủ vòng đời.** |
+| 2026-07-31 | **v1.1** | **Rà soát độ mới văn bản (web-verify):** phát hiện **NĐ 13/2023 (L6) đã bị thay** từ 01/01/2026 bởi **Luật 91/2025/QH15 (L21) + NĐ 356/2025 (L22)**. Thêm L21/L22, đánh dấu L6 hết hiệu lực, cập nhật L1/L4, và thêm hộp **"Cập nhật độ mới văn bản"** (nguyên tắc giữ nguyên, số điều cần ánh xạ; Điều 2 Luật mới xác định sinh trắc/vị trí/sức khỏe là nhạy cảm — củng cố §6B/5H/6C). |
