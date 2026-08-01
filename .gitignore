@@ -20,6 +20,11 @@ Desktop.ini
 !.env.*.example
 *.local
 
+# Firebase service account (never commit)
+*firebase*adminsdk*.json
+**/secrets/
+firebase-service-account.json
+
 # Logs
 logs/
 *.log

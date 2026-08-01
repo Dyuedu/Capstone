@@ -1,10 +1,10 @@
 # BF-06 — Incident / Emergency (execution sub-flow)
 
-| Field | Value |
-|---|---|
-| Document ID | `BF-06` |
-| Phase | Execution (sub-flow of BF-03) |
-| Partitions | Tour Guide · System · Tour Manager · Parent |
+| Field              | Value                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| Document ID        | `BF-06`                                                                                  |
+| Phase              | Execution (sub-flow of BF-03)                                                              |
+| Partitions         | Tour Guide · System · Tour Manager · Parent                                             |
 | Legal improvements | §6E (immutable record, LOST_STUDENT snapshot, scoped notify), §6A (no child left behind) |
 
 ## 1. Intent
@@ -46,9 +46,9 @@ stop
 
 ## 3. Legal gates
 
-| Point | Gate | Statute |
-|---|---|---|
-| Record | Immutable, append-only evidence | L6 Art.3 (BR-58/59) |
-| Lost student | Auto last-location snapshot | L6 Art.17 |
-| Notify | Affected parents only (scoped) | L6 Art.26; L4 Art.21 |
-| Escalate | Timely intervention | L4 Art.47–48 |
+| Point        | Gate                            | Statute              |
+| ------------ | ------------------------------- | -------------------- |
+| Record       | Immutable, append-only evidence | L6 Art.3 (BR-58/59)  |
+| Lost student | Auto last-location snapshot     | L6 Art.17            |
+| Notify       | Affected parents only (scoped)  | L6 Art.26; L4 Art.21 |
+| Escalate     | Timely intervention             | L4 Art.47–48        |
