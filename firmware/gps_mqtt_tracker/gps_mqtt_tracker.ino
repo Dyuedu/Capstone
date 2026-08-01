@@ -1,9 +1,7 @@
-/* VentourKids GPS tracker: Quectel cellular + GPS/LBS + MQTT + battery. */
+/* VentourKids TDM2421 tracker: ESP32-C3 + Quectel EG800K + GNSS + MQTT. */
 #include <HardwareSerial.h>
 #include <Preferences.h>
 #include <LittleFS.h>
-#include <esp_task_wdt.h>
-#include <esp_idf_version.h>
 #include "mbedtls/md.h"
 #include "mbedtls/base64.h"
 
@@ -36,7 +34,6 @@
 #define RETRY_3_MS 60000UL
 #define SEQUENCE_CHECKPOINT 32UL
 #define MAX_QUEUE_EVENTS 50
-#define LBS_ACCURACY_METERS 1500.0
 #define MIN_GPS_SATELLITES 4
 #define MAX_GPS_HDOP 5.0
 #define BUF_SIZE 768
@@ -54,7 +51,6 @@ bool publishing = false;
 bool storageReady = false;
 bool mqttConnected = false;
 bool hasFix = false;
-bool hasLbsFix = false;
 double latitude = 0.0, longitude = 0.0, accuracyMeters = 0.0;
 double altitudeMeters = 0.0, speedKph = 0.0, headingDegrees = 0.0;
 uint32_t sequenceNo = 0;
@@ -62,6 +58,27 @@ unsigned long nextAttemptAt = 0;
 uint8_t consecutiveFailures = 0;
 String recordedAtUtc;
 String sourceType = "GPS";
+int cellMcc = 0, cellMnc = 0;
+uint32_t cellTac = 0, cellId = 0;
+
+bool atCommand(const String &command, unsigned long timeoutMs);
+
+bool readCellContext() {
+  if (!atCommand("AT+CEREG=2", 1500) || !atCommand("AT+CEREG?", 1500)) return false;
+  const char *cereg = strstr(modemData, "+CEREG:");
+  if (!cereg) return false;
+  unsigned long tac = 0, cid = 0;
+  if (sscanf(cereg, "+CEREG: %*d,%*d,\"%lx\",\"%lx\"", &tac, &cid) != 2) return false;
+  cellTac = (uint32_t)tac; cellId = (uint32_t)cid;
+  if (!atCommand("AT+QNWINFO", 1500)) return false;
+  const char *network = strstr(modemData, "+QNWINFO:");
+  if (!network) return false;
+  char plmn[8] = {0};
+  if (sscanf(network, "+QNWINFO: %*[^,],\"%6[0-9]\"", plmn) != 1 || strlen(plmn) < 5) return false;
+  char mccText[4] = {plmn[0], plmn[1], plmn[2], '\0'};
+  cellMcc = atoi(mccText); cellMnc = atoi(plmn + 3);
+  return cellMcc > 0 && cellMnc >= 0;
+}
 
 String readSetting(const char *key, const char *fallback) {
   String value = prefs.getString(key, "");
@@ -153,24 +170,16 @@ bool parseQgpsloc() {
   recordedAtUtc = ""; formatGpsUtc(fields[0], fields[9], recordedAtUtc); return true;
 }
 
-bool parseLbsLocation() {
-  const char *prefix = strstr(modemData, "+QCELLLOC:"); if (!prefix) return false;
-  char line[BUF_SIZE]; strncpy(line, prefix + strlen("+QCELLLOC:"), sizeof(line) - 1); line[sizeof(line) - 1] = '\0';
-  char *lineEnd = strpbrk(line, "\r\n"); if (lineEnd) *lineEnd = '\0';
-  // QCELLLOC variants return latitude,longitude[,accuracy...] or result,latitude,longitude,... .
-  double previous = 999.0; bool hasPrevious = false; char *token = strtok(line, ",");
-  while (token) { double value = atof(token); if (hasPrevious && previous >= -90 && previous <= 90 && value >= -180 && value <= 180) {
-      if (!(previous == 0.0 && value == 0.0)) { latitude = previous; longitude = value; accuracyMeters = LBS_ACCURACY_METERS;
-        altitudeMeters = speedKph = headingDegrees = 0.0; sourceType = "LBS"; recordedAtUtc = ""; return true; }
-    } previous = value; hasPrevious = true; token = strtok(nullptr, ","); }
-  return false;
-}
-
 void readLocation() {
-  hasFix = atCommand("AT+QGPSLOC=0", 3000) && parseQgpsloc(); hasLbsFix = false;
-  if (!hasFix) hasLbsFix = atCommand("AT+QCELLLOC=1", 15000) && parseLbsLocation();
-  if (hasFix || hasLbsFix) Serial.printf("[LOCATION] %s %.6f, %.6f | accuracy %.1fm\n", sourceType.c_str(), latitude, longitude, accuracyMeters);
-  else Serial.println("[LOCATION] No GPS or LBS fix; publishing HEARTBEAT.");
+  // EG800K mode 2 returns signed decimal degrees. Modes 0/1 return NMEA-style
+  // degrees/minutes, which must not be passed directly to the backend as decimals.
+  hasFix = atCommand("AT+QGPSLOC=2", 3000) && parseQgpsloc();
+  if (hasFix) Serial.printf("[LOCATION] GPS %.6f, %.6f | accuracy %.1fm\n", latitude, longitude, accuracyMeters);
+  else {
+    if (readCellContext()) Serial.printf("[CELL] mcc=%d mnc=%d tac=%lu cid=%lu\n", cellMcc, cellMnc, (unsigned long)cellTac, (unsigned long)cellId);
+    else { cellMcc = cellMnc = 0; cellTac = cellId = 0; }
+    Serial.println("[LOCATION] No valid GPS fix; publishing HEARTBEAT with cell context.");
+  }
 }
 
 int readSignalQuality() {
@@ -213,7 +222,7 @@ bool buildPayload() {
   int batteryLevel = batteryPercentFromVoltage(readBatteryVoltage()), signalQuality = readSignalQuality();
   char nonce[33], lat[24] = "", lon[24] = "", accuracy[24] = "", speed[24] = "", heading[24] = "", altitude[24] = "";
   char signatureInput[600], signature[80]; randomHex(nonce, 16); uint32_t sequence = nextSequence();
-  bool position = hasFix || hasLbsFix;
+  bool position = hasFix;
   if (position) { canonicalDecimal(latitude, lat, sizeof(lat)); canonicalDecimal(longitude, lon, sizeof(lon)); canonicalDecimal(accuracyMeters, accuracy, sizeof(accuracy));
     canonicalDecimal(speedKph, speed, sizeof(speed)); canonicalDecimal(headingDegrees, heading, sizeof(heading)); canonicalDecimal(altitudeMeters, altitude, sizeof(altitude)); }
   String deviceCode = readSetting("code", DEVICE_CODE);
@@ -224,7 +233,8 @@ bool buildPayload() {
   if (position) snprintf(payload, sizeof(payload), "{\"deviceCode\":\"%s\",\"eventType\":\"POSITION\",\"sourceType\":\"%s\",\"latitude\":%s,\"longitude\":%s,\"accuracyMeters\":%s,\"speedKph\":%s,\"headingDegrees\":%s,\"altitudeMeters\":%s,\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false%s%s,\"nonce\":\"%s\",\"signature\":\"%s\"}",
       deviceCode.c_str(), sourceType.c_str(), lat, lon, accuracy, speed, heading, altitude, batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION,
       recordedAtUtc.length() ? ",\"recordedAt\":\"" : "", recordedAtUtc.length() ? (recordedAtUtc + "\"").c_str() : "", nonce, signature);
-  else snprintf(payload, sizeof(payload), "{\"deviceCode\":\"%s\",\"eventType\":\"HEARTBEAT\",\"sourceType\":\"GPS\",\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false,\"nonce\":\"%s\",\"signature\":\"%s\"}", deviceCode.c_str(), batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION, nonce, signature);
+  else snprintf(payload, sizeof(payload), "{\"deviceCode\":\"%s\",\"eventType\":\"HEARTBEAT\",\"sourceType\":\"GPS\",\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false%s%s%s%s,\"nonce\":\"%s\",\"signature\":\"%s\"}", deviceCode.c_str(), batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION,
+      cellMcc ? ",\"cellMcc\":" : "", cellMcc ? String(cellMcc).c_str() : "", cellMcc ? ",\"cellMnc\":" : "", cellMcc ? (String(cellMnc) + ",\"cellTac\":" + String(cellTac) + ",\"cellId\":" + String(cellId)).c_str() : "", nonce, signature);
   return strlen(payload) < PAYLOAD_SIZE - 1;
 }
 
@@ -278,25 +288,15 @@ void setup() {
   pinMode(BAT_ADC_PIN, INPUT); analogSetPinAttenuation(BAT_ADC_PIN, ADC_11db); pinMode(MCU_SIM_EN_PIN, OUTPUT); digitalWrite(MCU_SIM_EN_PIN, HIGH); pinMode(MCU_LED, OUTPUT); digitalWrite(MCU_LED, HIGH);
   Serial.begin(115200); delay(1000); prefs.begin("tracker", false); sequenceNo = prefs.getULong("seq", 0);
   storageReady = LittleFS.begin(false); if (!storageReady) Serial.println("[WARN] LittleFS unavailable: failed events cannot be persisted.");
-  // Keep the main task recoverable if a modem/driver defect stops feeding the loop.
-#if ESP_IDF_VERSION_MAJOR >= 5
-  esp_task_wdt_config_t watchdogConfig = {};
-  watchdogConfig.timeout_ms = 30000;
-  watchdogConfig.idle_core_mask = 0;
-  watchdogConfig.trigger_panic = true;
-  esp_task_wdt_init(&watchdogConfig);
-#else
-  esp_task_wdt_init(30, true);
-#endif
-  esp_task_wdt_add(NULL);
+  // Arduino already owns the task watchdog. Do not register loopTask here:
+  // setup() intentionally performs long AT operations before loop() can feed it.
   simSerial.begin(MCU_SIM_BAUDRATE, SERIAL_8N1, MCU_SIM_RX_PIN, MCU_SIM_TX_PIN); delay(1000); atCommand("AT");
   atCommand("AT+QICSGP=1,1,\"" + String(CELLULAR_APN) + "\",\"\",\"\",1", 2000); atCommand("AT+QIACT=1", 5000); atCommand("AT+QGPS=1", 3000);
   if (!configureMqttTls()) Serial.println("[WARN] MQTT TLS is not configured. Check CA file and Quectel SSL AT support.");
-  Serial.println("VentourKids tracker 2.0 started: GPS with LBS fallback, queued MQTT telemetry.");
+  Serial.println("VentourKids TDM2421/EG800K tracker started: GNSS + queued MQTT telemetry.");
 }
 
 void loop() {
-  esp_task_wdt_reset();
   if (Serial.available()) simSerial.write(Serial.read()); if (simSerial.available()) Serial.write(simSerial.read());
   static unsigned long lastSampleAt = 0;
   if (!publishing && millis() >= nextAttemptAt && millis() - lastSampleAt >= PUBLISH_INTERVAL_MS) {
