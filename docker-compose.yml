@@ -177,10 +177,10 @@ services:
       LIVEKIT_SERVER_URL: ${LIVEKIT_SERVER_URL:?Set LIVEKIT_SERVER_URL in .env}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY in .env}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET in .env}
-      AWS_ACCESS_KEY: ${AWS_ACCESS_KEY:?Set AWS_ACCESS_KEY in .env}
-      AWS_SECRET_KEY: ${AWS_SECRET_KEY:?Set AWS_SECRET_KEY in .env}
-      AWS_REGION: ${AWS_REGION:-ap-southeast-1}
-      AWS_BUCKET_NAME: ${AWS_BUCKET_NAME:?Set AWS_BUCKET_NAME in .env}
+      AWS_ACCESS_KEY: ${aws.s3.accessKey:?Set aws.s3.accessKey in .env}
+      AWS_SECRET_KEY: ${aws.s3.secretKey:?Set aws.s3.secretKey in .env}
+      AWS_REGION: ${aws.s3.region:-ap-southeast-1}
+      AWS_BUCKET_NAME: ${aws.s3.bucket:?Set aws.s3.bucket in .env}
       APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-}
       VENTOURKIDS_ROSTER_ENCRYPTION_KEY: ${VENTOURKIDS_ROSTER_ENCRYPTION_KEY:-${APP_ENCRYPTION_KEY:-}}
       # Map4D (server-side proxy)
@@ -334,9 +334,9 @@ services:
       - cloud-observability
     restart: unless-stopped
     environment:
-      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY:-}
-      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_KEY:-}
-      AWS_REGION: ${AWS_REGION:-ap-southeast-1}
+      AWS_ACCESS_KEY_ID: ${aws.s3.accessKey:-}
+      AWS_SECRET_ACCESS_KEY: ${aws.s3.secretKey:-}
+      AWS_REGION: ${aws.s3.region:-ap-southeast-1}
     command:
       - "/config/cloudwatch-s3.yml"
     expose:
