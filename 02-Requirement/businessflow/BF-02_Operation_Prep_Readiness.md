@@ -75,16 +75,16 @@ stop
 
 ## 3. Mandatory READY gates (hard-locked for a child audience)
 
-| Gate                        | Check                                       | Statute              | Current code |
-| --------------------------- | ------------------------------------------- | -------------------- | ------------ |
-| Roster                      | Headcount confirmed + roster locked         | BR-55                | ✅           |
-| Vehicle capacity            | Not over seat capacity                      | L16                  | ✅           |
-| **Supervision**       | Adult:child ratio adequate                  | L4 Art.5; L16 Art.46 | ⚠️ add     |
-| Guide                       | Valid guide,**card in date**          | L1 Art.58            | ⚠️ tighten |
-| **Driver/vehicle**    | Correct licence class, inspection valid     | L16; L1 Art.45       | ⚠️ add     |
-| **Insurance**         | ≥1 VERIFIED document (**hard-on**)   | L1 Art.37.1.đ       | ⚠️ enable  |
-| **Food safety**       | Meal supplier has valid certificate         | L17; L18             | ⚠️ add     |
-| Meal allergy                | Allergy confirmed at MEAL stop              | L4 Art.5             | ✅           |
-| **Attendance preset** | Mandatory attendance at pickup/drop-off     | L16 Art.46           | ⚠️ add     |
-| Consent                     | AuthorizationRecord exists per needed scope | L6 Art.20            | ⚠️ add     |
-| **Face enrollment** | Faces enrolled for consenting students (**BF-05**, by Parent/Teacher) | L6 Art.20 | ⚠️ add |
+| Gate                        | Check                                                                       | Statute              | Current code |
+| --------------------------- | --------------------------------------------------------------------------- | -------------------- | ------------ |
+| Roster                      | Headcount confirmed + roster locked                                         | BR-55                | ✅           |
+| Vehicle capacity            | Not over seat capacity                                                      | L16                  | ✅           |
+| **Supervision**       | Adult:child ratio adequate                                                  | L4 Art.5; L16 Art.46 | ⚠️ add     |
+| Guide                       | Valid guide,**card in date**                                          | L1 Art.58            | ⚠️ tighten |
+| **Driver/vehicle**    | Correct licence class, inspection valid                                     | L16; L1 Art.45       | ⚠️ add     |
+| **Insurance**         | ≥1 VERIFIED document (**hard-on**)                                   | L1 Art.37.1.đ       | ⚠️ enable  |
+| **Food safety**       | Meal supplier has valid certificate                                         | L17; L18             | ⚠️ add     |
+| Meal allergy                | Allergy confirmed at MEAL stop                                              | L4 Art.5             | ✅           |
+| **Attendance preset** | Mandatory attendance at pickup/drop-off                                     | L16 Art.46           | ⚠️ add     |
+| Consent                     | AuthorizationRecord exists per needed scope                                 | L6 Art.20            | ⚠️ add     |
+| **Face enrollment**   | Faces enrolled for consenting students (**BF-05**, by Parent/Teacher) | L6 Art.20            | ⚠️ add     |

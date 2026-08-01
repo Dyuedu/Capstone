@@ -1,9 +1,9 @@
 # BF-01 — Booking Request → Contract (target flow)
 
-| Field              | Value                                                                                                                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Document ID        | `BF-01`                                                                                                                                                     |
-| Partitions         | School Rep · Sales Staff · Tour Manager · System                                                                                                           |
+| Field              | Value                                                                                                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Document ID        | `BF-01`                                                                                                                                                                    |
+| Partitions         | School Rep · Sales Staff · Tour Manager · System                                                                                                                          |
 | Legal improvements | §4.2.1 (proposal shows deposit/cancellation), §4.2.3 (contract has 5 clauses + DPA), §4.2.4 (review before signing), §5A/§7 (consent collected in prep BF-02, not here) |
 
 ## 1. Intent & delta vs. current code

@@ -1,14 +1,15 @@
 # BF-04 — Consent & Child-Data Lifecycle (cross-cutting, target flow)
 
-| Field | Value |
-|---|---|
-| Document ID | `BF-04` |
-| Partitions | Parent · School Rep · System · Admin/DPO |
+| Field              | Value                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Document ID        | `BF-04`                                                                                                                          |
+| Partitions         | Parent · School Rep · System · Admin/DPO                                                                                        |
 | Legal improvements | §7.2.2 (consent gate everywhere), §5A/§6B/§6D/§6G (consent per scope), §6A (retention), §7.2.4 (right to erasure), BR-90/91 |
 
 ## 1. Intent & delta vs. current code
 
 This is the **compliance backbone**. The code **already has the infrastructure** — `AuthorizationRecord`, `AuthorizationScope = {FACE, MEDIA, LIVESTREAM, TRACKER}`, `ConsentGateService` — but **only face enforces it**. The target flow:
+
 - **Wire the consent gate** for all four scopes (livestream, media, individual tracker — not only face).
 - **Consent withdrawal** at any time → stop processing + **delete derived data** (embedding / photos / location).
 - **Automatic retention** after the purpose ends; a parent **erasure request** on group media → a review request (BR-90/91).
@@ -72,12 +73,12 @@ stop
 
 ## 3. Consent-gate wiring (the core work)
 
-| Scope | Operation | Current gate | To do |
-|---|---|---|---|
-| FACE_ATTENDANCE | Face attendance (§6B) | ✅ present | Keep; cover every branch |
-| MEDIA_VISIBILITY | Upload / view photos (§6G) | ⚠️ not wired | Call `isAuthorized` before upload/view |
-| LIVESTREAM_ACCESS | Live broadcast (§6D) | ⚠️ removed | Re-wire + blur by consent |
-| INDIVIDUAL_TRACKER | Per-student location (§5H/§6C) | ⚠️ not wired | Wire for SELECTED_STUDENT mode |
+| Scope              | Operation                        | Current gate   | To do                                   |
+| ------------------ | -------------------------------- | -------------- | --------------------------------------- |
+| FACE_ATTENDANCE    | Face attendance (§6B)           | ✅ present     | Keep; cover every branch                |
+| MEDIA_VISIBILITY   | Upload / view photos (§6G)      | ⚠️ not wired | Call`isAuthorized` before upload/view |
+| LIVESTREAM_ACCESS  | Live broadcast (§6D)            | ⚠️ removed   | Re-wire + blur by consent               |
+| INDIVIDUAL_TRACKER | Per-student location (§5H/§6C) | ⚠️ not wired | Wire for SELECTED_STUDENT mode          |
 
 ## 4. Single-datum lifecycle (UML State Machine)
 

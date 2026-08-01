@@ -1,12 +1,12 @@
 # BF-05 — Face Enrollment (prep sub-flow, before READY)
 
-| Field | Value |
-|---|---|
-| Document ID | `BF-05` |
-| Phase | **Preparation** (must complete before execution — feeds BF-03 attendance) |
-| Partitions | Parent · Teacher (fallback) · System |
-| Legal improvements | §6B (biometric consent-first), §5A (child data), §7 (consent scope FACE) |
-| Design source | `face-filter/KTBMS-FACE-IMP-005` (UC-PAR-05 consent, UC-PAR-12 parent upload) |
+| Field              | Value                                                                            |
+| ------------------ | -------------------------------------------------------------------------------- |
+| Document ID        | `BF-05`                                                                        |
+| Phase              | **Preparation** (must complete before execution — feeds BF-03 attendance) |
+| Partitions         | Parent · Teacher (fallback) · System                                           |
+| Legal improvements | §6B (biometric consent-first), §5A (child data), §7 (consent scope FACE)      |
+| Design source      | `face-filter/KTBMS-FACE-IMP-005` (UC-PAR-05 consent, UC-PAR-12 parent upload)  |
 
 ## 1. Why this flow exists (gap found)
 
@@ -47,11 +47,11 @@ stop
 
 ## 3. Impact on other documents
 
-| Document | Change needed |
-|---|---|
-| BF-02 (prep) | Add `G-face-enrollment` reference (this flow runs before READY) |
-| OPPLAN EDS-002 READY validator | Add optional gate/warning: faces enrolled for consenting students |
-| Legal §5 / §6B | Note enrollment is prep-time, consent-first, parent-primary / teacher-fallback |
-| face-filter FACE-IMP-005 | Already the design source — keep as canonical |
+| Document                       | Change needed                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| BF-02 (prep)                   | Add`G-face-enrollment` reference (this flow runs before READY)               |
+| OPPLAN EDS-002 READY validator | Add optional gate/warning: faces enrolled for consenting students              |
+| Legal §5 / §6B               | Note enrollment is prep-time, consent-first, parent-primary / teacher-fallback |
+| face-filter FACE-IMP-005       | Already the design source — keep as canonical                                 |
 
 > **Legal nuance:** consent belongs to the **parent** regardless of who physically captures. A teacher-fallback capture is lawful **only if** parental face consent is already recorded.

@@ -1,14 +1,15 @@
 # BF-03 — Tour Execution (START → END) (target flow)
 
-| Field | Value |
-|---|---|
-| Document ID | `BF-03` |
-| Partitions | Tour Guide · System · Parent |
+| Field              | Value                                                                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Document ID        | `BF-03`                                                                                                                                                                   |
+| Partitions         | Tour Guide · System · Parent                                                                                                                                              |
 | Legal improvements | §6A (tracking lifecycle + headcount tick), §6B (consented attendance), §6C (location scope), §6D (consented livestream + blur), §6E (incident), §6G (consented media) |
 
 ## 1. Intent & delta vs. current code
 
 Deliver the **operational goal** (the assigned guide runs the trip on-site) while **closing the legal gaps**:
+
 - START/END **emit events** so tracking **auto-starts / auto-stops** (and the device is released) — bounding collection to the trip.
 - The **guide is scoped to their assigned plan/group**.
 - Attendance, livestream and media pass the **consent gate**; a non-consenting child is **excluded / blurred**.
@@ -76,13 +77,13 @@ stop
 
 ## 3. Legal gates during execution
 
-| Point | Gate | Statute |
-|---|---|---|
-| START | Assigned guide only; tracking starts | L6 Art.26, Art.3 |
-| Attendance | Consent (FACE) + group scope | L6 Art.11, 20 |
-| Livestream / Media | Consent + blur non-consenting + moderation | L5 Art.36 |
-| Checkpoint | Completion tick + headcount confirm | L16 Art.46 |
-| Parent view | Own child only | L6 Art.20, 26; L4 Art.21 |
-| END | Blocked until final attendance; stop tracking + retention | L16 Art.46; L6 Art.3 |
+| Point              | Gate                                                      | Statute                  |
+| ------------------ | --------------------------------------------------------- | ------------------------ |
+| START              | Assigned guide only; tracking starts                      | L6 Art.26, Art.3         |
+| Attendance         | Consent (FACE) + group scope                              | L6 Art.11, 20            |
+| Livestream / Media | Consent + blur non-consenting + moderation                | L5 Art.36                |
+| Checkpoint         | Completion tick + headcount confirm                       | L16 Art.46               |
+| Parent view        | Own child only                                            | L6 Art.20, 26; L4 Art.21 |
+| END                | Blocked until final attendance; stop tracking + retention | L16 Art.46; L6 Art.3     |
 
 > **Parent partition note:** the parent observes *throughout* the trip (concurrent with the loop). It is drawn as one action with a "throughout" note rather than a parallel lane inside every checkpoint, to keep the diagram readable — the access rule (own child only) is the compliance-relevant part.

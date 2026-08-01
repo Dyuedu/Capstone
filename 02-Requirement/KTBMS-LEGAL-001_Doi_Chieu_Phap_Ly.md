@@ -33,34 +33,120 @@ Tài liệu này **đối chiếu từng chức năng đã cài đặt trong cod
 
 ## Danh mục văn bản pháp lý tham chiếu
 
-| # | Số hiệu | Tên gọi | Cơ quan / hiệu lực | Nguồn tra cứu |
-|---|---|---|---|---|
-| L1 | 09/2017/QH14 | **Luật Du lịch 2017** (vẫn hiệu lực; sửa phân cấp hành chính bởi NĐ 137/2025 & 138/2025) | Quốc hội — hiệu lực 01/01/2018 | https://vanban.chinhphu.vn (tra "Luật Du lịch 2017") · https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Luat-du-lich-2017-322936.aspx |
-| L2 | 168/2017/NĐ-CP | Nghị định quy định chi tiết một số điều của Luật Du lịch | Chính phủ — 31/12/2017 (được sửa bởi NĐ 142/2018, NĐ 94/2021) | https://thuvienphapluat.vn (tra "168/2017/NĐ-CP") |
-| L3 | 06/2017/TT-BVHTTDL | Thông tư quy định chi tiết một số điều của Luật Du lịch | Bộ VHTTDL | https://thuvienphapluat.vn (tra "06/2017/TT-BVHTTDL") |
-| L4 | 102/2016/QH13 | **Luật Trẻ em 2016** (vẫn hiệu lực; bản hợp nhất **108/VBHN-VPQH 27/8/2025**, Đ.21 không đổi) | Quốc hội — hiệu lực 01/06/2017 | https://thuvienphapluat.vn/van-ban/Giao-duc/Luat-tre-em-2016-303313.aspx |
-| L5 | 56/2017/NĐ-CP | Nghị định quy định chi tiết một số điều của Luật Trẻ em | Chính phủ — 09/05/2017 | https://thuvienphapluat.vn (tra "56/2017/NĐ-CP") |
-| L6 | 13/2023/NĐ-CP | Nghị định Bảo vệ dữ liệu cá nhân — ⚠️ **ĐÃ BỊ THAY THẾ từ 01/01/2026** bởi L21+L22 (đọc thay bằng Luật 91/2025 + NĐ 356/2025) | Chính phủ — hết hiệu lực 31/12/2025 | *(chỉ để đối chiếu dữ liệu cũ)* |
-| L7 | 19/2023/QH15 | **Luật Bảo vệ quyền lợi người tiêu dùng 2023** | Quốc hội — hiệu lực 01/07/2024 | https://thuvienphapluat.vn (tra "19/2023/QH15") |
-| L8 | 16/2023/QH15 | **Luật Giá 2023** | Quốc hội — hiệu lực 01/07/2024 | https://thuvienphapluat.vn (tra "Luat Gia 2023") |
-| L9 | 32/2018/TT-BGDĐT | Thông tư ban hành **Chương trình giáo dục phổ thông 2018** (có Hoạt động trải nghiệm) | Bộ GD&ĐT | https://thuvienphapluat.vn (tra "32/2018/TT-BGDĐT") |
-| L10 | 16/2012/QH13 | Luật Quảng cáo 2012 | Quốc hội | https://thuvienphapluat.vn (tra "Luat Quang cao 2012") |
-| L11 | 86/2015/QH13 | Luật An toàn thông tin mạng 2015 | Quốc hội | https://thuvienphapluat.vn (tra "An toan thong tin mang 2015") |
-| L12 | 20/2023/QH15 | **Luật Giao dịch điện tử 2023** | Quốc hội — hiệu lực 01/07/2024 | https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Giao-dich-dien-tu-2023-20-2023-QH15-513347.aspx |
-| L13 | 55/2024/NĐ-CP | Nghị định quy định chi tiết Luật BVQLNTD (hợp đồng theo mẫu, điều kiện giao dịch chung) | Chính phủ — 2024 | https://moit.gov.vn (tra "55/2024/NĐ-CP") |
-| L14 | 91/2015/QH13 | Bộ luật Dân sự 2015 (giao kết & hiệu lực hợp đồng, đại diện) | Quốc hội — hiệu lực 01/01/2017 | https://thuvienphapluat.vn (tra "Bo luat Dan su 2015") |
-| L15 | 123/2020/NĐ-CP | Nghị định về hoá đơn, chứng từ (hoá đơn điện tử) | Chính phủ | https://thuvienphapluat.vn (tra "123/2020/NĐ-CP") |
-| L16 | 36/2024/QH15 | **Luật Trật tự, an toàn giao thông đường bộ 2024** (Điều 46 — xe chở học sinh/trẻ mầm non) | Quốc hội — hiệu lực 01/01/2025 | https://xaydungchinhsach.chinhphu.vn/nhung-diem-moi-cua-luat-trat-tu-an-toan-giao-thong-duong-bo-2024-119240816153152427.htm |
-| L17 | 55/2010/QH12 | **Luật An toàn thực phẩm 2010** | Quốc hội — hiệu lực 01/07/2011 | https://luatminhkhue.vn/van-ban/luat-an-toan-thuc-pham-nam-2010.aspx |
-| L18 | 13/2016/TT-BYT | Thông tư quy định điều kiện an toàn thực phẩm trong trường học | Bộ Y tế | https://thuvienphapluat.vn (tra "13/2016/TT-BYT") |
-| L19 | 147/2024/NĐ-CP | Nghị định quản lý, cung cấp, sử dụng dịch vụ Internet và thông tin trên mạng (trách nhiệm nền tảng/người dùng) | Chính phủ — 2024 | https://thuvienphapluat.vn (tra "147/2024/NĐ-CP") |
-| L20 | 24/2018/QH14 | Luật An ninh mạng 2018 | Quốc hội — hiệu lực 01/01/2019 | https://thuvienphapluat.vn (tra "Luat An ninh mang 2018") |
-| **L21** | **91/2025/QH15** | ⭐ **Luật Bảo vệ dữ liệu cá nhân 2025** (nâng NĐ 13/2023 lên cấp Luật; 5 chương 39 điều; Đ.2 định nghĩa dữ liệu nhạy cảm gồm sinh trắc học/vị trí/sức khỏe; có quy định dữ liệu trẻ em + rút đồng ý của cha mẹ) | Quốc hội — **hiệu lực 01/01/2026** | https://chinhphu.vn/?pageid=27160&docid=214590 · https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Luat-Bao-ve-du-lieu-ca-nhan-2025-so-91-2025-QH15-625628.aspx |
-| **L22** | **356/2025/NĐ-CP** | ⭐ Nghị định quy định chi tiết Luật BVDLCN (**THAY NĐ 13/2023**; 5 chương 42 điều) | Chính phủ — **hiệu lực 01/01/2026** | https://vanban.chinhphu.vn/?pageid=27160&docid=216387 |
-| S1 | ISO 21101:2014 | *Adventure tourism — Safety management systems — Requirements* | ISO (tiêu chuẩn quốc tế) | https://www.iso.org/standard/54857.html |
-| S2 | ISO 31000:2018 | *Risk management — Guidelines* | ISO | https://www.iso.org/standard/65694.html |
+> **Mục đích mục này:** liệt kê văn bản tra cứu **và** ánh xạ sang các luồng nghiệp vụ mục tiêu trong `02-Requirement/businessflow/` (BF-01 → BF-07, xem [BF-000](businessflow/BF-000_Overview.md)). Mỗi BF trong businessflow có ghi chú pháp lý (⚖ / mã Lx); bảng dưới là **chỉ mục ngược** từ văn bản → workflow, giúp đối chiếu khi review requirement hoặc nghiệm thu.
 
-*(Bảng này sẽ được mở rộng khi bổ sung các module về vận tải, y tế, an toàn thực phẩm, dữ liệu sinh trắc học…)*
+### Bảng tra cứu văn bản (L1–L22, S1–S2)
+
+| # | Số hiệu | Tên gọi | Cơ quan / hiệu lực | Áp dụng workflow (BF) | Nguồn tra cứu |
+|---|---|---|---|---|
+| L1 | 09/2017/QH14 | **Luật Du lịch 2017** (vẫn hiệu lực; sửa phân cấp hành chính bởi NĐ 137/2025 & 138/2025) | Quốc hội — hiệu lực 01/01/2018 | **BF-01** (hợp đồng lữ hành), **BF-02** (bảo hiểm, thẻ HDV, điều kiện vận hành), **BF-03** (thực hiện tour) | https://vanban.chinhphu.vn (tra "Luật Du lịch 2017") · https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Luat-du-lich-2017-322936.aspx |
+| L2 | 168/2017/NĐ-CP | Nghị định quy định chi tiết một số điều của Luật Du lịch | Chính phủ — 31/12/2017 (được sửa bởi NĐ 142/2018, NĐ 94/2021) | **BF-02**, **BF-03** (chi tiết điều kiện kinh doanh lữ hành, hướng dẫn viên) | https://thuvienphapluat.vn (tra "168/2017/NĐ-CP") |
+| L3 | 06/2017/TT-BVHTTDL | Thông tư quy định chi tiết một số điều của Luật Du lịch | Bộ VHTTDL | **BF-02**, **BF-03** (hồ sơ HDV, chương trình tour) | https://thuvienphapluat.vn (tra "06/2017/TT-BVHTTDL") |
+| L4 | 102/2016/QH13 | **Luật Trẻ em 2016** (vẫn hiệu lực; bản hợp nhất **108/VBHN-VPQH 27/8/2025**, Đ.21 không đổi) | Quốc hội — hiệu lực 01/06/2017 | **BF-02** (tỷ lệ giám sát, dị ứng bữa ăn), **BF-03** (an toàn trên tour), **BF-04** (bí mật đời tư trẻ), **BF-05–BF-07** (bảo vệ trẻ trong mọi xử lý dữ liệu/ảnh) | https://thuvienphapluat.vn/van-ban/Giao-duc/Luat-tre-em-2016-303313.aspx |
+| L5 | 56/2017/NĐ-CP | Nghị định quy định chi tiết một số điều của Luật Trẻ em | Chính phủ — 09/05/2017 | **BF-04**, **BF-07** (đồng ý sử dụng hình ảnh trẻ — Đ.36); **BF-03** (thông báo phụ huynh khi sự cố) | https://thuvienphapluat.vn (tra "56/2017/NĐ-CP") |
+| L6 | 13/2023/NĐ-CP | Nghị định Bảo vệ dữ liệu cá nhân — ⚠️ **ĐÃ BỊ THAY THẾ từ 01/01/2026** bởi L21+L22 (đọc thay bằng Luật 91/2025 + NĐ 356/2025) | Chính phủ — hết hiệu lực 31/12/2025 | *(chỉ đối chiếu lịch sử; trong BF ghi **L6** = đọc thay **L21/L22**)* | *(chỉ để đối chiếu dữ liệu cũ)* |
+| L7 | 19/2023/QH15 | **Luật Bảo vệ quyền lợi người tiêu dùng 2023** | Quốc hội — hiệu lực 01/07/2024 | **BF-01** (proposal phải nêu đặt cọc, hủy, hoàn tiền — đồng ý có thông tin) | https://thuvienphapluat.vn (tra "19/2023/QH15") |
+| L8 | 16/2023/QH15 | **Luật Giá 2023** | Quốc hội — hiệu lực 01/07/2024 | **BF-01** (minh bạch giá trong proposal/hợp đồng) | https://thuvienphapluat.vn (tra "Luat Gia 2023") |
+| L9 | 32/2018/TT-BGDĐT | Thông tư ban hành **Chương trình giáo dục phổ thông 2018** (có Hoạt động trải nghiệm) | Bộ GD&ĐT | **BF-02** (trường duyệt lịch trình hoạt động giáo dục trải nghiệm) | https://thuvienphapluat.vn (tra "32/2018/TT-BGDĐT") |
+| L10 | 16/2012/QH13 | Luật Quảng cáo 2012 | Quốc hội | **BF-07** (ảnh/video tour trên kênh công khai — không quảng cáo sai, không lạm dụng hình ảnh trẻ) | https://thuvienphapluat.vn (tra "Luat Quang cao 2012") |
+| L11 | 86/2015/QH13 | Luật An toàn thông tin mạng 2015 | Quốc hội | Nền tảng chung; **BF-04** (bảo vệ tài khoản, log truy cập dữ liệu trẻ) | https://thuvienphapluat.vn (tra "An toan thong tin mang 2015") |
+| L12 | 20/2023/QH15 | **Luật Giao dịch điện tử 2023** | Quốc hội — hiệu lực 01/07/2024 | **BF-01** (ký/xem hợp đồng điện tử, xác nhận giao dịch) | https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Giao-dich-dien-tu-2023-20-2023-QH15-513347.aspx |
+| L13 | 55/2024/NĐ-CP | Nghị định quy định chi tiết Luật BVQLNTD (hợp đồng theo mẫu, điều kiện giao dịch chung) | Chính phủ — 2024 | **BF-01** (điều khoản bắt buộc trong hợp đồng tiêu dùng với trường) | https://moit.gov.vn (tra "55/2024/NĐ-CP") |
+| L14 | 91/2015/QH13 | Bộ luật Dân sự 2015 (giao kết & hiệu lực hợp đồng, đại diện) | Quốc hội — hiệu lực 01/01/2017 | **BF-01** (đại diện trường ký hợp đồng, hiệu lực chữ ký) | https://thuvienphapluat.vn (tra "Bo luat Dan su 2015") |
+| L15 | 123/2020/NĐ-CP | Nghị định về hoá đơn, chứng từ (hoá đơn điện tử) | Chính phủ | **BF-01** (thanh toán, chứng từ sau hợp đồng — ngoài phạm vi phần mềm tour nhưng liên quan vòng đời thương mại) | https://thuvienphapluat.vn (tra "123/2020/NĐ-CP") |
+| L16 | 36/2024/QH15 | **Luật Trật tự, an toàn giao thông đường bộ 2024** (Điều 46 — xe chở học sinh/trẻ mầm non) | Quốc hội — hiệu lực 01/01/2025 | **BF-02** (xe, GPLX, kiểm định, sức chứa), **BF-03** (điểm danh lên/xuống xe, không bỏ sót trẻ) | https://xaydungchinhsach.chinhphu.vn/nhung-diem-moi-cua-luat-trat-tu-an-toan-giao-thong-duong-bo-2024-119240816153152427.htm |
+| L17 | 55/2010/QH12 | **Luật An toàn thực phẩm 2010** | Quốc hội — hiệu lực 01/07/2011 | **BF-02** (nhà cung cấp suất ăn, chứng nhận ATTP) | https://luatminhkhue.vn/van-ban/luat-an-toan-thuc-pham-nam-2010.aspx |
+| L18 | 13/2016/TT-BYT | Thông tư quy định điều kiện an toàn thực phẩm trong trường học | Bộ Y tế | **BF-02** (bữa ăn trên tour cho học sinh — điều kiện vệ sinh, dị ứng G17) | https://thuvienphapluat.vn (tra "13/2016/TT-BYT") |
+| L19 | 147/2024/NĐ-CP | Nghị định quản lý, cung cấp, sử dụng dịch vụ Internet và thông tin trên mạng (trách nhiệm nền tảng/người dùng) | Chính phủ — 2024 | **BF-07** (livestream, album ảnh — trách nhiệm nền tảng, kiểm duyệt nội dung) | https://thuvienphapluat.vn (tra "147/2024/NĐ-CP") |
+| L20 | 24/2018/QH14 | Luật An ninh mạng 2018 | Quốc hội — hiệu lực 01/01/2019 | Nền tảng; **BF-06** (báo cáo sự cố nghiêm trọng), **BF-04** (dữ liệu trọng yếu) | https://thuvienphapluat.vn (tra "Luat An ninh mang 2018") |
+| **L21** | **91/2025/QH15** | ⭐ **Luật Bảo vệ dữ liệu cá nhân 2025** (nâng NĐ 13/2023 lên cấp Luật; 5 chương 39 điều; Đ.2 định nghĩa dữ liệu nhạy cảm gồm sinh trắc học/vị trí/sức khỏe; có quy định dữ liệu trẻ em + rút đồng ý của cha mẹ) | Quốc hội — **hiệu lực 01/01/2026** | **BF-02** (roster, consent), **BF-04** *(xuyên suốt)*, **BF-05** (sinh trắc học), **BF-03** (định vị/GPS), **BF-06–BF-07** (media, telemetry) | https://chinhphu.vn/?pageid=27160&docid=214590 · https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Luat-Bao-ve-du-lieu-ca-nhan-2025-so-91-2025-QH15-625628.aspx |
+| **L22** | **356/2025/NĐ-CP** | ⭐ Nghị định quy định chi tiết Luật BVDLCN (**THAY NĐ 13/2023**; 5 chương 42 điều) | Chính phủ — **hiệu lực 01/01/2026** | Cùng phạm vi **L21**; quy trình đồng ý, DPIA, lưu trữ, xóa — gắn **BF-04** | https://vanban.chinhphu.vn/?pageid=27160&docid=216387 |
+| S1 | ISO 21101:2014 | *Adventure tourism — Safety management systems — Requirements* | ISO (tiêu chuẩn quốc tế) | **BF-02** (checklist an toàn), **BF-03**, **BF-06** (quản lý rủi ro, sự cố) | https://www.iso.org/standard/54857.html |
+| S2 | ISO 31000:2018 | *Risk management — Guidelines* | ISO | **BF-02**, **BF-06** (đánh giá rủi ro trước READY và khi sự cố) | https://www.iso.org/standard/65694.html |
+
+### Tóm tắt nội dung từng văn bản (luật nói gì?)
+
+> Mục này bổ sung **nội dung quy định** — không chỉ liệt kê số hiệu. Mỗi mục gồm: *đối tượng điều chỉnh*, *nghĩa vụ chính liên quan VentourKid*, *điều khoản then chốt*.
+
+#### Nhóm du lịch & thương mại dịch vụ
+
+| Mã | Văn bản nói gì (tóm tắt) | Điều khoản then chốt |
+|---|---|---|
+| **L1** | Quy định khung **kinh doanh du lịch**: định nghĩa dịch vụ lữ hành, điểm đến, hướng dẫn viên; **bắt buộc mua bảo hiểm** trách nhiệm dân sự; **hợp đồng lữ hành** phải ghi rõ chương trình, giá, điều kiện hủy; điều kiện **vận chuyển khách** và **thẻ hướng dẫn viên** hợp lệ. | Đ.3 (định nghĩa), Đ.37 (bảo hiểm), Đ.39 (nội dung HĐ lữ hành), Đ.45 (vận tải), Đ.58 (HDV) |
+| **L2** | Chi tiết hóa Luật Du lịch: **điều kiện kinh doanh lữ hành** (vốn, nhân sự, thiết bị); quy trình **cấp/sử dụng thẻ HDV**; hồ sơ chương trình tour; trách nhiệm doanh nghiệp với khách. | Các chương về lữ hành nội địa, HDV — đối chiếu BF-02/03 |
+| **L3** | Hướng dẫn kỹ thuật Bộ VHTTDL: **mẫu hồ sơ HDV**, nội dung chương trình, quy định nghiệp vụ hướng dẫn đoàn. | Thông tư chi tiết — bổ trợ L1/L2 |
+| **L7** | Bảo vệ **người tiêu dùng** (trường là bên mua dịch vụ): phải cung cấp **đầy đủ, chính xác** thông tin về giá, điều kiện giao dịch; **quyền đổi/trả/hủy** theo cam kết; cấm giao dịch gây nhầm lẫn. | Đ.9 (thông tin), Đ.25–32 (quyền NTĐ), Đ.33 (hợp đồng mẫu) |
+| **L8** | Quy định **kê khai, niêm yết giá** dịch vụ/sản phẩm; giá bán phải **công khai, trung thực**; cơ chế quản lý giá trong giao dịch thương mại. | Đ.11–12 (niêm yết), Đ.14 (giá dịch vụ) |
+| **L12** | **Giao dịch điện tử** có giá trị pháp lý tương đương văn bản giấy; yêu cầu **xác thực danh tính**, lưu vết giao dịch, **xác nhận** trước khi ràng buộc các bên. | Đ.8–9 (hợp đồng ĐT), Đ.22 (chứng thực) |
+| **L13** | Chi tiết Luật BVQLNTD: **điều khoản bắt buộc** trong hợp đồng tiêu dùng; quyền **một bên chấm dứt**; trách nhiệm bồi thường khi vi phạm. | Điều khoản HĐ theo mẫu — BF-01 |
+| **L14** | **Giao kết hợp đồng**: đại diện theo pháp luật/ủy quyền; **hiệu lực** khi đủ điều kiện chấp thuận; hợp đồng điện tử tuân Bộ luật Dân sự. | Đ.385–425 (hợp đồng), Đ.140 (đại diện) |
+| **L15** | **Hóa đơn điện tử** bắt buộc trong giao dịch; lưu trữ chứng từ; trách nhiệm kê khai thuế sau thanh toán tour. | Ngoài phạm vi phần mềm tour nhưng liên quan vòng đời thương mại |
+
+#### Nhóm trẻ em & giáo dục
+
+| Mã | Văn bản nói gì (tóm tắt) | Điều khoản then chốt |
+|---|---|---|
+| **L4** | **Quyền trẻ em** được bảo vệ toàn diện: môi trường **an toàn**, cấm hành vi gây hại; **bí mật đời tư**; khi sự cố — **ưu tiên cứu chữa**, thông báo gia đình/cơ quan; hạn chế lộ hình ảnh/dữ liệu nhận dạng trẻ. | Đ.5–6 (an toàn), Đ.21 (riêng tư), Đ.36–37 (hình ảnh), Đ.47–48 (sự cố) |
+| **L5** | Chi tiết Luật Trẻ em: **đồng ý của cha mẹ** trước khi sử dụng hình ảnh trẻ em cho mục đích công khai; quy trình **bảo vệ trẻ** khi tham gia hoạt động ngoài gia đình/trường. | Đ.36 (hình ảnh trẻ), Đ.80 (trách nhiệm tổ chức) |
+| **L9** | Chương trình GDPT 2018 có **hoạt động trải nghiệm, giáo dục ngoài lớp**; trường phải **phê duyệt** nội dung, đảm bảo mục tiêu giáo dục và an toàn học sinh. | Phần Hoạt động trải nghiệm — BF-02 |
+
+#### Nhóm vận tải, ATTP, an ninh mạng
+
+| Mã | Văn bản nói gì (tóm tắt) | Điều khoản then chốt |
+|---|---|---|
+| **L16** | **Xe chở học sinh/trẻ mầm non**: GPLX phù hợp, xe đạt **kiểm định**, **sức chứa** không vượt quy định; quy trình **đón/trả** an toàn — không bỏ sót trẻ trên xe. | **Đ.46** (xe chở HS) — BF-02/03 |
+| **L17** | **An toàn thực phẩm**: cơ sở cung cấp suất ăn phải đạt điều kiện vệ sinh, **chứng nhận ATTP**; trách nhiệm khi gây ngộ độc. | Đ.12–13 (điều kiện cơ sở), Đ.55 (trách nhiệm) |
+| **L18** | **ATTP trong trường học**: quy định bếp ăn, bảo quản, dị ứng thực phẩm; phối hợp ghi nhận **dị ứng** trên roster tour. | Toàn văn TT-BYT — BF-02 (G17 dị ứng) |
+| **L10** | **Quảng cáo** phải trung thực; cấm lợi dụng hình ảnh trẻ em **trái phép** hoặc gây hiểu lầm về dịch vụ tour. | Đ.8 (cấm), Đ.21 (trẻ em trong QC) |
+| **L11** | **An toàn thông tin**: bảo vệ hệ thống, tài khoản; phòng chống truy cập trái phép vào dữ liệu người dùng. | Đ.8–9 (bảo vệ hệ thống) |
+| **L19** | **Dịch vụ Internet**: trách nhiệm của nền tảng cung cấp nội dung (livestream, album); **kiểm duyệt**, gỡ nội dung vi phạm. | Điều khoản về livestream/UGC — BF-07 |
+| **L20** | **An ninh mạng**: bảo vệ dữ liệu trọng yếu; **báo cáo sự cố** an ninh mạng nghiêm trọng trong thời hạn quy định. | Đ.17 (báo cáo sự cố) — BF-06 |
+
+#### Nhóm bảo vệ dữ liệu cá nhân (hiện hành từ 01/01/2026)
+
+| Mã | Văn bản nói gì (tóm tắt) | Điều khoản then chốt |
+|---|---|---|
+| **L21** | **Luật BVDLCN** (cấp luật): định nghĩa DLCN, **dữ liệu nhạy cảm** (sinh trắc học, vị trí, sức khỏe); **nguyên tắc** xử lý (mục đích, tối thiểu, có thời hạn); **quyền chủ thể** (truy cập, sửa, xóa, **rút đồng ý**); **dữ liệu trẻ em** cần đồng ý cha mẹ (và trẻ ≥7 tuổi); xử lý khẩn cấp để **bảo vệ tính mạng**; chế tài nặng. | Đ.2, Đ.4, Đ.10, Đ.14, Đ.17, **Đ.24**, **Đ.31** |
+| **L22** | **Nghị định chi tiết** Luật 91/2025: quy trình **thu thập đồng ý** (nội dung, hình thức); **đánh giá tác động** (DPIA) với dữ liệu nhạy cảm; **thời hạn lưu trữ**, xóa/hủy; biện pháp bảo vệ kỹ thuật & tổ chức; báo cáo vi phạm. | Thay toàn bộ NĐ 13/2023 — gắn BF-04 |
+| **L6** *(lịch sử)* | NĐ 13/2023 (hết hiệu lực 31/12/2025): nội dung tương tự L21/L22 ở mức nghị định — **đọc lại qua bảng ánh xạ điều** ở cuối mục này. | Chỉ đối chiếu tài liệu cũ |
+
+#### Tiêu chuẩn quốc tế (tham chiếu, không phải luật)
+
+| Mã | Văn bản nói gì (tóm tắt) | Áp dụng |
+|---|---|---|
+| **S1** | Hệ thống quản lý **an toàn du lịch trải nghiệm**: đánh giá rủi ro hoạt động, kế hoạch ứng phó, đào tạo HDV, ghi nhận sự cố. | Checklist READY, BF-03/06 |
+| **S2** | **Quản trị rủi ro**: nhận diện → đánh giá → xử lý → theo dõi; áp dụng trước khi tour READY và khi có sự cố. | BF-02/06 |
+
+### Ma trận workflow nghiệp vụ ↔ căn cứ pháp lý (đồng bộ `businessflow/`)
+
+Bảng này là **nội dung bổ sung** tương ứng từng file BF — dùng khi đọc diagram PlantUML hoặc `business-flow-summary.md`.
+
+| BF | Tên luồng (file) | Giai đoạn vòng đời tour | Văn bản chính | Luật quy định gì / yêu cầu gì | Phần đối chiếu code |
+|---|---|---|---|---|---|
+| **BF-01** | [Booking → Contract](businessflow/BF-01_Booking_Contract.md) | Trường tìm tour → proposal → hợp đồng | **L1** Đ.39; **L7**; **L12**; **L13**; **L14** | **L1:** HĐ lữ hành phải ghi chương trình, giá, điều kiện hủy. **L7:** NTĐ được biết đặt cọc/hoàn tiền trước khi đồng ý. **L12/L14:** Ký điện tử có giá trị như văn bản giấy nếu đủ xác thực. | §4 Booking/Hợp đồng |
+| **BF-02** | [Operation Prep → READY](businessflow/BF-02_Operation_Prep_Readiness.md) | Upload roster → chuẩn bị vận hành | **L4**, **L9**, **L16**, **L17**, **L18**, **L21/L22**, **L1** | **L1:** Bắt buộc bảo hiểm, HDV có thẻ, xe đạt điều kiện. **L16 Đ.46:** Xe HS đủ kiểm định/GPLX/sức chứa. **L21:** Roster là DLCN trẻ — thu thập tối thiểu, có đồng ý PH. **L17/L18:** Suất ăn đạt ATTP, ghi dị ứng. | §5 Prep §5A–§5H |
+| **BF-03** | [Tour Execution](businessflow/BF-03_Tour_Execution.md) | Thực hiện tour ngoài hiện trường | **L16**, **L4**, **L21/L22**, **L5** | **L16:** Không bỏ sót trẻ khi lên/xuống xe. **L21:** GPS/vị trí chỉ trong thời gian tour và có consent. **L4:** Môi trường an toàn, bảo vệ riêng tư trên hiện trường. | §6 Vận hành §6A–§6G |
+| **BF-04** | [Consent & Data Lifecycle](businessflow/BF-04_Consent_Data_Lifecycle.md) | Xuyên suốt (sau roster) | **L21/L22**, **L4**, **L5** | **L21 Đ.24:** DLCN trẻ cần đồng ý PH (và trẻ ≥7). **L21 Đ.10/14:** Rút đồng ý → ngừng xử lý, xóa/khử nhận dạng. **L22:** Quy trình thu thập, lưu trữ, DPIA cho dữ liệu nhạy cảm. | §7 Auth & consent |
+| **BF-05** | [Face Enrollment](businessflow/BF-05_Face_Enrollment.md) | Tiền đề READY (song song BF-02) | **L21** Đ.2/24/31, **L4** | **L21 Đ.31:** Sinh trắc học (khuôn mặt) = dữ liệu nhạy cảm — bắt buộc đồng ý rõ ràng trước khi lưu embedding. **L4:** Không lộ nhận dạng trẻ ngoài mục đích đã đồng ý. | §6B, §5A |
+| **BF-06** | [Incident / Emergency](businessflow/BF-06_Incident_Emergency.md) | Trong tour (nhánh BF-03) | **L4** Đ.47–48, **L21** Đ.17, **L16** | **L4:** Ưu tiên cứu chữa, thông báo gia đình khi sự cố. **L21 Đ.17:** Được xử lý DLCN khẩn cấp để bảo vệ tính mạng (không cần đồng ý trước). **L16:** Không kết thúc chuyến khi còn thiếu HS. | §6E |
+| **BF-07** | [Media Upload & Sharing](businessflow/BF-07_Media_Upload.md) | Trong / sau tour | **L5** Đ.36, **L21**, **L4** Đ.21, **L19** | **L5 Đ.36:** Dùng hình ảnh trẻ công khai cần đồng ý PH. **L19:** Nền tảng chịu trách nhiệm kiểm duyệt livestream/UGC. **L21:** Chỉ chia sẻ media trong phạm vi consent scope. | §6G |
+
+### Nội dung căn cứ theo từng bước trong `business-flow-summary.md`
+
+Ánh xạ tóm tắt luồng trong [business-flow-summary.md](business-flow-summary.md) §1 với BF, văn bản **và nội dung luật yêu cầu**:
+
+| Bước nghiệp vụ (summary) | BF | Văn bản | Luật nói gì (tóm tắt) |
+|---|---|---|---|
+| Trường gửi yêu cầu → Sales proposal → chấp nhận hợp đồng | **BF-01** | L1, L7, L8, L12, L14 | Phải công khai giá, điều kiện hủy/hoàn; HĐ lữ hành đủ nội dung; giao kết điện tử hợp lệ |
+| Upload danh sách học sinh | **BF-02**, **BF-04** | L21, L22, L4 | DLCN trẻ chỉ thu tối thiểu; có căn cứ đồng ý PH; bảo vệ quyền riêng tư trẻ |
+| Xác nhận phụ huynh, giấy phép, quyền riêng tư | **BF-04**, **BF-05** | L21 Đ.24, L5 Đ.36, L22 | Đồng ý theo từng mục đích (face/media/GPS); hình ảnh trẻ cần PH chấp thuận |
+| Lập kế hoạch vận hành (xe, HDV, bảo hiểm, suất ăn) | **BF-02** | L1, L16, L17, L18, S1/S2 | Bảo hiểm bắt buộc; xe HS đạt chuẩn; suất ăn ATTP; đánh giá rủi ro trước READY |
+| Thực hiện tour — điểm danh, GPS, sự cố, media | **BF-03**, **BF-06**, **BF-07** | L16, L21, L4, L5, L19 | Điểm danh/GPS trong consent; ưu tiên an toàn khi sự cố; media/livestream có kiểm duyệt |
+| Kết thúc tour → báo cáo, lưu trữ, thanh toán | **BF-03**, **BF-04** | L21 Đ.14, L15 | Xóa/giảm dữ liệu hết hạn retention; chứng từ thanh toán nếu có |
+
+> **Ghi chú đồng bộ mã L6 trong businessflow:** các file BF hiện ghi **L6** (NĐ 13/2023) trong note PlantUML. Từ 01/01/2026, khi đọc BF hãy **thay L6 → L21 + L22** theo bảng ánh xạ điều khoản ở mục dưới; nội dung nghĩa vụ (đồng ý, nhạy cảm, xóa, trẻ em) **không đổi**.
+
+*(Bảng L1–L22 ở trên đã bao phủ đủ module vận tải, y tế roster, an toàn thực phẩm, dữ liệu sinh trắc học và media theo businessflow.)*
 
 > ### ⏱️ CẬP NHẬT ĐỘ MỚI VĂN BẢN (rà soát 2026-07-31)
 >
