@@ -21,6 +21,18 @@
 > - **`ddl-auto: none`** — SQL tay; **phân quyền permission-based** (`hasAuthority('BOOKING_MANAGE'/'CONTRACT_MANAGE'/'CONTRACT_APPROVE')`).
 > - **Đồng bộ Operation Plan:** `CONFIRMED --TOUR_STARTED(SYSTEM)--> ONGOING --TOUR_COMPLETED(SYSTEM)--> COMPLETED`.
 
+> ### 💡 ĐỀ XUẤT (2026-07-31) — Xem lại `ONGOING`/`COMPLETED` trên Booking
+>
+> **Vấn đề:** `ONGOING`/`COMPLETED` trên Booking chỉ là **bản sao một chiều (mirror)** từ Operation Plan (quan hệ 1:1), do SYSTEM đẩy. Nhưng **mirror này KHÔNG đầy đủ**: state machine chỉ đồng bộ START→ONGOING và COMPLETE→COMPLETED; **Op Plan CANCEL (huỷ ở prep) KHÔNG đồng bộ** — và Booking không có transition CANCEL từ `CONFIRMED`. Hệ quả: **booking đã CONFIRMED mà op plan bị huỷ ở prep sẽ đứng nguyên CONFIRMED (stale)** → phản ánh sai thực trạng, và có thể ảnh hưởng **kích hoạt retention/báo cáo**.
+>
+> **Không có ràng buộc pháp lý** buộc trạng thái vận hành phải nằm trên Booking — trách nhiệm giải trình & kích hoạt retention đã do **AuditLog + vòng đời Op Plan** (nguồn thật) đảm nhận.
+>
+> **Đề xuất (2 lựa chọn):**
+> 1. **(Khuyến nghị) Booking terminal ở `CONFIRMED`** (+`CANCELLED`): bỏ `ONGOING`/`COMPLETED` khỏi Booking; mọi trạng thái runtime (IN_PROGRESS/COMPLETED/huỷ-ở-prep) chỉ sống trên Op Plan; ai cần đọc Op Plan (1:1). Ranh giới sạch, 1 nguồn sự thật.
+> 2. **Giữ mirror nhưng ĐẦY ĐỦ & một chiều rõ ràng:** đồng bộ cả Op Plan CANCEL → Booking (thêm trạng thái phản ánh huỷ-ở-prep), ghi rõ Booking status là *projection read-only* của Op Plan.
+>
+> *Xem luồng lý tưởng `02-Requirement/businessflow/BF-01, BF-03` (đã áp Lựa chọn 1).*
+
 ---
 
 ## MỤC LỤC

@@ -180,14 +180,14 @@ feat(backend): add JWT authentication for admin
 
 ## 4. Danh sách `type`
 
-| Type       | Ý nghĩa                                                        |
-| ---------- | -------------------------------------------------------------- |
-| `feat`     | Thêm tính năng mới                                             |
-| `fix`      | Sửa lỗi                                                        |
+| Type         | Ý nghĩa                                                               |
+| ------------ | ----------------------------------------------------------------------- |
+| `feat`     | Thêm tính năng mới                                                  |
+| `fix`      | Sửa lỗi                                                               |
 | `chore`    | Cập nhật cấu hình, build tool, thư viện, không sửa logic chính |
-| `refactor` | Tối ưu hoặc sửa lại code nhưng không thay đổi tính năng        |
-| `docs`     | Cập nhật tài liệu                                              |
-| `ci`       | Thay đổi cấu hình CI/CD                                        |
+| `refactor` | Tối ưu hoặc sửa lại code nhưng không thay đổi tính năng      |
+| `docs`     | Cập nhật tài liệu                                                   |
+| `ci`       | Thay đổi cấu hình CI/CD                                             |
 
 ---
 
@@ -195,12 +195,12 @@ feat(backend): add JWT authentication for admin
 
 Scope dùng để xác định phạm vi ảnh hưởng của commit.
 
-| Scope     | Ý nghĩa                                            |
-| --------- | -------------------------------------------------- |
-| `backend` | Dành cho Spring Boot, thư mục `ventourkid-backend` |
-| `fe`      | Dành cho React, thư mục `ventourkid-fe`            |
-| `mobile`  | Dành cho Flutter, thư mục `ventourkid-mobile`      |
-| `root`    | Dành cho cấu hình ở thư mục gốc                    |
+| Scope       | Ý nghĩa                                              |
+| ----------- | ------------------------------------------------------ |
+| `backend` | Dành cho Spring Boot, thư mục`ventourkid-backend` |
+| `fe`      | Dành cho React, thư mục`ventourkid-fe`            |
+| `mobile`  | Dành cho Flutter, thư mục`ventourkid-mobile`      |
+| `root`    | Dành cho cấu hình ở thư mục gốc                 |
 
 ---
 
@@ -396,7 +396,6 @@ Trên GitLab, tạo MR với thông tin:
 
 * **Source branch:** nhánh cá nhân của bạn
   Ví dụ: `duy/feature/login-screen`
-
 * **Target branch:** `develop`
 
 Ví dụ:
