@@ -13,17 +13,17 @@
 #define MCU_SIM_EN_PIN 2
 #define MCU_LED 10
 
-// Bootstrap values only. A production unit must have its credentials provisioned
-// into NVS before deployment; NVS values take precedence over these defaults.
-#define MQTT_HOST "YOUR_MQTT_HOST"
-#define MQTT_PORT 8883
-#define DEVICE_CODE "YOUR_TRACKER_CODE"
-#define DEVICE_SECRET "PASTE_DEVICE_CREDENTIAL_SECRET"
-#define MQTT_CLIENT_ID "PASTE_MQTT_CLIENT_ID"
-#define MQTT_USERNAME "PASTE_MQTT_USERNAME"
-#define MQTT_PASSWORD "PASTE_MQTT_PASSWORD"
-#define MQTT_TOPIC "ventourkids/v1/devices/PASTE_MQTT_USERNAME/telemetry"
-#define MQTT_TLS_ENABLED 1
+// Cấu hình test backend local (Sửa thông số phù hợp với database và máy tính của bạn)
+// Thiết bị sẽ ưu tiên đọc thông số từ NVS, nên nếu dùng ESP32 cũ, bạn có thể cần clear NVS.
+#define MQTT_HOST "0.tcp.ap.ngrok.io"
+#define MQTT_PORT 28337 // Cổng TCP được cấp bởi Ngrok
+#define DEVICE_CODE "VTK-GPS-03"
+#define DEVICE_SECRET "IaB1XxD9qqvGTKfwXHMSlODe_QA2eK1xzunZU-KFhuI"
+#define MQTT_CLIENT_ID "client_vtk-gps-03"
+#define MQTT_USERNAME "device_vtk-gps-03"
+#define MQTT_PASSWORD "4Gtcba0zlIOc4dlUrSewcY-QJCnJy9N-C_Kq7yaq63U"
+#define MQTT_TOPIC "ventourkids/v1/devices/device_vtk-gps-03/telemetry"
+#define MQTT_TLS_ENABLED 0
 #define MQTT_CA_CERT_PATH "UFS:ventourkids-ca.pem"
 #define CELLULAR_APN "v-internet"
 
@@ -52,7 +52,7 @@ bool storageReady = false;
 bool mqttConnected = false;
 bool hasFix = false;
 double latitude = 0.0, longitude = 0.0, accuracyMeters = 0.0;
-double altitudeMeters = 0.0, speedKph = 0.0, headingDegrees = 0.0;
+double altitudeMeters = 0.0, headingDegrees = 0.0;
 uint32_t sequenceNo = 0;
 unsigned long nextAttemptAt = 0;
 uint8_t consecutiveFailures = 0;
@@ -166,7 +166,7 @@ bool parseQgpsloc() {
   if (lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat == 0.0 && lon == 0.0) ||
       hdop <= 0.0 || hdop > MAX_GPS_HDOP || satellites < MIN_GPS_SATELLITES) return false;
   latitude = lat; longitude = lon; accuracyMeters = hdop * 5.0; altitudeMeters = atof(fields[4]);
-  headingDegrees = atof(fields[6]); speedKph = atof(fields[7]); sourceType = "GPS";
+  headingDegrees = atof(fields[6]); sourceType = "GPS";
   recordedAtUtc = ""; formatGpsUtc(fields[0], fields[9], recordedAtUtc); return true;
 }
 
@@ -219,32 +219,98 @@ bool ensureMqttConnected() {
 uint32_t nextSequence() { sequenceNo++; if (sequenceNo % SEQUENCE_CHECKPOINT == 0) prefs.putULong("seq", sequenceNo); return sequenceNo; }
 
 bool buildPayload() {
-  int batteryLevel = batteryPercentFromVoltage(readBatteryVoltage()), signalQuality = readSignalQuality();
-  char nonce[33], lat[24] = "", lon[24] = "", accuracy[24] = "", speed[24] = "", heading[24] = "", altitude[24] = "";
-  char signatureInput[600], signature[80]; randomHex(nonce, 16); uint32_t sequence = nextSequence();
-  bool position = hasFix;
-  if (position) { canonicalDecimal(latitude, lat, sizeof(lat)); canonicalDecimal(longitude, lon, sizeof(lon)); canonicalDecimal(accuracyMeters, accuracy, sizeof(accuracy));
-    canonicalDecimal(speedKph, speed, sizeof(speed)); canonicalDecimal(headingDegrees, heading, sizeof(heading)); canonicalDecimal(altitudeMeters, altitude, sizeof(altitude)); }
+  int batteryLevel = batteryPercentFromVoltage(readBatteryVoltage());
+  int signalQuality = readSignalQuality();
+  char nonce[33]; randomHex(nonce, 16);
+  uint32_t sequence = nextSequence();
   String deviceCode = readSetting("code", DEVICE_CODE);
-  // Protocol v1 canonical form; recordedAt is ISO-8601 if the GPS supplied a valid UTC date/time.
-  snprintf(signatureInput, sizeof(signatureInput), "%s||%lu|%s|%s|%s|%s|%s|%d|%d", deviceCode.c_str(), (unsigned long)sequence,
-      nonce, lat, lon, recordedAtUtc.c_str(), accuracy, batteryLevel, signalQuality);
-  if (!hmacBase64(signatureInput, signature, sizeof(signature))) return false;
-  if (position) snprintf(payload, sizeof(payload), "{\"deviceCode\":\"%s\",\"eventType\":\"POSITION\",\"sourceType\":\"%s\",\"latitude\":%s,\"longitude\":%s,\"accuracyMeters\":%s,\"speedKph\":%s,\"headingDegrees\":%s,\"altitudeMeters\":%s,\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false%s%s,\"nonce\":\"%s\",\"signature\":\"%s\"}",
-      deviceCode.c_str(), sourceType.c_str(), lat, lon, accuracy, speed, heading, altitude, batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION,
-      recordedAtUtc.length() ? ",\"recordedAt\":\"" : "", recordedAtUtc.length() ? (recordedAtUtc + "\"").c_str() : "", nonce, signature);
-  else snprintf(payload, sizeof(payload), "{\"deviceCode\":\"%s\",\"eventType\":\"HEARTBEAT\",\"sourceType\":\"GPS\",\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false%s%s%s%s,\"nonce\":\"%s\",\"signature\":\"%s\"}", deviceCode.c_str(), batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION,
-      cellMcc ? ",\"cellMcc\":" : "", cellMcc ? String(cellMcc).c_str() : "", cellMcc ? ",\"cellMnc\":" : "", cellMcc ? (String(cellMnc) + ",\"cellTac\":" + String(cellTac) + ",\"cellId\":" + String(cellId)).c_str() : "", nonce, signature);
+
+  char signatureInput[600];
+  char signature[80];
+
+  if (hasFix) {
+    char lat[24], lon[24], accuracy[24], heading[24], altitude[24];
+    canonicalDecimal(latitude, lat, sizeof(lat));
+    canonicalDecimal(longitude, lon, sizeof(lon));
+    canonicalDecimal(accuracyMeters, accuracy, sizeof(accuracy));
+    canonicalDecimal(headingDegrees, heading, sizeof(heading));
+    canonicalDecimal(altitudeMeters, altitude, sizeof(altitude));
+
+    // Protocol v1 canonical form
+    snprintf(signatureInput, sizeof(signatureInput), "%s||%lu|%s|%s|%s|%s|%s|%d|%d", 
+        deviceCode.c_str(), (unsigned long)sequence, nonce, lat, lon, recordedAtUtc.c_str(), accuracy, batteryLevel, signalQuality);
+    
+    if (!hmacBase64(signatureInput, signature, sizeof(signature))) return false;
+
+    snprintf(payload, sizeof(payload),
+        "{\"deviceCode\":\"%s\",\"eventType\":\"POSITION\",\"sourceType\":\"GPS\",\"latitude\":%s,\"longitude\":%s,\"accuracyMeters\":%s,\"headingDegrees\":%s,\"altitudeMeters\":%s,\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false%s%s,\"nonce\":\"%s\",\"signature\":\"%s\"}",
+        deviceCode.c_str(), lat, lon, accuracy, heading, altitude,
+        batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION,
+        recordedAtUtc.length() ? ",\"recordedAt\":\"" : "",
+        recordedAtUtc.length() ? (recordedAtUtc + "\"").c_str() : "",
+        nonce, signature);
+  } else {
+    // LBS Fallback: Khi không có GPS, đẩy cell info vào payload để backend tự lấy toạ độ Unwired Labs
+    // Canonical form bỏ trống lat/lon/accuracy/recordedAt 
+    snprintf(signatureInput, sizeof(signatureInput), "%s||%lu|%s|||||%s|%d|%d",
+        deviceCode.c_str(), (unsigned long)sequence, nonce, "LBS", batteryLevel, signalQuality);
+    
+    if (!hmacBase64(signatureInput, signature, sizeof(signature))) return false;
+
+    if (cellMcc > 0) {
+      snprintf(payload, sizeof(payload),
+          "{\"deviceCode\":\"%s\",\"eventType\":\"HEARTBEAT\",\"sourceType\":\"LBS\",\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false,\"cellMcc\":%d,\"cellMnc\":%d,\"cellTac\":%lu,\"cellId\":%lu,\"nonce\":\"%s\",\"signature\":\"%s\"}",
+          deviceCode.c_str(), batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION,
+          cellMcc, cellMnc, (unsigned long)cellTac, (unsigned long)cellId, nonce, signature);
+    } else {
+      snprintf(payload, sizeof(payload),
+          "{\"deviceCode\":\"%s\",\"eventType\":\"HEARTBEAT\",\"sourceType\":\"GPS\",\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false,\"nonce\":\"%s\",\"signature\":\"%s\"}",
+          deviceCode.c_str(), batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION,
+          nonce, signature);
+    }
+  }
+
   return strlen(payload) < PAYLOAD_SIZE - 1;
+}
+
+bool waitUrc(const char* expected, unsigned long timeoutMs) {
+  unsigned long started = millis();
+  String buffer = "";
+  while (millis() - started < timeoutMs) {
+    while (simSerial.available()) {
+      char c = simSerial.read();
+      buffer += c;
+      Serial.write(c); // In trực tiếp ra console để debug
+      if (buffer.indexOf(expected) >= 0) return true;
+    }
+    delay(5); yield();
+  }
+  return false;
 }
 
 bool publishRaw(const String &message) {
   if (!ensureMqttConnected()) return false; String topic = readSetting("topic", MQTT_TOPIC); publishing = true; drainModem();
-  simSerial.println("AT+QMTPUBEX=0,0,1,0,\"" + topic + "\"," + String(message.length()));
-  if (!waitForPrompt(3000)) { publishing = false; closeMqtt(); return false; }
-  simSerial.print(message); simSerial.write(0x1A); readModem(12000); publishing = false;
-  bool acknowledged = strstr(modemData, "+QMTPUBEX: 0,0,0") != nullptr;
-  if (!acknowledged) closeMqtt();
+  String pubCmd = "AT+QMTPUBEX=0,1,1,0,\"" + topic + "\"," + String(message.length());
+  Serial.print("[AT] "); Serial.println(pubCmd);
+  simSerial.println(pubCmd);
+  if (!waitForPrompt(3000)) { 
+    Serial.print("[ERR] No prompt received. Modem replied: ");
+    while (simSerial.available()) Serial.write(simSerial.read());
+    Serial.println();
+    publishing = false; closeMqtt(); return false; 
+  }
+  simSerial.print(message); simSerial.write(0x1A); 
+  
+  Serial.print("[MODEM] ");
+  bool acknowledged = waitUrc("+QMTPUBEX: 0,1,0", 15000);
+  publishing = false;
+  
+  if (!acknowledged) {
+      Serial.println("\n[ERR] Publish not acknowledged in time.");
+      closeMqtt();
+  } else {
+      Serial.println("\n[INFO] Publish SUCCESS!");
+  }
   return acknowledged;
 }
 
