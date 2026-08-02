@@ -29,7 +29,7 @@
 | BR-04 | Tour packages must have status `PUBLISHED` to be visible to Guest or School Representative users. Unpublished, draft, or deactivated packages must not appear in public listings. | SRS UC-PUB-02, UC-PUB-03, UC-PUB-04 | High |
 | BR-05 | Student roster records must include required identifiers: student name, school, class, grade, date of birth or student code, and at least one parent/guardian contact. | SRS UC-SCH-03 | High |
 | BR-06 | Student roster import must follow the approved template format. Records failing validation must be rejected with field-level error details returned to the uploader. | SRS UC-SCH-03 | High |
-| BR-07 | Duplicate student identifiers within the same roster import must be detected and rejected. The system must not create duplicate student records. | SRS UC-SCH-03 | High |
+| BR-07 | Roster imports preserve every valid row, including rows with duplicate student identifiers. The uploader may use “replace all” to replace the active roster with the new file. | Product decision | Medium |
 | BR-14 | Teacher/School Supervisor accounts may only be created by request from an authenticated School Representative associated with the relevant school and tour. | SRS UC-SCH-05 | High |
 | BR-15 | A Teacher account must be linked to at least one school and one class before it can be assigned to a tour operation. | SRS UC-SCH-05 | Medium |
 | BR-49 | A Sales Staff member can only view or update booking requests explicitly assigned to them or managed under their portfolio. | SRS UC-SAL-02, UC-SAL-03 | High |
@@ -178,4 +178,3 @@
 
 *Generated from: Report1_Project_Introduction_revised.docx.md + Report3_Software_Requirement_Specification.docx.md*  
 *See also: [traceability_matrix.md](./traceability_matrix.md)*
-

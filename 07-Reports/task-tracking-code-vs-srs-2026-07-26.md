@@ -1,7 +1,7 @@
 # Theo dõi công việc - Đối chiếu code với SRS
 
 Ngày tạo: 2026-07-26  
-Ngày cập nhật gần nhất: 2026-07-30
+Ngày cập nhật gần nhất: 2026-08-02
 Repository: `D:\Ky9\su26-sep490_g70`  
 Dự án: VentourKids / KTBMS - SU26-SEP490-G70  
 Jira: project `SCRUM`. Đã tạo task audit `SCRUM-120`; đã comment tóm tắt vào dashboard kế hoạch `SCRUM-29`.
@@ -21,25 +21,26 @@ Nguồn đã rà soát:
 
 Ghi chú kiểm chứng:
 
-- Chưa chạy toàn bộ test suite backend/web/mobile trong lần cập nhật này.
+- Chưa chạy toàn bộ test suite backend/web/mobile trong lần cập nhật này; cập nhật ngày 2026-08-02 là static audit + đối chiếu tài liệu test.
 - Đã chạy targeted backend test cho EP18: `.\mvnw.cmd -Dtest=LivestreamServiceTest test` ngày 2026-07-30, kết quả 9 tests pass.
 - Không start Docker hoặc PostgreSQL local, theo instruction của dự án: dùng Supabase, không chạy Postgres Docker.
 - Các tỷ lệ bên dưới là ước lượng dựa trên bằng chứng tĩnh trong code: controller/service/page/route/test đã có, placeholder, TODO, bounded context rỗng và mức nối end-to-end giữa các layer.
 
-Ghi chú trạng thái git tại thời điểm cập nhật EP18 ngày 2026-07-30:
+Ghi chú trạng thái git tại thời điểm cập nhật report ngày 2026-08-02:
 
 - Trước khi triển khai EP18, worktree đã có thay đổi chưa commit ở chính file report này từ lần audit trước; các thay đổi code mới trong lần này nằm ở module livestream và SQL reference Supabase.
+- Lần cập nhật 2026-08-02 chỉ cập nhật report này theo trạng thái source code hiện tại và tài liệu unit test mới; không chạy Docker/Postgres, không sửa module production trong lượt này.
 
 ## 2. Ảnh chụp nhanh hiện trạng code
 
 | Khu vực | Bằng chứng tĩnh | Số lượng / ghi chú |
 | --- | --- | --- |
-| Backend main Java files | `05-Development/ventourkid-api/src/main/java` | 822 files |
-| Backend controllers | `*Controller.java` | 60 controllers |
-| Backend tests | `src/test/java/**/*Test.java` | 112 test files |
+| Backend main Java files | `05-Development/ventourkid-api/src/main/java` | 841 Java files |
+| Backend controllers | `*Controller.java` | 61 controllers |
+| Backend tests | `src/test/java/**/*Test.java` | 118 test files |
 | Web pages/screens | `*Page.jsx`, `*Page.tsx`, `*Screen.jsx`, `*Dashboard.jsx` | 79 page/screen files |
 | Web tests | `*.test.js`, `*.test.jsx`, `*.test.ts`, `*.test.tsx` | 11 test files |
-| Mobile screens | `*_page.dart`, `*_screen.dart` | 28 screen/page files |
+| Mobile screens | `*_page.dart`, `*_screen.dart` | 30 screen/page files |
 | Mobile tests | `05-Development/ventourkid-mobile/test/**/*.dart` | 12 test files |
 | Màn hình mobile theo SRS | SRS section 3.2 | 50 màn hình |
 | Màn hình web theo SRS | SRS section 3.3 | 49 màn hình |
@@ -64,13 +65,22 @@ Ghi chú trạng thái git tại thời điểm cập nhật EP18 ngày 2026-07-
 - Các module `features/document`, `management/invoice`, `management/report` vẫn chỉ có `.gitkeep`; chưa có controller/service/entity thật.
 - Các route web `/schedule`, `/documents`, `/teachers`, `/messages` vẫn là `ModulePlaceholderPage`.
 
+Điểm cập nhật thêm trong lần rà code và tài liệu test 2026-08-02:
+
+- Backend tăng lên 841 Java files, 61 controllers và 118 backend test files; mobile tăng lên 30 màn hình/page, web page/test count chưa đổi đáng kể.
+- Tracking source code hiện đã có đủ cụm controller/service chính: telemetry ingest, MQTT listener, HMAC signature verifier, device credential/QR, location snapshot, realtime SSE, trail, ETA/route, alert, assignment/replacement và incident tracking.
+- Quyền mobile cho `TEACHER` đã rõ hơn qua `V75__teacher_mobile_face_media_livestream_incident_permissions.sql`: `FACE_ENROLLMENT_CAPTURE`, `MEDIA_UPLOAD`, `MEDIA_VIEW`, `LIVESTREAM_VIEW`, `INCIDENT_REPORT`, `INCIDENT_VIEW`, `ATTENDANCE_OPERATE`; quyền parent từ `V73` giữ nguyên.
+- Face enrollment flow thực tế dùng `/api/v1/face/enrollments/multi-angle`; teacher được enroll trong phạm vi trip/class được assign và phải có `FACE_ATTENDANCE`.
+- Đã tạo lại 3 Google Sheet unit-test document cho Attendance, Media, Auth/Authz theo template gốc, có Condition, Test requirement, Confirm, Result và tên function/JUnit method.
+- Các module `features/document`, `management/invoice`, `management/report` vẫn chỉ là package skeleton `.gitkeep`; web `/documents`, `/teachers`, `/messages`, `/schedule` vẫn là placeholder.
+
 ## 3. Ước lượng mức độ hoàn thiện tổng thể
 
 Ước lượng tĩnh sau cập nhật:
 
-- Hoàn thiện toàn bộ SRS: khoảng 60-64%.
-- Luồng MVP demo từ yêu cầu tour đến giám sát tour đang chạy: khoảng 70-74%.
-- Phần còn lại: khoảng 26-30% để có MVP demo đủ tin cậy, khoảng 36-40% để phủ toàn bộ SRS.
+- Hoàn thiện toàn bộ SRS: khoảng 61-65%.
+- Luồng MVP demo từ yêu cầu tour đến giám sát tour đang chạy: khoảng 72-76%.
+- Phần còn lại: khoảng 24-28% để có MVP demo đủ tin cậy, khoảng 35-39% để phủ toàn bộ SRS.
 
 Lý do có thể nâng đánh giá so với bản 2026-07-26:
 
@@ -79,6 +89,8 @@ Lý do có thể nâng đánh giá so với bản 2026-07-26:
 - Offline attendance không chỉ là concept mobile nữa mà đã có contract sync backend.
 - Incident/emergency và tracking production readiness có thêm bằng chứng code đáng kể.
 - Operation plan, parent dashboard và mobile field/tracking tiếp tục có thêm màn hình/component/test, nhưng chủ yếu là tăng độ phủ từng phần chứ chưa đóng các gap lớn như document, invoice, report, observer và notification fallback.
+- Teacher mobile scope rõ hơn: role `TEACHER` có quyền enroll face, upload/xem media, xem livestream và báo cáo sự cố; điều này nâng confidence cho EP09/EP13/EP15/EP17 nhưng vẫn cần E2E theo tour/class thật.
+- Bộ unit-test document cho Attendance, Media, Auth/Authz đã được làm lại theo template, giúp evidence của Report 5 tốt hơn; tuy nhiên đây là tài liệu test, chưa thay thế việc chạy automated/full regression suite.
 
 Lý do chưa thể đánh giá cao hơn:
 
@@ -102,23 +114,23 @@ Chú giải:
 | EP01 | Public website và khám phá tour | Đã triển khai nhiều | 75% | Landing page, public tour package list/detail, public blog, package management APIs/pages | Handoff contact/advice sang sales, kiểm chứng SEO/prerender, public inquiry, E2E |
 | EP02 | Authentication, profile và privacy | Đã triển khai nhiều | 75% | `AuthController`, `ProfileController`, `AnonymizationController`, web/mobile auth pages, auth tests | Facebook OAuth nếu vẫn bắt buộc, IDOR/security regression mạnh hơn, session/admin edge cases |
 | EP03 | AI assistant và ranh giới trả lời | Đã triển khai nhiều | 75% | AI query/conversation/admin controllers, vector store, role-isolated data tools, query rate limit, admin pages, nhiều service/tool tests | Bằng chứng audit đầy đủ, regression lọc dữ liệu nhạy cảm, kiểm chứng config/model production |
-| EP04 | Notification management | Một phần | 45% | `NotificationController`, `NotificationService`, `NotificationRealtimePublisher`, `IncidentNotificationListener`, web notification bell/inbox, notification tests | Template/policy đầy đủ, push/email/SMS fallback, retry, ack/fallback tracker, notification admin policies |
-| EP05 | Parent portal, child linking và authorization | Một phần | 58% | `ParentChildController`, invitation/activation services, `AuthorizationRecordController`, `ConsentGateService`, `TripFieldGrantService`, web/mobile parent dashboard, active tour/media/history/OTP/route/face enrollment components | Document submission/review riêng, bỏ fallback sample data, E2E ownership/authorization, hardening dữ liệu nhạy cảm |
+| EP04 | Notification management | Một phần | 48% | `NotificationController`, `NotificationService`, `NotificationRealtimePublisher`, `IncidentNotificationListener`, web notification bell/inbox, notification tests | Template/policy đầy đủ, push/email/SMS fallback, retry, ack/fallback tracker, notification admin policies |
+| EP05 | Parent portal, child linking và authorization | Một phần | 60% | `ParentChildController`, invitation/activation services, `AuthorizationRecordController`, `ConsentGateService`, `TripFieldGrantService`, web/mobile parent dashboard, active tour/media/history/OTP/route/face enrollment components, parent mobile media/incident grants | Document submission/review riêng, bỏ fallback sample data, E2E ownership/authorization, hardening dữ liệu nhạy cảm |
 | EP06 | Accompanying parent media và livestream | Một phần | 55% | Field-adult invitation/grant, media upload, livestream token/session/replay code, parent livestream mobile/web viewer | Permission/audit riêng cho accompanying parent theo xe/tour, consent/retention hardening, viewer audit E2E |
 | EP07 | Observer read-only monitoring | Mỏng / thiếu | 10% | Chưa thấy screen/route riêng cho observer; permission model có thể cấp quyền đọc nhưng chưa có product flow riêng | UX observer, read-only tour progress, incident/media/livestream/attendance scoped views |
 | EP08 | School booking, roster và feedback | Một phần | 63% | School booking pages, roster import backend/web, accompanying roster, parent/field invitation API, roster tests | Feedback sau tour, xác nhận sĩ số cuối, teacher management screen, document review workflow |
-| EP09 | Teacher supervision | Một phần nhưng còn mỏng | 35% | Teacher role/permissions, field-adult invitation track, mobile attendance/incident routes dùng chung guide/teacher, teacher redirect tới field tools | Teacher dashboard, assigned tours/student list, medical info, document readiness, tracking/livestream/media scope riêng |
+| EP09 | Teacher supervision | Một phần | 42% | Teacher role/permissions, field-adult invitation track, mobile attendance/incident routes dùng chung guide/teacher, teacher redirect tới field tools, `V75` grants face enrollment/media/livestream/incident permissions | Teacher dashboard riêng, assigned tours/student list sâu hơn, medical info, document readiness, E2E theo class/trip thật |
 | EP10 | Sales, proposal và contract management | Một phần | 65% | Sales booking queue/detail, offline booking creation, create proposal, contract upload/submit, contract review, backend services/tests | Sales activity log, follow-up schedule, sales dashboard/performance, contract E2E và security tests |
 | EP11 | Tour management và operation governance | Một phần | 60% | Resource management, contract review, operation plan review, incident management/statistics pages | Live ops depth, governance escalation playbook, operation report review, audit coverage mạnh hơn |
 | EP12 | Operation planning và tour package management | Một phần | 67% | Destination/activity/package CRUD, operation plan queue/workspace/review, vehicle/guide/tracker/student assignment, prep tasks, insurance, selected-student GPS, ready check, lock roster, readiness validator/state machine tests | Freeze/override depth, ready-gate production config, itinerary/checkpoint UX hardening, plan closure/report integration |
-| EP13 | Field tour guide operations | Một phần | 52% | Mobile guide dashboard lấy active tours từ backend, face/manual offline attendance, incident list/create/detail, media/livestream launch, tracking/replacement routes, mobile test tăng nhẹ | Pre/end checklist, route progress/checkpoint update đầy đủ, manual headcount/handover, field action E2E |
-| EP14 | Attendance management | Một phần | 60% | `AttendanceSessionController`, active tours/checkpoints/students, start/override/close session, offline sync, FaceOps console, mobile face/offline attendance, tests | Review workflow đầy đủ, authorization/vehicle scope hardening, session lock UI, E2E |
-| EP15 | GPS/LBS tracker management và monitoring | Đã triển khai nhiều | 76% | Telemetry HMAC verification, encrypted credential, MQTT ingest, location snapshot, SSE realtime, trail, ETA/route, alerts, assignment/replacement APIs, replacement preview, admin GPS pages, web/mobile tracking | Remove unsafe default master secret, final secret grep, audit proof, missing-student latest-location integration, route/ETA production fallback |
-| EP16 | Offline field operation | Một phần nhưng còn hẹp | 35% | Mobile attendance cache/queue, `/api/v1/offline/sync` for attendance, offline face templates, tracking incident outbox concept | General offline sync module, conflict detection/resolution beyond attendance, offline tracker replacement, incident/media sync, tests |
-| EP17 | Incident và emergency management | Một phần | 60% | Incident backend/web/mobile, evidence upload/attach, missing-student mobile/backend, manual escalation, auto-escalation scheduler, incident stats, notification listener | Dedicated emergency command center, escalation notification fallback, last-known-location context, mobile evidence UX hardening, E2E |
-| EP18 | Media moderation và livestream management | Đã triển khai nhiều | 76% | Media upload/review/S3 admin, LiveKit session/view/replay, replay player/history, parent/guide mobile integration, recording retention proof, live/replay viewer audit, S3 key hardening, Supabase schema compatibility, 9 LivestreamService tests pass | Observer/media scoped access UX, production egress/retention job vận hành thật, web/mobile replay E2E |
+| EP13 | Field tour guide operations | Một phần | 56% | Mobile guide dashboard lấy active tours từ backend, face/manual offline attendance, incident list/create/detail, media/livestream launch, tracking/replacement routes, teacher mobile permissions, mobile test tăng nhẹ | Pre/end checklist, route progress/checkpoint update đầy đủ, manual headcount/handover, field action E2E |
+| EP14 | Attendance management | Một phần | 63% | `AttendanceSessionController`, active tours/checkpoints/students, start/override/close session, offline sync, FaceOps console, mobile face/offline attendance, tests, Attendance unit-test document regenerated | Review workflow đầy đủ, authorization/vehicle scope hardening, session lock UI, E2E |
+| EP15 | GPS/LBS tracker management và monitoring | Đã triển khai nhiều | 78% | Telemetry HMAC verification, encrypted credential, MQTT ingest, location snapshot, SSE realtime, trail, ETA/route, alerts, assignment/replacement APIs, replacement preview, admin GPS pages, web/mobile tracking, backend/mobile tracking tests | Remove unsafe default master secret, final secret grep, audit proof, missing-student latest-location integration, route/ETA production fallback, hardware outdoor evidence |
+| EP16 | Offline field operation | Một phần nhưng còn hẹp | 36% | Mobile attendance cache/queue, `/api/v1/offline/sync` for attendance, offline face templates, tracking incident outbox concept | General offline sync module, conflict detection/resolution beyond attendance, offline tracker replacement, incident/media sync, tests |
+| EP17 | Incident và emergency management | Một phần | 63% | Incident backend/web/mobile, evidence upload/attach, missing-student mobile/backend, manual escalation, auto-escalation scheduler, incident stats, notification listener, teacher/parent incident permissions | Dedicated emergency command center, escalation notification fallback, last-known-location context, mobile evidence UX hardening, E2E |
+| EP18 | Media moderation và livestream management | Đã triển khai nhiều | 78% | Media upload/review/S3 admin, LiveKit session/view/replay, replay player/history, parent/guide/teacher mobile integration, recording retention proof, live/replay viewer audit, S3 key hardening, Supabase schema compatibility, 9 LivestreamService tests pass, Media unit-test document regenerated | Observer/media scoped access UX, production egress/retention job vận hành thật, web/mobile replay E2E |
 | EP19 | Invoice, payment và refund management | Mỏng / thiếu | 5% | `management/invoice` chỉ là bounded-context folders rỗng | Invoice, payment record, refund/adjustment, audit và permissions, web pages, tests |
-| EP20 | Admin, security và system policy management | Đã triển khai nhiều | 71% | Admin dashboard, user/roles/sessions/audit/system/retention pages, admin controllers, media/AI/admin policy pages | Audit verification đầy đủ, integration health, notification policies, security regression suite |
+| EP20 | Admin, security và system policy management | Đã triển khai nhiều | 72% | Admin dashboard, user/roles/sessions/audit/system/retention pages, admin controllers, media/AI/admin policy pages, Auth/Authz unit-test document regenerated | Audit verification đầy đủ, integration health, notification policies, security regression suite |
 
 Tổng hợp theo nhóm:
 
@@ -147,10 +159,10 @@ Các mảng đã triển khai hoặc triển khai đáng kể:
 - Parent/authorization: guardian invitations, field-adult invitations, invitation activation, parent-child linking, authorization record và consent gate.
 - Operation planning: queue/workspace/review, vehicles/prep tasks/checkpoints, guide/tracker/student assignment, ready validator và state machine tests.
 - Parent dashboard: linked children, active tour cards, trip-link OTP, approved media gallery, tour history, route map dialog và face enrollment dialog.
-- Tracking: telemetry ingestion, HMAC signature validation, GPS device credential/QR, location snapshot, SSE realtime, ETA/route, trail, assignments, replacement/admin pages.
-- Attendance/face/offline: active tour APIs, session start/override/close/results, offline attendance sync, face vector/enrollment, web FaceOps console, mobile face/offline attendance.
+- Tracking: telemetry ingestion, MQTT ingest, HMAC signature validation, GPS device credential/QR, location snapshot, SSE realtime, ETA/route, trail, alerts, assignments, replacement/admin pages, web/mobile tracking.
+- Attendance/face/offline: active tour APIs, session start/override/close/results, offline attendance sync, face vector/enrollment, multi-angle face enrollment, web FaceOps console, mobile face/offline attendance, teacher mobile face-enrollment permission.
 - Notification: in-app inbox, unread count, SSE stream, notification bell/popover, read/read-all, incident and missing-student event listener, service/realtime/listener tests.
-- Incident/media/livestream: incident creation/review/statistics, evidence upload/attach, manual/auto escalation, media upload/moderation/S3 admin, LiveKit viewing/replay, recording retention metadata và viewer audit.
+- Incident/media/livestream: incident creation/review/statistics, evidence upload/attach, manual/auto escalation, teacher/parent incident grants, media upload/moderation/S3 admin, LiveKit viewing/replay, recording retention metadata và viewer audit.
 - AI assistant: public/admin config, knowledge chunks, RAG/vector store, role-isolated data tools, query rate limit theo account/IP, guardrail/service tests.
 
 ## 6. Gap và rủi ro chính
@@ -166,7 +178,7 @@ Các mảng đã triển khai hoặc triển khai đáng kể:
    - Ảnh hưởng SRS: EP05, EP08, EP09; parent/school/teacher readiness phụ thuộc phần này.
 
 3. Field mobile flow chưa hoàn tất end-to-end.
-   - Bằng chứng: đã có active tour thật và offline attendance, nhưng còn thiếu pre/end checklist, route progress/checkpoint update đầy đủ, manual headcount, handover và field E2E.
+   - Bằng chứng: đã có active tour thật, offline attendance, incident/media/livestream/tracking route và teacher mobile permission, nhưng còn thiếu pre/end checklist, route progress/checkpoint update đầy đủ, manual headcount, handover và field E2E.
    - Ảnh hưởng SRS: EP13, EP14, EP16, EP17.
 
 4. Offline sync còn hẹp.
@@ -188,11 +200,11 @@ Các mảng đã triển khai hoặc triển khai đáng kể:
    - FaceOps/web/mobile vẫn cần rà soát cuối để loại bỏ sample/mock context khỏi production path.
 
 2. Tăng test frontend và mobile.
-   - Backend có 112 test files; web có 11; mobile có 12.
+   - Backend có 118 test files; web có 11; mobile có 12.
    - Cần thêm tests cho notification UI/SSE, field attendance offline, incident evidence, livestream replay E2E, parent dashboard và tracking replacement.
 
 3. Tracking cần hardening bảo mật cuối.
-   - Đã có HMAC/encrypted credential/ETA, nhưng cần xử lý default `app.tracking.master-secret`, secret scanning, raw telemetry audit proof và missing-student latest-location integration.
+   - Đã có HMAC/encrypted credential/MQTT ingest/SSE/ETA/replacement, nhưng cần xử lý default `app.tracking.master-secret`, secret scanning, raw telemetry audit proof, outdoor GPS/LBS evidence và missing-student latest-location integration.
 
 4. Reports/export/tour closure cần implement.
    - Backend `management/report` vẫn chỉ có `.gitkeep`.
