@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `KTBMS-CLOSING-EDS-001` |
-| **Version** | `1.2` |
-| **Date** | `2026-07-30` |
+| **Version** | `1.4` |
+| **Date** | `2026-08-03` |
 | **Status** | `Draft` |
 | **Document Owner** | `GiapPQ` |
 | **Author** | `Composer (AI-assisted)` |
@@ -20,6 +20,9 @@
 | 2026-07-30 | Composer | Phase B: completeTour API + wire completeManually |
 | 2026-07-30 | Composer | Phase C: report generate/approve/reject + SchoolRep/Parent feedback |
 | 2026-07-30 | Composer | Phase D FE: xem `KTBMS-CLOSING-EDS-002_Frontend_PhaseD.md` |
+| 2026-08-02 | Composer | Auto sync handover (+ finalAttendance) khi Guide complete DROPOFF theo xe |
+| 2026-08-03 | Composer | GPS return: `byDevice` progress + QR/manual; auto `devices.ok` (ADR-006) |
+| 2026-08-03 | Composer | Auto-complete khi hard gates OK; report enriched + Word export (ADR-007) |
 
 ---
 
@@ -45,7 +48,7 @@
 | G12 / GĐ5 | BR | End-tour checklist trước COMPLETED | `TourClosingService` hard gates | ADR-CLOSING-001 |
 | UC-GUI-02/05 | UC | Final attendance | `confirmFinalAttendance` | — |
 | WF5 SF5.2 | UC | Handover confirm | `confirmHandover` (theo `operation_vehicles`) | ADR-CLOSING-002 |
-| WF5 SF5.3 | UC | GPS return + inspect | `returnDevices` / `inspectDevices` | — |
+| WF5 SF5.3 | UC | GPS return (QR/manual) + auto ok | `returnDevices` / `inspectDevices` | ADR-CLOSING-006 |
 | BR-58 / G12 | BR | Incident chốt trước đóng | `refreshIncidents` | — |
 | BR-105 | BR | Report sau COMPLETED + sessions CLOSED | `generateReport` / approve / reject | ADR-CLOSING-004 |
 | BR-107 | BR | SchoolRep (+ Parent) feedback | `submitFeedback` | ADR-CLOSING-004 |
@@ -101,6 +104,62 @@
 **Decision:** Dùng cột sẵn có `report_snapshot` + `feedbacks` trên `tour_closing_checklists`. Không tạo `operation_reports` / `feedbacks` table riêng ở Phase C. Generate chỉ khi plan COMPLETED và mọi `attendance_sessions` CLOSED. Feedback append-only array.
 
 **Consequences:** Analytics feedback kém hơn bảng riêng — tách sau nếu volume lớn.
+
+### ADR-CLOSING-005 — Auto handover từ DROPOFF theo xe Guide
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Date** | `2026-08-02` |
+
+**Context:** Guide phải điểm danh bắt buộc trước khi `completeCheckpoint` DROPOFF (`CP_ATTENDANCE_REQUIRED`). UX muốn “DROPOFF xong xe mình = đã bàn giao xe đó”, và khi **mọi xe** xong thì UI “Bàn giao học sinh” xanh (gộp finalAttendance + handover).
+
+**Decision:**
+1. `CheckpointProgressService.completeCheckpoint` khi `kind=DROPOFF` gọi `TourClosingService.syncHandoverAfterDropoff(planId, vehicleId, actorId, checkpointId)` trong TX riêng (`REQUIRES_NEW`) — lỗi sync không rollback checkpoint.
+2. Sync confirm `gates.handover.byVehicle[vehicleId]` với `confirmedSource=DROPOFF`.
+3. Khi `handover.ok` (mọi xe confirmed DROPOFF/MANUAL) → set `finalAttendance.ok=true` (ưu tiên gắn session CLOSED tại DROPOFF nếu có).
+4. Label xe: `externalLabel: plateNumber` (vd. `Xe số 01: 30K-901.44`); field `plateNumber` lưu riêng để FE hiển thị.
+5. Legacy confirm không có `confirmedSource` (bấm tay trước ADR-005) bị **reset** khi GET checklist — không tính DROPOFF.
+6. API manual `POST /final-attendance` và `/handover` (`confirmedSource=MANUAL`) giữ làm fallback Operator.
+7. Response `CompleteCheckpointResponse` thêm `completedCheckpointKind` + `promptTourClosing` để mobile mở dialog đóng tour.
+
+**Consequences:** Hard-gate backend vẫn 4 flags; FE gộp 2 gate đầu thành một label UX. Multi-guide: mỗi Guide chỉ xanh xe mình; gate tour xanh khi đủ xe DROPOFF.
+
+### ADR-CLOSING-006 — Thu hồi GPS theo thiết bị (QR + progress x/y)
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Date** | `2026-08-03` |
+
+**Context:** Guide cần thu hồi GPS giống UX bàn giao HS (`x/y` đã xong). Quét QR sticker thiết bị (`deviceCode:credentialRef` hoặc encrypted token) phải khớp device đang gắn tour; nhập mã là fallback khi không quét được.
+
+**Decision:**
+1. `ClosingGates.devices.byDevice[]` seed từ active `tracker_assignments` (+ `operation_vehicles.trackerDeviceCode`): `deviceCode`, `label` (xe · mã), `returned`, `returnedSource=QR|MANUAL`.
+2. `POST /devices/return` nhận `qrPayload` và/hoặc `deviceCodes` / `assignmentIds`. Resolve QR qua `DeviceQrCodeService.resolveFromScan`. Chỉ chấp nhận device thuộc tour (`CLS-016` nếu lạ).
+3. Matching → `unassignTracker` + mark `returned`; khi mọi `byDevice.returned` → **`devices.ok=true` ngay** (không bắt buộc Guide gọi inspect).
+4. `POST /devices/inspect` giữ cho Operator re-verify / force ok.
+5. Không có GPS trên tour → `byDevice` rỗng + `expectedCodes` rỗng → `devices.ok=true`.
+
+**Consequences:** Guide tự xanh gate GPS; Ops vẫn inspect fallback. FE hiện `returnedCount/deviceCount`.
+
+### ADR-CLOSING-007 — Auto-complete + báo cáo giàu thông tin / Word
+
+| Field | Value |
+|-------|-------|
+| **Status** | `Accepted` |
+| **Date** | `2026-08-03` |
+
+**Context:** Operator không cần bấm Complete khi checklist đã xanh. Báo cáo sau tour cần thông tin trường / đại diện / gói / checkpoint / sự cố và tải Word.
+
+**Decision:**
+1. Khi hard gates OK → `tryAutoCompleteIfReady` (`REQUIRES_NEW`) gọi `OperationPlanService.completeFromClosingChecklist` (bỏ lead check) rồi sinh `report_snapshot`.
+2. Snapshot gồm `tour` (school, schoolRep, package, plannedDate), `checkpoints` (plannedStart + DEPARTURE confirmedAt), `incidentsDetail`, gates tóm tắt.
+3. `GET /closing/report/export` trả file `.doc` (HTML-in-.doc như contract export).
+4. Web bỏ nút Complete; giữ Generate / Tải Word / Approve / Reject.
+
+**Consequences:** Complete có thể kích hoạt từ Guide (sau GPS cuối). Report regenerate khi còn session OPEN → CLS-012.
+
 ## 4. NFR (tóm tắt)
 
 | Category | Target |
@@ -141,11 +200,17 @@ ready = finalAttendance.ok && handover.ok && devices.ok && incidents.ok
 
 ```text
 GET closing → lazy create (plan IN_PROGRESS|COMPLETED)
-Guide:  close attendance session (existing API)
-        → POST closing/final-attendance {sessionId}
-Teacher: POST closing/handover {operationVehicleId}
-Guide:  POST closing/devices/return
-Ops:    POST closing/devices/inspect
+Guide:  điểm danh bắt buộc tại DROPOFF → completeCheckpoint(DROPOFF)
+        → syncHandoverAfterDropoff(vehicle)   # auto, per vehicle
+        → khi mọi xe confirmed: finalAttendance.ok = true
+        → mobile prompt “Sang checklist đóng tour?”
+(fallback) POST closing/final-attendance {sessionId}
+(fallback) POST closing/handover {operationVehicleId}
+Guide:  POST closing/devices/return { qrPayload | deviceCodes }
+        → unassign + byDevice.returned; devices.ok khi đủ thiết bị
+        → khi mọi hard gate OK: AUTO complete tour + generate report
+Ops:    GET closing/report/export   # tải Word
+Ops:    POST closing/report/generate|approve|reject
 Any:    POST closing/incidents/refresh
 Ops:    GET closing/ready-check
 Ops/TM: POST closing/complete {reason?}   # Phase B
@@ -175,8 +240,10 @@ Base: `/api/v1/operation-plans/{operationPlanId}/closing`
 | GET | `/ready-check` | VIEW / GUIDE / TEACHER | hard gates + failed list |
 | POST | `/final-attendance` | GUIDE / MANAGE | set finalAttendance gate |
 | POST | `/handover` | TEACHER / GUIDE / MANAGE | confirm 1 vehicle |
-| POST | `/devices/return` | GUIDE / MANAGE | unassign + ghi returned |
-| POST | `/devices/inspect` | MANAGE / APPROVE | devices.ok nếu hết active + đủ code |
+| POST | `/devices/return` | GUIDE / MANAGE | QR/manual return → unassign + auto `devices.ok`; có thể auto-complete |
+| POST | `/devices/inspect` | MANAGE / APPROVE | Operator re-verify / force ok |
+| POST | `/complete` | MANAGE / APPROVE | (legacy) complete thủ công — ưu tiên auto |
+| GET | `/report/export` | VIEW / MANAGE | tải báo cáo Word `.doc` |
 | POST | `/incidents/refresh` | VIEW / GUIDE | blocking = OPEN/ACKNOWLEDGED/ESCALATED |
 | POST | `/complete` | MANAGE / APPROVE | Phase B: gates → completeManually → lock checklist |
 | POST | `/report/generate` | MANAGE / APPROVE | Phase C: write `report_snapshot` |
@@ -205,7 +272,7 @@ Guards: mutable checklist, plan IN_PROGRESS, hard gates OK → `completeManually
 | CLS-002 | 404 | Plan not found |
 | CLS-003 | 400/404 | Session invalid |
 | CLS-004 | 400 | Vehicle not in handover list |
-| CLS-005 | 400 | Missing assignmentIds/deviceCodes |
+| CLS-005 | 400 | Missing qrPayload/assignmentIds/deviceCodes |
 | CLS-007 | 409 | Plan not IN_PROGRESS/COMPLETED for checklist create |
 | CLS-008 | 409 | Checklist locked for Phase A gates |
 | CLS-009 | 409 | Hard gates not satisfied |
@@ -214,6 +281,8 @@ Guards: mutable checklist, plan IN_PROGRESS, hard gates OK → `completeManually
 | CLS-012 | 409 | Open attendance sessions remain |
 | CLS-013 | 409 | Report snapshot missing |
 | CLS-014 | 400 | Feedback role/rating invalid |
+| CLS-015 | 400 | QR thiết bị không hợp lệ / không resolve được |
+| CLS-016 | 400 | Device/mã không thuộc tour |
 
 ---
 

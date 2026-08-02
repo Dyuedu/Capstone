@@ -1,8 +1,8 @@
 # KTBMS-CLOSING-TDD-001 — Tour Closing Phase A Test Spec
 
 **Document ID:** `KTBMS-CLOSING-TDD-001`  
-**Version:** `1.2`  
-**Date:** `2026-07-30`  
+**Version:** `1.4`  
+**Date:** `2026-08-03`  
 **Status:** `Draft`  
 **Standard:** ISO/IEC/IEEE 29119-3:2021  
 **Author:** `Composer — AI-assisted`  
@@ -23,6 +23,8 @@
 | 2026-07-30 | Composer | Khởi tạo TDD Phase A |
 | 2026-07-30 | Composer | Thêm CLS-TC-011..013 Phase B complete |
 | 2026-07-30 | Composer | Thêm CLS-TC-014..018 Phase C report + feedback |
+| 2026-08-02 | Composer | CLS-TC-019 syncHandoverAfterDropoff (ADR-005) |
+| 2026-08-03 | Composer | CLS-TC-020..022 GPS QR return + auto devices.ok (ADR-006) |
 
 ---
 
@@ -91,6 +93,8 @@ features.tourclosing
 | TC-COND-005 | Handover confirm all vehicles → ok | `confirmHandover` | CLS-TC-005 |
 | TC-COND-006 | Return devices unassign | `returnDevices` | CLS-TC-006 |
 | TC-COND-007 | Inspect when complete → devices.ok | `inspectDevices` | CLS-TC-007 |
+| TC-COND-020 | Return by QR → auto ok | `returnDevices(qrPayload)` | CLS-TC-020 |
+| TC-COND-021 | QR not on tour → CLS-016 | `returnDevices` | CLS-TC-021 |
 | TC-COND-008 | Incidents resolved → ok | `refreshIncidents` | CLS-TC-008 |
 | TC-COND-009 | Ready ignores report gate | `readyCheck` | CLS-TC-009 |
 | TC-COND-010 | Gate actions không COMPLETED checklist | Phase A services | CLS-TC-010 |
@@ -131,7 +135,7 @@ features.tourclosing
 | CLS-TC-003 | Final attendance ok | CLOSED, pending=0, accounted=expected | gate.ok=true |
 | CLS-TC-004 | Final attendance pending | pending&gt;0 | gate.ok=false |
 | CLS-TC-005 | Handover ok | confirm chỉ vehicle trong list | handover.ok=true |
-| CLS-TC-006 | Return devices | return assignmentId | unassign called; devices.ok=false |
+| CLS-TC-006 | Return devices | return assignmentId (đủ thiết bị) | unassign; devices.ok=true; byDevice.returned |
 | CLS-TC-007 | Inspect ok | no active + codes returned | devices.ok=true |
 | CLS-TC-008 | Incidents ok | only RESOLVED | incidents.ok=true |
 | CLS-TC-009 | Ready ignores report | 4 hard ok, report false | ready=true |
@@ -144,6 +148,9 @@ features.tourclosing
 | CLS-TC-016 | Generate + approve | plan COMPLETED, sessions CLOSED | snapshot set; report.ok after approve |
 | CLS-TC-017 | Parent feedback | rating 5 | feedbacks length +1; status stays COMPLETED |
 | CLS-TC-018 | Invalid feedback role | TOUR_GUIDE | CLS-014 |
+| CLS-TC-019 | DROPOFF sync handover | syncHandoverAfterDropoff 1 xe | handover.ok + finalAttendance.ok |
+| CLS-TC-020 | Return by QR | qrPayload device thuộc tour | returnedSource=QR; devices.ok |
+| CLS-TC-021 | QR not on tour | qrPayload device lạ | CLS-016 |
 
 **Mapped to:** `TourClosingServiceTest`.
 
