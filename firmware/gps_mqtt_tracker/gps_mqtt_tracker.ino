@@ -53,7 +53,6 @@ bool mqttConnected = false;
 bool hasFix = false;
 double latitude = 0.0, longitude = 0.0, accuracyMeters = 0.0;
 double altitudeMeters = 0.0, headingDegrees = 0.0;
-uint32_t sequenceNo = 0;
 unsigned long nextAttemptAt = 0;
 uint8_t consecutiveFailures = 0;
 String recordedAtUtc;
@@ -216,13 +215,11 @@ bool ensureMqttConnected() {
   mqttConnected = true; return true;
 }
 
-uint32_t nextSequence() { sequenceNo++; if (sequenceNo % SEQUENCE_CHECKPOINT == 0) prefs.putULong("seq", sequenceNo); return sequenceNo; }
 
 bool buildPayload() {
   int batteryLevel = batteryPercentFromVoltage(readBatteryVoltage());
   int signalQuality = readSignalQuality();
   char nonce[33]; randomHex(nonce, 16);
-  uint32_t sequence = nextSequence();
   String deviceCode = readSetting("code", DEVICE_CODE);
 
   char signatureInput[600];
@@ -236,36 +233,36 @@ bool buildPayload() {
     canonicalDecimal(headingDegrees, heading, sizeof(heading));
     canonicalDecimal(altitudeMeters, altitude, sizeof(altitude));
 
-    // Protocol v1 canonical form
-    snprintf(signatureInput, sizeof(signatureInput), "%s||%lu|%s|%s|%s|%s|%s|%d|%d", 
-        deviceCode.c_str(), (unsigned long)sequence, nonce, lat, lon, recordedAtUtc.c_str(), accuracy, batteryLevel, signalQuality);
+    // Protocol v1 canonical form: deviceCode|eventId|nonce|lat|lon|recordedAt|accuracy|sourceType|batteryLevel|signalQuality
+    snprintf(signatureInput, sizeof(signatureInput), "%s||%s|%s|%s|%s|%s|GPS|%d|%d", 
+        deviceCode.c_str(), nonce, lat, lon, recordedAtUtc.c_str(), accuracy, batteryLevel, signalQuality);
     
     if (!hmacBase64(signatureInput, signature, sizeof(signature))) return false;
 
     snprintf(payload, sizeof(payload),
-        "{\"deviceCode\":\"%s\",\"eventType\":\"POSITION\",\"sourceType\":\"GPS\",\"latitude\":%s,\"longitude\":%s,\"accuracyMeters\":%s,\"headingDegrees\":%s,\"altitudeMeters\":%s,\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false%s%s,\"nonce\":\"%s\",\"signature\":\"%s\"}",
+        "{\"deviceCode\":\"%s\",\"eventType\":\"POSITION\",\"sourceType\":\"GPS\",\"latitude\":%s,\"longitude\":%s,\"accuracyMeters\":%s,\"headingDegrees\":%s,\"altitudeMeters\":%s,\"batteryLevel\":%d,\"signalQuality\":%d,\"firmwareVersion\":\"%s\",\"buffered\":false%s%s,\"nonce\":\"%s\",\"signature\":\"%s\"}",
         deviceCode.c_str(), lat, lon, accuracy, heading, altitude,
-        batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION,
+        batteryLevel, signalQuality, FIRMWARE_VERSION,
         recordedAtUtc.length() ? ",\"recordedAt\":\"" : "",
         recordedAtUtc.length() ? (recordedAtUtc + "\"").c_str() : "",
         nonce, signature);
   } else {
     // LBS Fallback: Khi không có GPS, đẩy cell info vào payload để backend tự lấy toạ độ Unwired Labs
     // Canonical form bỏ trống lat/lon/accuracy/recordedAt 
-    snprintf(signatureInput, sizeof(signatureInput), "%s||%lu|%s|||||%s|%d|%d",
-        deviceCode.c_str(), (unsigned long)sequence, nonce, "LBS", batteryLevel, signalQuality);
+    snprintf(signatureInput, sizeof(signatureInput), "%s||%s|||||%s|%d|%d",
+        deviceCode.c_str(), nonce, "LBS", batteryLevel, signalQuality);
     
     if (!hmacBase64(signatureInput, signature, sizeof(signature))) return false;
 
     if (cellMcc > 0) {
       snprintf(payload, sizeof(payload),
-          "{\"deviceCode\":\"%s\",\"eventType\":\"HEARTBEAT\",\"sourceType\":\"LBS\",\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false,\"cellMcc\":%d,\"cellMnc\":%d,\"cellTac\":%lu,\"cellId\":%lu,\"nonce\":\"%s\",\"signature\":\"%s\"}",
-          deviceCode.c_str(), batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION,
+          "{\"deviceCode\":\"%s\",\"eventType\":\"HEARTBEAT\",\"sourceType\":\"LBS\",\"batteryLevel\":%d,\"signalQuality\":%d,\"firmwareVersion\":\"%s\",\"buffered\":false,\"cellMcc\":%d,\"cellMnc\":%d,\"cellTac\":%lu,\"cellId\":%lu,\"nonce\":\"%s\",\"signature\":\"%s\"}",
+          deviceCode.c_str(), batteryLevel, signalQuality, FIRMWARE_VERSION,
           cellMcc, cellMnc, (unsigned long)cellTac, (unsigned long)cellId, nonce, signature);
     } else {
       snprintf(payload, sizeof(payload),
-          "{\"deviceCode\":\"%s\",\"eventType\":\"HEARTBEAT\",\"sourceType\":\"GPS\",\"batteryLevel\":%d,\"signalQuality\":%d,\"sequenceNo\":%lu,\"firmwareVersion\":\"%s\",\"buffered\":false,\"nonce\":\"%s\",\"signature\":\"%s\"}",
-          deviceCode.c_str(), batteryLevel, signalQuality, (unsigned long)sequence, FIRMWARE_VERSION,
+          "{\"deviceCode\":\"%s\",\"eventType\":\"HEARTBEAT\",\"sourceType\":\"GPS\",\"batteryLevel\":%d,\"signalQuality\":%d,\"firmwareVersion\":\"%s\",\"buffered\":false,\"nonce\":\"%s\",\"signature\":\"%s\"}",
+          deviceCode.c_str(), batteryLevel, signalQuality, FIRMWARE_VERSION,
           nonce, signature);
     }
   }
@@ -352,7 +349,7 @@ void scheduleRetry() {
 
 void setup() {
   pinMode(BAT_ADC_PIN, INPUT); analogSetPinAttenuation(BAT_ADC_PIN, ADC_11db); pinMode(MCU_SIM_EN_PIN, OUTPUT); digitalWrite(MCU_SIM_EN_PIN, HIGH); pinMode(MCU_LED, OUTPUT); digitalWrite(MCU_LED, HIGH);
-  Serial.begin(115200); delay(1000); prefs.begin("tracker", false); sequenceNo = prefs.getULong("seq", 0);
+  Serial.begin(115200); delay(1000); prefs.begin("tracker", false);
   storageReady = LittleFS.begin(false); if (!storageReady) Serial.println("[WARN] LittleFS unavailable: failed events cannot be persisted.");
   // Arduino already owns the task watchdog. Do not register loopTask here:
   // setup() intentionally performs long AT operations before loop() can feed it.
