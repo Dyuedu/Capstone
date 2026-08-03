@@ -147,7 +147,8 @@ features.tourclosing
 | CLS-TC-015 | Report with open session | OPEN attendance | CLS-012 |
 | CLS-TC-016 | Generate + approve | plan COMPLETED, sessions CLOSED | snapshot set; report.ok after approve |
 | CLS-TC-017 | Parent feedback | rating 5 | feedbacks length +1; status stays COMPLETED |
-| CLS-TC-018 | Invalid feedback role | TOUR_GUIDE | CLS-014 |
+| CLS-TC-018 | Invalid feedback role | TOUR_GUIDE JWT | CLS-014 |
+| CLS-TC-019 | Feedback upsert same account | submit twice | feedbacks size stays 1; latest rating |
 | CLS-TC-019 | DROPOFF sync handover | syncHandoverAfterDropoff 1 xe | handover.ok + finalAttendance.ok |
 | CLS-TC-020 | Return by QR | qrPayload device thuộc tour | returnedSource=QR; devices.ok |
 | CLS-TC-021 | QR not on tour | qrPayload device lạ | CLS-016 |
