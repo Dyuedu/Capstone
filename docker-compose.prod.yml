@@ -219,6 +219,8 @@ services:
       AI_CACHE_FILE_PATH: ${AI_CACHE_FILE_PATH:-./data/ai-knowledge-vectors.json}
       INSIGHTFACE_ENABLED: ${INSIGHTFACE_ENABLED:-true}
       INSIGHTFACE_BASE_URL: ${INSIGHTFACE_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_DOCKER_BASE_URL: ${INSIGHTFACE_DOCKER_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_FALLBACK_BASE_URLS: ${INSIGHTFACE_FALLBACK_BASE_URLS:-http://host.docker.internal:8088,http://localhost:8088}
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
       INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.63}
       ELASTICSEARCH_HOST: elasticsearch
@@ -247,6 +249,8 @@ services:
     volumes:
       - ventourkid_api_data:/app/data
       - ventourkid_mqtt_certs:/run/mqtt-certs:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       redis:
         condition: service_healthy

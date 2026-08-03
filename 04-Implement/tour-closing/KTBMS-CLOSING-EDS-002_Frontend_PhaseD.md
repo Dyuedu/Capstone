@@ -3,11 +3,11 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `KTBMS-CLOSING-EDS-002` |
-| **Version** | `1.2` |
+| **Version** | `1.4` |
 | **Date** | `2026-08-03` |
 | **Status** | `Draft` |
 | **Parent** | `KTBMS-CLOSING-EDS-001` (Backend Phase A–C) |
-| **Scope** | MVP FE: Web Operator closing tab + Mobile Guide closing screen + DROPOFF auto-prompt |
+| **Scope** | Web Operator closing + SchoolRep feedback + TM post-tour reports + Mobile Guide closing |
 
 ## CHANGELOG
 
@@ -18,6 +18,8 @@
 | 2026-08-03 | Composer | Thu hồi GPS: progress x/y + quét QR + nhập mã thủ công (ADR-006) |
 | 2026-08-03 | Composer | Web: bỏ fallback Operator; chỉ Complete tour trên checklist |
 | 2026-08-03 | Composer | Auto-complete khi gates xanh; báo cáo giàu thông tin + tải Word |
+| 2026-08-03 | Composer | SchoolRep form feedback; TM list/detail Báo cáo sau tour + feedback |
+| 2026-08-03 | Composer | Mobile Parent: đánh giá sau tour (BR-107) |
 
 ---
 
@@ -25,49 +27,88 @@
 
 | App | Deliverable |
 |-----|-------------|
-| **Web** (`ventourkid-web`) | Tab **Đóng tour**; gate UX gộp bàn giao HS; fallback manual; complete qua `POST .../closing/complete` |
-| **Mobile** (`ventourkid-mobile`) | Route `/closing?tourId=`; sau complete DROPOFF → confirm nhẹ sang checklist |
+| **Web Operator** | Tab **Báo cáo sau tour**; checklist; auto-complete; report + Word; xem feedback |
+| **Web SchoolRep** | Booking detail → tab **Đánh giá sau tour** (rating 1–5 + comment) khi COMPLETED |
+| **Web Tour Manager** | Nav **Báo cáo sau tour** → list plan COMPLETED → chi tiết report + feedback |
+| **Mobile Parent** | Dashboard → **Sau tour** → **Đánh giá chuyến đi** (`/parent/feedback?tourId=`) |
+| **Mobile Guide** | Route `/closing?tourId=`; sau DROPOFF → dialog checklist |
 
-## 2. Web
+## 2. Web Operator
 
 ### Files
 - `features/operation-plan/api/tourClosingApi.js`
-- `features/operation-plan/components/ClosingTab.jsx`
-- `opPlanUi.js` — `includeClosing` → tab Đóng tour
-- `OperationPlanWorkspacePage.jsx` — tab panel + header CTA
+- `features/operation-plan/components/ClosingTab.jsx` (`ClosingReportView` export)
+- `opPlanUi.js` — `includeClosing` → tab Báo cáo sau tour
+- `OperationPlanWorkspacePage.jsx`
 
 ### UX
-- Plan `IN_PROGRESS`/`COMPLETED`: hiện tab Đóng tour
-- Hiển thị 3 dòng gate UX: **Bàn giao học sinh** (finalAttendance∩handover), **Thu hồi GPS**, **Sự cố đã chốt**
-- Bàn giao xanh khi mọi xe `handover.confirmed` **và** `finalAttendance.ok` (thường do auto DROPOFF)
-- Thu hồi GPS subtitle: `x/y thiết bị đã thu hồi` từ `devices.byDevice`
-- Operator trên Web: xem checklist; tour **tự Complete** khi Ready; xem báo cáo vận hành + **Tải Word**
-- Sau COMPLETED: hiển thị report snapshot (auto); tải `.doc`; xem feedbacks (nếu có)
+- Plan `IN_PROGRESS`/`COMPLETED`: tab **Báo cáo sau tour**
+- Gate UX: Bàn giao HS, Thu hồi GPS, Sự cố
+- Auto Complete khi Ready; report + Tải Word
+- Mục **Feedback đã nhận** luôn hiện (rỗng → placeholder)
 
-## 3. Mobile
+## 3. Web SchoolRep (BR-107)
+
+### Files
+- `booking/pages/schoolRep/BookingDetailPage.jsx` — tab **Đánh giá sau tour**
+- `booking/pages/schoolRep/PostTourFeedbackPanel.jsx`
+- Load `getOperationPlanByBooking` khi booking `CONFIRMED|ONGOING|COMPLETED`
+
+### UX
+1. Booking COMPLETED → tab Đánh giá sau tour
+2. Form sao 1–5 + comment → `POST .../closing/feedback`
+3. Re-submit cập nhật feedback của chính SchoolRep
+
+## 4. Web Tour Manager
+
+### Routes
+| Path | Page |
+|------|------|
+| `/tour-manager/post-tour-reports` | List plan `COMPLETED` |
+| `/tour-manager/operation-plans/:id/post-tour-report` | Report snapshot + feedback + Tải Word |
+
+### Files
+- `CompletedTourReportsPage.jsx`
+- `CompletedTourReportDetailPage.jsx`
+- Nav: `DashboardLayout` — **Báo cáo sau tour** (`OPERATIONPLAN_VIEW`)
+
+### UX
+1. TM mở **Báo cáo sau tour** → bảng tour đã hoàn tất
+2. Click row → xem báo cáo vận hành + feedback SchoolRep/Parent
+3. Có thể tải Word
+
+## 5. Mobile Parent (BR-107)
+
+### Files
+- `parent_dashboard_remote_data_source*.dart` — `GET .../tours/history`
+- `parent_dashboard_repository_impl.dart` — map history + grace fallback từ `operationPlanId`
+- `tour_closing_remote_data_source.dart` — `submitFeedback`
+- `parent_post_tour_feedback_page.dart` — form sao 1–5 + comment
+- `router.dart` — `/parent/feedback?tourId=&tourName=`
+- `parent_dashboard_page.dart` — panel **Lịch sử sau tour** → CTA **Đánh giá chuyến đi**
+
+### UX
+1. Parent mở quick action **Sau tour** (lịch sử sau tour)
+2. Mỗi tour đã đóng: nút **Đánh giá chuyến đi**
+3. Form rating + nhận xét → `POST .../closing/feedback` (role JWT PARENT)
+4. Re-submit cập nhật entry của Parent; Ops/TM/School thấy trên web
+
+## 6. Mobile Guide
 
 ### Files
 - `lib/features/tour_closing/...` (+ `closing_device_scanner_page.dart`)
-- `guide_itinerary_page.dart` — sau `completeCheckpoint` nếu `promptTourClosing` → dialog
-- `guide_dashboard_page.dart` — card Đóng tour
-- `offline_attendance_data_source.dart` — parse `promptTourClosing` / `completedCheckpointKind`
+- `guide_itinerary_page.dart` — dialog sau DROPOFF
 
 ### UX
-1. Guide điểm danh bắt buộc tại mốc **Trả HS (DROPOFF)** rồi **Hoàn thành mốc**.
-2. Backend auto `syncHandoverAfterDropoff` cho xe Guide.
-3. Dialog: *“Đã trả HS tại trường. Sang checklist đóng tour?”* → `/closing?tourId=`.
-4. Checklist: **Bàn giao học sinh** xanh khi mọi xe trong tour đã DROPOFF; hiện `x/y xe`.
-5. **Thu hồi GPS:** hiện `x/y thiết bị đã thu hồi thành công`; nút **Quét QR thiết bị** (primary); option **Nhập mã thủ công** khi không quét được. Mỗi lần return đúng device → tự tích; đủ thiết bị → gate xanh.
-6. Refresh sự cố; Complete/report trên Web Operator.
+(giữ như trước — Guide checklist; không form feedback Parent trên `/closing`)
 
-## 4. Out of scope Phase D MVP
-- Parent/SchoolRep feedback form UI (API sẵn)
-- TM Review page closing tab
-- Push notification khi ready
+## 7. Out of scope
+- Push notification khi ready / khi có feedback mới
 
-## 5. Verify
-1. Web: plan IN_PROGRESS → tab Đóng tour → thấy progress xe bàn giao + GPS x/y
-2. Mobile: complete DROPOFF → dialog → closing; khi đủ xe → bàn giao xanh
-3. Multi-guide: Guide A xong xe 1 → chưa xanh; Guide B xong xe 2 → xanh
-4. Mobile: quét QR GPS đúng tour → tích thiết bị; đủ y → Thu hồi GPS xanh; QR lạ → lỗi CLS-016
-5. Mobile: nhập mã thủ công khi không quét được → cùng kết quả return
+## 8. Verify
+1. Operator: COMPLETED → tab Báo cáo sau tour → feedback section
+2. SchoolRep: booking COMPLETED → Đánh giá sau tour → gửi rating
+3. TM: nav Báo cáo sau tour → list → detail + Word
+4. **Parent mobile:** Sau tour → Đánh giá → gửi → hiện trên Ops/TM
+5. Mobile Guide: DROPOFF → closing (không đổi)
+6. Feedback role spoof: body `actorRole` bị bỏ qua — dùng JWT

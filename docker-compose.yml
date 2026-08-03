@@ -76,8 +76,8 @@ services:
       fi'
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-    expose:
-      - "6379"
+    ports:
+      - "6379:6379"
     volumes:
       - ventourkid_redis_data:/data
     healthcheck:
@@ -215,6 +215,8 @@ services:
       AI_CACHE_FILE_PATH: ${AI_CACHE_FILE_PATH:-./data/ai-knowledge-vectors.json}
       INSIGHTFACE_ENABLED: ${INSIGHTFACE_ENABLED:-true}
       INSIGHTFACE_BASE_URL: ${INSIGHTFACE_DOCKER_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_DOCKER_BASE_URL: ${INSIGHTFACE_DOCKER_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_FALLBACK_BASE_URLS: ${INSIGHTFACE_FALLBACK_BASE_URLS:-http://host.docker.internal:${INSIGHTFACE_PORT:-8088},http://localhost:${INSIGHTFACE_PORT:-8088}}
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
       INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.63}
       ELASTICSEARCH_HOST: elasticsearch
@@ -249,6 +251,8 @@ services:
     volumes:
       - ventourkid_api_data:/app/data
       - ventourkid_mqtt_certs:/run/mqtt-certs:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       redis:
         condition: service_healthy
@@ -499,6 +503,18 @@ services:
         condition: service_healthy
       ventourkid-web:
         condition: service_healthy
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ventourkid-ngrok
+    restart: unless-stopped
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    command:
+      - "http"
+      - "host.docker.internal:8080" # Trỏ tới app đang chạy trên máy thật/IDE (thay 8080 bằng port của bạn nếu khác)
+    ports:
+      - "4040:4040" # Dashboard của ngrok
 
 volumes:
   ventourkid_redis_data:
