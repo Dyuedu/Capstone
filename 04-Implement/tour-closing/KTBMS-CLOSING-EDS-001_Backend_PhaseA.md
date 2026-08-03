@@ -19,6 +19,7 @@
 | 2026-07-30 | Composer | Khởi tạo EDS Phase A + SQL Supabase `V69` |
 | 2026-07-30 | Composer | Phase B: completeTour API + wire completeManually |
 | 2026-07-30 | Composer | Phase C: report generate/approve/reject + SchoolRep/Parent feedback |
+| 2026-08-03 | Composer | Feedback: role từ JWT; upsert 1 entry / account; FE SchoolRep + TM post-tour reports |
 | 2026-07-30 | Composer | Phase D FE: xem `KTBMS-CLOSING-EDS-002_Frontend_PhaseD.md` |
 | 2026-08-02 | Composer | Auto sync handover (+ finalAttendance) khi Guide complete DROPOFF theo xe |
 | 2026-08-03 | Composer | GPS return: `byDevice` progress + QR/manual; auto `devices.ok` (ADR-006) |
@@ -101,7 +102,7 @@
 
 **Context:** Ít bảng; BR-105 báo cáo sau COMPLETED; BR-107 feedback SchoolRep (và Parent theo product).
 
-**Decision:** Dùng cột sẵn có `report_snapshot` + `feedbacks` trên `tour_closing_checklists`. Không tạo `operation_reports` / `feedbacks` table riêng ở Phase C. Generate chỉ khi plan COMPLETED và mọi `attendance_sessions` CLOSED. Feedback append-only array.
+**Decision:** Dùng cột sẵn có `report_snapshot` + `feedbacks` trên `tour_closing_checklists`. Không tạo `operation_reports` / `feedbacks` table riêng ở Phase C. Generate chỉ khi plan COMPLETED và mọi `attendance_sessions` CLOSED. Feedback: **upsert** theo account+role (re-submit cập nhật); role lấy từ JWT.
 
 **Consequences:** Analytics feedback kém hơn bảng riêng — tách sau nếu volume lớn.
 
@@ -249,7 +250,7 @@ Base: `/api/v1/operation-plans/{operationPlanId}/closing`
 | POST | `/report/generate` | MANAGE / APPROVE | Phase C: write `report_snapshot` |
 | POST | `/report/approve` | MANAGE / APPROVE | `gates.report.ok=true` |
 | POST | `/report/reject` | MANAGE / APPROVE | `gates.report.ok=false` + reason |
-| POST | `/feedback` | SCHOOL_REPRESENTATIVE / PARENT | append `feedbacks[]` |
+| POST | `/feedback` | SCHOOL_REPRESENTATIVE / PARENT | upsert `feedbacks[]` (1 entry / account+role; role từ JWT) |
 
 ### Phase B — `POST /complete`
 
@@ -260,7 +261,7 @@ Guards: mutable checklist, plan IN_PROGRESS, hard gates OK → `completeManually
 
 - **Generate:** plan COMPLETED (`CLS-011`); all attendance sessions CLOSED (`CLS-012`). Writes `report_snapshot`, resets `gates.report.ok=false`.
 - **Approve/Reject:** requires existing snapshot (`CLS-013`).
-- **Feedback:** append-only JSON; roles SCHOOL_REPRESENTATIVE|PARENT; rating 1–5 (`CLS-014`). Does not change plan status.
+- **Feedback:** JSON upsert theo `submittedByAccountId`+`actorRole`; role **chỉ từ JWT** (ignore body.actorRole); rating 1–5 (`CLS-014`). Does not change plan status.
 
 ---
 
@@ -344,4 +345,4 @@ POST .../closing/feedback
 - Complete plan chỉ qua `completeManually`.
 - Report/feedback chỉ sau plan COMPLETED; report cần sessions CLOSED.
 - Report gate không block READY/complete.
-- Feedback: SCHOOL_REPRESENTATIVE / PARENT; append-only `feedbacks` JSONB.
+- Feedback: SCHOOL_REPRESENTATIVE / PARENT (JWT); upsert `feedbacks` JSONB theo account.
