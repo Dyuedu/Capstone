@@ -76,8 +76,8 @@ services:
       fi'
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-    expose:
-      - "6379"
+    ports:
+      - "6379:6379"
     volumes:
       - ventourkid_redis_data:/data
     healthcheck:
@@ -499,6 +499,18 @@ services:
         condition: service_healthy
       ventourkid-web:
         condition: service_healthy
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ventourkid-ngrok
+    restart: unless-stopped
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    command:
+      - "http"
+      - "host.docker.internal:8080" # Trỏ tới app đang chạy trên máy thật/IDE (thay 8080 bằng port của bạn nếu khác)
+    ports:
+      - "4040:4040" # Dashboard của ngrok
 
 volumes:
   ventourkid_redis_data:
