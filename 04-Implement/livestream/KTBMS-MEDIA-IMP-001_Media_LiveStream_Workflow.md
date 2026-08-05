@@ -5,19 +5,21 @@
 | Field                    | Value                     |
 | ------------------------ | ------------------------- |
 | **Document ID**    | `KTBMS-MEDIA-IMP-001`   |
-| **Version**        | `1.1`                   |
-| **Date**           | `2026-07-29`            |
+| **Version**        | `1.4`                   |
+| **Date**           | `2026-08-05`            |
 | **Status**         | `Reconciled to code`    |
 | **Document Owner** | `Backend Team`          |
 | **Author**         | `Antigravity`           |
 | **Reviewed by**    | `[Chien]`               |
 | **DPO Sign-off**   | `[ ] Pending`           |
 | **Approved by**    | `[Principal Architect]` |
-| **Last Review**    | `2026-07-29`            |
+| **Last Review**    | `2026-08-05`            |
 | **Based on EDS**   | `v2.0`                  |
 
 > ## ⚠ HIỆN TRẠNG CODE (2026-07-29)
+>
 > Package `com.ventourkids.features.livestream` (LiveKit + Egress → S3). Điểm cần lưu ý so với tài liệu:
+>
 > - **Consent gate cho phụ huynh XEM đã BỎ** (commit `f99f132` "simplify livestream parent access"): `LivestreamAccessService.canWatchSession` KHÔNG còn gọi `ConsentGateService`/`AuthorizationScope.LIVESTREAM_ACCESS`. Quyền xem nay = **staff override (`LIVESTREAM_MANAGE`) HOẶC parent-link ACTIVE + audience scope khớp** (`TripFieldGrantService` cho grant field). ⇒ `LIV-002` không còn nghĩa "thiếu consent"; màn `NoConsentPlaceholder`/CTA "Đến Trung tâm Đồng ý" (UI-001) đã lỗi thời.
 > - **Audience scope đa xe:** `LivestreamSession.audienceScope` = `VEHICLE | SELECTED_VEHICLES | TOUR` (xem `KTBMS-MEDIA-OPPLAN-001`). 1 tour có thể có nhiều session LIVE (mỗi xe 1 luồng) → API `watch`/`session` nhận `?sessionId`.
 > - **Status enum:** `LivestreamStatus = PENDING, LIVE, ENDED, ERROR`.
@@ -31,9 +33,13 @@
 
 > **Policy 4.4 — Immutable History:** Không bao giờ xóa thông tin cũ. Mọi thay đổi phải ghi vào bảng này.
 
-| Ngày      | Người thực hiện | Nội dung thay đổi                                    |
-| ---------- | ------------------- | ------------------------------------------------------- |
-| 2026-06-24 | Antigravity         | Tạo tài liệu thiết kế hệ thống luồng Livestream |
+| Ngày      | Người thực hiện | Nội dung thay đổi                                                                                                                                                          |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-24 | Antigravity         | Tạo tài liệu thiết kế hệ thống luồng Livestream                                                                                                                       |
+| 2026-08-05 | Chien               | Rewrite §6 sequence diagrams in English to match code: start (planItem/vehicle/audience/egress), stop (stopEgress+deleteRoom+poll/webhook), watch (session ACL), VOD pointer |
+| 2026-08-05 | Chien               | Unify §5 class diagram (canonical livestream package) in English; align entity/SQL with code; shared with IMP-003                                                            |
+| 2026-08-05 | Chien               | Convert §5.1 class diagram + §6.1–6.4 sequences to PlantUML (English) for copy/paste into PlantUML tools                                                                   |
+| 2026-08-05 | Chien               | Split §5.1 into 3 compact PlantUML class diagrams: Domain / Live runtime / VOD                                                                                               |
 
 ---
 
@@ -160,134 +166,470 @@ Khi tạo phòng (Room) trên LiveKit, gọi ngay API Egress để bắt đầu 
 
 ## 5. Static Modeling (Mô hình Tĩnh)
 
-### 5.1. Class Diagram (PlantUML)
+### 5.1. Class Diagrams (PlantUML) — split for readability
+
+> Three focused diagrams (English), aligned to code. Copy each `@startuml`…`@enduml` block into PlantUML.
+> Pair with sequences: **Domain** → always; **Live** → §6.1–6.3; **VOD** → §6.4 / IMP-003.
+
+#### 5.1.1 Domain model (entities)
 
 ```plantuml
-@startuml Livestream_ClassDiagram
+@startuml Livestream_Class_Domain
 skinparam classAttributeIconSize 0
+skinparam backgroundColor #FAFAFA
+skinparam ClassBorderColor #2E75B6
+skinparam ClassHeaderBackgroundColor #D5E8F0
 
 class LivestreamSession {
-  + id: UUID
-  + tourId: UUID
-  + guideId: UUID
-  + livekitRoomId: String
-  + status: Enum (PENDING, LIVE, ENDED)
-  + s3Url: String?
-  + startedAt: DateTime
-  + endedAt: DateTime?
+  + id : UUID
+  + tourId : UUID
+  + operationVehicleId : UUID
+  + checkpointId : UUID
+  + operationPlanItemId : UUID
+  + audienceScope : LivestreamAudienceScope
+  + guideId : UUID
+  + livekitRoomId : String
+  + egressId : String
+  + status : LivestreamStatus
+  + s3Url : String
+  + recordingReadyAt : Instant
+  + recordingRetentionExpiresAt : Instant
+  + viewerCount : int
+  + interactions : JSONB
+  + startedAt : Instant
+  + endedAt : Instant
 }
 
-class LivestreamInteraction {
-  + id: UUID
-  + sessionId: UUID
-  + userId: UUID
-  + type: Enum (CHAT, REACTION)
-  + payload: String
-  + createdAt: DateTime
+class LivestreamSessionAudience {
+  + id : UUID
+  + sessionId : UUID
+  + operationVehicleId : UUID
+  + createdAt : Instant
 }
 
-interface ILivestreamService {
-  + startLivestream(guideId, tourId): Promise<Token>
-  + getViewerToken(userId, tourId): Promise<Token>
-  + stopLivestream(guideId, tourId): Promise<void>
-  + handleLiveKitWebhook(event): Promise<void>
+enum LivestreamStatus {
+  PENDING
+  LIVE
+  ENDED
+  ERROR
 }
 
-LivestreamSession "1" *-- "many" LivestreamInteraction : contains
+enum LivestreamAudienceScope {
+  VEHICLE
+  SELECTED_VEHICLES
+  TOUR
+}
+
+LivestreamSession --> LivestreamStatus
+LivestreamSession --> LivestreamAudienceScope
+LivestreamSession "1" --> "0..*" LivestreamSessionAudience : SELECTED_VEHICLES
+
+note right of LivestreamSession
+  Interactions stored as JSONB
+  (no separate interaction table)
+end note
+
 @enduml
 ```
 
-### 5.2. Data Structure (Prisma Schema)
+#### 5.1.2 Live runtime (start / watch / stop)
 
-```prisma
-// === LIVESTREAM SCHEMA ===
+```plantuml
+@startuml Livestream_Class_LiveRuntime
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FAFAFA
+skinparam ClassBorderColor #2E75B6
+skinparam ClassHeaderBackgroundColor #D5E8F0
 
-model LivestreamSession {
-  id              String    @id @default(uuid()) @db.Uuid
-  tourId          String    @db.Uuid // ID của Tour
-  guideId         String    @db.Uuid // ID của Tour Guide
-  livekitRoomId   String    @unique // Room name trên LiveKit
-  status          String    @default("PENDING") // PENDING, LIVE, ENDED
-  s3Url           String?   // Đường dẫn S3 sau khi record xong
-  startedAt       DateTime?
-  endedAt         DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-
-  interactions    LivestreamInteraction[]
-
-  @@index([tourId, status])
-  @@map("livestream_sessions")
+class LivestreamController {
+  + getGuideSetupOptions(...)
+  + startLivestream(...)
+  + stopLivestream(...)
+  + getViewerToken(...)
 }
 
-model LivestreamInteraction {
-  id              String    @id @default(uuid()) @db.Uuid
-  sessionId       String    @db.Uuid
-  userId          String    @db.Uuid // Viewer ID
-  type            String    // CHAT, REACTION
-  payload         String    // Nội dung chat hoặc ID của reaction
-  createdAt       DateTime  @default(now())
-
-  session         LivestreamSession @relation(fields: [sessionId], references: [id])
-
-  @@index([sessionId, createdAt])
-  @@map("livestream_interactions")
+class ParentLivestreamController {
+  + listActiveForParent(...)
 }
+
+class LivestreamService {
+  + startLivestream(...)
+  + getViewerToken(...)
+  + stopLivestream(...)
+  + getGuideSetupOptions(...)
+  + listActiveSessionsForParent(...)
+}
+
+class LivestreamAccessService {
+  + assertCanStartGuide(...)
+  + canWatchSession(...)
+  + assertCanWatch(...)
+  + validateAudienceVehicles(...)
+}
+
+class LiveKitAdminClient {
+  + createRoom(...)
+  + deleteRoom(...)
+  + startRoomCompositeEgress(...)
+  + stopEgress(...)
+}
+
+interface LivestreamSessionRepository <<JpaRepository>>
+interface LivestreamSessionAudienceRepository <<JpaRepository>>
+
+class StartLivestreamRequest <<record>> {
+  + planItemId : UUID
+  + audienceScope
+  + audienceVehicleIds
+}
+
+class LivestreamTokenResponse <<record>> {
+  + sessionId : UUID
+  + token : String
+  + wsUrl : String
+}
+
+class LivestreamSession
+
+LivestreamController --> LivestreamService
+ParentLivestreamController --> LivestreamService
+LivestreamService --> LivestreamAccessService : ACL
+LivestreamService --> LiveKitAdminClient : room / egress
+LivestreamService --> LivestreamSessionRepository
+LivestreamService --> LivestreamSessionAudienceRepository
+LivestreamService ..> StartLivestreamRequest : consumes
+LivestreamService ..> LivestreamTokenResponse : produces
+LivestreamSessionRepository ..> LivestreamSession
+
+@enduml
+```
+
+#### 5.1.3 VOD replay (list + play + recording ready)
+
+```plantuml
+@startuml Livestream_Class_VOD
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FAFAFA
+skinparam ClassBorderColor #2E75B6
+skinparam ClassHeaderBackgroundColor #D5E8F0
+
+class LivestreamController {
+  + getReplaySessions(...)
+  + getRecentReplays(...)
+  + getReplayPresignedUrl(...)
+}
+
+class LivestreamWebhookController {
+  + handleLiveKitWebhook(...)
+}
+
+class LivestreamService {
+  + getReplaySessions(...)
+  + getRecentReplays(...)
+  + getReplayPresignedUrl(...)
+  + handleEgressEndedWebhook(...)
+}
+
+class LivestreamAccessService {
+  + canWatchSession(...)
+  + assertCanWatch(...)
+}
+
+interface LivestreamSessionRepository <<JpaRepository>> {
+  + findAllByTourIdAndStatusOrderByEndedAtDesc(...)
+  + findByEgressId(...)
+  + findRecentEndedWithRecording(...)
+}
+
+class LivestreamSession {
+  + status : ENDED
+  + s3Url : String
+  + recordingReadyAt : Instant
+  + recordingRetentionExpiresAt : Instant
+}
+
+class ReplaySessionResponse <<record>> {
+  + id : UUID
+  + hasRecording : boolean
+  + durationSeconds : long
+}
+
+class ReplayUrlResponse <<record>> {
+  + sessionId : UUID
+  + presignedUrl : String
+  + expiresAt : Instant
+}
+
+class S3Presigner <<AWS SDK v2>> {
+  + presignGetObject(...)
+}
+
+LivestreamController --> LivestreamService
+LivestreamWebhookController --> LivestreamService : egress_ended
+LivestreamService --> LivestreamAccessService : ACL filter
+LivestreamService --> LivestreamSessionRepository
+LivestreamService ..> S3Presigner : per replay-url
+LivestreamService ..> ReplaySessionResponse : produces
+LivestreamService ..> ReplayUrlResponse : produces
+LivestreamSessionRepository ..> LivestreamSession
+
+note bottom of LivestreamSession
+  Playable when status=ENDED
+  AND s3Url is set
+end note
+
+@enduml
+```
+
+> **Notes (code truth):**
+>
+> - Chat/reactions are **JSONB** on `LivestreamSession.interactions` (no `livestream_interactions` table).
+> - Parent watch ACL = trip link + `audienceScope` (no consent gate on watch).
+> - VOD ready = `status=ENDED` **and** `s3Url != null` via `handleEgressEndedWebhook`.
+
+### 5.2. Data Structure (PostgreSQL)
+
+`sql
+-- Primary session table (JPA: LivestreamSession)
+CREATE TABLE livestream_sessions (
+    id                              UUID PRIMARY KEY,
+    tour_id                         UUID NOT NULL,
+    operation_vehicle_id            UUID,
+    checkpoint_id                   UUID,
+    operation_plan_item_id          UUID,
+    audience_scope                  VARCHAR(32) NOT NULL DEFAULT 'VEHICLE',
+    guide_id                        UUID NOT NULL,
+    livekit_room_id                 VARCHAR(255) NOT NULL UNIQUE,
+    title                           VARCHAR(255),
+    description                     TEXT,
+    egress_id                       VARCHAR(255),
+    thumbnail_url                   TEXT,
+    status                          VARCHAR(32) NOT NULL DEFAULT 'PENDING',
+    s3_url                          TEXT,
+    recording_ready_at              TIMESTAMPTZ,
+    recording_retention_expires_at  TIMESTAMPTZ,
+    recording_retention_days        INTEGER,
+    recording_retention_policy      VARCHAR(64),
+    viewer_count                    INTEGER NOT NULL DEFAULT 0,
+    interactions                    JSONB NOT NULL DEFAULT '[]',
+    started_at                      TIMESTAMPTZ,
+    ended_at                        TIMESTAMPTZ,
+    created_at                      TIMESTAMPTZ NOT NULL,
+    updated_at                      TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_livestream_sessions_tour_status
+    ON livestream_sessions (tour_id, status, ended_at DESC);
+
+-- Audience vehicles when audience_scope = SELECTED_VEHICLES
+CREATE TABLE livestream_session_audiences (
+    id                   UUID PRIMARY KEY,
+    session_id           UUID NOT NULL,
+    operation_vehicle_id UUID NOT NULL,
+    created_at           TIMESTAMPTZ NOT NULL
+);
+
 ```
 
 ---
 
 ## 6. Dynamic Modeling (Mô hình Động)
 
-### 6.1. Sequence Diagram — Start & View Livestream
+> Sequences below are reconciled to `LivestreamController` / `LivestreamService` / `LiveKitAdminClient` (2026-08-05).
+> Labels are in **English**. Format: **PlantUML** (paste into PlantUML viewer).
+
+### 6.1. Sequence Diagram — Guide Setup Options + Start Live
 
 ```plantuml
-@startuml Livestream_SequenceDiagram_HappyPath
-actor "Tour Guide" as Guide
-actor "Viewer (Parent/Admin)" as Viewer
-participant "API Gateway" as API
-participant "Livestream Service" as LS
-participant "LiveKit Server" as LK
-database "DB" as DB
+@startuml Livestream_Start_Live
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam backgroundColor #FAFAFA
+autonumber
 
-== Khởi tạo Livestream ==
-Guide -> API : POST /livestreams/start { tourId }
-API -> LS : Validate quyền Guide
-LS -> LK : Create Room (roomName=tourId)
-LS -> LK : Start Room Egress (Output = Amazon S3)
-LS -> DB : Create LivestreamSession (status=LIVE)
-LS --> Guide : Return Publish Token
-Guide -> LK : Connect & Publish Media
+actor       "Tour Guide (Mobile)"       as Guide
+participant "LivestreamController"      as API
+participant "LivestreamService"         as Svc
+participant "LivestreamAccessService"   as Access
+participant "CheckpointProgressService" as CP
+participant "LiveKitAdminClient"        as LK
+database    "PostgreSQL"                as DB
+participant "LiveKit Server / Egress"   as LiveKit
 
-== Xem Livestream ==
-Viewer -> API : GET /livestreams/watch { tourId }
-API -> LS : Validate quyền Viewer (Consent, Role)
-LS -> LK : Generate Subscribe Token
-LS --> Viewer : Return Subscribe Token
-Viewer -> LK : Connect & Subscribe Media
+== Optional — load start UI options ==
+Guide -> API : GET /api/v1/livestreams/guides/setup-options?tourId={opPlanId}
+API -> Svc : getGuideSetupOptions(tourId, guideAccountId)
+Svc --> API : checkpoints, vehicles, planned livestream items
+API --> Guide : 200 GuideLivestreamSetupOptionsResponse
+
+== Start live for one planned plan item / vehicle ==
+Guide -> API : POST /api/v1/livestreams/start\n{ planItemId, audienceScope?, audienceVehicleIds?, ... }
+API -> Svc : startLivestream(request, guideId)
+
+Svc -> Svc : loadPlannedLivestreamItem(planItemId)\nresolve tourId, operationVehicleId, checkpointId
+Svc -> Access : assertCanStartGuide(guideId, tourId, vehicleId)
+Svc -> Access : validateCheckpointOnTour / validateAudienceVehicles
+Svc -> CP : assertCheckpointActionsOpen(tourId, vehicleId, checkpointId)
+
+alt Same guide resumes active LIVE room for same plan item
+  Svc -> DB : find LIVE session by tour+vehicle
+  Svc --> API : publish token for existing room
+else Another LIVE on same vehicle
+  Svc --> API : 409 LIV_ALREADY_LIVE_ON_VEHICLE
+else Create new session
+  Svc -> LK : createRoom(roomName=UUID)
+  LK -> LiveKit : CreateRoom
+  Svc -> LK : startRoomCompositeEgress(room,\ns3Key=recordings/{tour}/{vehicle}/{checkpoint}/{ts}.mp4)
+  LK -> LiveKit : Start composite egress → S3
+  Svc -> DB : INSERT livestream_sessions\nstatus=LIVE, egressId, audienceScope, planItemId, ...
+  Svc -> DB : save audience vehicle rows (if SELECTED_VEHICLES)
+  Svc -> Svc : publish LivestreamStarted notification event
+  Svc --> API : LivestreamTokenResponse\n{ sessionId, token, wsUrl, scheduleWarning? }
+end
+
+API --> Guide : 201 Created
+Guide -> LiveKit : Connect with publish token & publish A/V
+
 @enduml
 ```
 
-### 6.2. Sequence Diagram — End & Save Recording
+### 6.2. Sequence Diagram — Watch Live (Parent / Staff)
 
 ```plantuml
-@startuml Livestream_SequenceDiagram_End
-actor "Tour Guide" as Guide
-participant "API Gateway" as API
-participant "Livestream Service" as LS
-participant "LiveKit Server" as LK
-database "DB" as DB
+@startuml Livestream_Watch_Live
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam backgroundColor #FAFAFA
+autonumber
 
-Guide -> API : POST /livestreams/stop { tourId }
-API -> LS : Validate quyền
-LS -> LK : Delete Room
-LS -> DB : Update Session (status=ENDED)
-LK --> Guide : Disconnect Stream
+actor       "Viewer (Parent / Teacher / TM / TO / Admin)" as Viewer
+participant "LivestreamController"    as API
+participant "LivestreamService"       as Svc
+participant "LivestreamAccessService" as Access
+database    "PostgreSQL"              as DB
+participant "LiveKit Server"          as LiveKit
 
-... Thời gian sau khi Egress xử lý video ...
-LK -> API : POST /webhooks/livekit (Egress Complete Event)
-API -> LS : Verify Webhook Signature
-LS -> DB : Update Session s3Url = event.s3_url
+Viewer -> API : GET /api/v1/livestreams/{tourId}/watch?sessionId={optional}
+API -> Svc : getViewerToken(tourId, accountId, sessionId)
+Svc -> DB : resolve LIVE session (by sessionId or tour+ACL)
+Svc -> Access : canWatchSession(accountId, session)\nstaff watch-all OR parent-link+audience\nOR teacher/guide assignment
+
+alt Not allowed
+  Svc --> API : 403 LIV-006
+else Allowed
+  Svc -> Svc : buildToken(canPublish=false, canSubscribe=true)
+  Svc -> DB : audit VIEWER_TOKEN_ISSUED
+  Svc --> API : LivestreamTokenResponse
+  API --> Viewer : 200 OK
+  Viewer -> LiveKit : Connect & subscribe
+end
+
+@enduml
+```
+
+### 6.3. Sequence Diagram — Stop Live + Finalize Recording
+
+```plantuml
+@startuml Livestream_Stop_Live
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam backgroundColor #FAFAFA
+autonumber
+
+actor       "Tour Guide (Mobile)"           as Guide
+participant "LivestreamController"          as API
+participant "LivestreamService"             as Svc
+participant "LiveKitAdminClient"            as LK
+database    "PostgreSQL"                    as DB
+participant "LiveKit Server / Egress"       as LiveKit
+participant "LivestreamWebhookController"   as WH
+participant "Amazon S3"                     as S3
+
+Guide -> API : POST /api/v1/livestreams/{tourId}/stop
+API -> Svc : stopLivestream(tourId, guideId)
+Svc -> DB : findFirst LIVE by tourId + guideId
+
+alt No LIVE session for this guide
+  Svc --> API : 404 LIV-004
+else Stop
+  Svc -> LK : stopEgress(egressId)
+  LK -> LiveKit : Stop egress job
+  Svc -> LK : deleteRoom(livekitRoomId)
+  LK -> LiveKit : Delete room (publishers disconnect)
+  Svc -> DB : UPDATE session status=ENDED, endedAt=now
+  Svc -> Svc : scheduleEgressFinalization(egressId) async poll
+
+  par Webhook path (preferred)
+    LiveKit -> S3 : Upload MP4 object
+    LiveKit -> WH : POST /api/v1/webhooks/livekit\nevent=egress_ended + signature
+    WH -> WH : WebhookReceiver.verify(signature)
+    WH -> Svc : handleEgressEndedWebhook(egressId, s3Key)
+    Svc -> DB : UPDATE s3Url, recordingReadyAt, retentionExpiresAt
+  else Polling fallback
+    loop Until COMPLETE or timeout
+      Svc -> LK : fetchCompletedEgressS3Key(egressId)
+      LK -> LiveKit : listEgress
+      alt COMPLETE with file
+        Svc -> Svc : handleEgressEndedWebhook(egressId, filename)
+        Svc -> DB : UPDATE s3Url + retention metadata
+      end
+    end
+  end
+
+  API --> Guide : 200 Livestream stopped successfully
+end
+
+note over Guide, S3
+  VOD becomes playable only after s3Url is set
+  (see §6.4 / KTBMS-MEDIA-IMP-003)
+end note
+
+@enduml
+```
+
+### 6.4. Sequence Diagram — VOD Replay (List + Play)
+
+> Full VOD EDS: `KTBMS-MEDIA-IMP-003`. Summary aligned to code:
+
+```plantuml
+@startuml Livestream_VOD_Replay
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam backgroundColor #FAFAFA
+autonumber
+
+actor       "Viewer (Parent / Staff)" as Viewer
+participant "LivestreamController"    as API
+participant "LivestreamService"       as Svc
+participant "LivestreamAccessService" as Access
+database    "PostgreSQL"              as DB
+participant "S3Presigner (AWS SDK)"   as S3
+
+== List replays ==
+Viewer -> API : GET /api/v1/livestreams/{tourId}/replays
+API -> Svc : getReplaySessions(tourId, accountId)
+Svc -> DB : find ENDED sessions by tourId ORDER BY endedAt DESC
+Svc -> Access : filter canWatchSession(accountId, session)
+Svc --> API : List ReplaySessionResponse
+API --> Viewer : 200 OK
+
+== Get playable URL ==
+Viewer -> API : GET /api/v1/livestreams/sessions/{sessionId}/replay-url
+API -> Svc : getReplayPresignedUrl(sessionId, accountId)
+Svc -> DB : findById(sessionId)
+Svc -> Access : assertCanWatch(accountId, session)
+
+alt s3Url missing
+  Svc --> API : 404 LIV-008 Recording is not ready yet
+else Ready
+  Svc -> S3 : presignGetObject(bucket, key, TTL≈2h)
+  S3 --> Svc : HTTPS presigned URL
+  Svc -> DB : audit REPLAY_URL_ISSUED
+  Svc --> API : ReplayUrlResponse { url, expiresAt, ... }
+  API --> Viewer : 200 OK
+  Viewer -> S3 : GET MP4 via presigned URL (player)
+end
+
 @enduml
 ```
 
@@ -366,12 +708,12 @@ export interface ILivestreamService {
 
 ## 10. Bảng mã lỗi (Error Codes)
 
-| Code        | HTTP Status | Message (EN)               | Message (VI)               | Trigger Condition                                       |
-| ----------- | ----------- | -------------------------- | -------------------------- | ------------------------------------------------------- |
-| `LIV-001` | 400         | Tour is not active         | Tour chưa diễn ra        | Guide cố gắng start stream lúc tour chưa bắt đầu |
-| `LIV-002` | 403         | Insufficient permissions | Bạn không có quyền xem | Viewer không thoả điều kiện xem: **không có parent-link ACTIVE + audience scope khớp** (VEHICLE/SELECTED_VEHICLES/TOUR) và không phải staff (`LIVESTREAM_MANAGE`). *(Consent gate `LIVESTREAM_ACCESS` đã BỎ 2026-07-29 — không còn là "thiếu consent".)* |
-| `LIV-003` | 409         | Livestream already running | Stream đang phát         | Guide tạo stream khi đang có 1 stream active         |
-| `LIV-004` | 404         | Livestream not found       | Không tìm thấy luồng   | Truy cập luồng đã end hoặc không tồn tại        |
+| Code        | HTTP Status | Message (EN)               | Message (VI)               | Trigger Condition                                                                                                                                                                                                                                                                      |
+| ----------- | ----------- | -------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LIV-001` | 400         | Tour is not active         | Tour chưa diễn ra        | Guide cố gắng start stream lúc tour chưa bắt đầu                                                                                                                                                                                                                                |
+| `LIV-002` | 403         | Insufficient permissions   | Bạn không có quyền xem | Viewer không thoả điều kiện xem:**không có parent-link ACTIVE + audience scope khớp** (VEHICLE/SELECTED_VEHICLES/TOUR) và không phải staff (`LIVESTREAM_MANAGE`). *(Consent gate `LIVESTREAM_ACCESS` đã BỎ 2026-07-29 — không còn là "thiếu consent".)* |
+| `LIV-003` | 409         | Livestream already running | Stream đang phát         | Guide tạo stream khi đang có 1 stream active                                                                                                                                                                                                                                        |
+| `LIV-004` | 404         | Livestream not found       | Không tìm thấy luồng   | Truy cập luồng đã end hoặc không tồn tại                                                                                                                                                                                                                                       |
 
 ---
 
@@ -491,12 +833,14 @@ curl -X POST https://api.ventourkids.com/api/v1/livestreams/start \
 > **Mục đích:** livestream đã scope theo HDV rất tốt; phần còn thiếu là **gắn vòng đời tour** (tự dừng khi kết thúc) và **thông báo phụ huynh khi bắt đầu phát**. Hub: Operation Plan (`KTBMS-OPPLAN-EDS-002` §NOTE).
 
 ### Việc phải làm Ở PHÍA LIVESTREAM (module này)
+
 1. **Auto-end khi plan COMPLETE (mục tiêu 6):** nghe `OperationPlanCompletedEvent(planId)` → **end mọi `LivestreamSession` status LIVE** thuộc tour (đóng phòng LiveKit, kích Egress hoàn tất → S3). Hiện `assertCanStartGuide` đã chặn start khi tour chưa IN_PROGRESS ✅, nhưng **không có listener auto-end** khi tour kết thúc.
 2. **Notify-on-START (mục tiêu 5):** `LivestreamStartedEvent` **đã được publish** nhưng **chưa có listener** → notification. Cần nối: khi start, `resolveNotificationRecipientAccountIds(session)` (đã có, theo `audienceScope` VEHICLE/SELECTED_VEHICLES/TOUR) → gửi in-app notification (`NotificationType` phù hợp) cho phụ huynh audience. Phối hợp `KTBMS-NOT-EDS-001` §NOTE.
 3. **Giữ nguyên (đã đúng — mẫu chuẩn cho các module khác):** `LivestreamAccessService.assertCanStartGuide` scope HDV↔xe (`guideProfile.id == vehicle.tourGuideProfileId`), parent watch theo parent-link + audience scope. **KHÔNG nới lỏng.**
 4. **Gắn plan-item:** `livestream_sessions.operation_plan_item_id` đã có (pull `358e091`) — dùng để hiện "livestream theo checkpoint/chặng" trên UI HDV.
 
 ### ⚠️ 3 BƯỚC BẮT BUỘC trước khi code phần integration này
+
 1. **Đọc lại code livestream hiện tại của bạn trên nhánh** và **so sánh với note này** — liệt kê: có listener plan-complete chưa, `LivestreamStartedEvent` có ai nghe chưa, scope start/watch đã đúng chưa.
 2. **So sánh với kế hoạch develop của bạn** — auto-end + notify khớp/xung đột/bổ sung gì với backlog livestream?
 3. **Phân tích kỹ note integration** và **cho ý kiến đánh giá**: rủi ro session LIVE bị treo khi tour kết thúc, cơ chế nghe event, phối hợp Notification, ước lượng công sức. Gửi đánh giá rồi mới code.
