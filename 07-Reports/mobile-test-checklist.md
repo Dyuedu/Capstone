@@ -190,6 +190,170 @@
 - [ ] Luồng liên kết con cho phụ huynh hoạt động đúng.
 - [ ] Phụ huynh có nhiều con chọn đúng child trước khi xem ảnh/newsfeed.
 
+## Dữ Liệu Test Nghiệp Vụ Bắt Buộc
+
+- [ ] Có ít nhất 1 trường học active, 1 lớp, 1 giáo viên/GVCN và danh sách học sinh thuộc đúng lớp.
+- [ ] Có phụ huynh đã liên kết 1 con và phụ huynh đã liên kết nhiều con để test chọn child.
+- [ ] Có phụ huynh chưa liên kết con để test empty state và luồng nhập/mở invite.
+- [ ] Có học sinh đủ consent, thiếu consent hình ảnh, thiếu consent face attendance, thiếu consent GPS/livestream nếu áp dụng.
+- [ ] Có học sinh có ghi chú sức khỏe/dị ứng/yêu cầu đặc biệt và học sinh không có ghi chú.
+- [ ] Có tour ở các trạng thái: sắp diễn ra, đang diễn ra, đã hoàn thành, đã hủy.
+- [ ] Có operation plan đã phân công đủ xe, hướng dẫn viên, tracker, checkpoint, roster.
+- [ ] Có operation plan chưa ready hoặc thiếu dữ liệu để test cảnh báo không cho bắt đầu sai.
+- [ ] Có tour nhiều xe/nhóm để test lọc roster, attendance, GPS, media và livestream theo đúng phạm vi.
+- [ ] Có checkpoint đầu tour, checkpoint giữa tour và checkpoint cuối tour với thời gian/thứ tự rõ ràng.
+- [ ] Có tracker đang hoạt động, tracker mất tín hiệu và tracker thay thế để test tracking.
+- [ ] Có media đã duyệt, media chờ duyệt, media bị ẩn/từ chối và media có face match.
+- [ ] Có livestream đang live, livestream đã kết thúc có replay và tour không có livestream.
+- [ ] Có incident mức nhẹ, nghiêm trọng, mất học sinh, đã xử lý và chưa xử lý.
+- [ ] Có notification chưa đọc, đã đọc, notification dẫn tới tour, incident, media, livestream và attendance.
+- [ ] Có dữ liệu offline pending cho attendance, incident, checkpoint complete và tracker replacement.
+
+## Luồng Nghiệp Vụ End-To-End
+
+- [ ] Phụ huynh nhận invite/liên kết con -> xem tour sắp diễn ra -> kiểm tra consent -> xem dashboard active tour.
+- [ ] Giáo viên xem tour lớp mình -> kiểm tra roster/consent/ghi chú sức khỏe -> mở điểm danh trước khởi hành.
+- [ ] Hướng dẫn viên xem tour được phân công -> mở lịch trình -> điểm danh checkpoint đầu -> bắt đầu tracking.
+- [ ] Hướng dẫn viên hoàn thành checkpoint -> upload media -> phụ huynh thấy media/newsfeed đúng con sau khi được phép.
+- [ ] Hướng dẫn viên tạo incident -> phụ huynh/giáo viên liên quan nhận notification -> mở đúng chi tiết incident.
+- [ ] Mất học sinh -> tạo incident chuyên biệt -> xem vị trí GPS gần nhất -> cập nhật bằng chứng -> đóng incident khi xử lý xong.
+- [ ] Mất mạng trong tour -> thao tác attendance/incident/checkpoint/replacement lưu outbox -> có mạng lại sync không trùng.
+- [ ] Kết thúc tour -> chốt attendance cuối -> kiểm tra bàn giao học sinh -> trả tracker -> mở closing summary.
+- [ ] Tour hoàn thành -> phụ huynh vẫn xem được media/replay trong phạm vi cho phép nhưng không còn xem live tracking đang chạy.
+- [ ] User đăng xuất giữa luồng -> đăng nhập lại đúng vai trò vẫn tiếp tục được luồng nghiệp vụ hợp lệ.
+
+## Nghiệp Vụ Trước Tour
+
+- [ ] Tour chưa đến ngày khởi hành không hiển thị như active tour cho phụ huynh.
+- [ ] Tour đã hủy hiển thị trạng thái hủy và không cho mở attendance/tracking/livestream active.
+- [ ] Roster trước tour khớp số lượng học sinh trong operation plan.
+- [ ] Học sinh mới được thêm vào roster trước khi lock xuất hiện trên mobile sau pull-to-refresh.
+- [ ] Học sinh bị loại khỏi roster trước khi lock không còn xuất hiện trong danh sách điểm danh.
+- [ ] Sau khi roster bị lock, mobile hiển thị dữ liệu ổn định và không tự trộn bản nháp chưa duyệt.
+- [ ] Consent thay đổi trước giờ khởi hành cập nhật đúng trên dashboard phụ huynh, teacher checklist và guide checklist.
+- [ ] Học sinh thiếu consent bắt buộc không bị đưa vào tính năng không được phép, ví dụ media face tag/livestream nếu rule chặn.
+- [ ] Giáo viên chỉ thấy tour/lớp được phân công, không thấy tour của lớp khác cùng trường.
+- [ ] Hướng dẫn viên chỉ thấy tour/xe/nhóm được phân công, không thấy roster của xe khác nếu không có quyền.
+- [ ] Checklist trước tour cảnh báo thiếu xe, tracker, guide, checkpoint hoặc roster nếu operation plan chưa ready.
+- [ ] Khi backend trả tour ready muộn, mobile refresh và mở được luồng tour mà không cần cài lại app.
+
+## Nghiệp Vụ Trong Tour
+
+- [ ] Khi tour chuyển sang active, parent dashboard hiển thị đúng trạng thái đang diễn ra.
+- [ ] Checkpoint hiện tại được xác định đúng theo operation plan, không nhảy sai thứ tự.
+- [ ] Hướng dẫn viên không thể hoàn thành checkpoint sau nếu checkpoint trước chưa được xử lý nếu nghiệp vụ yêu cầu tuần tự.
+- [ ] Điểm danh checkpoint đầu tạo đúng session/record cho từng học sinh thuộc roster.
+- [ ] Học sinh vắng mặt ở checkpoint đầu được giữ trạng thái phù hợp ở checkpoint sau, không tự chuyển thành có mặt.
+- [ ] Học sinh được override attendance phải có lý do và người thao tác/audit đúng.
+- [ ] Session điểm danh đã đóng không cho sửa trực tiếp ngoài luồng override được phép.
+- [ ] Giáo viên xem được kết quả điểm danh trong phạm vi lớp mình.
+- [ ] Phụ huynh chỉ xem được trạng thái của con mình, không thấy danh sách toàn bộ học sinh nếu không được phép.
+- [ ] Tracking hiển thị đúng xe/nhóm của child đã chọn khi tour có nhiều xe.
+- [ ] Tracker mất tín hiệu tạo cảnh báo đúng nhưng không làm mất dữ liệu vị trí cuối cùng.
+- [ ] Thay tracker trong tour cập nhật thiết bị mới cho tracking tiếp theo và giữ lịch sử thiết bị cũ.
+- [ ] Media upload trong checkpoint được gắn đúng tour, checkpoint, uploader và timestamp.
+- [ ] Media có học sinh thiếu consent hình ảnh không hiển thị cho phụ huynh khác ngoài phạm vi được phép.
+- [ ] Livestream chỉ mở cho phụ huynh/teacher/guide thuộc tour active và đúng phạm vi xe/nhóm nếu có.
+- [ ] Khi livestream kết thúc, trạng thái watch chuyển từ live sang ended/replay rõ ràng.
+
+## Nghiệp Vụ Sự Cố Và An Toàn
+
+- [ ] Tạo incident thường yêu cầu đúng các trường bắt buộc: tour, loại sự cố, mô tả, mức độ, người báo cáo.
+- [ ] Tạo incident mất học sinh yêu cầu chọn học sinh cụ thể và gắn vị trí/thời điểm gần nhất nếu có.
+- [ ] Incident mất học sinh hiển thị liên hệ khẩn cấp của phụ huynh/người giám hộ đúng quyền.
+- [ ] Incident nghiêm trọng tạo notification ưu tiên cao cho đúng nhóm nhận.
+- [ ] Cập nhật trạng thái incident từ mới -> đang xử lý -> đã xử lý hiển thị nhất quán ở list/detail.
+- [ ] Incident đã đóng không cho thêm/sửa nội dung ngoài bằng chứng hoặc ghi chú được rule cho phép.
+- [ ] Upload evidence nhiều lần không làm mất evidence cũ.
+- [ ] Evidence thuộc incident này không xuất hiện ở incident/tour khác.
+- [ ] Phụ huynh không liên quan không mở được incident bằng deep link hoặc ID cũ.
+- [ ] Khi tạo incident offline, app hiển thị pending rõ ràng và sync lên đúng incident khi có mạng.
+- [ ] Sync incident offline bằng cùng idempotency key không tạo trùng bản ghi.
+- [ ] Notification incident mở đúng detail ngay cả khi app đang background/killed.
+
+## Nghiệp Vụ Media, Newsfeed Và Quyền Riêng Tư
+
+- [ ] Phụ huynh chỉ thấy media của con mình hoặc media chung được phép xem theo rule.
+- [ ] Phụ huynh có nhiều con đổi child thì media/newsfeed đổi đúng phạm vi.
+- [ ] Media bị ẩn/từ chối không còn hiển thị trên parent newsfeed sau refresh.
+- [ ] Media chờ duyệt không hiển thị như media đã duyệt cho phụ huynh nếu nghiệp vụ yêu cầu duyệt trước.
+- [ ] Face tag sai học sinh được cập nhật/ẩn khỏi hiển thị sau khi backend điều chỉnh.
+- [ ] Ảnh/video bị xóa hoặc URL hết hạn hiển thị fallback, không crash và không lộ link nhạy cảm.
+- [ ] Blog public trong newsfeed không lẫn media riêng tư của học sinh khác.
+- [ ] Like/comment/share tôn trọng quyền xem bài viết; user không có quyền không thao tác được qua deep link.
+- [ ] Nội dung comment rỗng/quá dài/ký tự đặc biệt được validate đúng.
+- [ ] Sau khi tour kết thúc, media vẫn tuân thủ thời hạn lưu trữ/quyền truy cập sau tour.
+
+## Nghiệp Vụ Closing Sau Tour
+
+- [ ] Hướng dẫn viên mở được checklist kết thúc tour đúng tour đang active/vừa kết thúc.
+- [ ] Checklist closing hiển thị đủ các bước: điểm danh cuối, bàn giao học sinh, trả thiết bị, sự cố còn mở, ghi chú.
+- [ ] Không cho hoàn tất closing khi attendance cuối chưa chốt nếu rule yêu cầu.
+- [ ] Không cho hoàn tất closing khi còn incident nghiêm trọng chưa xử lý nếu rule yêu cầu.
+- [ ] Trả tracker bằng scanner/manual đúng thiết bị đã gán cho tour.
+- [ ] Tracker bị hỏng/mất được ghi nhận trạng thái và ghi chú, không đánh dấu trả bình thường.
+- [ ] Bàn giao học sinh cho phụ huynh/người được ủy quyền cập nhật đúng trạng thái.
+- [ ] Học sinh chưa bàn giao được cảnh báo rõ trước khi hoàn tất tour.
+- [ ] Sau closing, parent dashboard chuyển từ active tour sang history/summary đúng.
+- [ ] Replay livestream và media sau tour mở được nếu còn trong phạm vi quyền truy cập.
+- [ ] Feedback sau tour của phụ huynh gửi thành công và không gửi trùng khi bấm nhiều lần.
+- [ ] Báo cáo closing/tổng kết hiển thị số liệu attendance, incident, tracking, media khớp dữ liệu trong tour.
+
+## Phân Quyền Và Bảo Mật Nghiệp Vụ
+
+- [ ] Parent A không truy cập được child/tour/media/incident của Parent B bằng deep link, notification cũ hoặc sửa ID.
+- [ ] Giáo viên trường/lớp khác không truy cập được roster, attendance, media và incident ngoài phạm vi.
+- [ ] Hướng dẫn viên không được phân công không mở được tour active, attendance, tracking hoặc livestream setup.
+- [ ] Tài khoản hết quyền/bị khóa trong lúc đang dùng app bị chặn ở request tiếp theo và điều hướng phù hợp.
+- [ ] Dữ liệu sức khỏe, số điện thoại phụ huynh và thông tin khẩn cấp chỉ hiện cho vai trò có quyền.
+- [ ] Ảnh/video riêng tư không bị cache hiển thị lại sau khi user đăng xuất và user khác đăng nhập cùng thiết bị.
+- [ ] Notification không hiển thị nội dung nhạy cảm trên lock screen nếu policy yêu cầu ẩn.
+- [ ] App không ghi token, OTP, signed URL media, thông tin sức khỏe hoặc số điện thoại vào log debug/release.
+- [ ] API trả 403/404 cho dữ liệu ngoài quyền được app hiển thị thành thông báo hợp lý, không coi như app lỗi.
+
+## Nghiệp Vụ Offline Và Đồng Bộ
+
+- [ ] Offline trước khi mở tour: app hiển thị dữ liệu cache gần nhất và cảnh báo dữ liệu có thể chưa mới.
+- [ ] Offline sau khi đã tải roster: attendance vẫn thao tác được theo roster cache đúng tour.
+- [ ] Offline không có cache: app chặn thao tác nghiệp vụ cần dữ liệu gốc và hướng dẫn kết nối mạng.
+- [ ] Outbox hiển thị số lượng tác vụ pending/error/synced rõ ràng.
+- [ ] Sync attendance bị conflict do server có bản mới hơn hiển thị màn/lỗi conflict dễ xử lý.
+- [ ] Sync checkpoint complete nhiều lần không làm tăng tiến độ quá một lần.
+- [ ] Sync tracker replacement nhiều lần không gán trùng thiết bị hoặc mất lịch sử.
+- [ ] Sync incident/evidence thất bại do file quá lớn giữ lại bản pending/error để người dùng thử lại/xóa.
+- [ ] App retry sync theo thứ tự hợp lý: dữ liệu nền trước, file/evidence sau nếu nghiệp vụ yêu cầu.
+- [ ] Đổi tài khoản khi còn outbox pending không sync nhầm dữ liệu của user cũ sang user mới.
+- [ ] App bị kill trong lúc sync mở lại vẫn giữ trạng thái outbox nhất quán.
+- [ ] Múi giờ/thời gian thiết bị sai không làm checkpoint/attendance bị ghi sai ngày tour nếu backend có thời gian chuẩn.
+
+## Nghiệp Vụ Notification Và Điều Hướng
+
+- [ ] Operation plan ready gửi notification đúng cho guide/teacher liên quan.
+- [ ] Tour bắt đầu/gần đến giờ gửi notification đúng phụ huynh, giáo viên, hướng dẫn viên nếu có cấu hình.
+- [ ] Attendance vắng mặt gửi notification đúng phụ huynh của học sinh đó, không gửi nhầm phụ huynh khác.
+- [ ] Incident nghiêm trọng gửi notification đúng vai trò và mở đúng detail khi bấm.
+- [ ] Media mới được duyệt gửi notification đúng phụ huynh có quyền xem.
+- [ ] Livestream bắt đầu gửi notification đúng phạm vi tour/xe/nhóm.
+- [ ] Closing hoàn tất gửi notification/tóm tắt sau tour đúng người nhận.
+- [ ] Notification trùng event không tạo nhiều item giống nhau nếu backend dùng dedupe.
+- [ ] Bấm notification khi chưa đăng nhập đưa về login rồi quay lại màn đích sau đăng nhập nếu còn quyền.
+- [ ] Bấm notification khi item đã bị xóa/hết quyền hiển thị trạng thái không còn truy cập được.
+
+## Biên Và Ngoại Lệ Nghiệp Vụ
+
+- [ ] Tour có 0 media, 0 incident, 0 livestream vẫn hiển thị trạng thái bình thường.
+- [ ] Tour có số lượng học sinh lớn tải roster/newsfeed/attendance không lag nghiêm trọng và không vỡ layout.
+- [ ] Học sinh trùng tên vẫn phân biệt được bằng lớp/mã học sinh/ảnh nếu có.
+- [ ] Phụ huynh đổi số điện thoại/email sau khi đã liên kết con không làm mất liên kết.
+- [ ] Child bị unlink/relink cập nhật đúng dashboard và cache cũ bị loại bỏ.
+- [ ] Tour bị đổi lịch sát giờ khởi hành cập nhật đúng notification, dashboard, checkpoint và cache.
+- [ ] Operation plan đổi xe/guide/tracker trước giờ khởi hành cập nhật đúng mobile sau refresh.
+- [ ] Token invite/consent đã dùng rồi không dùng lại được.
+- [ ] Thiết bị mobile thiếu camera/GPS/micro hiển thị fallback đúng cho face attendance, tracking, livestream.
+- [ ] App chạy background lâu quay lại không dùng dữ liệu active tour quá cũ mà không refresh.
+- [ ] API chậm hoặc timeout trong thao tác quan trọng không để user bấm tạo nhiều bản ghi trùng.
+- [ ] Dữ liệu backend trả null/thiếu field nghiệp vụ quan trọng có fallback rõ và không che mất lỗi cần báo QA.
+
 ## Kiểm Thử UI/UX Chung
 
 - [ ] Không có text overflow trên màn nhỏ.

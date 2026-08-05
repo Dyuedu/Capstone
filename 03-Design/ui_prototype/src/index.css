@@ -23,3 +23,14 @@ body {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+.sidebar-scroll-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sidebar-scroll-hide::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
