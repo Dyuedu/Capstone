@@ -54,6 +54,16 @@ default:
       - 05-Development/insightface-service/**/*
       - .gitlab-ci.yml
 
+.vietocr-rules: &vietocr-rules
+  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+      - 05-Development/vietocr-service/**/*
+      - .gitlab-ci.yml
+  - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    changes:
+      - 05-Development/vietocr-service/**/*
+      - .gitlab-ci.yml
+
 validate-backend:
   stage: validate
   image: maven:3.9-eclipse-temurin-17
@@ -214,6 +224,24 @@ build-insightface:
     - docker build -t "$CI_REGISTRY_IMAGE/ventourkid-insightface:latest" -f 05-Development/insightface-service/Dockerfile 05-Development/insightface-service
     - docker push "$CI_REGISTRY_IMAGE/ventourkid-insightface:latest"
   rules: *insightface-rules
+
+build-vietocr:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - name: docker:24.0.5-dind
+      alias: docker
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_BUILDKIT: "1"
+  before_script:
+    - until docker info >/dev/null 2>&1; do sleep 1; done
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE/ventourkid-vietocr:latest" -f 05-Development/vietocr-service/Dockerfile 05-Development/vietocr-service
+    - docker push "$CI_REGISTRY_IMAGE/ventourkid-vietocr:latest"
+  rules: *vietocr-rules
 
 trivy-backend:
   stage: scan
