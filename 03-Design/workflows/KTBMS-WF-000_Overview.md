@@ -61,7 +61,7 @@ WF4 --> WF5
 | WF4 | SF4.5 Tour Media Upload & Moderation | [WF4](./KTBMS-WF4_Safety_Monitoring_Incident.md#sf45) | ✅ |
 | WF4 | SF4.6 Consent-gated Media Authorization | [WF4](./KTBMS-WF4_Safety_Monitoring_Incident.md#sf46) | ❌ Empty |
 | WF5 | SF5.1 Final Attendance Check | [WF5](./KTBMS-WF5_Tour_Closing_Evaluation.md#sf51) | ❌ Empty |
-| WF5 | SF5.2 Student Handover Confirmation | [WF5](./KTBMS-WF5_Tour_Closing_Evaluation.md#sf52) | ❌ Empty |
+| WF5 | SF5.2 Student Handover Confirmation | [WF5](./KTBMS-WF5_Tour_Closing_Evaluation.md#sf52) | ✅ |
 | WF5 | SF5.3 End Tour & GPS Device Return | [WF5](./KTBMS-WF5_Tour_Closing_Evaluation.md#sf53) | ❌ Empty |
 | WF5 | SF5.4 Generate Tour Report | [WF5](./KTBMS-WF5_Tour_Closing_Evaluation.md#sf54) | ❌ Empty |
 | WF5 | SF5.5 School / Parent Feedback | [WF5](./KTBMS-WF5_Tour_Closing_Evaluation.md#sf55) | ❌ Empty |
