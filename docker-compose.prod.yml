@@ -148,6 +148,27 @@ services:
       retries: 20
       start_period: 45s
 
+  vietocr:
+    image: ${CI_REGISTRY_IMAGE}/ventourkid-vietocr:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      VIETOCR_API_KEY: ${VIETOCR_API_KEY:-}
+      VIETOCR_CONFIG: ${VIETOCR_CONFIG:-vgg_transformer}
+      VIETOCR_DEVICE: ${VIETOCR_DEVICE:-cpu}
+      VIETOCR_MIN_TEXT_CHARS: ${VIETOCR_MIN_TEXT_CHARS:-80}
+    expose:
+      - "8089"
+    volumes:
+      - ventourkid_vietocr_models:/home/app/.vietocr
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8089/health', timeout=3).read()\"" ]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
   ventourkid-api:
     image: ${CI_REGISTRY_IMAGE}/ventourkid-api:latest
     restart: unless-stopped
@@ -223,6 +244,12 @@ services:
       INSIGHTFACE_FALLBACK_BASE_URLS: ${INSIGHTFACE_FALLBACK_BASE_URLS:-http://host.docker.internal:8088,http://localhost:8088}
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
       INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.63}
+      CONTRACT_OCR_ENGINE: ${CONTRACT_OCR_ENGINE:-vietocr}
+      VIETOCR_BASE_URL: ${VIETOCR_BASE_URL:-http://vietocr:8089}
+      VIETOCR_DOCKER_BASE_URL: ${VIETOCR_DOCKER_BASE_URL:-http://vietocr:8089}
+      VIETOCR_FALLBACK_BASE_URLS: ${VIETOCR_FALLBACK_BASE_URLS:-}
+      VIETOCR_API_KEY: ${VIETOCR_API_KEY:-}
+      VIETOCR_TIMEOUT_SECONDS: ${VIETOCR_TIMEOUT_SECONDS:-120}
       ELASTICSEARCH_HOST: elasticsearch
       ELASTICSEARCH_PORT: 9200
       ELASTICSEARCH_ENABLED: ${ELASTICSEARCH_ENABLED:-true}
@@ -429,6 +456,7 @@ volumes:
   ventourkid_redis_data:
   ventourkid_kafka_data:
   ventourkid_insightface_models:
+  ventourkid_vietocr_models:
   ventourkid_es_data:
   ventourkid_api_data:
   ventourkid_mqtt_certs:

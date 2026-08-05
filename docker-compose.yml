@@ -2,10 +2,12 @@
 # LOCAL development stack only
 #   cp .env.example .env && docker compose up -d
 #   Face: docker compose --profile face up -d
+#   OCR:  docker compose --profile ocr up -d
 #   LiveKit self-host: docker compose --profile livekit up -d
 #
 # Production / VPS uses a separate file — do not overlay this:
 #   docker compose -f docker-compose.prod.yml up -d
+#   VietOCR image: CI_REGISTRY_IMAGE/ventourkid-vietocr:latest
 ###############################################################################
 services:
   mqtt-init:
@@ -138,6 +140,33 @@ services:
       timeout: 5s
       retries: 20
       start_period: 45s
+
+  vietocr:
+    image: ventourkid-vietocr:local
+    build:
+      context: ./05-Development/vietocr-service
+      dockerfile: Dockerfile
+    profiles:
+      - ocr
+    restart: unless-stopped
+    environment:
+      VIETOCR_API_KEY: ${VIETOCR_API_KEY:-}
+      VIETOCR_CONFIG: ${VIETOCR_CONFIG:-vgg_transformer}
+      VIETOCR_DEVICE: ${VIETOCR_DEVICE:-cpu}
+      VIETOCR_MIN_TEXT_CHARS: ${VIETOCR_MIN_TEXT_CHARS:-80}
+    expose:
+      - "8089"
+    ports:
+      - "${VIETOCR_PORT:-8089}:8089"
+    volumes:
+      - ventourkid_vietocr_models:/home/app/.vietocr
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8089/health', timeout=3).read()\"" ]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
   ventourkid-api:
     image: ventourkid-api:local
     build:
@@ -219,6 +248,12 @@ services:
       INSIGHTFACE_FALLBACK_BASE_URLS: ${INSIGHTFACE_FALLBACK_BASE_URLS:-http://host.docker.internal:${INSIGHTFACE_PORT:-8088},http://localhost:${INSIGHTFACE_PORT:-8088}}
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
       INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.63}
+      CONTRACT_OCR_ENGINE: ${CONTRACT_OCR_ENGINE:-vietocr}
+      VIETOCR_BASE_URL: ${VIETOCR_DOCKER_BASE_URL:-http://vietocr:8089}
+      VIETOCR_DOCKER_BASE_URL: ${VIETOCR_DOCKER_BASE_URL:-http://vietocr:8089}
+      VIETOCR_FALLBACK_BASE_URLS: ${VIETOCR_FALLBACK_BASE_URLS:-http://host.docker.internal:${VIETOCR_PORT:-8089},http://localhost:${VIETOCR_PORT:-8089}}
+      VIETOCR_API_KEY: ${VIETOCR_API_KEY:-}
+      VIETOCR_TIMEOUT_SECONDS: ${VIETOCR_TIMEOUT_SECONDS:-120}
       ELASTICSEARCH_HOST: elasticsearch
       ELASTICSEARCH_PORT: 9200
       ELASTICSEARCH_ENABLED: ${ELASTICSEARCH_ENABLED:-true}
@@ -522,6 +557,7 @@ volumes:
   ventourkid_prometheus_data:
   ventourkid_grafana_data:
   ventourkid_insightface_models:
+  ventourkid_vietocr_models:
   ventourkid_es_data:
   ventourkid_api_data:
   ventourkid_mqtt_certs:
