@@ -4,7 +4,7 @@
 
 ## VentourKids - Kids' Tour Booking and Monitoring System (KTBMS)
 
-**Hanoi, June 2026**
+**Hanoi, August 2026**
 
 ---
 
@@ -16,10 +16,10 @@
     - [1.1 System Architecture](#11-system-architecture)
     - [1.2 Package Diagram](#12-package-diagram)
   - [2. Database Design](#2-database-design)
-    - [3. Detailed Design](#3-detailed-design)
-    - [3.1 Account Registration Authentication Lifecycle](#31-account-registration-authentication-lifecycle)
-    - [3.2 School Booking and Operation Planning](#32-school-booking-and-operation-planning)
-    - [3.3 Roster and School-Managed Authorization](#33-roster-and-school-managed-authorization)
+  - [3. Detailed Design](#3-detailed-design)
+    - [3.1 Authentication and Account Management](#31-authentication-and-account-management)
+    - [3.2 School Booking, Contract and Operation Planning](#32-school-booking-contract-and-operation-planning)
+    - [3.3 Roster and Parent FACE Consent](#33-roster-and-parent-face-consent)
     - [3.4 Vehicle Tracking and QR-based Device Replacement](#34-vehicle-tracking-and-qr-based-device-replacement)
     - [3.5 Attendance and Field Execution](#35-attendance-and-field-execution)
     - [3.6 Media, Livestream, Incident and Notification](#36-media-livestream-incident-and-notification)
@@ -34,6 +34,8 @@
 | 24/06/2026 | A | DuyHV | Create Report 4 Software Design Document in Markdown format. |
 | 24/06/2026 | M | DuyHV | Align software design with revised scope: school-managed authorization, vehicle-based tracking, selected individual trackers, and QR-based tracker assignment/replacement. |
 | 24/06/2026 | M | DuyHV | Revise ERD to remove group-level GPS tracking target, add tour participants, authorization records, device replacement logs, file resources, notification recipients, and media student tags. |
+| 06/08/2026 | M | G70 | Align SDD with current codebase: parent FACE consent (link/OTP + deadline auto-decline), ONLINE/OFFLINE booking + TM contract review, operation-plan state machine and READY gates (G-CONSENT, G16), MQTT/REST telemetry v2 with credentialRef, mandatory GPS/media/livestream tour terms; retire paper-auth-as-primary MVP claim. |
+| 06/08/2026 | M | G70 | Rewrite §3 class diagrams: add attributes + methods; show `extends` / `implements` / association / dependency; align names with `ventourkid-api`; add Media/Incident/Notification class diagram in §3.6. |
 
 *A - Added M - Modified D - Deleted*
 
@@ -43,13 +45,14 @@
 
 # 1. System Design
 
-This document describes the technical design of VentourKids after the revised project scope. The main design decisions are:
+This document describes the technical design of VentourKids as implemented in the current codebase (`ventourkid-api`, `ventourkid-web`, `ventourkid-mobile`). The main design decisions are:
 
-- Parent dynamic consent is not implemented in the MVP. The system stores school-managed paper authorization records.
-- Student group GPS tracking is not implemented. Student groups remain operational units for supervision, attendance, and media grouping only.
-- Vehicle GPS/LBS tracking is the default location layer.
-- Selected individual trackers are assigned only to students who require higher supervision and have valid authorization.
-- QR codes on physical GPS/LBS devices are used for device assignment and device replacement.
+- Parent consent is collected through a **public consent link + OTP**. Only **FACE_ATTENDANCE** is parental opt-in. If the package `deadlineAt` passes with no response, the system **auto-declines** FACE (default-deny). Paper/staff write APIs for FACE are disabled (`AUTHZ_PAPER_DISABLED`).
+- **GPS tracking, media, and livestream** are **mandatory tour terms** acknowledged in the consent package; they are not gated by separate MEDIA/LIVESTREAM authorization rows.
+- Student group GPS tracking is not implemented. Groups remain operational units for supervision, attendance, and media grouping only.
+- Vehicle GPS/LBS tracking is the default location layer. Selected individual trackers (`SELECTED_STUDENT`) may be assigned when Ops requires higher supervision (with school confirmation flag on the assignment).
+- QR codes on physical GPS/LBS devices are used for device assignment and field replacement.
+- The operational tour identity is **`operation_plans.id`**. Legacy API fields named `tourInstanceId` store that same id (no separate `TourInstance` entity).
 
 ## 1.1 System Architecture
 
@@ -114,11 +117,12 @@ Queue --> Notify
 
 note right of API
 Scope decisions:
-- No dynamic parent consent in MVP.
-- Authorization is school-managed paper confirmation.
+- Parent FACE consent via link/OTP; deadline auto-decline.
+- GPS/media/livestream = mandatory tour terms.
 - GPS/LBS tracking targets vehicles by default.
-- Individual tracker is assigned only to selected students.
+- Optional SELECTED_STUDENT trackers.
 - QR code identifies devices during assignment/replacement.
+- operation_plans.id is the tour id.
 end note
 @enduml
 ```
@@ -132,7 +136,7 @@ end note
 | 03 | Spring Boot API | Central backend service that exposes REST APIs, authentication, business workflows, and integrations. |
 | 04 | Relational Database | Stores transactional data including accounts, bookings, operation plans, roster, authorization, attendance, tracking, incidents, media, and audit logs. |
 | 05 | Redis Cache | Supports OTP, short-lived session/cache data, rate limiting, and realtime state where needed. |
-| 06 | Object Storage | Stores uploaded files such as contracts, paper authorization evidence, face samples, media, and incident evidence. |
+| 06 | Object Storage | Stores uploaded files such as contracts, insurance scans, face samples, media, and incident evidence. |
 | 07 | Map Provider | Provides map rendering and route/location visualization. |
 | 08 | CompreFace | Processes face embeddings and face matching for attendance support. |
 | 09 | LiveKit | Provides livestream session infrastructure. |
@@ -199,9 +203,9 @@ integration ..> EXT
 | 01 | `ventourkids-api.config` | Spring configuration, security filter chain, OpenAPI, CORS, scheduler, WebSocket, and external client configuration. |
 | 02 | `ventourkids-api.common` | Shared constants, base response wrapper, exception handling, audit utilities, validation utilities, and common enums. |
 | 03 | `ventourkids-api.identity` | Authentication, account, role, permission, profile, OTP, OAuth, and RBAC services. |
-| 04 | `ventourkids-api.school` | School, class, student, parent-child linking, roster import, and school-side authorization records. |
-| 05 | `ventourkids-api.booking` | Tour request, proposal, booking, contract, invoice, payment, and refund tracking. |
-| 06 | `ventourkids-api.operation` | Operation plan, itinerary, vehicle assignment, tour groups, guide assignment, checklist, and plan locking. |
+| 04 | `ventourkids-api.school` / roster / authorization | School profiles, roster import (`booking_roster_students`), parent trip links, and FACE consent (`authorization_records`, consent package dispatch). |
+| 05 | `ventourkids-api.booking` | Tour request, proposal, booking (ONLINE/OFFLINE), contract (TM review / signed upload), invoice, payment, and refund tracking. |
+| 06 | `ventourkids-api.operation` / management.operationplan | Operation plan state machine, checkpoints, vehicles/guides/trackers, prep tasks, insurance (G16), READY gates, and lock-to-READY. |
 | 07 | `ventourkids-api.attendance` | Attendance session lifecycle, face attendance integration, manual headcount, override, and attendance summaries. |
 | 08 | `ventourkids-api.tracking` | GPS/LBS device inventory, QR-based assignment/replacement, telemetry ingestion, vehicle tracking, selected student tracking, and tracking alerts. |
 | 09 | `ventourkids-api.media` | Media upload, moderation, student tagging, visibility filtering, livestream session metadata, and retention handling. |
@@ -215,21 +219,22 @@ integration ..> EXT
 
 # 2. Database Design
 
-The database is designed around bounded contexts: identity and RBAC, school/student roster, booking and operation planning, school-managed authorization, attendance, vehicle tracking, selected student tracking, media/livestream, incident, notification, and audit/reporting.
+The database is designed around bounded contexts: identity and RBAC, school/student roster, booking and operation planning, parent FACE consent (`authorization_records`), attendance, vehicle tracking, selected student tracking, media/livestream, incident, notification, and audit/reporting.
 
 ## 2.1 Revised ERD Scope
 
-The ERD has been revised according to the new project scope:
+The ERD has been revised according to the current project scope:
 
 | No | Change Area | Design Decision |
 |---:|---|---|
-| 01 | Consent / Authorization | Dynamic parent consent is replaced by `student_tour_authorizations`, which records school-managed paper authorization status. |
-| 02 | Student grouping | `students.tour_group_id` is removed. Student grouping is now tour-specific through `tour_participants` and `tour_group_members`. |
+| 01 | Consent / Authorization | Parental opt-in is modeled as `authorization_records` with scope `FACE_ATTENDANCE`. Consent package metadata (including `deadlineAt`) is stored on `operation_plans.parent_consent_package`. GPS/media/livestream are mandatory tour terms, not separate authorization scopes. |
+| 02 | Student grouping | `students.tour_group_id` is removed. Student grouping is now tour-specific through roster / group membership on the operation plan. |
 | 03 | GPS tracking | `tracker_assignments` supports `VEHICLE` and `SELECTED_STUDENT` targets only. Student groups are not GPS tracking targets. |
 | 04 | Device QR | `gps_devices.qr_code_value` identifies physical devices during assignment and replacement. |
 | 05 | Device replacement | `device_replacement_logs` records old/new devices, reason, actor, timestamp, and sync status. |
 | 06 | Notifications | `notification_recipients` stores per-recipient delivery/read status instead of duplicating status in the notification master record. |
-| 07 | Media visibility | `media_student_tags` supports authorization-aware media visibility checks. |
+| 07 | Media visibility | `media_student_tags` supports face-tagged media visibility; access is role/assignment/parent-link based (not MEDIA consent rows). |
+| 08 | Tour identity | `operation_plans.id` is the tour id. Legacy columns/API fields named `tour_instance_id` / `tourInstanceId` reference the same value. |
 
 ## 2.2 Entity Relationship Diagrams
 
@@ -738,32 +743,28 @@ entity "student_documents" as student_documents {
   updated_at : timestamp
 }
 
-entity "student_tour_authorizations" as student_tour_authorizations {
+entity "authorization_records" as authorization_records {
   *id : UUID <<PK>>
-  tour_participant_id : UUID <<FK>> <<UK>>
-  participation_authorized : boolean
-  face_attendance_allowed : boolean
-  media_allowed : boolean
-  livestream_allowed : boolean
-  selected_tracker_allowed : boolean
-  health_info_provided : boolean
-  source_type : enum
-  confirmed_by_account_id : UUID <<FK>>
+  operation_plan_id : UUID <<FK>>
+  roster_student_id : UUID <<FK>>
+  scope : enum
+  authorized : boolean
+  confirmation_channel : varchar
   confirmed_at : timestamp
-  evidence_file_id : UUID <<FK>>
-  status : enum
+  consent_proof : jsonb
+  superseded_at : timestamp
   created_at : timestamp
-  updated_at : timestamp
 }
 
-entity "authorization_history" as authorization_history {
+entity "parent_links" as parent_links {
   *id : UUID <<PK>>
-  authorization_id : UUID <<FK>>
-  changed_by_account_id : UUID <<FK>>
-  previous_status : enum
-  new_status : enum
-  change_reason : text
-  changed_at : timestamp
+  operation_plan_id : UUID <<FK>>
+  roster_student_id : UUID <<FK>>
+  link_type : varchar
+  status : varchar
+  attrs : jsonb
+  created_at : timestamp
+  updated_at : timestamp
 }
 
 entity "health_notes" as health_notes {
@@ -861,9 +862,9 @@ students ||--o{ tour_participants
 file_resources ||--o{ student_documents
 students ||--o{ student_documents
 tour_participants ||--o{ student_documents
-tour_participants ||--o{ student_tour_authorizations
-file_resources ||--o{ student_tour_authorizations
-student_tour_authorizations ||--o{ authorization_history
+tour_participants ||--o{ authorization_records
+operation_plans ||--o{ authorization_records
+operation_plans ||--o{ parent_links
 attendance_sessions ||--o{ attendance_records
 tour_participants ||--o{ attendance_records
 students ||--o{ attendance_records
@@ -1234,8 +1235,8 @@ operation_plans ||--o{ feedbacks
 | 40 | `operation_checklists` | Stores readiness checklist items before tour execution.<br>Primary keys: `id`<br>Foreign keys: `operation_plan_id` |
 | 41 | `file_resources` | Stores uploaded file metadata across documents, contracts, evidence, and reports.<br>Primary keys: `id`<br>Foreign keys: `owner_account_id` |
 | 42 | `student_documents` | Stores student/tour-related document records and review status.<br>Primary keys: `id`<br>Foreign keys: `student_id, tour_participant_id, file_id, reviewed_by_account_id` |
-| 43 | `student_tour_authorizations` | Stores school-managed paper authorization status for participation, face attendance, media, livestream, and selected tracker assignment.<br>Primary keys: `id`<br>Foreign keys: `tour_participant_id, confirmed_by_account_id, evidence_file_id` |
-| 44 | `authorization_history` | Stores auditable authorization status changes.<br>Primary keys: `id`<br>Foreign keys: `authorization_id, changed_by_account_id` |
+| 43 | `authorization_records` | Stores FACE_ATTENDANCE decisions (authorized true/false) per roster student and operation plan. Channels include `PARENT_ONLINE` and `DEADLINE_TIMEOUT`. Primary keys: `id`. Foreign keys: `operation_plan_id, roster_student_id`. |
+| 44 | `parent_links` | Trip-scoped parent invitation/consent delivery state (`attrs.consentStatus`, tokens). Primary keys: `id`. Foreign keys: `operation_plan_id, roster_student_id`. |
 | 45 | `attendance_sessions` | Stores checkpoint/activity attendance sessions.<br>Primary keys: `id`<br>Foreign keys: `operation_plan_id, itinerary_item_id, tour_group_id, created_by_account_id` |
 | 46 | `attendance_records` | Stores student attendance results and manual/face confirmation information.<br>Primary keys: `id`<br>Foreign keys: `session_id, tour_participant_id, student_id, confirmed_by_account_id` |
 | 47 | `offline_operations` | Stores offline actions pending synchronization.<br>Primary keys: `id`<br>Foreign keys: `actor_account_id, operation_plan_id` |
@@ -1248,7 +1249,7 @@ operation_plans ||--o{ feedbacks
 | 54 | `incident_updates` | Stores incident handling timeline updates.<br>Primary keys: `id`<br>Foreign keys: `incident_id, updated_by_account_id` |
 | 55 | `media_items` | Stores uploaded tour media metadata.<br>Primary keys: `id`<br>Foreign keys: `operation_plan_id, tour_group_id, uploaded_by_account_id` |
 | 56 | `media_review_requests` | Stores moderation decisions for uploaded media.<br>Primary keys: `id`<br>Foreign keys: `media_item_id, requested_by_account_id, reviewed_by_account_id` |
-| 57 | `media_student_tags` | Stores optional links between media and tour participants for authorization-aware visibility checks.<br>Primary keys: `id`<br>Foreign keys: `media_item_id, tour_participant_id, tagged_by_account_id` |
+| 57 | `media_student_tags` | Stores optional links between media and roster students for face-tagged galleries and parent visibility.<br>Primary keys: `id`<br>Foreign keys: `media_item_id, tour_participant_id / roster_student_id, tagged_by_account_id` |
 | 58 | `livestream_sessions` | Stores livestream room, recording, and retention metadata.<br>Primary keys: `id`<br>Foreign keys: `operation_plan_id, tour_group_id, started_by_account_id` |
 | 59 | `notifications` | Stores notification message metadata.<br>Primary keys: `id`<br>Foreign keys: `-` |
 | 60 | `notification_recipients` | Stores per-recipient notification delivery/read status.<br>Primary keys: `id`<br>Foreign keys: `notification_id, recipient_account_id` |
@@ -1261,7 +1262,15 @@ operation_plans ||--o{ feedbacks
 
 # 3. Detailed Design
 
-The detailed design focuses on the main workflows that have high business value and direct impact on safety, authorization, and field operation.
+The detailed design focuses on the main workflows that have high business value and direct impact on safety, consent, and field operation. End-to-end flow:
+
+```mermaid
+flowchart LR
+  booking[Booking_Proposal_Contract] --> prep[Roster_Consent_OpPlan]
+  prep --> ready[APPROVED_lock_READY]
+  ready --> field[IN_PROGRESS_Attendance_Tracking]
+  field --> close[Closing_COMPLETED]
+```
 
 ## 3.1 Authentication and Account Management
 
@@ -1271,30 +1280,237 @@ This feature handles login, account access, RBAC validation, profile access, and
 
 **Figure 3.1: Authentication and Account Management Class Diagram**
 
+> **Relationship legend:** `<|--` extends · `<|..` implements · `-->` association · `o--` aggregation · `..>` dependency
+
 ```plantuml
 @startuml
 title Authentication and Account Management - Class Diagram
 skinparam classAttributeIconSize 0
-class AccountController
-class AuthController
-class AccountService
-class AuthService
-class JwtTokenProvider
-class RolePermissionService
-class AccountRepository
-class RoleRepository
-class PermissionRepository
-class AuditLogService
+skinparam ClassHeaderBackgroundColor #D5E8F0
+hide circle
+
+interface "JpaRepository<T,ID>" as JpaRepository <<Spring>> {
+  + save(entity: T): T
+  + findById(id: ID): Optional<T>
+  + findAll(): List<T>
+  + delete(entity: T): void
+}
+
+abstract class OncePerRequestFilter <<Spring Security>> {
+  # {abstract} doFilterInternal(...): void
+}
+
+enum AccountStatus {
+  ACTIVE
+  LOCKED
+  SUSPENDED
+  DEACTIVATED
+  ANONYMIZED
+  PENDING_SCHOOL_REVIEW
+}
+
+enum AccountRole {
+  PARENT
+  ADMIN
+  SCHOOL_REPRESENTATIVE
+  SALES_STAFF
+  TOUR_MANAGER
+  TOUR_OPERATOR_STAFF
+  TEACHER
+  TOUR_GUIDE
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+}
+
+class Account <<Entity>> {
+  - id: UUID
+  - phoneNumber: String
+  - email: String
+  - passwordHash: String
+  - authProvider: AuthProvider
+  - fullName: String
+  - status: AccountStatus
+  - mustChangePassword: boolean
+  - termsAcceptedAt: Instant
+  - invitationActivatedAt: Instant
+  - createdAt: Instant
+  - updatedAt: Instant
+}
+
+class Role <<Entity>> {
+  - id: UUID
+  - code: String
+  - name: String
+  - description: String
+  - systemRole: boolean
+  - permissions: List<String>
+}
+
+class Permission <<Entity>> {
+  - id: UUID
+  - code: String
+  - name: String
+  - description: String
+  --
+  + {static} stableId(code: String): UUID
+}
+
+class AccountRoleAssignment <<Entity>> {
+  - id: AccountRoleId
+  - account: Account
+  - role: Role
+  - assignedAt: Instant
+}
+
+class AuditLog <<Entity>> {
+  - id: UUID
+  - domain: String
+  - action: String
+  - actorAccountId: UUID
+  - targetId: UUID
+  - targetType: String
+  - fromStatus: String
+  - toStatus: String
+  - reason: String
+  - payload: String
+  - createdAt: Instant
+  --
+  + {static} of(...): AuditLog
+}
+
+Account "1" o-- "0..*" AccountRoleAssignment
+Role "1" o-- "0..*" AccountRoleAssignment
+Account ..> AccountStatus
+Account ..> AuthProvider
+Role ..> AccountRole : code
+
+interface AccountRepository {
+  + findByEmail(email: String): Optional<Account>
+  + findByPhoneNumber(phone: String): Optional<Account>
+}
+interface RoleRepository {
+  + findByCode(code: String): Optional<Role>
+}
+interface AccountRoleAssignmentRepository {
+  + findByAccountId(accountId: UUID): List<AccountRoleAssignment>
+}
+interface AuditLogRepository {
+  + findByActorAccountId(actorId: UUID): List<AuditLog>
+}
+
+JpaRepository <|-- AccountRepository
+JpaRepository <|-- RoleRepository
+JpaRepository <|-- AccountRoleAssignmentRepository
+JpaRepository <|-- AuditLogRepository
+AccountRepository ..> Account : manages
+RoleRepository ..> Role : manages
+AccountRoleAssignmentRepository ..> AccountRoleAssignment : manages
+AuditLogRepository ..> AuditLog : manages
+
+class AuthController <<RestController>> {
+  --
+  + sendRegisterOtp(request): ApiResponse
+  + register(request): ApiResponse
+  + login(request): ApiResponse
+  + googleLogin(request): ApiResponse
+  + session(auth): ApiResponse
+  + refresh(request): ApiResponse
+  + logout(request): ApiResponse
+}
+
+class ProfileController <<RestController>> {
+  --
+  + getOwnProfile(auth): ApiResponse
+  + updateOwnProfile(auth, request): ApiResponse
+}
+
+class AccountAdminController <<RestController>> {
+  --
+  + listAccounts(...): ApiResponse
+  + createStaffAccount(request): ApiResponse
+  + lockAccount(accountId): ApiResponse
+  + unlockAccount(accountId): ApiResponse
+  + changeRole(accountId, roleCode): ApiResponse
+}
+
+class AuthService <<Service>> {
+  - accountRepository: AccountRepository
+  - jwtTokenProvider: JwtTokenProvider
+  - jwtBlacklistService: JwtBlacklistService
+  - passwordEncoder: PasswordEncoder
+  - auditLogRepository: AuditLogRepository
+  --
+  + sendRegisterOtp(request): void
+  + register(request): AuthResponse
+  + login(request): AuthResponse
+  + googleLogin(request): AuthResponse
+  + refresh(request): AuthResponse
+  + logout(request): void
+  + getSession(accountId): SessionResponse
+  + resetPassword(request): void
+}
+
+class ProfileService <<Service>> {
+  - accountRepository: AccountRepository
+  --
+  + getOwnProfile(accountId: UUID): ProfileResponse
+  + updateOwnProfile(accountId: UUID, request): ProfileResponse
+}
+
+class AccountManagementService <<Service>> {
+  - accountRepository: AccountRepository
+  - roleRepository: RoleRepository
+  - assignmentRepository: AccountRoleAssignmentRepository
+  --
+  + listAccounts(...): Page<Account>
+  + createStaffAccount(request): Account
+  + lockAccount(accountId: UUID): Account
+  + unlockAccount(accountId: UUID): Account
+  + changeRole(accountId: UUID, roleCode: String): Account
+}
+
+class JwtTokenProvider <<Component>> {
+  - properties: JwtProperties
+  - accessKey: SecretKey
+  --
+  + generateAccessToken(account, roles): String
+  + generateChallengeToken(...): String
+  + parse(token: String): Claims
+  + extractJti(token: String): String
+}
+
+class JwtBlacklistService <<Service>> {
+  - redisTemplate: RedisTemplate
+  --
+  + blacklist(jti: String, ttl: Duration): void
+  + isBlacklisted(jti: String): boolean
+}
+
+class JwtAuthenticationFilter {
+  - jwtTokenProvider: JwtTokenProvider
+  - jwtBlacklistService: JwtBlacklistService
+  --
+  # doFilterInternal(...): void
+}
+
+OncePerRequestFilter <|-- JwtAuthenticationFilter
 
 AuthController --> AuthService
-AccountController --> AccountService
+ProfileController --> ProfileService
+AccountAdminController --> AccountManagementService
 AuthService --> JwtTokenProvider
+AuthService --> JwtBlacklistService
 AuthService --> AccountRepository
-AuthService --> RolePermissionService
-AccountService --> AccountRepository
-RolePermissionService --> RoleRepository
-RolePermissionService --> PermissionRepository
-AccountService --> AuditLogService
+AuthService --> AuditLogRepository
+ProfileService --> AccountRepository
+AccountManagementService --> AccountRepository
+AccountManagementService --> RoleRepository
+AccountManagementService --> AccountRoleAssignmentRepository
+JwtAuthenticationFilter --> JwtTokenProvider
+JwtAuthenticationFilter --> JwtBlacklistService
 @enduml
 ```
 
@@ -1302,11 +1518,13 @@ AccountService --> AuditLogService
 
 | Class | Responsibility |
 |---|---|
-| `AuthController` | Receives login, reset password, and token-related API requests. |
+| `AuthController` | Receives login, register OTP, Google login, refresh, logout, and session API requests. |
 | `AuthService` | Authenticates accounts, validates credentials, checks status, and coordinates token generation. |
-| `JwtTokenProvider` | Generates and validates JWT tokens. |
-| `RolePermissionService` | Loads roles and permissions for access control decisions. |
-| `AuditLogService` | Records sensitive authentication and account actions. |
+| `JwtTokenProvider` | Generates and validates JWT access / challenge tokens. |
+| `JwtAuthenticationFilter` | Extends `OncePerRequestFilter`; parses Bearer JWT and populates SecurityContext. |
+| `AccountManagementService` | Admin account CRUD: lock/unlock, staff create, role change. |
+| `ProfileService` | Own-profile read/update for the authenticated account. |
+| `AuditLog` | Records sensitive authentication and account actions. |
 
 ### 3.1.3 Login Sequence Diagram
 
@@ -1337,39 +1555,272 @@ C --> User: authenticated session
 @enduml
 ```
 
-## 3.2 School Booking and Operation Planning
+## 3.2 School Booking, Contract and Operation Planning
 
-This feature converts a confirmed school booking into an executable operation plan. It includes itinerary preparation, vehicle assignment, tour guide assignment, operational groups, checklists, and plan locking.
+This feature covers commercial booking (ONLINE / OFFLINE channels), contract review and signed-file upload, seeding an operation plan from a confirmed booking, operational preparation (vehicles, guides, trackers, insurance, prep tasks), and locking the plan to **READY** after Tour Manager approval and READY-gate validation.
 
 ### 3.2.1 Class Diagram
 
-**Figure 3.3: Booking and Operation Planning Class Diagram**
+**Figure 3.3: Booking, Contract and Operation Planning Class Diagram**
+
+> **Relationship legend:** `<|--` extends · `<|..` implements · `-->` association · `o--` aggregation · `..>` dependency
 
 ```plantuml
 @startuml
-title Booking and Operation Planning - Class Diagram
+title Booking Contract and Operation Planning - Class Diagram
 skinparam classAttributeIconSize 0
-class BookingController
-class OperationPlanController
-class BookingService
-class OperationPlanService
-class VehicleAssignmentService
-class GuideAssignmentService
-class PlanLockService
-class BookingRepository
-class OperationPlanRepository
-class VehicleRepository
-class TourGroupRepository
+skinparam ClassHeaderBackgroundColor #D5E8F0
+hide circle
+
+interface "JpaRepository<T,ID>" as JpaRepository <<Spring>> {
+  + save(entity: T): T
+  + findById(id: ID): Optional<T>
+}
+
+enum BookingStatus {
+  DRAFT
+  PENDING
+  IN_CONSULTATION
+  PROPOSAL_SENT
+  ACCEPTED
+  CONFIRMED
+  ONGOING
+  CANCELLED
+  COMPLETED
+}
+
+enum ContractStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED_FOR_SIGNING
+  SIGNED
+  REJECTED
+  SUBMITTED
+  APPROVED
+}
+
+enum OperationPlanStatus {
+  PENDING_PLANNING
+  PLANNING
+  IN_REVIEW
+  APPROVED
+  READY
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+class Booking <<Entity>> {
+  - id: UUID
+  - schoolId: UUID
+  - tourPackageId: UUID
+  - salesStaffProfileId: UUID
+  - status: BookingStatus
+  - channel: String
+  - expectedStudentCount: Integer
+  - desiredTourDate: LocalDate
+  - versions: List<BookingVersion>
+  - createdAt: Instant
+  - updatedAt: Instant
+}
+
+class Contract <<Entity>> {
+  - id: UUID
+  - bookingVersionId: UUID
+  - status: ContractStatus
+  - signedDocumentId: UUID
+  - confirmedTotalAmount: BigDecimal
+  - confirmedDepositAmount: BigDecimal
+  - revenueRecognizedAt: Instant
+  - createdAt: Instant
+  - updatedAt: Instant
+}
+
+class OperationPlan <<Entity>> {
+  - id: UUID
+  - bookingId: UUID
+  - bookingVersionId: UUID
+  - status: OperationPlanStatus
+  - plannedDate: LocalDate
+  - rosterLockedAt: Instant
+  - leadOperatorStaffProfileId: UUID
+  - parentConsentPackage: Map<String,Object>
+  - createdAt: Instant
+  - updatedAt: Instant
+}
+
+class OperationVehicle <<Entity>> {
+  - id: UUID
+  - operationPlanId: UUID
+  - vehicleId: UUID
+  - seatCapacity: Integer
+  - plateNumber: String
+  - driverName: String
+  - tourGuideProfileId: UUID
+  - trackerDeviceCode: String
+}
+
+Booking ..> BookingStatus
+Contract ..> ContractStatus
+OperationPlan ..> OperationPlanStatus
+Booking "1" o-- "0..*" Contract : via BookingVersion
+Booking "1" --> "0..1" OperationPlan : seeds
+OperationPlan "1" o-- "0..*" OperationVehicle
+
+interface BookingRepository {
+  + findByStatus(status: BookingStatus): List<Booking>
+}
+interface ContractRepository {
+  + findByBookingVersionId(versionId: UUID): Optional<Contract>
+}
+interface OperationPlanRepository {
+  + findByBookingId(bookingId: UUID): Optional<OperationPlan>
+  + findByStatus(status: OperationPlanStatus): List<OperationPlan>
+}
+interface OperationVehicleRepository {
+  + findByOperationPlanId(planId: UUID): List<OperationVehicle>
+}
+
+JpaRepository <|-- BookingRepository
+JpaRepository <|-- ContractRepository
+JpaRepository <|-- OperationPlanRepository
+JpaRepository <|-- OperationVehicleRepository
+BookingRepository ..> Booking : manages
+ContractRepository ..> Contract : manages
+OperationPlanRepository ..> OperationPlan : manages
+OperationVehicleRepository ..> OperationVehicle : manages
+
+interface BookingService {
+  + create(request): Booking
+  + findById(id: UUID): Booking
+  + findAll(...): Page<Booking>
+  + claim(id: UUID, staffId: UUID): Booking
+  + decline(id: UUID, reason: String): Booking
+  + cancel(id: UUID, reason: String): Booking
+}
+class BookingServiceImpl {
+  - bookingRepository: BookingRepository
+  - bookingStateMachine: BookingStateMachine
+  --
+  + create(request): Booking
+  + claim(id, staffId): Booking
+  + cancel(id, reason): Booking
+}
+BookingService <|.. BookingServiceImpl
+
+interface ContractService {
+  + createDraft(bookingVersionId: UUID): Contract
+  + attachSignedFile(contractId: UUID, fileId: UUID): Contract
+  + submitReview(contractId: UUID): Contract
+  + finalizeSignedContract(contractId: UUID): Contract
+  + findById(id: UUID): Contract
+}
+class ContractServiceImpl {
+  - contractRepository: ContractRepository
+  --
+  + createDraft(bookingVersionId): Contract
+  + finalizeSignedContract(contractId): Contract
+}
+ContractService <|.. ContractServiceImpl
+
+interface BookingStateMachine {
+  + transition(booking: Booking, event: String): BookingStatus
+}
+class BookingStateMachineImpl {
+  --
+  + transition(booking, event): BookingStatus
+}
+BookingStateMachine <|.. BookingStateMachineImpl
+
+interface OperationPlanService {
+  + ensureForConfirmedBooking(bookingId: UUID): OperationPlan
+  + getDetail(planId: UUID): OperationPlanDetail
+  + claim(planId: UUID, staffId: UUID): OperationPlan
+  + submitForReview(planId: UUID): OperationPlan
+  + review(planId: UUID, approve: boolean): OperationPlan
+  + lockToReady(planId: UUID): OperationPlan
+  + startManually(planId: UUID): OperationPlan
+  + completeManually(planId: UUID): OperationPlan
+  + checkReady(planId: UUID): ReadyCheckResponse
+}
+class OperationPlanServiceImpl {
+  - operationPlanRepository: OperationPlanRepository
+  - stateMachine: OperationPlanStateMachine
+  - readyValidator: OperationPlanReadyValidator
+  - operationVehicleService: OperationVehicleService
+  --
+  + lockToReady(planId): OperationPlan
+  + checkReady(planId): ReadyCheckResponse
+}
+OperationPlanService <|.. OperationPlanServiceImpl
+
+interface OperationPlanStateMachine {
+  + transition(plan: OperationPlan, event: String): OperationPlanStatus
+  + recordLeadReassignment(planId: UUID, from: UUID, to: UUID): void
+  + recordRosterLock(planId: UUID): void
+}
+class OperationPlanStateMachineImpl {
+  --
+  + transition(plan, event): OperationPlanStatus
+}
+OperationPlanStateMachine <|.. OperationPlanStateMachineImpl
+
+class OperationPlanReadyValidator <<Component>> {
+  --
+  + check(plan: OperationPlan): ReadyCheckResponse
+}
+
+interface OperationVehicleService {
+  + findByPlan(planId: UUID): List<OperationVehicle>
+  + create(planId: UUID, request): OperationVehicle
+  + assignGuide(vehicleId: UUID, guideProfileId: UUID): OperationVehicle
+  + assignTracker(vehicleId: UUID, deviceCode: String): OperationVehicle
+  + assignStudent(vehicleId: UUID, rosterStudentId: UUID): void
+}
+class OperationVehicleServiceImpl {
+  - operationVehicleRepository: OperationVehicleRepository
+  --
+  + assignTracker(vehicleId, deviceCode): OperationVehicle
+}
+OperationVehicleService <|.. OperationVehicleServiceImpl
+
+class BookingController <<RestController>> {
+  --
+  + create(request): ApiResponse
+  + findAll(...): ApiResponse
+  + claim(id): ApiResponse
+  + cancel(id): ApiResponse
+}
+class ContractController <<RestController>> {
+  --
+  + createDraft(request): ApiResponse
+  + attachSignedFile(...): ApiResponse
+  + submitReview(id): ApiResponse
+  + finalizeSignedContract(id): ApiResponse
+}
+class OperationPlanController <<RestController>> {
+  --
+  + findQueue(...): ApiResponse
+  + claim(planId): ApiResponse
+  + submit(planId): ApiResponse
+  + review(planId, approve): ApiResponse
+  + lock(planId): ApiResponse
+  + readyCheck(planId): ApiResponse
+  + start(planId): ApiResponse
+  + complete(planId): ApiResponse
+}
 
 BookingController --> BookingService
+ContractController --> ContractService
 OperationPlanController --> OperationPlanService
-BookingService --> BookingRepository
-OperationPlanService --> OperationPlanRepository
-OperationPlanService --> VehicleAssignmentService
-OperationPlanService --> GuideAssignmentService
-OperationPlanService --> PlanLockService
-VehicleAssignmentService --> VehicleRepository
-GuideAssignmentService --> TourGroupRepository
+BookingServiceImpl --> BookingRepository
+BookingServiceImpl --> BookingStateMachine
+ContractServiceImpl --> ContractRepository
+OperationPlanServiceImpl --> OperationPlanRepository
+OperationPlanServiceImpl --> OperationPlanStateMachine
+OperationPlanServiceImpl --> OperationPlanReadyValidator
+OperationPlanServiceImpl --> OperationVehicleService
+OperationVehicleServiceImpl --> OperationVehicleRepository
 @enduml
 ```
 
@@ -1377,76 +1828,256 @@ GuideAssignmentService --> TourGroupRepository
 
 | Class | Responsibility |
 |---|---|
-| `BookingService` | Manages school requests, bookings, contracts, and payment-related state transitions. |
-| `OperationPlanService` | Creates and updates operation plans for confirmed bookings. |
-| `VehicleAssignmentService` | Validates vehicle availability and capacity. |
-| `GuideAssignmentService` | Assigns guides to vehicles or operational groups. |
-| `PlanLockService` | Prevents uncontrolled changes after the operation plan is locked. |
+| `BookingService` / `BookingServiceImpl` | Manages bookings by channel (`ONLINE` / `OFFLINE`), proposals (`BookingVersion`), and commercial status transitions. |
+| `ContractService` / `ContractServiceImpl` | Builds contracts from templates, routes TM review when required, accepts signed PDF upload, and finalizes confirmation. |
+| `OperationPlanService` / `OperationPlanServiceImpl` | Owns plan lifecycle actions: claim, submit, review, `lockToReady`, start, complete. |
+| `OperationPlanStateMachine` / `Impl` | Enforces status transitions: `PENDING_PLANNING` → `PLANNING` → `IN_REVIEW` → `APPROVED` → `READY` → `IN_PROGRESS` → `COMPLETED` (+ `CANCELLED`). |
+| `OperationPlanReadyValidator` | Evaluates hard READY gates (roster, vehicles, guides, trackers, insurance G16, consent G-CONSENT, prep, execution items, coordinates, etc.) and soft FACE-enrollment signals. |
+| `OperationVehicleService` / `Impl` | Assigns vehicles, guides, and reserved trackers; activates trackers when the plan reaches READY. |
 
-### 3.2.3 Create Operation Plan Sequence Diagram
+### 3.2.3 Operation Plan Status and READY Lock Sequence
 
-**Figure 3.4: Create Operation Plan Sequence Diagram**
+**Figure 3.4: Approve Plan and Lock to READY Sequence Diagram**
 
 ```plantuml
 @startuml
-title Create Operation Plan Sequence
-actor "Tour Operator Staff" as Operator
+title Approve Operation Plan and Lock to READY
+actor "Tour Operator" as Ops
+actor "Tour Manager" as TM
 participant "OperationPlanController" as C
 participant "OperationPlanService" as S
-participant "BookingRepository" as B
-participant "VehicleRepository" as V
-participant "TourGroupRepository" as G
-participant "NotificationService" as N
+participant "OperationPlanStateMachine" as SM
+participant "OperationPlanReadyValidator" as V
+participant "OperationVehicleService" as Veh
 
-Operator -> C: create operation plan
-C -> S: createPlan(request)
-S -> B: getConfirmedBooking(bookingId)
-B --> S: booking
-S -> V: validateVehicleCapacity(vehicleIds)
-V --> S: vehicles
-S -> G: createOperationalGroups(plan, vehicles, guides)
-G --> S: groups
-S -> S: create itinerary/checklists
-S -> N: notifyTourManagerForReview(plan)
-S --> C: operation plan detail
-C --> Operator: plan created
+Ops -> C: submitForReview(planId)
+C -> S: submitForReview
+S -> SM: transition(SUBMIT)
+SM --> S: status = IN_REVIEW
+
+TM -> C: review(approve=true)
+C -> S: review
+S -> SM: transition(APPROVE)
+SM --> S: status = APPROVED
+
+Ops -> C: lockToReady(planId)
+C -> S: lockToReady
+S -> V: check(plan)
+alt any hard gate failed
+  V --> S: ready=false + failed gates
+  S --> C: OPPLAN_READY_PRECONDITION_FAILED
+else all hard gates passed
+  V --> S: ready=true
+  S -> SM: transition(LOCK)
+  SM --> S: status = READY
+  S -> Veh: activateReservedTrackers(planId)
+  S --> C: plan detail READY
+end
 @enduml
 ```
 
-## 3.3 Roster and School-Managed Authorization
+**Hard gates (examples):** `G11-roster`, `G11-group`, `G11-vehicle`, `G11-guide`, `G11-tracker`, `G-COORD`, `G16-insurance` (≥1 VERIFIED insurance document), `G-CONSENT` (FACE record or consent deadline already passed), `G-PREP`, `G-EXECUTION-ITEMS`. Face enrollment completeness is a **soft signal only** and does not block READY.
 
-This feature replaces dynamic parent consent. Schools collect paper consent/commitment forms outside the system. The system stores authorization status and uses it for operational checks such as face attendance, media visibility, livestream access, and selected tracker assignment.
+**Contract note:** ONLINE bookings matching a standard template under threshold may auto-approve for signing; OFFLINE and non-standard contracts require Tour Manager review before signed upload is finalized.
+
+## 3.3 Roster and Parent FACE Consent
+
+Roster import creates ACTIVE `booking_roster_students` after booking confirmation. Parent FACE consent is collected via Ops-dispatched public links (email/SMS), OTP verification, and opt-in to `FACE_ATTENDANCE`. GPS/media/livestream are acknowledged as mandatory tour terms in the same package. Unanswered FACE after `deadlineAt` is auto-declined by `FaceConsentDeadlineJob`.
 
 ### 3.3.1 Class Diagram
 
-**Figure 3.5: Roster and School-Managed Authorization Class Diagram**
+**Figure 3.5: Roster and Parent FACE Consent Class Diagram**
+
+> **Relationship legend:** `<|--` extends · `<|..` implements · `-->` association · `o--` aggregation · `..>` dependency
 
 ```plantuml
 @startuml
-title Roster and School-Managed Authorization - Class Diagram
+title Roster and Parent FACE Consent - Class Diagram
 skinparam classAttributeIconSize 0
-class RosterController
-class AuthorizationController
-class RosterImportService
-class StudentService
-class TourParticipantService
-class AuthorizationService
-class DocumentService
-class FileStorageService
-class StudentRepository
-class TourParticipantRepository
-class AuthorizationRepository
+skinparam ClassHeaderBackgroundColor #D5E8F0
+hide circle
 
+interface "JpaRepository<T,ID>" as JpaRepository <<Spring>> {
+  + save(entity: T): T
+  + findById(id: ID): Optional<T>
+}
+
+interface Persistable<ID> <<Spring Data>> {
+  + getId(): ID
+  + isNew(): boolean
+}
+
+enum AuthorizationScope {
+  FACE_ATTENDANCE
+  MEDIA_VISIBILITY
+  LIVESTREAM_ACCESS
+}
+
+enum ParentTripLinkStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+enum RosterStatus {
+  ACTIVE
+  ANONYMIZED
+  DELETED
+}
+
+class BookingRosterStudent <<Entity>> {
+  - id: UUID
+  - operationPlan: OperationPlan
+  - schoolId: UUID
+  - encryptedFullName: String
+  - encryptedPhone: String
+  - className: String
+  - rosterStatus: RosterStatus
+  - retentionExpiresAt: Instant
+  --
+  + anonymize(): void
+  + markDeleted(): void
+  + updateFromImport(...): void
+  + getId(): UUID
+  + isNew(): boolean
+}
+Persistable <|.. BookingRosterStudent
+BookingRosterStudent ..> RosterStatus
+
+class AuthorizationRecord <<Entity>> {
+  - id: UUID
+  - operationPlanId: UUID
+  - rosterStudentId: UUID
+  - scope: AuthorizationScope
+  - authorized: boolean
+  - confirmationChannel: String
+  - confirmedByAccountId: UUID
+  - confirmedAt: Instant
+  - supersededAt: Instant
+  - consentProof: String
+}
+AuthorizationRecord ..> AuthorizationScope
+
+class ParentTripLink <<Entity>> {
+  - id: UUID
+  - parentProfileId: UUID
+  - operationPlanId: UUID
+  - rosterStudentId: UUID
+  - status: ParentTripLinkStatus
+  - guardianName: String
+  - contactPhone: String
+  - linkedAt: Instant
+  - expiresAt: Instant
+  - revokedAt: Instant
+}
+ParentTripLink ..> ParentTripLinkStatus
+
+BookingRosterStudent "1" o-- "0..*" AuthorizationRecord : rosterStudentId
+BookingRosterStudent "1" o-- "0..*" ParentTripLink : rosterStudentId
+
+interface AuthorizationRecordRepository {
+  + findActiveByPlanAndStudentAndScope(...): Optional<AuthorizationRecord>
+  + findByOperationPlanId(planId: UUID): List<AuthorizationRecord>
+}
+interface BookingRosterStudentRepository {
+  + findByOperationPlanId(planId: UUID): List<BookingRosterStudent>
+  + findByOperationPlanIdAndRosterStatus(...): List<BookingRosterStudent>
+}
+interface ParentTripLinkRepository {
+  + findByOperationPlanIdAndParentProfileId(...): List<ParentTripLink>
+  + findByRosterStudentId(studentId: UUID): List<ParentTripLink>
+}
+
+JpaRepository <|-- AuthorizationRecordRepository
+JpaRepository <|-- BookingRosterStudentRepository
+JpaRepository <|-- ParentTripLinkRepository
+AuthorizationRecordRepository ..> AuthorizationRecord : manages
+BookingRosterStudentRepository ..> BookingRosterStudent : manages
+ParentTripLinkRepository ..> ParentTripLink : manages
+
+class ParentConsentController <<RestController>> {
+  --
+  + dispatch(planId, request): ApiResponse
+  + statuses(planId): ApiResponse
+  + open(token: String): ApiResponse
+  + sendOtp(token: String): ApiResponse
+  + submit(token: String, request): ApiResponse
+}
+
+class RosterController <<RestController>> {
+  --
+  + importRoster(...): ApiResponse
+  + getImportStatus(batchId: UUID): ApiResponse
+}
+
+class AuthorizationRecordController <<RestController>> {
+  --
+  + list(planId: UUID): ApiResponse
+  + recordByStaff(request): ApiResponse
+  + recordBySchool(request): ApiResponse
+}
+
+class RosterImportService <<Service>> {
+  - bookingRosterStudentRepository: BookingRosterStudentRepository
+  --
+  + importRoster(planId: UUID, file): ImportResult
+  + startAsyncImport(planId: UUID, file): UUID
+  + getImportStatus(batchId: UUID): ImportStatus
+}
+
+class ParentConsentInvitationService <<Service>> {
+  - authorizationRecordService: AuthorizationRecordService
+  - parentTripLinkRepository: ParentTripLinkRepository
+  --
+  + createAndDispatch(planId: UUID, request): DispatchResult
+  + statuses(planId: UUID): List<ConsentStatusDto>
+  + open(token: String): ConsentOpenResponse
+  + sendOtp(token: String): void
+  + submit(token: String, scopes): List<AuthorizationRecord>
+}
+
+class AuthorizationRecordService <<Service>> {
+  - authorizationRecordRepository: AuthorizationRecordRepository
+  --
+  + listActive(planId: UUID): List<AuthorizationRecord>
+  + recordParentFaceConsent(...): AuthorizationRecord
+  + recordByStaff(request): AuthorizationRecord
+  + recordBySchool(request): AuthorizationRecord
+}
+
+class ConsentGateService <<Service>> {
+  - authorizationRecordRepository: AuthorizationRecordRepository
+  --
+  + isAuthorized(planId: UUID, rosterStudentId: UUID,\n        scope: AuthorizationScope): boolean
+  + isFaceAttendanceDeclined(planId: UUID, rosterStudentId: UUID): boolean
+  + anyAuthorized(planId: UUID, scope: AuthorizationScope): boolean
+}
+
+class FaceConsentDeadlineService <<Service>> {
+  - authorizationRecordRepository: AuthorizationRecordRepository
+  - parentTripLinkRepository: ParentTripLinkRepository
+  --
+  + autoDeclineOverdueFaceConsents(): int
+}
+
+class FaceConsentDeadlinePolicy <<Component>> {
+  --
+  + defaultDeadline(plannedDate: LocalDate): Instant
+  + latestAllowedDeadline(...): Instant
+  + validateDeadline(deadlineAt: Instant): void
+}
+
+ParentConsentController --> ParentConsentInvitationService
 RosterController --> RosterImportService
-AuthorizationController --> AuthorizationService
-RosterImportService --> StudentService
-RosterImportService --> TourParticipantService
-RosterImportService --> DocumentService
-DocumentService --> FileStorageService
-StudentService --> StudentRepository
-TourParticipantService --> TourParticipantRepository
-AuthorizationService --> AuthorizationRepository
-AuthorizationService --> DocumentService
+AuthorizationRecordController --> AuthorizationRecordService
+ParentConsentInvitationService --> AuthorizationRecordService
+ParentConsentInvitationService --> ParentTripLinkRepository
+ConsentGateService --> AuthorizationRecordRepository
+FaceConsentDeadlineService --> AuthorizationRecordRepository
+FaceConsentDeadlineService --> ParentTripLinkRepository
+FaceConsentDeadlineService --> FaceConsentDeadlinePolicy
+RosterImportService --> BookingRosterStudentRepository
+AuthorizationRecordService --> AuthorizationRecordRepository
 @enduml
 ```
 
@@ -1454,78 +2085,346 @@ AuthorizationService --> DocumentService
 
 | Class | Responsibility |
 |---|---|
-| `RosterImportService` | Imports student roster and creates or updates student records. |
-| `TourParticipantService` | Creates tour-specific student participation records. |
-| `AuthorizationService` | Records school-confirmed authorization status and validates authorization rules. |
-| `DocumentService` | Manages uploaded paper evidence and student document status. |
-| `FileStorageService` | Stores files and returns file metadata. |
+| `RosterImportService` | Imports roster into `booking_roster_students` for a confirmed booking / operation plan. |
+| `ParentConsentInvitationService` | Creates consent package on the plan, dispatches parent links, opens token, sends OTP, records FACE choices. |
+| `AuthorizationRecordService` | Persists immutable `authorization_records` for FACE_ATTENDANCE. |
+| `ConsentGateService` | Answers whether FACE enrollment/attendance is allowed for a roster student. |
+| `FaceConsentDeadlineService` | Materializes FACE declines (`DEADLINE_TIMEOUT`) for overdue packages. |
+| `BookingRosterStudent` | Roster row implementing `Persistable<UUID>`; supports anonymize/delete for retention. |
 
-### 3.3.3 Confirm Paper Authorization Sequence Diagram
+### 3.3.3 Dispatch and Parent Submit Sequence
 
-**Figure 3.6: Confirm Paper Authorization Sequence Diagram**
+**Figure 3.6: Parent FACE Consent Sequence Diagram**
 
 ```plantuml
 @startuml
-title Confirm Paper Authorization Sequence
-actor "School Representative" as SchoolRep
-participant "AuthorizationController" as C
-participant "AuthorizationService" as S
-participant "TourParticipantRepository" as P
-participant "FileStorageService" as F
-participant "AuthorizationRepository" as R
-participant "AuditLogService" as A
-participant "NotificationService" as N
+title Parent FACE Consent Dispatch and Submit
+actor "Tour Operator" as Ops
+actor Parent
+participant "ParentConsentController" as C
+participant "ParentConsentInvitationService" as S
+participant "AuthorizationRecordService" as Authz
+participant "Email/SMS" as Notify
 
-SchoolRep -> C: confirm authorization status
-C -> S: updateAuthorization(request)
-S -> P: findTourParticipant(student, tour)
-P --> S: participant
-alt evidence file provided
-  S -> F: store evidence file
-  F --> S: fileResource
-end
-S -> R: save student_tour_authorization
-S -> A: record authorization change
-S -> N: notify related actors
-S --> C: updated authorization
-C --> SchoolRep: confirmation result
+Ops -> C: POST consent-package/dispatch
+C -> S: createAndDispatch(planId, package + rosterStudentIds)
+S -> S: save parent_consent_package.deadlineAt on plan
+S -> Notify: queue consent links
+S --> C: queued count
+
+Parent -> C: GET /public/consents/{token}
+C -> S: open(token)
+Parent -> C: POST otp
+C -> S: sendOtp(token)
+Parent -> C: POST submit(FACE_ATTENDANCE true/false)
+C -> S: submit(token, scopes)
+S -> Authz: record FACE_ATTENDANCE
+S --> C: authorization records
 @enduml
 ```
 
+**READY impact:** gate `G-CONSENT` fails while ACTIVE students lack a FACE record **and** the package deadline is still in the future. After deadline (or after each student responds), the gate passes. Declined FACE blocks teacher-assisted face enrollment for that student.
+
 ## 3.4 Vehicle Tracking and QR-based Device Replacement
 
-This feature manages GPS/LBS device inventory, QR-based device assignment, telemetry ingestion, vehicle tracking, selected student tracking, and field replacement.
+This feature manages GPS/LBS device inventory, credentials (`credentialRef` + HMAC secret + MQTT identity), QR-based assignment/replacement, REST and MQTT telemetry ingest (protocol v2), vehicle tracking, optional selected-student trackers, and realtime fan-out to web/mobile tracking screens.
 
 ### 3.4.1 Class Diagram
 
 **Figure 3.7: Vehicle Tracking and QR Device Replacement Class Diagram**
 
+> **Relationship legend:** `<|--` extends · `<|..` implements · `-->` association · `o--` aggregation · `..>` dependency
+
 ```plantuml
 @startuml
-title Vehicle Tracking and QR Device Replacement - Class Diagram
+title Vehicle Tracking and Telemetry - Class Diagram
 skinparam classAttributeIconSize 0
-class TrackerController
-class TelemetryController
-class TrackerAssignmentService
-class DeviceRegistryService
-class QRDeviceService
-class TelemetryService
-class TrackingAlertService
-class TrackerAssignmentRepository
-class GpsDeviceRepository
-class TelemetryRepository
-class DeviceReplacementLogRepository
+skinparam ClassHeaderBackgroundColor #D5E8F0
+hide circle
 
-TrackerController --> TrackerAssignmentService
-TrackerAssignmentService --> QRDeviceService
-TrackerAssignmentService --> DeviceRegistryService
+interface "JpaRepository<T,ID>" as JpaRepository <<Spring>> {
+  + save(entity: T): T
+  + findById(id: ID): Optional<T>
+}
+
+enum AssignmentTargetType {
+  VEHICLE
+  SELECTED_STUDENT
+  GROUP
+}
+
+enum IngestionSource {
+  REST
+  MQTT
+}
+
+enum EventType {
+  POSITION
+  HEARTBEAT
+  SOS
+}
+
+class GpsDevice <<Entity>> {
+  - id: UUID
+  - deviceCode: String
+  - credentialRef: String
+  - credentialStatus: String
+  - signalStatus: String
+  - deviceStatus: String
+  - batteryLevel: Integer
+  - lastSeenAt: Instant
+  - ingestionHighestSequenceNo: Long
+  - createdAt: Instant
+  - updatedAt: Instant
+}
+
+class GpsDeviceCredential <<Entity>> {
+  - id: UUID
+  - deviceId: UUID
+  - credentialRef: String
+  - encryptedSecret: String
+  - status: String
+  - protocolVersion: Integer
+  - mqttUsername: String
+  - mqttClientId: String
+  - encryptedMqttPassword: String
+  - brokerSyncStatus: String
+  - createdAt: Instant
+  - rotatedAt: Instant
+}
+
+class TrackerAssignment <<Entity>> {
+  - id: UUID
+  - deviceId: UUID
+  - operationPlanId: UUID
+  - operationVehicleId: UUID
+  - rosterStudentId: UUID
+  - targetType: String
+  - active: boolean
+  - replaced: boolean
+  - schoolConfirmedAuthorization: boolean
+  - lastLocation: String <<jsonb>>
+  - geofenceStates: String <<jsonb>>
+  - assignedAt: Instant
+}
+
+class TelemetryEvent <<Entity>> {
+  - id: UUID
+  - deviceId: UUID
+  - credentialId: UUID
+  - assignmentId: UUID
+  - ingestionSource: String
+  - sourceType: String
+  - eventType: String
+  - latitude: BigDecimal
+  - longitude: BigDecimal
+  - accuracyMeters: BigDecimal
+  - protocolVersion: Integer
+  - nonceHash: String
+  - signatureHash: String
+  - qualityStatus: String
+  - recordedAt: Instant
+  - receivedAt: Instant
+}
+
+class TrackingAlert <<Entity>> {
+  - id: UUID
+  - operationPlanId: UUID
+  - assignmentId: UUID
+  - deviceId: UUID
+  - alertType: String
+  - severity: String
+  - status: String
+  - dedupeKey: String
+  - title: String
+  - message: String
+  - firstOccurredAt: Instant
+}
+
+TrackerAssignment ..> AssignmentTargetType
+TelemetryEvent ..> IngestionSource
+TelemetryEvent ..> EventType
+GpsDevice "1" o-- "0..*" GpsDeviceCredential
+GpsDevice "1" o-- "0..*" TrackerAssignment
+GpsDevice "1" o-- "0..*" TelemetryEvent
+TrackerAssignment "1" o-- "0..*" TrackingAlert
+
+interface GpsDeviceRepository {
+  + findByDeviceCode(code: String): Optional<GpsDevice>
+  + findByCredentialRef(ref: String): Optional<GpsDevice>
+}
+interface GpsDeviceCredentialRepository {
+  + findByCredentialRef(ref: String): Optional<GpsDeviceCredential>
+  + findByMqttUsernameAndStatus(username: String, status: String): Optional<GpsDeviceCredential>
+  + findByDeviceIdAndStatusAndCredentialRef(...): Optional<GpsDeviceCredential>
+}
+interface TrackerAssignmentRepository {
+  + findByDeviceIdAndActiveTrue(deviceId: UUID): Optional<TrackerAssignment>
+  + findByOperationPlanIdAndActiveTrue(planId: UUID): List<TrackerAssignment>
+}
+interface TelemetryEventRepository {
+  + findByDeviceIdOrderByRecordedAtDesc(deviceId: UUID): List<TelemetryEvent>
+}
+interface TrackingAlertRepository {
+  + findByOperationPlanIdAndDedupeKeyAndStatus(...): Optional<TrackingAlert>
+}
+
+JpaRepository <|-- GpsDeviceRepository
+JpaRepository <|-- GpsDeviceCredentialRepository
+JpaRepository <|-- TrackerAssignmentRepository
+JpaRepository <|-- TelemetryEventRepository
+JpaRepository <|-- TrackingAlertRepository
+GpsDeviceRepository ..> GpsDevice : manages
+GpsDeviceCredentialRepository ..> GpsDeviceCredential : manages
+TrackerAssignmentRepository ..> TrackerAssignment : manages
+TelemetryEventRepository ..> TelemetryEvent : manages
+TrackingAlertRepository ..> TrackingAlert : manages
+
+class TelemetryIngestRequest <<DTO>> {
+  + deviceCode: String
+  + credentialRef: String
+  + protocolVersion: Integer
+  + latitude: BigDecimal
+  + longitude: BigDecimal
+  + recordedAt: Instant
+  + nonce: String
+  + signature: String
+}
+
+class TrackingAdminController <<RestController>> {
+  --
+  + assignTracker(request, auth): ApiResponse
+  + unassignTracker(assignmentId): ApiResponse
+  + replaceTracker(request, auth): ApiResponse
+  + replacementPreview(request): ApiResponse
+}
+
+class TrackingDeviceAdminController <<RestController>> {
+  --
+  + registerDevice(request): ApiResponse
+  + rotateCredential(deviceCode): ApiResponse
+  + getProvisioningBundle(deviceCode): ApiResponse
+  + revokeDevice(deviceCode): ApiResponse
+}
+
+class TelemetryController <<RestController>> {
+  --
+  + ingestTelemetry(request: TelemetryIngestRequest): ApiResponse
+  + ingestBatch(request): ApiResponse
+}
+
+class LocationSnapshotController <<RestController>> {
+  --
+  + locations(operationPlanId: UUID): ApiResponse
+  + location(assignmentId: UUID): ApiResponse
+  + route(...): ApiResponse
+}
+
+class DeviceRegistryService <<Service>> {
+  - gpsDeviceRepository: GpsDeviceRepository
+  - gpsDeviceCredentialRepository: GpsDeviceCredentialRepository
+  - cryptoService: DeviceCredentialCryptoService
+  --
+  + registerDevice(request): DeviceProvisioningResult
+  + rotateCredential(deviceCode: String): DeviceProvisioningResult
+  + revealProvisioningBundle(deviceCode: String): ProvisioningBundleResponse
+  + revokeDevice(deviceCode: String): GpsDevice
+}
+
+class TrackerAssignmentService <<Service>> {
+  - trackerAssignmentRepository: TrackerAssignmentRepository
+  - gpsDeviceRepository: GpsDeviceRepository
+  --
+  + assignTracker(request, actorId: UUID): TrackerAssignmentResponse
+  + unassignTracker(assignmentId: UUID): void
+  + getAssignmentsByOperationPlan(planId: UUID): List<TrackerAssignmentResponse>
+}
+
+class TrackerReplacementService <<Service>> {
+  --
+  + replaceTracker(request, actorId: UUID): TrackerAssignmentResponse
+  + previewReplacement(request): ReplacementPreview
+}
+
+class TelemetryIngestService <<Service>> {
+  - gpsDeviceRepository: GpsDeviceRepository
+  - gpsDeviceCredentialRepository: GpsDeviceCredentialRepository
+  - telemetryEventRepository: TelemetryEventRepository
+  - signatureVerifier: TelemetrySignatureVerifier
+  - telemetrySyncProcessor: TelemetrySyncProcessor
+  --
+  + ingestTelemetry(request: TelemetryIngestRequest): TelemetryIngestResponse
+}
+
+class TelemetrySignatureVerifier <<Component>> {
+  --
+  + verify(request, secret: String): boolean
+  + sign(request, secret: String): String
+  + canonicalPayload(request): String
+  + resolvedProtocolVersion(request): int
+}
+
+class TelemetrySyncProcessor <<Service>> {
+  - geofenceCheckpointService: GeofenceCheckpointService
+  - trackingAlertService: TrackingAlertService
+  - trackingSseService: TrackingSseService
+  --
+  + processTelemetry(event: TelemetryEvent, device: GpsDevice): void
+}
+
+class GeofenceCheckpointService <<Service>> {
+  --
+  + recordArrivalIfEligible(...): boolean
+}
+
+class TrackingAlertService <<Service>> {
+  - trackingAlertRepository: TrackingAlertRepository
+  --
+  + getAlertsByPlan(planId: UUID, status: String): List<TrackingAlert>
+  + acknowledgeAlert(alertId: UUID, actorId: UUID): TrackingAlert
+  + resolveAlert(alertId: UUID, actorId: UUID, note: String): TrackingAlert
+}
+
+class TrackingSnapshotService <<Service>> {
+  --
+  + locationsForPlan(planId: UUID): List<TrackerLocationView>
+  + snapshot(planId: UUID): TrackingSnapshotResponse
+}
+
+class DeviceCredentialCryptoService <<Service>> {
+  --
+  + generateSecret(): String
+  + encryptSecret(plain: String): String
+  + decryptSecret(encrypted: String): String
+}
+
+class MqttTelemetryListener <<Component>> {
+  - telemetryIngestService: TelemetryIngestService
+  - credentialRepository: GpsDeviceCredentialRepository
+  --
+  + handleMessage(topic: String, payload: String): void
+}
+
+TrackingAdminController --> TrackerAssignmentService
+TrackingAdminController --> TrackerReplacementService
+TrackingDeviceAdminController --> DeviceRegistryService
+TelemetryController --> TelemetryIngestService
+LocationSnapshotController --> TrackingSnapshotService
+MqttTelemetryListener --> TelemetryIngestService
+TelemetryIngestService --> TelemetrySignatureVerifier
+TelemetryIngestService --> TelemetrySyncProcessor
+TelemetryIngestService --> GpsDeviceCredentialRepository
+TelemetryIngestService --> GpsDeviceRepository
+TelemetryIngestService --> TelemetryEventRepository
+TelemetryIngestService ..> TelemetryIngestRequest : consumes
+TelemetrySyncProcessor --> GeofenceCheckpointService
+TelemetrySyncProcessor --> TrackingAlertService
+DeviceRegistryService --> GpsDeviceRepository
+DeviceRegistryService --> GpsDeviceCredentialRepository
+DeviceRegistryService --> DeviceCredentialCryptoService
 TrackerAssignmentService --> TrackerAssignmentRepository
-TrackerAssignmentService --> DeviceReplacementLogRepository
-TelemetryController --> TelemetryService
-TelemetryService --> GpsDeviceRepository
-TelemetryService --> TrackerAssignmentRepository
-TelemetryService --> TelemetryRepository
-TelemetryService --> TrackingAlertService
+TrackerAssignmentService --> GpsDeviceRepository
+TrackingAlertService --> TrackingAlertRepository
 @enduml
 ```
 
@@ -1533,11 +2432,12 @@ TelemetryService --> TrackingAlertService
 
 | Class | Responsibility |
 |---|---|
-| `DeviceRegistryService` | Registers and manages GPS/LBS device inventory. |
-| `QRDeviceService` | Resolves QR code values to valid device records. |
-| `TrackerAssignmentService` | Assigns devices to vehicles or selected students and performs replacement. |
-| `TelemetryService` | Accepts telemetry, validates device credentials, and stores location data. |
-| `TrackingAlertService` | Generates alerts for low battery, offline status, invalid telemetry, or abnormal movement. |
+| `DeviceRegistryService` | Registers devices and issues ACTIVE credentials (`credentialRef`, secret, `mqttUsername=device_{code.lower}`, MQTT password, topic). |
+| `TrackerAssignmentService` | Assigns devices to `VEHICLE` or `SELECTED_STUDENT` targets; supports QR replacement via `TrackerReplacementService`. |
+| `TelemetryIngestService` | Validates coordinates/time, resolves credential (v2 requires `credentialRef`), verifies HMAC, persists telemetry, updates device cursor, fans out location updates. |
+| `MqttTelemetryListener` | Parses MQTT topic device identity, loads ACTIVE credential by `mqttUsername`, forces trusted `deviceCode`, then ingests. |
+| `TelemetrySignatureVerifier` | Builds canonical v1/v2 payload and verifies Base64URL HMAC-SHA256 signatures. |
+| `GeofenceCheckpointService` | Records idempotent `ARRIVAL` / `GEOFENCE` checkpoint events when a vehicle tracker enters the CURRENT geofence. |
 
 ### 3.4.3 Replace Tracker by QR Scan Sequence Diagram
 
@@ -1548,93 +2448,207 @@ TelemetryService --> TrackingAlertService
 title Replace Tracker by QR Scan Sequence
 actor "Tour Guide" as Guide
 participant "Mobile App" as App
-participant "TrackerController" as C
-participant "TrackerAssignmentService" as S
-participant "QRDeviceService" as QR
+participant "TrackingAdminController" as C
+participant "TrackerReplacementService" as S
 participant "GpsDeviceRepository" as D
 participant "TrackerAssignmentRepository" as A
 participant "DeviceReplacementLogRepository" as L
-participant "NotificationService" as N
 
 Guide -> App: scan QR on spare device
 App -> C: replace tracker(target, qrCodeValue, reason)
-C -> S: replaceDevice(request)
-S -> QR: resolveDevice(qrCodeValue)
-QR -> D: findByQrCodeValue(qrCodeValue)
-D --> QR: newDevice
-QR --> S: valid available device
-S -> A: findActiveAssignment(target)
-A --> S: oldAssignment
-S -> A: close old assignment
-S -> A: create new active assignment
+C -> S: replaceTracker(request, actorId)
+S -> D: findByDeviceCode / resolve QR payload
+D --> S: newDevice
+S -> A: close old assignment / create new active assignment
 S -> L: save replacement log
-S -> N: notify Tour Manager
 S --> C: replacement result
 C --> App: success
-App --> Guide: tracker replaced
 @enduml
 ```
 
 ### 3.4.4 Telemetry Ingestion Sequence Diagram
 
-**Figure 3.9: Telemetry Ingestion Sequence Diagram**
+**Figure 3.9: MQTT / REST Telemetry Ingestion Sequence Diagram**
 
 ```plantuml
 @startuml
 title Telemetry Ingestion Sequence
-participant "GPS/LBS Device" as Device
+participant "GPS Device / Emulator" as Device
+participant "Mosquitto" as MQTT
+participant "MqttTelemetryListener" as L
 participant "TelemetryController" as C
-participant "TelemetryService" as S
-participant "GpsDeviceRepository" as D
-participant "TrackerAssignmentRepository" as A
-participant "TelemetryRepository" as T
-participant "TrackingAlertService" as Alert
+participant "TelemetryIngestService" as S
+participant "TelemetrySignatureVerifier" as Sig
 participant "RealtimeGateway" as RT
 
-Device -> C: POST telemetry payload
-C -> S: ingest(payload)
-S -> D: validate device code/credential
-D --> S: gpsDevice
-S -> A: find active vehicle or selected-student assignment
-A --> S: assignment
-S -> T: save telemetry_event
-S -> Alert: evaluate battery/signal/geofence
-S -> RT: publish location update
-S --> C: accepted
-C --> Device: 200 OK
+alt MQTT path
+  Device -> MQTT: publish topic .../devices/device_{code}/telemetry
+  MQTT -> L: payload
+  L -> S: ingestTelemetry(request)
+else REST path
+  Device -> C: POST /telemetry
+  C -> S: ingestTelemetry(request)
+end
+S -> Sig: verify HMAC (v2 + credentialRef)
+Sig --> S: ok
+S -> S: persist telemetry_event + update device
+S -> RT: publish location.updated
+S --> Device: accepted
 @enduml
 ```
 
 ## 3.5 Attendance and Field Execution
 
-This feature supports checkpoint attendance, manual headcount, face attendance suggestions, attendance result review, and manual override. Face attendance depends on school-confirmed authorization status.
+This feature supports checkpoint attendance, manual headcount, face matching suggestions, and overrides. Face enrollment and face-assisted attendance are gated by `ConsentGateService` on active `FACE_ATTENDANCE` authorization (not school paper confirmation). Explicit FACE decline blocks teacher enrollment for that student.
 
 ### 3.5.1 Class Diagram
 
 **Figure 3.10: Attendance and Field Execution Class Diagram**
 
+> **Relationship legend:** `<|--` extends · `<|..` implements · `-->` association · `o--` aggregation · `..>` dependency  
+> Note: attendance sessions/records are JDBC tables (no JPA entity); shown as `<<Table>>` logical classes.
+
 ```plantuml
 @startuml
 title Attendance and Field Execution - Class Diagram
 skinparam classAttributeIconSize 0
-class AttendanceController
-class FaceAttendanceController
-class AttendanceService
-class FaceRecognitionService
-class AuthorizationValidationService
-class ManualOverrideService
-class AttendanceRepository
-class FaceEnrollmentRepository
-class AuditLogService
+skinparam ClassHeaderBackgroundColor #D5E8F0
+hide circle
 
-AttendanceController --> AttendanceService
-FaceAttendanceController --> AttendanceService
-AttendanceService --> AuthorizationValidationService
-AttendanceService --> FaceRecognitionService
-AttendanceService --> ManualOverrideService
-AttendanceService --> AttendanceRepository
-FaceRecognitionService --> FaceEnrollmentRepository
-AttendanceService --> AuditLogService
+enum AuthorizationScope {
+  FACE_ATTENDANCE
+}
+
+enum SessionStatus {
+  OPEN
+  CLOSED
+}
+
+enum AttendanceFinalStatus {
+  PENDING
+  PRESENT
+  ABSENT
+}
+
+class AttendanceSession <<Table>> {
+  - id: UUID
+  - tourId: UUID
+  - schoolId: UUID
+  - operationCheckpointId: UUID
+  - operationVehicleId: UUID
+  - operationPlanItemId: UUID
+  - sessionType: String
+  - status: SessionStatus
+  - startedByAccountId: UUID
+  - startedAt: Instant
+  - sessionName: String
+}
+
+class AttendanceRecord <<Table>> {
+  - id: UUID
+  - sessionId: UUID
+  - checkpointId: UUID
+  - rosterStudentId: UUID
+  - finalStatus: AttendanceFinalStatus
+  - method: String
+  - confidence: BigDecimal
+  - overriddenByAccountId: UUID
+  - recordedAt: Instant
+}
+
+class FaceAttendanceMatchLog <<Entity>> {
+  - id: UUID
+  - tourId: UUID
+  - checkpointId: UUID
+  - attendanceSessionId: UUID
+  - matchedRosterStudentId: UUID
+  - confidence: BigDecimal
+  - result: String
+  - createdAt: Instant
+}
+
+AttendanceSession ..> SessionStatus
+AttendanceRecord ..> AttendanceFinalStatus
+AttendanceSession "1" o-- "0..*" AttendanceRecord
+AttendanceSession "1" o-- "0..*" FaceAttendanceMatchLog
+
+interface "JpaRepository<T,ID>" as JpaRepository <<Spring>> {
+  + save(entity: T): T
+}
+interface FaceAttendanceMatchLogRepository {
+  + findByAttendanceSessionId(sessionId: UUID): List<FaceAttendanceMatchLog>
+}
+JpaRepository <|-- FaceAttendanceMatchLogRepository
+FaceAttendanceMatchLogRepository ..> FaceAttendanceMatchLog : manages
+
+class AttendanceSessionController <<RestController>> {
+  --
+  + listActiveTours(auth): ApiResponse
+  + startSession(request, auth): ApiResponse
+  + getResults(sessionId: UUID): ApiResponse
+  + overrideRecord(sessionId, request, auth): ApiResponse
+  + closeSession(sessionId: UUID, auth): ApiResponse
+}
+
+class FaceVectorController <<RestController>> {
+  --
+  + enroll(request, auth): ApiResponse
+  + enrollMultiAngle(request, auth): ApiResponse
+  + captureAttendance(request, auth): ApiResponse
+  + search(request): ApiResponse
+  + listOfflineFaceTemplates(planId: UUID): ApiResponse
+}
+
+class AttendanceSessionService <<Service>> {
+  - consentGateService: ConsentGateService
+  - faceVectorService: FaceVectorService
+  - jdbcTemplate: JdbcTemplate
+  --
+  + listActiveTours(accountId: UUID): List<ActiveTourDto>
+  + startSession(request, actorId: UUID): AttendanceSession
+  + getResults(sessionId: UUID): AttendanceResultsDto
+  + overrideRecord(sessionId: UUID, request, actorId: UUID): AttendanceRecord
+  + closeSession(sessionId: UUID, actorId: UUID): AttendanceSession
+  + syncOffline(commands, actorId: UUID): SyncResult
+}
+
+class FaceVectorService <<Service>> {
+  - consentGateService: ConsentGateService
+  - faceAttendanceMatchLogRepository: FaceAttendanceMatchLogRepository
+  --
+  + getStatus(rosterStudentId: UUID): FaceStatusDto
+  + enroll(request, actorId: UUID): EnrollResult
+  + enrollMultiAngle(request, actorId: UUID): EnrollResult
+  + captureAttendance(request, actorId: UUID): MatchResult
+  + search(request): List<MatchCandidate>
+  + listOfflineFaceTemplates(planId: UUID): List<FaceTemplateDto>
+  + listStudentsNeedingFaceEnroll(planId: UUID): List<RosterStudentDto>
+}
+
+class ConsentGateService <<Service>> {
+  --
+  + isAuthorized(planId: UUID, rosterStudentId: UUID,\n        scope: AuthorizationScope): boolean
+  + isFaceAttendanceDeclined(planId: UUID, rosterStudentId: UUID): boolean
+}
+ConsentGateService ..> AuthorizationScope
+
+class AuditLog <<Entity>> {
+  - id: UUID
+  - domain: String
+  - action: String
+  - actorAccountId: UUID
+  - payload: String
+}
+
+AttendanceSessionController --> AttendanceSessionService
+FaceVectorController --> FaceVectorService
+AttendanceSessionService --> ConsentGateService
+AttendanceSessionService --> FaceVectorService
+AttendanceSessionService ..> AttendanceSession : JDBC CRUD
+AttendanceSessionService ..> AttendanceRecord : JDBC CRUD
+AttendanceSessionService ..> AuditLog : writes override/close
+FaceVectorService --> ConsentGateService
+FaceVectorService --> FaceAttendanceMatchLogRepository
 @enduml
 ```
 
@@ -1642,11 +2656,11 @@ AttendanceService --> AuditLogService
 
 | Class | Responsibility |
 |---|---|
-| `AttendanceService` | Creates sessions, saves attendance records, and closes sessions. |
-| `FaceRecognitionService` | Calls CompreFace and interprets face matching result. |
-| `AuthorizationValidationService` | Checks whether face attendance is allowed for each participant. |
-| `ManualOverrideService` | Handles manual correction with reason and audit log. |
-| `AttendanceRepository` | Persists attendance session and record data. |
+| `AttendanceSessionController` | HTTP API for start/close session, results, overrides, and field checklists. |
+| `AttendanceSessionService` | Creates sessions, records presence (JDBC), closes sessions, and applies manual overrides. |
+| `FaceVectorService` | Enrolls faces and matches attendance images; asserts FACE consent before teacher enrollment. |
+| `ConsentGateService` | Returns whether FACE_ATTENDANCE is authorized for a roster student on the plan. |
+| `FaceAttendanceMatchLog` | Persists face-match suggestions / confidence for audit. |
 
 ### 3.5.3 Face Attendance Sequence Diagram
 
@@ -1657,35 +2671,305 @@ AttendanceService --> AuditLogService
 title Face Attendance Sequence
 actor Teacher
 participant "Mobile App" as App
-participant "AttendanceController" as C
-participant "AttendanceService" as S
-participant "AuthorizationValidationService" as Authz
-participant "CompreFace Client" as Face
-participant "AttendanceRepository" as R
-participant "AuditLogService" as A
+participant "AttendanceSessionController" as C
+participant "AttendanceSessionService" as S
+participant "ConsentGateService" as Gate
+participant "FaceVectorService" as Face
+participant "Jdbc Attendance Tables" as R
 
 Teacher -> App: start face attendance
 App -> C: upload captured faces
 C -> S: processFaceAttendance(session, images)
-S -> Authz: check face attendance authorization
-Authz --> S: allowed participants
+S -> Gate: isAuthorized(plan, student, FACE_ATTENDANCE)
+Gate --> S: allowed / denied
 S -> Face: match faces against enrollments
 Face --> S: match suggestions
-S -> R: save attendance records
-S -> A: record attendance action
+S -> R: save attendance_records (JDBC)
 S --> C: result with confidence
-C --> App: attendance suggestions
-App --> Teacher: review and confirm
+C --> App: suggestions for confirm
 @enduml
 ```
 
 ## 3.6 Media, Livestream, Incident and Notification
 
-This feature covers media upload and moderation, livestream access, incident reporting, escalation, missing-student support, and notification delivery. Visibility is controlled by role, linked child access, tour assignment, and school-confirmed authorization records.
+Media upload/moderation, livestream access, incident reporting, and notifications. Parent visibility uses parent–child trip links and role/assignment rules. GPS/media/livestream participation is covered by mandatory tour terms (acknowledged in consent), not per-scope MEDIA/LIVESTREAM authorization rows. Incident APIs may expose `tourInstanceId` as an alias of `operation_plans.id`.
 
-### 3.6.1 Incident Reporting Sequence Diagram
+### 3.6.1 Class Diagram
 
-**Figure 3.12: Incident Reporting and Escalation Sequence Diagram**
+**Figure 3.12: Media, Livestream, Incident and Notification Class Diagram**
+
+> **Relationship legend:** `<|--` extends · `<|..` implements · `-->` association · `o--` aggregation · `..>` dependency
+
+```plantuml
+@startuml
+title Media Livestream Incident Notification - Class Diagram
+skinparam classAttributeIconSize 0
+skinparam ClassHeaderBackgroundColor #D5E8F0
+hide circle
+
+interface "JpaRepository<T,ID>" as JpaRepository <<Spring>> {
+  + save(entity: T): T
+  + findById(id: ID): Optional<T>
+}
+
+enum IncidentStatus {
+  OPEN
+  ACKNOWLEDGED
+  ESCALATED
+  RESOLVED
+}
+
+enum IncidentSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IncidentType {
+  MEDICAL
+  BEHAVIORAL
+  INJURY
+  LOST_STUDENT
+  DELAY
+  PROPERTY_DAMAGE
+}
+
+enum MediaStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  HIDDEN
+}
+
+enum NotificationType {
+  BOOKING_UPDATE
+  ATTENDANCE_ALERT
+  INCIDENT_ALERT
+  TRACKER_ALERT
+  TOUR_READY
+  SYSTEM
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+
+class IncidentReport <<Entity>> {
+  - id: UUID
+  - tourId: UUID
+  - reporterId: UUID
+  - reporterRole: String
+  - incidentType: IncidentType
+  - severity: IncidentSeverity
+  - status: IncidentStatus
+  - title: String
+  - description: String
+  - affectedStudentIds: List<UUID>
+  - acknowledgedByAccountId: UUID
+  - acknowledgedAt: Instant
+  - resolvedByAccountId: UUID
+  - resolvedAt: Instant
+  - createdAt: Instant
+}
+IncidentReport ..> IncidentStatus
+IncidentReport ..> IncidentSeverity
+IncidentReport ..> IncidentType
+
+class TourMedia <<Entity>> {
+  - id: UUID
+  - tourId: UUID
+  - uploaderAccountId: UUID
+  - documentMetadataId: UUID
+  - incidentId: UUID
+  - mediaType: String
+  - status: MediaStatus
+  - faceProcessingStatus: String
+  - createdAt: Instant
+}
+TourMedia ..> MediaStatus
+IncidentReport "0..1" o-- "0..*" TourMedia : evidence / linked media
+
+class Notification <<Entity>> {
+  - id: UUID
+  - type: NotificationType
+  - priority: NotificationPriority
+  - category: String
+  - title: String
+  - body: String
+  - referenceId: UUID
+  - referenceType: String
+  - payload: Map<String,Object>
+  - sourceEvent: String
+  - createdAt: Instant
+}
+class NotificationRecipient <<Entity>> {
+  - id: UUID
+  - notification: Notification
+  - accountId: UUID
+  - deliveryStatus: String
+  - readAt: Instant
+  - deliveredAt: Instant
+}
+Notification ..> NotificationType
+Notification ..> NotificationPriority
+Notification "1" o-- "1..*" NotificationRecipient
+
+interface IncidentReportRepository {
+  + findByTourId(tourId: UUID): List<IncidentReport>
+  + findByIdempotencyKey(key: String): Optional<IncidentReport>
+}
+interface TourMediaRepository {
+  + findByTourIdAndStatus(tourId: UUID, status: MediaStatus): List<TourMedia>
+}
+interface NotificationRepository {
+  + findById(id: UUID): Optional<Notification>
+}
+interface NotificationRecipientRepository {
+  + findByAccountId(accountId: UUID, pageable: Pageable): Page<NotificationRecipient>
+  + countByAccountIdAndReadAtIsNull(accountId: UUID): long
+}
+
+JpaRepository <|-- IncidentReportRepository
+JpaRepository <|-- TourMediaRepository
+JpaRepository <|-- NotificationRepository
+JpaRepository <|-- NotificationRecipientRepository
+IncidentReportRepository ..> IncidentReport : manages
+TourMediaRepository ..> TourMedia : manages
+NotificationRepository ..> Notification : manages
+NotificationRecipientRepository ..> NotificationRecipient : manages
+
+interface IncidentService {
+  + createIncident(request, actorId: UUID): IncidentReport
+  + attachEvidence(incidentId: UUID, mediaId: UUID): IncidentReport
+  + handleMissingStudent(request, actorId: UUID): IncidentReport
+  + getIncidentById(id: UUID): IncidentReport
+  + getIncidentsByTour(tourId: UUID): List<IncidentReport>
+}
+class IncidentServiceImpl {
+  - incidentReportRepository: IncidentReportRepository
+  - notificationService: NotificationService
+  --
+  + createIncident(request, actorId): IncidentReport
+  + handleMissingStudent(request, actorId): IncidentReport
+}
+IncidentService <|.. IncidentServiceImpl
+
+class IncidentReviewService <<Service>> {
+  - incidentReportRepository: IncidentReportRepository
+  --
+  + acknowledge(incidentId: UUID, actorId: UUID): IncidentReport
+  + escalate(incidentId: UUID, actorId: UUID): IncidentReport
+  + resolve(incidentId: UUID, actorId: UUID, note: String): IncidentReport
+}
+
+class TourMediaService <<Service>> {
+  - tourMediaRepository: TourMediaRepository
+  - storageService: StorageService
+  - notificationService: NotificationService
+  --
+  + upload(tourId: UUID, file, actorId: UUID): TourMedia
+  + getTourTimeline(tourId: UUID, viewerId: UUID): List<TourMedia>
+  + moderate(mediaId: UUID, approve: boolean, actorId: UUID): TourMedia
+  + hideByPolicy(mediaId: UUID): TourMedia
+}
+
+class LivestreamAccessService <<Service>> {
+  --
+  + assertCanStartGuide(accountId: UUID, planId: UUID): void
+  + assertCanWatch(accountId: UUID, sessionId: UUID): void
+  + canWatchSession(accountId: UUID, sessionId: UUID): boolean
+  + parentAllowedByAudience(...): boolean
+  + resolveNotificationRecipientAccountIds(...): Set<UUID>
+}
+
+class NotificationService <<Service>> {
+  - notificationRepository: NotificationRepository
+  - notificationRecipientRepository: NotificationRecipientRepository
+  - realtimePublisher: NotificationRealtimePublisher
+  - fcmPushService: FcmPushService
+  --
+  + createInApp(type, priority, title, body, recipients, ...): UUID
+  + listInbox(accountId: UUID, filter, page, size): NotificationPage
+  + unreadCount(accountId: UUID): UnreadCountResponse
+  + markRead(accountId: UUID, recipientId: UUID): NotificationResponse
+  + markAllRead(accountId: UUID): long
+}
+
+class FcmPushService <<Service>> {
+  --
+  + isReady(): boolean
+  + pushToAccounts(accountIds: Set<UUID>, notification: NotificationResponse): void
+}
+
+class NotificationRealtimePublisher <<Component>> {
+  --
+  + subscribe(accountId: UUID, unread: long): SseEmitter
+  + publishCreated(accountId: UUID, notification, unread: long): void
+}
+
+class IncidentController <<RestController>> {
+  --
+  + create(request, auth): ApiResponse
+  + listByTour(tourId: UUID): ApiResponse
+  + attachEvidence(...): ApiResponse
+}
+class IncidentManagementController <<RestController>> {
+  --
+  + acknowledge(incidentId, auth): ApiResponse
+  + escalate(incidentId, auth): ApiResponse
+  + resolve(incidentId, auth): ApiResponse
+}
+class TourMediaController <<RestController>> {
+  --
+  + upload(...): ApiResponse
+  + getTourTimeline(tourId: UUID): ApiResponse
+  + moderate(mediaId: UUID, request): ApiResponse
+}
+class NotificationController <<RestController>> {
+  --
+  + listInbox(...): ApiResponse
+  + unreadCount(auth): ApiResponse
+  + stream(auth): SseEmitter
+  + markRead(recipientId): ApiResponse
+  + registerDeviceToken(request): ApiResponse
+}
+
+IncidentController --> IncidentService
+IncidentManagementController --> IncidentReviewService
+TourMediaController --> TourMediaService
+NotificationController --> NotificationService
+NotificationController --> NotificationRealtimePublisher
+IncidentServiceImpl --> IncidentReportRepository
+IncidentServiceImpl --> NotificationService
+IncidentReviewService --> IncidentReportRepository
+TourMediaService --> TourMediaRepository
+TourMediaService --> NotificationService
+TourMediaService ..> LivestreamAccessService : audience rules (related)
+NotificationService --> NotificationRepository
+NotificationService --> NotificationRecipientRepository
+NotificationService --> NotificationRealtimePublisher
+NotificationService --> FcmPushService
+@enduml
+```
+
+### 3.6.2 Class Specifications
+
+| Class | Responsibility |
+|---|---|
+| `IncidentService` / `Impl` | Field create/list incident, attach evidence, missing-student workflow. |
+| `IncidentReviewService` | Tour Manager acknowledge / escalate / resolve. |
+| `TourMediaService` | Upload, timeline visibility, moderation, policy hide/delete. |
+| `LivestreamAccessService` | Guide start / watch permission by role, audience, assignment. |
+| `NotificationService` | In-app create, inbox, unread, mark-read; fans out SSE + optional FCM. |
+| `FcmPushService` | Optional Firebase push when enabled + credentials present. |
+
+### 3.6.3 Incident Reporting Sequence Diagram
+
+**Figure 3.13: Incident Reporting and Escalation Sequence Diagram**
 
 ```plantuml
 @startuml
@@ -1694,7 +2978,7 @@ actor "Tour Guide" as Guide
 participant "Mobile App" as App
 participant "IncidentController" as C
 participant "IncidentService" as S
-participant "AttendanceService" as Attendance
+participant "AttendanceSessionService" as Attendance
 participant "TrackingService" as Tracking
 participant "NotificationService" as N
 participant "IncidentRepository" as R
@@ -1703,52 +2987,62 @@ Guide -> App: create incident report
 App -> C: submit incident with evidence
 C -> S: createIncident(request)
 S -> Attendance: get latest attendance status
-S -> Tracking: get last vehicle/selected tracker location
-S -> R: save incident
-S -> N: notify Tour Manager, Teacher, School
+S -> Tracking: get last vehicle / selected tracker location
+S -> R: save incident (operation_plan_id)
+S -> N: notify Tour Manager / School / Ops
 S --> C: incident created
 C --> App: incident id/status
 @enduml
 ```
 
-### 3.6.2 Media Visibility Validation Sequence Diagram
+### 3.6.4 Media Visibility Sequence Diagram
 
-**Figure 3.13: Media Visibility Validation Sequence Diagram**
+**Figure 3.14: Media Visibility Sequence Diagram**
 
 ```plantuml
 @startuml
-title Media Visibility Validation Sequence
+title Media Upload Moderation and Parent Visibility
 actor "Tour Guide" as Guide
 actor Parent
 participant "MediaController" as C
 participant "MediaService" as S
-participant "AuthorizationValidationService" as Authz
+participant "LivestreamAccessService" as LiveAccess
 participant "MediaRepository" as R
 participant "StorageService" as Storage
 
 Guide -> C: upload media
 C -> S: create media item
 S -> Storage: store file
-S -> R: save media with PENDING_REVIEW
+S -> R: save media PENDING_REVIEW
+note right: Ops/TM moderation required before parent gallery
+
 Parent -> C: view media timeline
-C -> S: list visible media(parent, tour)
-S -> Authz: filter by linked child, role, and authorization
-Authz --> S: allowed visibility scope
+C -> S: listVisibleMedia(parent, plan)
+S -> S: filter by trip link / tagged child / role
 S -> R: query approved media
 S --> C: visible media only
 C --> Parent: media timeline
+
+note over LiveAccess
+Livestream join uses LivestreamAccessService
+(role, audience, assignment) — not MEDIA consent rows.
+end note
 @enduml
 ```
 
-### 3.6.3 Design Notes
+### 3.6.5 Design Notes
 
 | Area | Design Note |
 |---|---|
 | Incident evidence | Images, videos, attendance snapshots, and tracking references are stored as file resources and linked to incident records. |
-| Missing student support | The system combines latest attendance status, assigned vehicle/group, last known vehicle location, and selected tracker data if available. |
-| Media visibility | Media is visible only after approval and only within the authorization and access scope. |
-| Livestream | Live sessions are optional and controlled by tour status, actor assignment, and authorization policy. |
-| Notification | Critical alerts use notification priority and fallback policy. Per-recipient delivery state is stored in `notification_recipients`. |
+| Missing student support | Combines latest attendance, assigned vehicle/group, last known vehicle location, and selected tracker data if available. |
+| Media visibility | Visible after approval within trip-link / role / tag scope. Mandatory tour terms cover processing; FACE decline does not hide all media by itself. |
+| Livestream | Controlled by tour status, actor assignment, and `LivestreamAccessService`. |
+| Notification | Critical alerts use priority and fallback policy. Per-recipient delivery state is stored in `notification_recipients`. |
+
+## 3.7 Blog, News and Announcements
+
+Public and admin content for marketing articles, news, and announcements is served by the blog module on the web portal and Spring Boot blog APIs. It is orthogonal to tour safety workflows: published content is read by guests; CRUD and moderation are permission-gated for Admin / marketing roles. Detailed class/sequence design follows `KTBMS-BLOG-EDS-001` in the implementation package and is omitted here to keep Report 4 focused on booking → consent → READY → field execution.
 
 ---
 
