@@ -1,0 +1,46 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Verify Operation Plan Insurance Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class OperationPlanInsuranceController << (C,#C8E6C9) controller >> {
+  -operationPlanInsuranceService: OperationPlanInsuranceService
+  --
+  +upload
+  +verify
+  +getInsurance
+}
+interface OperationPlanInsuranceService << (I,#B3E5FC) >> {
+  +upload
+  +verify
+}
+class OperationPlanInsuranceServiceImpl << (C,#FFF9C4) service >> {
+  +upload
+  +verify
+}
+class OperationPlanRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class OperationPlanInsuranceRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class OperationPlanInsuranceResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class OperationPlan << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+OperationPlanInsuranceServiceImpl ..|> OperationPlanInsuranceService
+OperationPlanInsuranceController --> OperationPlanInsuranceService
+OperationPlanInsuranceServiceImpl --> OperationPlanRepository
+OperationPlanInsuranceServiceImpl ..> OperationPlan : persists
+OperationPlanRepository ..> OperationPlan : maps
+OperationPlanInsuranceController ..> OperationPlanInsuranceRequest : uses
+OperationPlanInsuranceServiceImpl ..> OperationPlanInsuranceResponse : returns
+@enduml

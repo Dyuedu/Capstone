@@ -77,6 +77,9 @@ def class_diagram_full(title: str, classes: list[dict], relations: list[str] | N
     lines = [
         "@startuml",
         f"title {title}",
+        "skinparam linetype ortho",
+        "skinparam nodesep 120",
+        "skinparam ranksep 140",
         "skinparam classAttributeIconSize 0",
         "skinparam shadowing false",
         "skinparam classFontStyle bold",
@@ -246,7 +249,7 @@ def standard_seq(
 
 
 # ---------------------------------------------------------------------------
-# Feature catalog (2.1 .. 2.70)
+# Feature catalog (2.1 .. 2.114)
 # ---------------------------------------------------------------------------
 
 FEATURES: list[dict] = []
@@ -1610,6 +1613,901 @@ add_feature(
     repo_call="finalize checklist + close plan",
 )
 
+# ---------------------------------------------------------------------------
+# Extended features (71+) — gaps vs full codebase surface
+# ---------------------------------------------------------------------------
+
+add_feature(
+    title="AI Chat Query",
+    ui="WebApp",
+    actor="User",
+    ctrl="AiQueryController",
+    svc="AiAssistantService",
+    repo="AiConversationRepository",
+    classes=[
+        {"name": "AiQueryController", "stereotype": "controller",
+         "attrs": ["-aiAssistantService: AiAssistantService"],
+         "methods": ["query(AiQueryRequest): ApiResponse<AiQueryResponse>"]},
+        {"name": "AiConversationController", "stereotype": "controller",
+         "methods": ["streamMessage(...)", "listConversations", "getConversation"]},
+        {"name": "AiAssistantService", "stereotype": "service",
+         "methods": ["query(request, actor)", "stream(request, actor)"]},
+        {"name": "AiConversationRepository", "stereotype": "repository", "methods": ["save", "findById", "findByAccount"]},
+        {"name": "OpenAiClient", "stereotype": "integration", "methods": ["chatCompletion", "embed"]},
+    ],
+    relations=[
+        "AiQueryController --> AiAssistantService",
+        "AiConversationController --> AiAssistantService",
+        "AiAssistantService --> AiConversationRepository",
+        "AiAssistantService --> OpenAiClient",
+    ],
+    req="ask AI assistant a question",
+    svc_call="query(request, actor)",
+    repo_call="save conversation + messages",
+)
+
+add_feature(
+    title="Manage AI Knowledge Base",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="AiChatbotAdminController",
+    svc="AiKnowledgeService",
+    repo="AiKnowledgeChunkRepository",
+    classes=[
+        {"name": "AiChatbotAdminController", "stereotype": "controller",
+         "methods": ["listChunks", "createChunk", "updateChunk", "reindexEmbeddings"]},
+        {"name": "AiKnowledgeService", "stereotype": "service",
+         "methods": ["upsertChunk", "reindex", "searchSimilar"]},
+        {"name": "AiKnowledgeChunkRepository", "stereotype": "repository", "methods": ["save", "findAll", "findByEnabled"]},
+    ],
+    relations=["AiChatbotAdminController --> AiKnowledgeService", "AiKnowledgeService --> AiKnowledgeChunkRepository"],
+    req="upsert FAQ / knowledge chunk",
+    svc_call="upsertChunk(request, admin)",
+    repo_call="save AiKnowledgeChunk + embedding",
+)
+
+add_feature(
+    title="View Analytics Dashboard",
+    ui="WebApp",
+    actor="Manager",
+    ctrl="AnalyticsController",
+    svc="AnalyticsService",
+    repo="AnalyticsQueryRepository",
+    classes=[
+        {"name": "AnalyticsController", "stereotype": "controller",
+         "methods": ["overview", "monthlyRevenue", "tourStatus", "feedback", "tourManagerDailyOps"]},
+        {"name": "AnalyticsService", "stereotype": "service",
+         "methods": ["overview(range)", "monthlyRevenue", "tourStatus", "feedbackSummary", "dailyOps"]},
+        {"name": "AnalyticsQueryRepository", "stereotype": "repository", "methods": ["aggregateRevenue", "countToursByStatus"]},
+    ],
+    relations=["AnalyticsController --> AnalyticsService", "AnalyticsService --> AnalyticsQueryRepository"],
+    req="open analytics dashboard",
+    svc_call="overview(dateRange)",
+    repo_call="aggregate booking/contract/ops metrics",
+)
+
+add_feature(
+    title="Publish Tour Package",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="TourPackageController",
+    svc="TourPackageService",
+    repo="TourPackageRepository",
+    classes=[
+        {"name": "TourPackageController", "stereotype": "controller",
+         "methods": ["create", "update", "publish", "unpublish", "addItineraryItem", "uploadImage"]},
+        {"name": "TourPackageService", "stereotype": "interface", "kind": "interface",
+         "methods": ["create", "update", "publish", "unpublish"]},
+        {"name": "TourPackageServiceImpl", "stereotype": "service", "methods": ["create", "update", "publish"]},
+        {"name": "TourPackageRepository", "stereotype": "repository", "methods": ["save", "findById"]},
+        {"name": "PublicTourPackageController", "stereotype": "controller", "methods": ["search", "getBySlug"]},
+    ],
+    relations=[
+        "TourPackageController --> TourPackageService",
+        "TourPackageServiceImpl ..|> TourPackageService",
+        "TourPackageServiceImpl --> TourPackageRepository",
+        "PublicTourPackageController --> TourPackageService",
+    ],
+    req="publish tour package to catalog",
+    svc_call="publish(packageId, actor)",
+    repo_call="status -> PUBLISHED",
+)
+
+add_feature(
+    title="Manage Destination",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="DestinationController",
+    svc="DestinationService",
+    repo="DestinationRepository",
+    classes=[
+        {"name": "DestinationController", "stereotype": "controller", "methods": ["create", "update", "activate", "deactivate", "findAll"]},
+        {"name": "DestinationService", "stereotype": "interface", "kind": "interface", "methods": ["create", "update", "activate"]},
+        {"name": "DestinationServiceImpl", "stereotype": "service", "methods": ["create", "update", "activate"]},
+        {"name": "DestinationRepository", "stereotype": "repository", "methods": ["save", "findById", "findAll"]},
+    ],
+    relations=["DestinationController --> DestinationService", "DestinationServiceImpl ..|> DestinationService", "DestinationServiceImpl --> DestinationRepository"],
+    req="create or activate destination",
+    svc_call="create(request) / activate(id)",
+    repo_call="save Destination",
+)
+
+add_feature(
+    title="Manage Activity Template",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="ActivityController",
+    svc="ActivityService",
+    repo="ActivityTemplateRepository",
+    classes=[
+        {"name": "ActivityController", "stereotype": "controller", "methods": ["create", "update", "activate", "findAll"]},
+        {"name": "ActivityService", "stereotype": "interface", "kind": "interface", "methods": ["create", "update", "activate"]},
+        {"name": "ActivityServiceImpl", "stereotype": "service", "methods": ["create", "update", "activate"]},
+        {"name": "ActivityTemplateRepository", "stereotype": "repository", "methods": ["save", "findByDestination"]},
+    ],
+    relations=["ActivityController --> ActivityService", "ActivityServiceImpl ..|> ActivityService", "ActivityServiceImpl --> ActivityTemplateRepository"],
+    req="create activity template for destination",
+    svc_call="create(request)",
+    repo_call="save ActivityTemplate",
+)
+
+add_feature(
+    title="Offline Field Sync",
+    ui="MobileApp",
+    actor="Guide",
+    ctrl="OfflineSyncController",
+    svc="OfflineSyncService",
+    repo="AttendanceRecordRepository",
+    classes=[
+        {"name": "OfflineSyncController", "stereotype": "controller",
+         "methods": ["syncOffline(OfflineSyncRequest): ApiResponse<OfflineSyncResponse>"]},
+        {"name": "OfflineSyncService", "stereotype": "service",
+         "methods": ["sync(batch, actor)", "applyAttendanceEvents", "applyIncidentEvents"]},
+        {"name": "AttendanceRecordRepository", "stereotype": "repository", "methods": ["saveAll"]},
+        {"name": "FaceVectorController", "stereotype": "controller", "methods": ["listOfflineTemplates"]},
+    ],
+    relations=["OfflineSyncController --> OfflineSyncService", "OfflineSyncService --> AttendanceRecordRepository"],
+    req="upload offline attendance / field batch",
+    svc_call="sync(batch, actor)",
+    repo_call="upsert offline events idempotently",
+)
+
+add_feature(
+    title="Tour Closing Confirm Handover",
+    ui="WebApp",
+    actor="Tour Manager",
+    ctrl="TourClosingController",
+    svc="TourClosingService",
+    repo="TourClosingChecklistRepository",
+    classes=[
+        {"name": "TourClosingController", "stereotype": "controller",
+         "methods": ["confirmHandover", "returnDevices", "generateReport", "approveReport", "submitFeedback"]},
+        {"name": "TourClosingService", "stereotype": "service",
+         "methods": ["confirmHandover", "returnDevices", "generateReport", "approveReport"]},
+        {"name": "TourClosingChecklistRepository", "stereotype": "repository", "methods": ["findByPlanId", "save"]},
+    ],
+    relations=["TourClosingController --> TourClosingService", "TourClosingService --> TourClosingChecklistRepository"],
+    req="confirm student handover at closing",
+    svc_call="confirmHandover(planId, request, actor)",
+    repo_call="update checklist handover gate",
+)
+
+add_feature(
+    title="Acknowledge Tracking Alert",
+    ui="WebApp",
+    actor="Ops Lead",
+    ctrl="TrackingAlertController",
+    svc="TrackingAlertService",
+    repo="TrackingAlertRepository",
+    classes=[
+        {"name": "TrackingAlertController", "stereotype": "controller",
+         "methods": ["listAlerts", "acknowledgeAlert", "resolveAlert"]},
+        {"name": "TrackingAlertService", "stereotype": "service",
+         "methods": ["acknowledge", "resolve", "listOpen"]},
+        {"name": "TrackingAlertRepository", "stereotype": "repository", "methods": ["findById", "save", "findOpenByPlan"]},
+    ],
+    relations=["TrackingAlertController --> TrackingAlertService", "TrackingAlertService --> TrackingAlertRepository"],
+    req="acknowledge open tracking alert",
+    svc_call="acknowledge(alertId, actor)",
+    repo_call="status ACKNOWLEDGED + actor",
+)
+
+add_feature(
+    title="Send Field SOS",
+    ui="MobileApp",
+    actor="Guide",
+    ctrl="TrackingIncidentController",
+    svc="TrackingIncidentService",
+    repo="IncidentReportRepository",
+    classes=[
+        {"name": "TrackingIncidentController", "stereotype": "controller",
+         "methods": ["sendSos(SosRequest): ApiResponse<IncidentResponse>"]},
+        {"name": "TrackingIncidentService", "stereotype": "service",
+         "methods": ["sendSos(request, actor)", "attachTrackerSnapshot"]},
+        {"name": "IncidentReportRepository", "stereotype": "repository", "methods": ["save"]},
+        {"name": "NotificationService", "stereotype": "service", "methods": ["notifyOpsEscalation"]},
+    ],
+    relations=[
+        "TrackingIncidentController --> TrackingIncidentService",
+        "TrackingIncidentService --> IncidentReportRepository",
+        "TrackingIncidentService --> NotificationService",
+    ],
+    req="press SOS on field app",
+    svc_call="sendSos(request, actor)",
+    repo_call="create SOS incident + snapshot",
+)
+
+add_feature(
+    title="Create Staff Account",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="AccountAdminController",
+    svc="AccountAdminService",
+    repo="AccountRepository",
+    classes=[
+        {"name": "AccountAdminController", "stereotype": "controller",
+         "methods": ["createStaffAccount", "lockAccount", "unlockAccount", "changeRole"]},
+        {"name": "AccountAdminService", "stereotype": "service",
+         "methods": ["createStaff", "lock", "changeRole"]},
+        {"name": "AccountRepository", "stereotype": "repository", "methods": ["save", "findByEmail"]},
+        {"name": "RoleRepository", "stereotype": "repository", "methods": ["findByCode"]},
+    ],
+    relations=["AccountAdminController --> AccountAdminService", "AccountAdminService --> AccountRepository", "AccountAdminService --> RoleRepository"],
+    req="provision staff account with role",
+    svc_call="createStaff(request, admin)",
+    repo_call="insert Account + AccountRole",
+)
+
+add_feature(
+    title="Update Role Permissions",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="AdminManagementController",
+    svc="AdminManagementService",
+    repo="RoleRepository",
+    classes=[
+        {"name": "AdminManagementController", "stereotype": "controller",
+         "methods": ["updateRolePermissions", "updateSystemPolicy", "updateRetentionPolicy", "revokeSession"]},
+        {"name": "AdminManagementService", "stereotype": "service",
+         "methods": ["updateRolePermissions", "updateSystemPolicy", "revokeSession"]},
+        {"name": "RoleRepository", "stereotype": "repository", "methods": ["findById", "save"]},
+        {"name": "SystemPolicyRepository", "stereotype": "repository", "methods": ["save"]},
+    ],
+    relations=["AdminManagementController --> AdminManagementService", "AdminManagementService --> RoleRepository"],
+    req="edit RBAC permissions JSON for role",
+    svc_call="updateRolePermissions(roleId, permissions, admin)",
+    repo_call="save Role.permissions",
+)
+
+add_feature(
+    title="Parent Current Tour Dashboard",
+    ui="MobileApp",
+    actor="Parent",
+    ctrl="ParentChildController",
+    svc="ParentTourDashboardService",
+    repo="ParentLinkRepository",
+    classes=[
+        {"name": "ParentChildController", "stereotype": "controller",
+         "methods": ["getCurrentTour", "getTourHistory", "getApprovedMedia", "submitTripConsents", "linkChildByFace", "authorizeFaceAttendance"]},
+        {"name": "ParentTourDashboardService", "stereotype": "service",
+         "methods": ["currentTour(parentId)", "tourHistory", "approvedMedia"]},
+        {"name": "ParentLinkRepository", "stereotype": "repository", "methods": ["findByParentProfile"]},
+        {"name": "OperationPlanRepository", "stereotype": "repository", "methods": ["findActiveForStudent"]},
+    ],
+    relations=[
+        "ParentChildController --> ParentTourDashboardService",
+        "ParentTourDashboardService --> ParentLinkRepository",
+        "ParentTourDashboardService --> OperationPlanRepository",
+    ],
+    req="open parent current tour screen",
+    svc_call="currentTour(parentProfileId)",
+    repo_call="resolve linked children + active plan",
+)
+
+add_feature(
+    title="Verify Operation Plan Insurance",
+    ui="WebApp",
+    actor="Tour Manager",
+    ctrl="OperationPlanInsuranceController",
+    svc="OperationPlanInsuranceService",
+    repo="OperationPlanRepository",
+    classes=[
+        {"name": "OperationPlanInsuranceController", "stereotype": "controller",
+         "methods": ["upload", "verify", "getInsurance"]},
+        {"name": "OperationPlanInsuranceService", "stereotype": "interface", "kind": "interface",
+         "methods": ["upload", "verify"]},
+        {"name": "OperationPlanInsuranceServiceImpl", "stereotype": "service", "methods": ["upload", "verify"]},
+        {"name": "OperationPlanRepository", "stereotype": "repository", "methods": ["findById", "save"]},
+    ],
+    relations=[
+        "OperationPlanInsuranceController --> OperationPlanInsuranceService",
+        "OperationPlanInsuranceServiceImpl ..|> OperationPlanInsuranceService",
+        "OperationPlanInsuranceServiceImpl --> OperationPlanRepository",
+    ],
+    req="verify uploaded insurance document",
+    svc_call="verify(planId, actor)",
+    repo_call="mark insuranceVerifiedAt",
+)
+
+add_feature(
+    title="Lock Operation Plan Roster",
+    ui="WebApp",
+    actor="Ops Lead",
+    ctrl="OperationPlanController",
+    svc="OperationPlanService",
+    repo="OperationPlanRepository",
+    classes=[
+        {"name": "OperationPlanController", "stereotype": "controller",
+         "methods": ["lockRoster(UUID id, LockRosterRequest): ResponseEntity<ApiResponse<?>>"]},
+        {"name": "OperationPlanService", "stereotype": "interface", "kind": "interface",
+         "methods": ["lockRoster(planId, actor, request)"]},
+        {"name": "OperationPlanServiceImpl", "stereotype": "service", "methods": ["lockRoster"]},
+        {"name": "OperationPlanStateMachine", "stereotype": "component", "methods": ["recordRosterLock"]},
+        {"name": "OperationPlanRepository", "stereotype": "repository", "methods": ["findById", "save"]},
+    ],
+    relations=[
+        "OperationPlanController --> OperationPlanService",
+        "OperationPlanServiceImpl ..|> OperationPlanService",
+        "OperationPlanServiceImpl --> OperationPlanRepository",
+        "OperationPlanServiceImpl --> OperationPlanStateMachine",
+    ],
+    req="lock roster after school confirmation",
+    svc_call="lockRoster(planId, actor, request)",
+    repo_call="set rosterLockedAt (+ phone attestation if needed)",
+)
+
+add_feature(
+    title="Register GPS Tracking Device",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="TrackerController",
+    svc="TrackerService",
+    repo="GpsDeviceRepository",
+    classes=[
+        {"name": "TrackerController", "stereotype": "controller", "methods": ["register", "findAll", "activate", "deactivate"]},
+        {"name": "TrackingDeviceAdminController", "stereotype": "controller", "methods": ["registerDevice", "revokeCredential"]},
+        {"name": "TrackerService", "stereotype": "interface", "kind": "interface", "methods": ["register", "activate"]},
+        {"name": "TrackerServiceImpl", "stereotype": "service", "methods": ["register", "activate"]},
+        {"name": "GpsDeviceRepository", "stereotype": "repository", "methods": ["save", "findByImei"]},
+        {"name": "DeviceRegistryService", "stereotype": "service", "methods": ["provisionCredential"]},
+    ],
+    relations=[
+        "TrackerController --> TrackerService",
+        "TrackerServiceImpl ..|> TrackerService",
+        "TrackerServiceImpl --> GpsDeviceRepository",
+        "TrackingDeviceAdminController --> DeviceRegistryService",
+    ],
+    req="register GPS device into inventory",
+    svc_call="register(request, admin)",
+    repo_call="insert GpsDevice + credential",
+)
+
+add_feature(
+    title="Manage Transport Provider",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="TransportProviderController",
+    svc="TransportProviderService",
+    repo="TransportProviderRepository",
+    classes=[
+        {"name": "TransportProviderController", "stereotype": "controller", "methods": ["create", "update", "activate", "findAll"]},
+        {"name": "TransportProviderService", "stereotype": "interface", "kind": "interface", "methods": ["create", "update", "activate"]},
+        {"name": "TransportProviderServiceImpl", "stereotype": "service", "methods": ["create", "update", "activate"]},
+        {"name": "TransportProviderRepository", "stereotype": "repository", "methods": ["save", "findAll"]},
+    ],
+    relations=["TransportProviderController --> TransportProviderService", "TransportProviderServiceImpl ..|> TransportProviderService", "TransportProviderServiceImpl --> TransportProviderRepository"],
+    req="create transport provider",
+    svc_call="create(request)",
+    repo_call="save TransportProvider",
+)
+
+add_feature(
+    title="Manage Vehicle Fleet",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="VehicleController",
+    svc="VehicleService",
+    repo="VehicleRepository",
+    classes=[
+        {"name": "VehicleController", "stereotype": "controller", "methods": ["create", "update", "activate", "findAll"]},
+        {"name": "VehicleService", "stereotype": "interface", "kind": "interface", "methods": ["create", "update", "activate"]},
+        {"name": "VehicleServiceImpl", "stereotype": "service", "methods": ["create", "update", "activate"]},
+        {"name": "VehicleRepository", "stereotype": "repository", "methods": ["save", "findByProvider"]},
+    ],
+    relations=["VehicleController --> VehicleService", "VehicleServiceImpl ..|> VehicleService", "VehicleServiceImpl --> VehicleRepository"],
+    req="register vehicle under provider",
+    svc_call="create(request)",
+    repo_call="save Vehicle",
+)
+
+add_feature(
+    title="Register Tour Guide",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="TourGuideController",
+    svc="TourGuideService",
+    repo="UserProfileRepository",
+    classes=[
+        {"name": "TourGuideController", "stereotype": "controller", "methods": ["register", "quickAdd", "activate", "deactivate", "findAll"]},
+        {"name": "TourGuideService", "stereotype": "interface", "kind": "interface", "methods": ["register", "quickAdd", "activate"]},
+        {"name": "TourGuideServiceImpl", "stereotype": "service", "methods": ["register", "quickAdd", "activate"]},
+        {"name": "UserProfileRepository", "stereotype": "repository", "methods": ["save", "findByGuideCode"]},
+    ],
+    relations=["TourGuideController --> TourGuideService", "TourGuideServiceImpl ..|> TourGuideService", "TourGuideServiceImpl --> UserProfileRepository"],
+    req="register tour guide profile",
+    svc_call="register(request, admin)",
+    repo_call="save TOUR_GUIDE user_profile",
+)
+
+add_feature(
+    title="Manage Managed School",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="ManagedSchoolController",
+    svc="ManagedSchoolService",
+    repo="SchoolRepository",
+    classes=[
+        {"name": "ManagedSchoolController", "stereotype": "controller", "methods": ["create", "update", "search", "findById"]},
+        {"name": "ManagedSchoolService", "stereotype": "service", "methods": ["create", "update", "search"]},
+        {"name": "SchoolRepository", "stereotype": "repository", "methods": ["save", "findById", "search"]},
+    ],
+    relations=["ManagedSchoolController --> ManagedSchoolService", "ManagedSchoolService --> SchoolRepository"],
+    req="create managed school master record",
+    svc_call="create(request, admin)",
+    repo_call="save School",
+)
+
+add_feature(
+    title="Confirm Contract Amounts",
+    ui="WebApp",
+    actor="Sales Staff",
+    ctrl="ContractController",
+    svc="ContractService",
+    repo="ContractRepository",
+    classes=[
+        {"name": "ContractController", "stereotype": "controller", "methods": ["confirmAmounts", "submitReview", "export", "updateClauses", "listRevenue"]},
+        {"name": "ContractService", "stereotype": "interface", "kind": "interface", "methods": ["confirmAmounts", "submitReview", "export"]},
+        {"name": "ContractServiceImpl", "stereotype": "service", "methods": ["confirmAmounts", "submitReview"]},
+        {"name": "ContractRepository", "stereotype": "repository", "methods": ["findById", "save"]},
+    ],
+    relations=["ContractController --> ContractService", "ContractServiceImpl ..|> ContractService", "ContractServiceImpl --> ContractRepository"],
+    req="confirm OCR/proposal commercial amounts",
+    svc_call="confirmAmounts(id, amounts, actor)",
+    repo_call="set confirmed_* + amountsConfirmedAt",
+)
+
+add_feature(
+    title="Submit Contract for Review",
+    ui="WebApp",
+    actor="Sales Staff",
+    ctrl="ContractController",
+    svc="ContractService",
+    repo="ContractRepository",
+    classes=[
+        {"name": "ContractController", "stereotype": "controller", "methods": ["submitReview"]},
+        {"name": "ContractService", "stereotype": "interface", "kind": "interface", "methods": ["submitReview"]},
+        {"name": "ContractServiceImpl", "stereotype": "service", "methods": ["submitReview"]},
+        {"name": "ContractRepository", "stereotype": "repository", "methods": ["findById", "save"]},
+    ],
+    relations=["ContractController --> ContractService", "ContractServiceImpl ..|> ContractService", "ContractServiceImpl --> ContractRepository"],
+    req="submit signed contract for TM review",
+    svc_call="submitReview(id, actor)",
+    repo_call="status -> IN_REVIEW",
+)
+
+add_feature(
+    title="Record School Booking Rejection",
+    ui="WebApp",
+    actor="School Representative",
+    ctrl="BookingController",
+    svc="BookingService",
+    repo="BookingRepository",
+    classes=[
+        {"name": "BookingController", "stereotype": "controller", "methods": ["recordRejection"]},
+        {"name": "BookingService", "stereotype": "interface", "kind": "interface", "methods": ["recordRejection"]},
+        {"name": "BookingServiceImpl", "stereotype": "service", "methods": ["recordRejection"]},
+        {"name": "BookingStateMachine", "stereotype": "component", "methods": ["transition"]},
+        {"name": "BookingRepository", "stereotype": "repository", "methods": ["findById", "save"]},
+    ],
+    relations=["BookingController --> BookingService", "BookingServiceImpl ..|> BookingService", "BookingServiceImpl --> BookingStateMachine", "BookingServiceImpl --> BookingRepository"],
+    req="school records rejection of booking/proposal",
+    svc_call="recordRejection(id, request, actor)",
+    repo_call="status REJECTED + history",
+)
+
+add_feature(
+    title="Record Staff Authorization",
+    ui="WebApp",
+    actor="Ops Lead",
+    ctrl="AuthorizationRecordController",
+    svc="AuthorizationRecordService",
+    repo="AuthorizationRecordRepository",
+    classes=[
+        {"name": "AuthorizationRecordController", "stereotype": "controller", "methods": ["recordByStaff", "recordBySchool", "listByPlan"]},
+        {"name": "AuthorizationRecordService", "stereotype": "service", "methods": ["recordByStaff", "recordBySchool"]},
+        {"name": "AuthorizationRecordRepository", "stereotype": "repository", "methods": ["save", "findByPlanAndStudent"]},
+    ],
+    relations=["AuthorizationRecordController --> AuthorizationRecordService", "AuthorizationRecordService --> AuthorizationRecordRepository"],
+    req="staff records paper/phone authorization for student scope",
+    svc_call="recordByStaff(request, actor)",
+    repo_call="insert AuthorizationRecord GRANTED/DENIED",
+)
+
+add_feature(
+    title="Parent Submit Trip Consents",
+    ui="MobileApp",
+    actor="Parent",
+    ctrl="ParentChildController",
+    svc="ParentConsentService",
+    repo="AuthorizationRecordRepository",
+    classes=[
+        {"name": "ParentChildController", "stereotype": "controller", "methods": ["submitTripConsents", "authorizeFaceAttendance"]},
+        {"name": "ParentConsentService", "stereotype": "service", "methods": ["submitTripConsents", "authorizeFaceAttendance"]},
+        {"name": "AuthorizationRecordRepository", "stereotype": "repository", "methods": ["save"]},
+        {"name": "ParentLinkRepository", "stereotype": "repository", "methods": ["findByParentAndStudent"]},
+    ],
+    relations=["ParentChildController --> ParentConsentService", "ParentConsentService --> AuthorizationRecordRepository", "ParentConsentService --> ParentLinkRepository"],
+    req="parent submits trip consent scopes in-app",
+    svc_call="submitTripConsents(request, parent)",
+    repo_call="upsert AuthorizationRecord scopes",
+)
+
+add_feature(
+    title="Link Child By Face",
+    ui="MobileApp",
+    actor="Parent",
+    ctrl="ParentChildController",
+    svc="ParentChildLinkService",
+    repo="ParentLinkRepository",
+    classes=[
+        {"name": "ParentChildController", "stereotype": "controller", "methods": ["linkChildByFace"]},
+        {"name": "ParentChildLinkService", "stereotype": "service", "methods": ["linkChildByFace"]},
+        {"name": "InsightFaceClient", "stereotype": "integration", "methods": ["match"]},
+        {"name": "ParentLinkRepository", "stereotype": "repository", "methods": ["save"]},
+        {"name": "FaceEmbeddingRepository", "stereotype": "repository", "methods": ["findByStudent"]},
+    ],
+    relations=["ParentChildController --> ParentChildLinkService", "ParentChildLinkService --> InsightFaceClient", "ParentChildLinkService --> ParentLinkRepository"],
+    req="link child using face match",
+    svc_call="linkChildByFace(request, parent)",
+    repo_call="create ParentLink after face match",
+)
+
+add_feature(
+    title="Tour Closing Return Devices",
+    ui="WebApp",
+    actor="Tour Manager",
+    ctrl="TourClosingController",
+    svc="TourClosingService",
+    repo="TourClosingChecklistRepository",
+    classes=[
+        {"name": "TourClosingController", "stereotype": "controller", "methods": ["returnDevices", "inspectDevices"]},
+        {"name": "TourClosingService", "stereotype": "service", "methods": ["returnDevices", "inspectDevices"]},
+        {"name": "TourClosingChecklistRepository", "stereotype": "repository", "methods": ["findByPlanId", "save"]},
+        {"name": "TrackerAssignmentService", "stereotype": "service", "methods": ["releaseDevices"]},
+    ],
+    relations=["TourClosingController --> TourClosingService", "TourClosingService --> TourClosingChecklistRepository", "TourClosingService --> TrackerAssignmentService"],
+    req="return GPS devices at tour closing",
+    svc_call="returnDevices(planId, request, actor)",
+    repo_call="checklist devicesReturned + release assignments",
+)
+
+add_feature(
+    title="Tour Closing Generate Report",
+    ui="WebApp",
+    actor="Tour Manager",
+    ctrl="TourClosingController",
+    svc="TourClosingService",
+    repo="TourClosingChecklistRepository",
+    classes=[
+        {"name": "TourClosingController", "stereotype": "controller", "methods": ["generateReport", "approveReport", "rejectReport", "exportReport"]},
+        {"name": "TourClosingService", "stereotype": "service", "methods": ["generateReport", "approveReport", "rejectReport"]},
+        {"name": "TourClosingChecklistRepository", "stereotype": "repository", "methods": ["findByPlanId", "save"]},
+        {"name": "DocumentStorageService", "stereotype": "integration", "methods": ["putObject"]},
+    ],
+    relations=["TourClosingController --> TourClosingService", "TourClosingService --> TourClosingChecklistRepository", "TourClosingService --> DocumentStorageService"],
+    req="generate tour closing report",
+    svc_call="generateReport(planId, actor)",
+    repo_call="persist report document metadata",
+)
+
+add_feature(
+    title="Tour Closing Submit Feedback",
+    ui="WebApp",
+    actor="School Representative",
+    ctrl="TourClosingController",
+    svc="TourClosingService",
+    repo="TourClosingChecklistRepository",
+    classes=[
+        {"name": "TourClosingController", "stereotype": "controller", "methods": ["submitFeedback"]},
+        {"name": "TourClosingService", "stereotype": "service", "methods": ["submitFeedback"]},
+        {"name": "TourClosingChecklistRepository", "stereotype": "repository", "methods": ["findByPlanId", "save"]},
+    ],
+    relations=["TourClosingController --> TourClosingService", "TourClosingService --> TourClosingChecklistRepository"],
+    req="submit post-tour feedback",
+    svc_call="submitFeedback(planId, request, actor)",
+    repo_call="store feedback on checklist",
+)
+
+add_feature(
+    title="Complete Attendance Checkpoint",
+    ui="MobileApp",
+    actor="Guide",
+    ctrl="AttendanceSessionController",
+    svc="AttendanceSessionService",
+    repo="OperationCheckpointRepository",
+    classes=[
+        {"name": "AttendanceSessionController", "stereotype": "controller", "methods": ["completeCheckpoint", "updatePreTripChecklist"]},
+        {"name": "AttendanceSessionService", "stereotype": "service", "methods": ["completeCheckpoint", "updatePreTripChecklist"]},
+        {"name": "OperationCheckpointRepository", "stereotype": "repository", "methods": ["findById", "save"]},
+    ],
+    relations=["AttendanceSessionController --> AttendanceSessionService", "AttendanceSessionService --> OperationCheckpointRepository"],
+    req="mark itinerary checkpoint completed",
+    svc_call="completeCheckpoint(checkpointId, actor)",
+    repo_call="checkpoint status COMPLETED",
+)
+
+add_feature(
+    title="Update Pre Trip Checklist",
+    ui="MobileApp",
+    actor="Guide",
+    ctrl="AttendanceSessionController",
+    svc="AttendanceSessionService",
+    repo="OperationVehicleRepository",
+    classes=[
+        {"name": "AttendanceSessionController", "stereotype": "controller", "methods": ["updatePreTripChecklist"]},
+        {"name": "AttendanceSessionService", "stereotype": "service", "methods": ["updatePreTripChecklist"]},
+        {"name": "OperationVehicleRepository", "stereotype": "repository", "methods": ["findById", "save"]},
+    ],
+    relations=["AttendanceSessionController --> AttendanceSessionService", "AttendanceSessionService --> OperationVehicleRepository"],
+    req="update pre-trip vehicle checklist",
+    svc_call="updatePreTripChecklist(vehicleId, items, actor)",
+    repo_call="persist checklist JSON",
+)
+
+add_feature(
+    title="Like Tour Media",
+    ui="MobileApp",
+    actor="Parent",
+    ctrl="TourMediaController",
+    svc="TourMediaService",
+    repo="TourMediaRepository",
+    classes=[
+        {"name": "TourMediaController", "stereotype": "controller", "methods": ["toggleLike", "addComment", "hideByPolicy"]},
+        {"name": "TourMediaService", "stereotype": "service", "methods": ["toggleLike", "addComment", "hideByPolicy"]},
+        {"name": "TourMediaRepository", "stereotype": "repository", "methods": ["findById", "save"]},
+    ],
+    relations=["TourMediaController --> TourMediaService", "TourMediaService --> TourMediaRepository"],
+    req="like an approved tour media item",
+    svc_call="toggleLike(mediaId, actor)",
+    repo_call="upsert like edge / count",
+)
+
+add_feature(
+    title="Get Livestream Replay",
+    ui="MobileApp",
+    actor="Parent",
+    ctrl="LivestreamController",
+    svc="LivestreamService",
+    repo="LivestreamSessionRepository",
+    classes=[
+        {"name": "LivestreamController", "stereotype": "controller", "methods": ["getReplaySessions", "getReplayPresignedUrl"]},
+        {"name": "ParentLivestreamController", "stereotype": "controller", "methods": ["listActiveForParent"]},
+        {"name": "LivestreamService", "stereotype": "service", "methods": ["listReplays", "presignReplay"]},
+        {"name": "LivestreamSessionRepository", "stereotype": "repository", "methods": ["findReplaysByPlan"]},
+        {"name": "S3StorageClient", "stereotype": "integration", "methods": ["presignGet"]},
+    ],
+    relations=["LivestreamController --> LivestreamService", "LivestreamService --> LivestreamSessionRepository", "LivestreamService --> S3StorageClient"],
+    req="open livestream replay URL",
+    svc_call="presignReplay(sessionId, actor)",
+    repo_call="load recording metadata + S3 key",
+)
+
+add_feature(
+    title="Search Students And Media",
+    ui="WebApp",
+    actor="Ops Lead",
+    ctrl="SearchController",
+    svc="SearchService",
+    repo="ElasticsearchClient",
+    classes=[
+        {"name": "SearchController", "stereotype": "controller", "methods": ["searchStudents", "searchMedia"]},
+        {"name": "SearchService", "stereotype": "service", "methods": ["searchStudents", "searchMedia"]},
+        {"name": "ElasticsearchClient", "stereotype": "integration", "methods": ["search"]},
+    ],
+    relations=["SearchController --> SearchService", "SearchService --> ElasticsearchClient"],
+    req="search students or tour media",
+    svc_call="searchStudents(q) / searchMedia(q)",
+    repo_call="Elasticsearch query",
+)
+
+add_feature(
+    title="Register Notification Device Token",
+    ui="MobileApp",
+    actor="User",
+    ctrl="NotificationController",
+    svc="NotificationService",
+    repo="DeviceTokenRepository",
+    classes=[
+        {"name": "NotificationController", "stereotype": "controller", "methods": ["registerDeviceToken", "stream", "unreadCount"]},
+        {"name": "NotificationService", "stereotype": "service", "methods": ["registerDeviceToken", "openSseStream"]},
+        {"name": "DeviceTokenRepository", "stereotype": "repository", "methods": ["save", "findByAccount"]},
+        {"name": "FcmClient", "stereotype": "integration", "methods": ["send"]},
+    ],
+    relations=["NotificationController --> NotificationService", "NotificationService --> DeviceTokenRepository", "NotificationService --> FcmClient"],
+    req="register FCM/APNs device token",
+    svc_call="registerDeviceToken(request, actor)",
+    repo_call="upsert DeviceToken",
+)
+
+add_feature(
+    title="View Public Blog Post",
+    ui="WebApp",
+    actor="Guest",
+    ctrl="PublicBlogController",
+    svc="BlogPostService",
+    repo="BlogPostRepository",
+    classes=[
+        {"name": "PublicBlogController", "stereotype": "controller", "methods": ["listPublished", "getBySlug"]},
+        {"name": "BlogInteractionController", "stereotype": "controller", "methods": ["like", "comment"]},
+        {"name": "BlogPostService", "stereotype": "interface", "kind": "interface", "methods": ["listPublished", "getBySlug"]},
+        {"name": "BlogPostServiceImpl", "stereotype": "service", "methods": ["listPublished", "getBySlug"]},
+        {"name": "BlogPostRepository", "stereotype": "repository", "methods": ["findBySlug", "findPublished"]},
+    ],
+    relations=["PublicBlogController --> BlogPostService", "BlogPostServiceImpl ..|> BlogPostService", "BlogPostServiceImpl --> BlogPostRepository"],
+    req="open public blog by slug",
+    svc_call="getBySlug(slug)",
+    repo_call="find PUBLISHED post",
+)
+
+add_feature(
+    title="Configure Contact Site",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="AdminContactConfigController",
+    svc="ContactConfigService",
+    repo="SystemPolicyRepository",
+    classes=[
+        {"name": "AdminContactConfigController", "stereotype": "controller", "methods": ["getConfig", "updateConfig"]},
+        {"name": "PublicContactController", "stereotype": "controller", "methods": ["getPublicConfig", "submitInquiry"]},
+        {"name": "ContactConfigService", "stereotype": "service", "methods": ["get", "update", "submitInquiry"]},
+        {"name": "SystemPolicyRepository", "stereotype": "repository", "methods": ["findByKey", "save"]},
+    ],
+    relations=["AdminContactConfigController --> ContactConfigService", "PublicContactController --> ContactConfigService", "ContactConfigService --> SystemPolicyRepository"],
+    req="update public contact page config",
+    svc_call="update(config, admin)",
+    repo_call="save contact system policy",
+)
+
+add_feature(
+    title="Get App Distribution Config",
+    ui="MobileApp",
+    actor="Guest",
+    ctrl="PublicAppDistributionController",
+    svc="AppDistributionService",
+    repo="SystemPolicyRepository",
+    classes=[
+        {"name": "PublicAppDistributionController", "stereotype": "controller", "methods": ["getConfiguration"]},
+        {"name": "AppDistributionService", "stereotype": "service", "methods": ["getConfiguration"]},
+        {"name": "SystemPolicyRepository", "stereotype": "repository", "methods": ["findByKey"]},
+    ],
+    relations=["PublicAppDistributionController --> AppDistributionService", "AppDistributionService --> SystemPolicyRepository"],
+    req="fetch Android/iOS download links",
+    svc_call="getConfiguration()",
+    repo_call="read app-distribution policy",
+)
+
+add_feature(
+    title="Parent Invitation Expiry Job",
+    ui="WebApp",
+    actor="Scheduler",
+    ctrl="InvitationExpiryJob",
+    svc="ParentInvitationService",
+    repo="ParentInvitationRepository",
+    classes=[
+        {"name": "InvitationExpiryJob", "stereotype": "scheduler", "methods": ["run()"]},
+        {"name": "ParentInvitationService", "stereotype": "service", "methods": ["expireOverdue()"]},
+        {"name": "ParentInvitationRepository", "stereotype": "repository", "methods": ["findExpiredPending", "saveAll"]},
+    ],
+    relations=["InvitationExpiryJob --> ParentInvitationService", "ParentInvitationService --> ParentInvitationRepository"],
+    req="cron expire overdue parent invitations",
+    svc_call="expireOverdue()",
+    repo_call="PENDING -> EXPIRED",
+)
+
+add_feature(
+    title="Face Enrollment Reminder Job",
+    ui="WebApp",
+    actor="Scheduler",
+    ctrl="FaceEnrollmentReminderJob",
+    svc="FaceEnrollmentReminderService",
+    repo="AuthorizationRecordRepository",
+    classes=[
+        {"name": "FaceEnrollmentReminderJob", "stereotype": "scheduler", "methods": ["run()"]},
+        {"name": "FaceEnrollmentReminderService", "stereotype": "service", "methods": ["remindMissingEnrollments()"]},
+        {"name": "NotificationService", "stereotype": "service", "methods": ["notifyParents"]},
+        {"name": "AuthorizationRecordRepository", "stereotype": "repository", "methods": ["findGrantedWithoutEmbedding"]},
+    ],
+    relations=["FaceEnrollmentReminderJob --> FaceEnrollmentReminderService", "FaceEnrollmentReminderService --> AuthorizationRecordRepository", "FaceEnrollmentReminderService --> NotificationService"],
+    req="cron remind parents to enroll face",
+    svc_call="remindMissingEnrollments()",
+    repo_call="find FACE GRANTED without embedding",
+)
+
+add_feature(
+    title="Post Tour Retention Job",
+    ui="WebApp",
+    actor="Scheduler",
+    ctrl="PostTourRetentionJob",
+    svc="RetentionService",
+    repo="FaceEmbeddingRepository",
+    classes=[
+        {"name": "PostTourRetentionJob", "stereotype": "scheduler", "methods": ["run()"]},
+        {"name": "RetentionService", "stereotype": "service", "methods": ["purgeExpiredFaceAndMedia()"]},
+        {"name": "FaceEmbeddingRepository", "stereotype": "repository", "methods": ["deleteExpired"]},
+        {"name": "TourMediaRepository", "stereotype": "repository", "methods": ["markExpiredHidden"]},
+    ],
+    relations=["PostTourRetentionJob --> RetentionService", "RetentionService --> FaceEmbeddingRepository", "RetentionService --> TourMediaRepository"],
+    req="cron purge post-tour retained PII/media",
+    svc_call="purgeExpiredFaceAndMedia()",
+    repo_call="delete/hide past retention window",
+)
+
+add_feature(
+    title="Update Tracking Policy",
+    ui="WebApp",
+    actor="Tour Manager",
+    ctrl="OperationTrackingPolicyController",
+    svc="TrackingPolicyService",
+    repo="OperationPlanRepository",
+    classes=[
+        {"name": "OperationTrackingPolicyController", "stereotype": "controller", "methods": ["getPolicy", "updatePolicy"]},
+        {"name": "TrackingPolicyService", "stereotype": "service", "methods": ["getPolicy", "updatePolicy"]},
+        {"name": "OperationPlanRepository", "stereotype": "repository", "methods": ["findById", "save"]},
+    ],
+    relations=["OperationTrackingPolicyController --> TrackingPolicyService", "TrackingPolicyService --> OperationPlanRepository"],
+    req="update per-tour tracking policy",
+    svc_call="updatePolicy(planId, policy, actor)",
+    repo_call="save tracking policy JSON on plan",
+)
+
+add_feature(
+    title="View Tracking Trail Snapshot",
+    ui="WebApp",
+    actor="Parent",
+    ctrl="TrackingTrailController",
+    svc="TrackingSnapshotService",
+    repo="TelemetryEventRepository",
+    classes=[
+        {"name": "TrackingTrailController", "stereotype": "controller", "methods": ["getTrail"]},
+        {"name": "TrackingOperationController", "stereotype": "controller", "methods": ["snapshot"]},
+        {"name": "LocationSnapshotController", "stereotype": "controller", "methods": ["route"]},
+        {"name": "TrackingSnapshotService", "stereotype": "service", "methods": ["trail", "snapshot", "eta"]},
+        {"name": "TelemetryEventRepository", "stereotype": "repository", "methods": ["findByDeviceAndRange"]},
+    ],
+    relations=["TrackingTrailController --> TrackingSnapshotService", "TrackingOperationController --> TrackingSnapshotService", "TrackingSnapshotService --> TelemetryEventRepository"],
+    req="load vehicle trail / live snapshot",
+    svc_call="trail(planId, vehicleId, range)",
+    repo_call="query TelemetryEvent points",
+)
+
+add_feature(
+    title="Assign Operation Plan",
+    ui="WebApp",
+    actor="Admin",
+    ctrl="OperationPlanController",
+    svc="OperationPlanService",
+    repo="OperationPlanRepository",
+    classes=[
+        {"name": "OperationPlanController", "stereotype": "controller", "methods": ["assign"]},
+        {"name": "OperationPlanService", "stereotype": "interface", "kind": "interface", "methods": ["assign"]},
+        {"name": "OperationPlanServiceImpl", "stereotype": "service", "methods": ["assign"]},
+        {"name": "OperationPlanRepository", "stereotype": "repository", "methods": ["findById", "save"]},
+    ],
+    relations=["OperationPlanController --> OperationPlanService", "OperationPlanServiceImpl ..|> OperationPlanService", "OperationPlanServiceImpl --> OperationPlanRepository"],
+    req="admin assigns lead operator to plan",
+    svc_call="assign(planId, operatorId, admin)",
+    repo_call="set leadOperatorProfileId",
+)
 
 # ---------------------------------------------------------------------------
 # v2 enrichment: interfaces, DTOs, rich sequences
@@ -2199,6 +3097,328 @@ FEATURE_SEQ_META = {
         "fail_cond": "readyCheck gates fail",
         "fail_code": "409 TOUR_CLOSING_NOT_READY",
     },
+
+    "AI Chat Query": {
+        "http": "POST /api/v1/ai/query",
+        "svc_call": "query(request, actor)",
+        "success": "AiQueryResponse answer",
+        "fail_cond": "LLM provider error or empty prompt",
+        "fail_code": "502 AI_PROVIDER_ERROR / 400",
+    },
+    "Manage AI Knowledge Base": {
+        "http": "POST /api/v1/admin/ai/knowledge-chunks",
+        "svc_call": "upsertChunk(request, admin)",
+        "success": "chunk saved (+ optional reindex)",
+        "fail_cond": "invalid chunk payload",
+        "fail_code": "400 VALIDATION_ERROR",
+    },
+    "View Analytics Dashboard": {
+        "http": "GET /api/v1/analytics/overview",
+        "svc_call": "overview(dateRange)",
+        "success": "AnalyticsOverviewResponse",
+        "fail_cond": "unauthorized role",
+        "fail_code": "403 FORBIDDEN",
+    },
+    "Publish Tour Package": {
+        "http": "POST /api/v1/tour-packages/{id}/publish",
+        "svc_call": "publish(packageId, actor)",
+        "success": "TourPackage PUBLISHED",
+        "fail_cond": "incomplete itinerary or images",
+        "fail_code": "409 PACKAGE_NOT_PUBLISHABLE",
+    },
+    "Manage Destination": {
+        "http": "POST /api/v1/destinations",
+        "svc_call": "create(request)",
+        "success": "DestinationResponse",
+        "fail_cond": "duplicate code/name",
+        "fail_code": "409 DESTINATION_CONFLICT",
+    },
+    "Manage Activity Template": {
+        "http": "POST /api/v1/activities",
+        "svc_call": "create(request)",
+        "success": "ActivityTemplateResponse",
+        "fail_cond": "destination missing",
+        "fail_code": "404 DESTINATION_NOT_FOUND",
+    },
+    "Offline Field Sync": {
+        "http": "POST /api/v1/offline/sync",
+        "svc_call": "sync(batch, actor)",
+        "success": "accepted/rejected event counts",
+        "fail_cond": "schema invalid or conflict",
+        "fail_code": "400 / 409 OFFLINE_SYNC_CONFLICT",
+        "ui": "MobileApp",
+    },
+    "Tour Closing Confirm Handover": {
+        "http": "POST /api/v1/tour-closing/{planId}/handover",
+        "svc_call": "confirmHandover(planId, request, actor)",
+        "success": "handoverConfirmed=true",
+        "fail_cond": "attendance not finalized",
+        "fail_code": "409 TOUR_CLOSING_HANDOVER_BLOCKED",
+    },
+    "Acknowledge Tracking Alert": {
+        "http": "POST /api/v1/tracking/alerts/{id}/acknowledge",
+        "svc_call": "acknowledge(alertId, actor)",
+        "success": "alert ACKNOWLEDGED",
+        "fail_cond": "alert already resolved",
+        "fail_code": "409 ALERT_INVALID_STATE",
+    },
+    "Send Field SOS": {
+        "http": "POST /api/v1/tracking/incidents/sos",
+        "svc_call": "sendSos(request, actor)",
+        "success": "SOS IncidentReport created",
+        "fail_cond": "plan not IN_PROGRESS",
+        "fail_code": "409 SOS_PRECONDITION_FAILED",
+        "ui": "MobileApp",
+        "opt": "Svc -> Notify: escalate to ops",
+    },
+    "Create Staff Account": {
+        "http": "POST /api/v1/admin/accounts/staff",
+        "svc_call": "createStaff(request, admin)",
+        "success": "AccountResponse ACTIVE",
+        "fail_cond": "email exists or role invalid",
+        "fail_code": "409 / 400",
+    },
+    "Update Role Permissions": {
+        "http": "PUT /api/v1/admin/roles/{id}/permissions",
+        "svc_call": "updateRolePermissions(roleId, permissions, admin)",
+        "success": "Role permissions updated",
+        "fail_cond": "system role locked",
+        "fail_code": "409 ROLE_PERMISSIONS_LOCKED",
+    },
+    "Parent Current Tour Dashboard": {
+        "http": "GET /api/v1/parent/children/current-tour",
+        "svc_call": "currentTour(parentProfileId)",
+        "success": "ParentCurrentTourResponse",
+        "fail_cond": "no linked children or no active tour",
+        "fail_code": "404 PARENT_NO_ACTIVE_TOUR",
+        "ui": "MobileApp",
+    },
+    "Verify Operation Plan Insurance": {
+        "http": "POST /api/v1/operation-plans/{id}/insurance/verify",
+        "svc_call": "verify(planId, actor)",
+        "success": "insuranceVerified=true",
+        "fail_cond": "no insurance file uploaded",
+        "fail_code": "409 INSURANCE_MISSING",
+    },
+    "Lock Operation Plan Roster": {
+        "http": "POST /api/v1/operation-plans/{id}/lock-roster",
+        "svc_call": "lockRoster(planId, actor, request)",
+        "success": "rosterLockedAt set",
+        "fail_cond": "empty roster / school not confirmed / phone attestation required",
+        "fail_code": "409 OPPLAN_ROSTER_*",
+    },
+    "Register GPS Tracking Device": {
+        "http": "POST /api/v1/trackers",
+        "svc_call": "register(request, admin)",
+        "success": "GpsDevice AVAILABLE",
+        "fail_cond": "IMEI duplicate",
+        "fail_code": "409 DEVICE_IMEI_EXISTS",
+    },
+    "Manage Transport Provider": {
+        "http": "POST /api/v1/transport-providers",
+        "svc_call": "create(request)",
+        "success": "TransportProviderResponse",
+        "fail_cond": "validation fail",
+        "fail_code": "400 VALIDATION_ERROR",
+    },
+    "Manage Vehicle Fleet": {
+        "http": "POST /api/v1/vehicles",
+        "svc_call": "create(request)",
+        "success": "VehicleResponse",
+        "fail_cond": "provider missing or plate duplicate",
+        "fail_code": "404 / 409",
+    },
+
+    "Register Tour Guide": {
+        "http": "POST /api/v1/tour-guides",
+        "svc_call": "register(request, admin)",
+        "success": "TourGuide profile created",
+        "fail_cond": "guide code duplicate",
+        "fail_code": "409 GUIDE_CODE_EXISTS",
+    },
+    "Manage Managed School": {
+        "http": "POST /api/v1/admin/managed-schools",
+        "svc_call": "create(request, admin)",
+        "success": "School created",
+        "fail_cond": "duplicate school",
+        "fail_code": "409 SCHOOL_EXISTS",
+    },
+    "Confirm Contract Amounts": {
+        "http": "POST /api/v1/contracts/{id}/confirm-amounts",
+        "svc_call": "confirmAmounts(id, amounts, actor)",
+        "success": "confirmed amounts saved",
+        "fail_cond": "contract wrong state",
+        "fail_code": "409 CONTRACT_INVALID_STATE",
+    },
+    "Submit Contract for Review": {
+        "http": "POST /api/v1/contracts/{id}/submit-review",
+        "svc_call": "submitReview(id, actor)",
+        "success": "IN_REVIEW",
+        "fail_cond": "amounts not confirmed",
+        "fail_code": "409 CONTRACT_AMOUNTS_REQUIRED",
+    },
+    "Record School Booking Rejection": {
+        "http": "POST /api/v1/bookings/{id}/record-rejection",
+        "svc_call": "recordRejection(id, request, actor)",
+        "success": "booking REJECTED",
+        "fail_cond": "not school actor",
+        "fail_code": "403 FORBIDDEN",
+    },
+    "Record Staff Authorization": {
+        "http": "POST /api/v1/authorization-records/staff",
+        "svc_call": "recordByStaff(request, actor)",
+        "success": "AuthorizationRecord created",
+        "fail_cond": "student not on roster",
+        "fail_code": "404 STUDENT_NOT_ON_ROSTER",
+    },
+    "Parent Submit Trip Consents": {
+        "http": "POST /api/v1/parent/trip-consents",
+        "svc_call": "submitTripConsents(request, parent)",
+        "success": "scopes GRANTED/DENIED",
+        "fail_cond": "child not linked",
+        "fail_code": "403 PARENT_CHILD_NOT_LINKED",
+        "ui": "MobileApp",
+    },
+    "Link Child By Face": {
+        "http": "POST /api/v1/parent/children/link-by-face",
+        "svc_call": "linkChildByFace(request, parent)",
+        "success": "ParentLink created",
+        "fail_cond": "no face match",
+        "fail_code": "422 FACE_NO_MATCH",
+        "ui": "MobileApp",
+    },
+    "Tour Closing Return Devices": {
+        "http": "POST /api/v1/tour-closing/{planId}/return-devices",
+        "svc_call": "returnDevices(planId, request, actor)",
+        "success": "devices returned",
+        "fail_cond": "devices still assigned",
+        "fail_code": "409 DEVICES_STILL_ASSIGNED",
+    },
+    "Tour Closing Generate Report": {
+        "http": "POST /api/v1/tour-closing/{planId}/report",
+        "svc_call": "generateReport(planId, actor)",
+        "success": "report document ready",
+        "fail_cond": "checklist incomplete",
+        "fail_code": "409 TOUR_CLOSING_NOT_READY",
+    },
+    "Tour Closing Submit Feedback": {
+        "http": "POST /api/v1/tour-closing/{planId}/feedback",
+        "svc_call": "submitFeedback(planId, request, actor)",
+        "success": "feedback stored",
+        "fail_cond": "tour not closable",
+        "fail_code": "409 TOUR_CLOSING_INVALID",
+    },
+    "Complete Attendance Checkpoint": {
+        "http": "POST /api/v1/attendance/checkpoints/{id}/complete",
+        "svc_call": "completeCheckpoint(checkpointId, actor)",
+        "success": "checkpoint COMPLETED",
+        "fail_cond": "attendance incomplete",
+        "fail_code": "409 CHECKPOINT_BLOCKED",
+        "ui": "MobileApp",
+    },
+    "Update Pre Trip Checklist": {
+        "http": "PUT /api/v1/attendance/vehicles/{id}/pretrip-checklist",
+        "svc_call": "updatePreTripChecklist(vehicleId, items, actor)",
+        "success": "checklist saved",
+        "fail_cond": "vehicle not on plan",
+        "fail_code": "404 VEHICLE_NOT_FOUND",
+        "ui": "MobileApp",
+    },
+    "Like Tour Media": {
+        "http": "POST /api/v1/tour-media/{id}/like",
+        "svc_call": "toggleLike(mediaId, actor)",
+        "success": "liked=true/false",
+        "fail_cond": "media not approved",
+        "fail_code": "409 MEDIA_NOT_APPROVED",
+        "ui": "MobileApp",
+    },
+    "Get Livestream Replay": {
+        "http": "GET /api/v1/livestreams/{id}/replay-url",
+        "svc_call": "presignReplay(sessionId, actor)",
+        "success": "presigned replay URL",
+        "fail_cond": "recording not ready",
+        "fail_code": "409 REPLAY_NOT_READY",
+        "ui": "MobileApp",
+    },
+    "Search Students And Media": {
+        "http": "GET /api/v1/search/students?q=",
+        "svc_call": "searchStudents(q)",
+        "success": "paged search hits",
+        "fail_cond": "query too short",
+        "fail_code": "400 VALIDATION_ERROR",
+    },
+    "Register Notification Device Token": {
+        "http": "POST /api/v1/notifications/device-tokens",
+        "svc_call": "registerDeviceToken(request, actor)",
+        "success": "token registered",
+        "fail_cond": "invalid token",
+        "fail_code": "400 VALIDATION_ERROR",
+        "ui": "MobileApp",
+    },
+    "View Public Blog Post": {
+        "http": "GET /api/v1/public/blog/{slug}",
+        "svc_call": "getBySlug(slug)",
+        "success": "BlogPostResponse",
+        "fail_cond": "not published",
+        "fail_code": "404 BLOG_NOT_FOUND",
+    },
+    "Configure Contact Site": {
+        "http": "PUT /api/v1/admin/contact-config",
+        "svc_call": "update(config, admin)",
+        "success": "contact config saved",
+        "fail_cond": "validation",
+        "fail_code": "400 VALIDATION_ERROR",
+    },
+    "Get App Distribution Config": {
+        "http": "GET /api/v1/public/app-distribution",
+        "svc_call": "getConfiguration()",
+        "success": "store/APK links",
+        "fail_cond": "config missing",
+        "fail_code": "404 APP_DISTRIBUTION_MISSING",
+        "ui": "MobileApp",
+    },
+    "Parent Invitation Expiry Job": {
+        "http": "InvitationExpiryJob.run()",
+        "svc_call": "expireOverdue()",
+        "success": "expiredCount",
+        "fail_cond": "no overdue rows",
+        "fail_code": "0 expired (no-op)",
+    },
+    "Face Enrollment Reminder Job": {
+        "http": "FaceEnrollmentReminderJob.run()",
+        "svc_call": "remindMissingEnrollments()",
+        "success": "reminders queued",
+        "fail_cond": "none missing",
+        "fail_code": "0 reminders",
+    },
+    "Post Tour Retention Job": {
+        "http": "PostTourRetentionJob.run()",
+        "svc_call": "purgeExpiredFaceAndMedia()",
+        "success": "purged counts",
+        "fail_cond": "nothing expired",
+        "fail_code": "0 purged",
+    },
+    "Update Tracking Policy": {
+        "http": "PUT /api/v1/operation-plans/{id}/tracking-policy",
+        "svc_call": "updatePolicy(planId, policy, actor)",
+        "success": "policy saved",
+        "fail_cond": "plan locked",
+        "fail_code": "409 OPPLAN_INVALID_STATE",
+    },
+    "View Tracking Trail Snapshot": {
+        "http": "GET /api/v1/tracking/trails",
+        "svc_call": "trail(planId, vehicleId, range)",
+        "success": "GeoJSON / point list",
+        "fail_cond": "no telemetry",
+        "fail_code": "404 TRAIL_EMPTY",
+    },
+    "Assign Operation Plan": {
+        "http": "POST /api/v1/operation-plans/{id}/assign",
+        "svc_call": "assign(planId, operatorId, admin)",
+        "success": "lead assigned",
+        "fail_cond": "already assigned",
+        "fail_code": "409 OPPLAN_ALREADY_ASSIGNED",
+    },
 }
 
 
@@ -2408,13 +3628,13 @@ def enrich_feature(feat: dict) -> dict:
     return feat
 
 
-# build_rich_seq imported from sds_rich_sequences (deep sequences for all 70 features)
+# build_rich_seq imported from sds_rich_sequences (deep sequences for all 88 features)
 
 
 for _feat in FEATURES:
     enrich_feature(_feat)
 
-assert len(FEATURES) == 70, len(FEATURES)
+assert len(FEATURES) == 114, len(FEATURES)
 
 # ---------------------------------------------------------------------------
 # Section 3 controller / service specs
@@ -3428,6 +4648,8 @@ def main() -> None:
     out.append("| 07/08/2026 | A | G70 | Create complete Report 4 Software Design Specification (SDS) markdown: HLD architecture/packages/DB (58 tables), detailed design for 70 features with class & sequence diagrams, class specifications, integrations and algorithms. |")
     out.append("| 07/08/2026 | M | G70 | Upgrade SDS diagrams (v2): service interfaces/impl, DTO/entity stereotypes, richer PlantUML relations, activate/deactivate sequences with alt/else and opt for all 70 features. |")
     out.append("| 07/08/2026 | M | G70 | Deepen all 70 sequence diagrams to SDS-reference depth: 8–13 lifelines, nested alt/opt/loop, validators/state machines/events/integrations; hand-written flows for auth, booking, READY lock, consent, face, telemetry (`sds_rich_sequences.py`). |")
+    out.append("| 08/08/2026 | A | G70 | Add 18 SDS detailed-design features (2.71–2.88): AI chat/knowledge, analytics, tour catalog, offline sync, tour closing handover, tracking alert/SOS, admin RBAC, parent dashboard, insurance verify, roster lock, GPS device/fleet resources. |")
+    out.append("| 08/08/2026 | A | G70 | Add 26 SDS detailed-design features (2.89–2.114): tour guide/school master, contract amounts/review, school rejection, staff auth, parent consent/face-link, tour closing devices/report/feedback, attendance checkpoint/pretrip, media like, livestream replay, search, notify tokens, public blog/contact/app distribution, retention/expiry jobs, tracking policy/trail, assign op-plan. |")
     out.append("")
     out.append("*A - Added; M - Modified; D - Deleted*")
     out.append("")

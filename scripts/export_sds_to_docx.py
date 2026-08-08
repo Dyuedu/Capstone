@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import subprocess
 import sys
@@ -24,11 +25,29 @@ PUML_DIR = CACHE_DIR / "puml"
 PLANTUML_JAR = CACHE_DIR / "plantuml.jar"
 PLANTUML_URL = "https://github.com/plantuml/plantuml/releases/download/v1.2024.8/plantuml-1.2024.8.jar"
 
+DIAGRAM_KINDS = ("class", "sequence", "state", "package", "architecture", "other")
+
+
+def diagram_kind(stem_or_title: str) -> str:
+    s = stem_or_title.lower()
+    if "sequence" in s:
+        return "sequence"
+    if "class" in s:
+        return "class"
+    if "state" in s:
+        return "state"
+    if "package" in s:
+        return "package"
+    if "architecture" in s:
+        return "architecture"
+    return "other"
+
 
 def ensure_plantuml() -> Path:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    PNG_DIR.mkdir(parents=True, exist_ok=True)
-    PUML_DIR.mkdir(parents=True, exist_ok=True)
+    for kind in DIAGRAM_KINDS:
+        (PNG_DIR / kind).mkdir(parents=True, exist_ok=True)
+        (PUML_DIR / kind).mkdir(parents=True, exist_ok=True)
     if PLANTUML_JAR.exists() and PLANTUML_JAR.stat().st_size > 1_000_000:
         return PLANTUML_JAR
     print(f"Downloading PlantUML -> {PLANTUML_JAR}")
@@ -120,10 +139,32 @@ def diagram_stem(source: str) -> str:
     return "diagram_" + hashlib.sha1(source.encode("utf-8")).hexdigest()[:12]
 
 
+def asset_paths(stem: str) -> tuple[Path, Path, Path]:
+    kind = diagram_kind(stem)
+    out_png = PNG_DIR / kind / f"{stem}.png"
+    src_path = PUML_DIR / kind / f"{stem}.puml"
+    meta_path = PNG_DIR / kind / f"{stem}.sha1"
+    return out_png, src_path, meta_path
+
+
 def render_plantuml(source: str, jar: Path) -> Path | None:
     # Force Smetana layout so Graphviz is not required
     body = source.strip()
-    if "!pragma layout" not in body:
+    is_class_diagram = bool(re.search(r"(?im)^title\s+.*\bClass Diagram\b", body)) or (
+        "class " in body and "participant " not in body and "actor " not in body
+    )
+    # Class diagrams: orthogonal connectors (avoid smetana; ortho needs Graphviz)
+    if is_class_diagram:
+        body = re.sub(r"(?m)^!pragma layout\s+\S+\s*$\n?", "", body)
+        body = re.sub(r"(?m)^skinparam linetype ortho\s*\n?", "", body)
+        body = re.sub(r"(?m)^skinparam nodesep .*\n?", "", body)
+        body = re.sub(r"(?m)^skinparam ranksep .*\n?", "", body)
+        inject = "skinparam linetype ortho\nskinparam nodesep 120\nskinparam ranksep 140\n"
+        if body.startswith("@startuml"):
+            body = body.replace("@startuml", "@startuml\n" + inject.rstrip(), 1)
+        else:
+            body = "@startuml\n" + inject + body + "\n@enduml"
+    elif "!pragma layout" not in body:
         if body.startswith("@startuml"):
             body = body.replace("@startuml", "@startuml\n!pragma layout smetana", 1)
         else:
@@ -131,19 +172,35 @@ def render_plantuml(source: str, jar: Path) -> Path | None:
 
     stem = diagram_stem(body)
     digest = hashlib.sha1(body.encode("utf-8")).hexdigest()[:16]
-    out_png = PNG_DIR / f"{stem}.png"
-    src_path = PUML_DIR / f"{stem}.puml"
-    meta_path = PNG_DIR / f"{stem}.sha1"
+    out_png, src_path, meta_path = asset_paths(stem)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    src_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Cache hit: same title stem + same content hash
-    if (
-        out_png.exists()
-        and out_png.stat().st_size > 100
-        and not is_plantuml_error_png(out_png)
-        and meta_path.exists()
-        and meta_path.read_text(encoding="utf-8").strip() == digest
-    ):
-        return out_png
+    legacy_png = PNG_DIR / f"{stem}.png"
+    legacy_puml = PUML_DIR / f"{stem}.puml"
+    legacy_sha = PNG_DIR / f"{stem}.sha1"
+
+    for candidate_png, candidate_sha in ((out_png, meta_path), (legacy_png, legacy_sha)):
+        if (
+            candidate_png.exists()
+            and candidate_png.stat().st_size > 100
+            and not is_plantuml_error_png(candidate_png)
+            and candidate_sha.exists()
+            and candidate_sha.read_text(encoding="utf-8").strip() == digest
+        ):
+            if candidate_png != out_png:
+                if out_png.exists():
+                    out_png.unlink()
+                candidate_png.replace(out_png)
+                if candidate_sha.exists():
+                    if meta_path.exists():
+                        meta_path.unlink()
+                    candidate_sha.replace(meta_path)
+                if legacy_puml.exists() and legacy_puml != src_path:
+                    if src_path.exists():
+                        src_path.unlink()
+                    legacy_puml.replace(src_path)
+            return out_png
 
     if out_png.exists() and is_plantuml_error_png(out_png):
         out_png.unlink(missing_ok=True)
@@ -157,15 +214,19 @@ def render_plantuml(source: str, jar: Path) -> Path | None:
         "-tpng",
         "-charset",
         "UTF-8",
-        str(src_path),
     ]
+    dot = CACHE_DIR / "graphviz" / "Graphviz-12.2.1-win64" / "bin" / "dot.exe"
+    if is_class_diagram and dot.exists():
+        os.environ.setdefault("GRAPHVIZ_DOT", str(dot))
+        os.environ["PATH"] = str(dot.parent) + os.pathsep + os.environ.get("PATH", "")
+        cmd.extend(["-graphvizdot", str(dot)])
+    cmd.append(str(src_path))
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     except subprocess.TimeoutExpired:
         print(f"TIMEOUT {stem}")
         return None
 
-    # PlantUML writes PNG next to the .puml by default — move into png/
     alt = src_path.with_suffix(".png")
     if alt.exists() and alt.resolve() != out_png.resolve():
         if out_png.exists():
@@ -236,8 +297,28 @@ def add_code_block(doc: Document, code: str, lang: str = ""):
     p._p.get_or_add_pPr().append(shd)
 
 
+def migrate_flat_assets() -> None:
+    """Move legacy flat png/puml files into kind subfolders."""
+    for folder, ext in ((PNG_DIR, ".png"), (PUML_DIR, ".puml"), (PNG_DIR, ".sha1")):
+        if not folder.exists():
+            continue
+        for path in list(folder.glob(f"*{ext}")):
+            if not path.is_file():
+                continue
+            stem = path.stem
+            kind = diagram_kind(stem)
+            dest_dir = folder / kind
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            dest = dest_dir / path.name
+            if dest.exists():
+                path.unlink()
+            else:
+                path.replace(dest)
+
+
 def convert() -> None:
     jar = ensure_plantuml()
+    migrate_flat_assets()
     md = MD_PATH.read_text(encoding="utf-8")
     lines = md.splitlines()
 
@@ -275,7 +356,8 @@ def convert() -> None:
             code = "\n".join(block)
             if lang in ("plantuml", "puml"):
                 puml_total += 1
-                print(f"[{puml_total}] rendering plantuml…", flush=True)
+                if puml_total == 1 or puml_total % 20 == 0:
+                    print(f"[{puml_total}] rendering plantuml...", flush=True)
                 png = render_plantuml(code, jar)
                 if png:
                     puml_ok += 1

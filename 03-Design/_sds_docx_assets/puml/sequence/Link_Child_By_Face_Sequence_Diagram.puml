@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Link Child By Face Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "ParentChildController" as Ctrl
+participant "ParentChildLinkService" as Svc
+participant "InsightFaceClient" as Face
+participant "ParentLinkRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: link child using face match
+activate UI
+UI -> Ctrl: POST /api/v1/parent/children/link-by-face
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: linkChildByFace(request, parent)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Link Child By Face
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Face: check preconditions / collaborate
+  activate Face
+  Face --> Svc: precondition result
+  deactivate Face
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(LinkChildByFaceEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: ParentLink created
+    Ctrl --> UI: 200 ApiResponse
+  else no face match
+    Svc --> Ctrl: 422 FACE_NO_MATCH
+    Ctrl --> UI: error status + ProblemDetail
+  else link exists
+    Svc --> Ctrl: 409 LINK_EXISTS
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

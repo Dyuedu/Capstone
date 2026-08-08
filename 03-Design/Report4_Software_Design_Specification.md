@@ -88,6 +88,50 @@
   - [2.68 Mark Notification Read](#268-mark-notification-read)
   - [2.69 Publish Blog Post](#269-publish-blog-post)
   - [2.70 Tour Closing Complete](#270-tour-closing-complete)
+  - [2.71 AI Chat Query](#271-ai-chat-query)
+  - [2.72 Manage AI Knowledge Base](#272-manage-ai-knowledge-base)
+  - [2.73 View Analytics Dashboard](#273-view-analytics-dashboard)
+  - [2.74 Publish Tour Package](#274-publish-tour-package)
+  - [2.75 Manage Destination](#275-manage-destination)
+  - [2.76 Manage Activity Template](#276-manage-activity-template)
+  - [2.77 Offline Field Sync](#277-offline-field-sync)
+  - [2.78 Tour Closing Confirm Handover](#278-tour-closing-confirm-handover)
+  - [2.79 Acknowledge Tracking Alert](#279-acknowledge-tracking-alert)
+  - [2.80 Send Field SOS](#280-send-field-sos)
+  - [2.81 Create Staff Account](#281-create-staff-account)
+  - [2.82 Update Role Permissions](#282-update-role-permissions)
+  - [2.83 Parent Current Tour Dashboard](#283-parent-current-tour-dashboard)
+  - [2.84 Verify Operation Plan Insurance](#284-verify-operation-plan-insurance)
+  - [2.85 Lock Operation Plan Roster](#285-lock-operation-plan-roster)
+  - [2.86 Register GPS Tracking Device](#286-register-gps-tracking-device)
+  - [2.87 Manage Transport Provider](#287-manage-transport-provider)
+  - [2.88 Manage Vehicle Fleet](#288-manage-vehicle-fleet)
+  - [2.89 Register Tour Guide](#289-register-tour-guide)
+  - [2.90 Manage Managed School](#290-manage-managed-school)
+  - [2.91 Confirm Contract Amounts](#291-confirm-contract-amounts)
+  - [2.92 Submit Contract for Review](#292-submit-contract-for-review)
+  - [2.93 Record School Booking Rejection](#293-record-school-booking-rejection)
+  - [2.94 Record Staff Authorization](#294-record-staff-authorization)
+  - [2.95 Parent Submit Trip Consents](#295-parent-submit-trip-consents)
+  - [2.96 Link Child By Face](#296-link-child-by-face)
+  - [2.97 Tour Closing Return Devices](#297-tour-closing-return-devices)
+  - [2.98 Tour Closing Generate Report](#298-tour-closing-generate-report)
+  - [2.99 Tour Closing Submit Feedback](#299-tour-closing-submit-feedback)
+  - [2.100 Complete Attendance Checkpoint](#2100-complete-attendance-checkpoint)
+  - [2.101 Update Pre Trip Checklist](#2101-update-pre-trip-checklist)
+  - [2.102 Like Tour Media](#2102-like-tour-media)
+  - [2.103 Get Livestream Replay](#2103-get-livestream-replay)
+  - [2.104 Search Students And Media](#2104-search-students-and-media)
+  - [2.105 Register Notification Device Token](#2105-register-notification-device-token)
+  - [2.106 View Public Blog Post](#2106-view-public-blog-post)
+  - [2.107 Configure Contact Site](#2107-configure-contact-site)
+  - [2.108 Get App Distribution Config](#2108-get-app-distribution-config)
+  - [2.109 Parent Invitation Expiry Job](#2109-parent-invitation-expiry-job)
+  - [2.110 Face Enrollment Reminder Job](#2110-face-enrollment-reminder-job)
+  - [2.111 Post Tour Retention Job](#2111-post-tour-retention-job)
+  - [2.112 Update Tracking Policy](#2112-update-tracking-policy)
+  - [2.113 View Tracking Trail Snapshot](#2113-view-tracking-trail-snapshot)
+  - [2.114 Assign Operation Plan](#2114-assign-operation-plan)
 - [3. Class Specifications](#3-class-specifications)
   - [3.1 Controllers](#31-controllers)
   - [3.2 Services](#32-services)
@@ -104,6 +148,8 @@
 | 07/08/2026 | A | G70 | Create complete Report 4 Software Design Specification (SDS) markdown: HLD architecture/packages/DB (58 tables), detailed design for 70 features with class & sequence diagrams, class specifications, integrations and algorithms. |
 | 07/08/2026 | M | G70 | Upgrade SDS diagrams (v2): service interfaces/impl, DTO/entity stereotypes, richer PlantUML relations, activate/deactivate sequences with alt/else and opt for all 70 features. |
 | 07/08/2026 | M | G70 | Deepen all 70 sequence diagrams to SDS-reference depth: 8–13 lifelines, nested alt/opt/loop, validators/state machines/events/integrations; hand-written flows for auth, booking, READY lock, consent, face, telemetry (`sds_rich_sequences.py`). |
+| 08/08/2026 | A | G70 | Add 18 SDS detailed-design features (2.71–2.88): AI chat/knowledge, analytics, tour catalog, offline sync, tour closing handover, tracking alert/SOS, admin RBAC, parent dashboard, insurance verify, roster lock, GPS device/fleet resources. |
+| 08/08/2026 | A | G70 | Add 26 SDS detailed-design features (2.89–2.114): tour guide/school master, contract amounts/review, school rejection, staff auth, parent consent/face-link, tour closing devices/report/feedback, attendance checkpoint/pretrip, media like, livestream replay, search, notify tokens, public blog/contact/app distribution, retention/expiry jobs, tracking policy/trail, assign op-plan. |
 
 *A - Added; M - Modified; D - Deleted*
 
@@ -1660,6 +1706,9 @@ This section provides class and sequence diagrams for each primary feature flow.
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Login Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -1811,6 +1860,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Register Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -1944,6 +1996,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Google Login Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -2079,6 +2134,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Refresh Session Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -2210,6 +2268,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Logout Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -2322,6 +2383,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Reset Password Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -2451,6 +2515,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Update Profile Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -2570,6 +2637,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Request Account Anonymization Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -2694,6 +2764,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Approve Anonymization Request Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -2821,6 +2894,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Search Public Schools Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -2927,6 +3003,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Submit School Representative Registration Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -3046,6 +3125,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Verify School Representative Phone Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -3147,6 +3229,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Create Booking Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -3302,6 +3387,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Claim Booking Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -3442,6 +3530,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Decline Booking Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -3584,6 +3675,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Cancel Booking Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -3724,6 +3818,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Create Booking Version Proposal Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -3868,6 +3965,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Accept Booking Version Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -4001,6 +4101,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Reject Booking Version Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -4129,6 +4232,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Create Contract Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -4273,6 +4379,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Upload Signed Contract Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -4408,6 +4517,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Extract Contract Amounts Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -4544,6 +4656,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Finalize Contract Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -4687,6 +4802,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Import Roster Spreadsheet Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -4828,6 +4946,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Add Roster Student Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -4950,6 +5071,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Update Roster Student Medical Info Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -5069,6 +5193,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Manage Accompanying Staff Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -5193,6 +5320,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Confirm Operation Plan Roster Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -5346,6 +5476,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Dispatch Parent Consent Package Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -5490,6 +5623,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Submit Public Parent Consent Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -5620,6 +5756,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Face Consent Deadline Auto-Decline Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -5726,6 +5865,9 @@ deactivate Job
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Claim Operation Plan Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -5884,6 +6026,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Submit Operation Plan for Review Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -6033,6 +6178,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Review Operation Plan Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -6173,6 +6321,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Lock Operation Plan to READY Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -6336,6 +6487,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Start Operation Plan Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -6476,6 +6630,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Complete Operation Plan Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -6621,6 +6778,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Assign Student to Vehicle Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -6782,6 +6942,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Assign Tour Guide to Vehicle Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -6914,6 +7077,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Upload Operation Plan Insurance Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -7048,6 +7214,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Manage Operation Prep Tasks Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -7177,6 +7346,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Dispatch Parent Invitations Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -7316,6 +7488,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Accept Parent Invitation Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -7434,6 +7609,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Link Parent to Child Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -7567,6 +7745,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Verify Parent Trip Link Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -7689,6 +7870,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Dispatch Accompanying Field Invitations Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -7820,6 +8004,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Start Attendance Session Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -7948,6 +8135,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Capture Face Attendance Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -8087,6 +8277,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Override Attendance Record Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -8209,6 +8402,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Close Attendance Session Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -8336,6 +8532,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Confirm Vehicle Inspection Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -8459,6 +8658,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Enroll Student Face Vectors Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -8597,6 +8799,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Assign Tracking Device to Operation Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -8740,6 +8945,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Ingest Telemetry Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -8860,6 +9068,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Stream Realtime Tracking Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -8987,6 +9198,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Record Vehicle Departure Journey Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -9121,6 +9335,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Record Vehicle Arrival Journey Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -9249,6 +9466,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Replace Tracker by QR Scan Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -9375,6 +9595,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Upload Tour Media Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -9505,6 +9728,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Moderate Tour Media Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -9633,6 +9859,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Start Livestream Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -9767,6 +9996,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Watch Livestream Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -9893,6 +10125,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Stop Livestream Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -10018,6 +10253,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Report Incident Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -10160,6 +10398,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Report Missing Student Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -10293,6 +10534,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Escalate Resolve Incident Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -10428,6 +10672,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title List Notifications Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -10562,6 +10809,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Mark Notification Read Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -10681,6 +10931,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Publish Blog Post Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -10828,6 +11081,9 @@ deactivate UI
 
 ```plantuml
 @startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
 title Tour Closing Complete Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -10955,6 +11211,5610 @@ alt JWT valid and role permitted
     Ctrl --> UI: error status + ProblemDetail
   else open incidents remain
     Svc --> Ctrl: 409 TOUR_CLOSING_INCIDENTS_OPEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.71 AI Chat Query
+
+#### 2.71.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title AI Chat Query Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AiQueryController << (C,#C8E6C9) controller >> {
+  -aiAssistantService: AiAssistantService
+  --
+  +query(AiQueryRequest): ApiResponse~AiQueryResponse~
+}
+class AiConversationController << (C,#C8E6C9) controller >> {
+  +streamMessage(...)
+  +listConversations
+  +getConversation
+}
+class AiAssistantService << (C,#FFF9C4) service >> {
+  +query(request, actor)
+  +stream(request, actor)
+}
+class AiConversationRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findById
+  +findByAccount
+}
+class OpenAiClient << (C,#B2EBF2) integration >> {
+  +chatCompletion
+  +embed
+}
+class AiAssistantRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class AiAssistantResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class AiConversation << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AiQueryController --> AiAssistantService
+AiAssistantService --> AiConversationRepository
+AiAssistantService ..> AiConversation : persists
+AiConversationRepository ..> AiConversation : maps
+AiQueryController ..> AiAssistantRequest : uses
+AiAssistantService ..> AiAssistantResponse : returns
+@enduml
+```
+
+#### 2.71.2 Sequence Diagram
+
+```plantuml
+@startuml
+title AI Chat Query Sequence Diagram
+skinparam shadowing false
+actor "User" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "AiQueryController" as Ctrl
+participant "AiAssistantService" as Svc
+participant "OpenAiClient" as LLM
+participant "AiKnowledgeService" as KB
+participant "AiConversationRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: ask AI assistant a question
+activate UI
+UI -> Ctrl: POST /api/v1/ai/query
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: query(request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for AI Chat Query
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> LLM: check preconditions / collaborate
+  activate LLM
+  LLM --> Svc: precondition result
+  deactivate LLM
+  Svc -> KB: support step
+  activate KB
+  KB --> Svc: OK / data
+  deactivate KB
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(AIChatQueryEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: AiQueryResponse
+    Ctrl --> UI: 200 ApiResponse
+  else empty prompt
+    Svc --> Ctrl: 400 AI_PROMPT_REQUIRED
+    Ctrl --> UI: error status + ProblemDetail
+  else provider timeout/error
+    Svc --> Ctrl: 502 AI_PROVIDER_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.72 Manage AI Knowledge Base
+
+#### 2.72.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Manage AI Knowledge Base Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AiChatbotAdminController << (C,#C8E6C9) controller >> {
+  -aiKnowledgeService: AiKnowledgeService
+  --
+  +listChunks
+  +createChunk
+  +updateChunk
+  +reindexEmbeddings
+}
+class AiKnowledgeService << (C,#FFF9C4) service >> {
+  +upsertChunk
+  +reindex
+  +searchSimilar
+}
+class AiKnowledgeChunkRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findAll
+  +findByEnabled
+}
+class AiKnowledgeRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class AiKnowledgeResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class AiKnowledgeChunk << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AiChatbotAdminController --> AiKnowledgeService
+AiKnowledgeService --> AiKnowledgeChunkRepository
+AiKnowledgeService ..> AiKnowledgeChunk : persists
+AiKnowledgeChunkRepository ..> AiKnowledgeChunk : maps
+AiChatbotAdminController ..> AiKnowledgeRequest : uses
+AiKnowledgeService ..> AiKnowledgeResponse : returns
+@enduml
+```
+
+#### 2.72.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Manage AI Knowledge Base Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "AiChatbotAdminController" as Ctrl
+participant "AiKnowledgeService" as Svc
+participant "EmbeddingClient" as Emb
+participant "AiKnowledgeChunkRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: upsert FAQ / knowledge chunk
+activate UI
+UI -> Ctrl: POST /api/v1/admin/ai/knowledge-chunks
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: upsertChunk(request, admin)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Manage AI Knowledge Base
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Emb: check preconditions / collaborate
+  activate Emb
+  Emb --> Svc: precondition result
+  deactivate Emb
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ManageAIKnowledgeBaseEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: AiKnowledgeChunk saved
+    Ctrl --> UI: 200 ApiResponse
+  else validation fail
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  else embedding failed
+    Svc --> Ctrl: 502 EMBEDDING_FAILED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.73 View Analytics Dashboard
+
+#### 2.73.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title View Analytics Dashboard Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AnalyticsController << (C,#C8E6C9) controller >> {
+  -analyticsService: AnalyticsService
+  --
+  +overview
+  +monthlyRevenue
+  +tourStatus
+  +feedback
+  +tourManagerDailyOps
+}
+class AnalyticsService << (C,#FFF9C4) service >> {
+  +overview(range)
+  +monthlyRevenue
+  +tourStatus
+  +feedbackSummary
+  +dailyOps
+}
+class AnalyticsQueryRepository << (C,#FFE0B2) repository >> {
+  +aggregateRevenue
+  +countToursByStatus
+}
+class AnalyticsRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class AnalyticsResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class AnalyticsQuery << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AnalyticsController --> AnalyticsService
+AnalyticsService --> AnalyticsQueryRepository
+AnalyticsService ..> AnalyticsQuery : persists
+AnalyticsQueryRepository ..> AnalyticsQuery : maps
+AnalyticsController ..> AnalyticsRequest : uses
+AnalyticsService ..> AnalyticsResponse : returns
+@enduml
+```
+
+#### 2.73.2 Sequence Diagram
+
+```plantuml
+@startuml
+title View Analytics Dashboard Sequence Diagram
+skinparam shadowing false
+actor "Manager" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "AnalyticsController" as Ctrl
+participant "AnalyticsService" as Svc
+participant "AnalyticsQueryRepository" as Q
+participant "AnalyticsQueryRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: open analytics dashboard
+activate UI
+UI -> Ctrl: GET /api/v1/analytics/overview
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: overview(dateRange)
+  activate Svc
+  Svc -> Repo: find / load aggregate for View Analytics Dashboard
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Q: check preconditions / collaborate
+  activate Q
+  Q --> Svc: precondition result
+  deactivate Q
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ViewAnalyticsDashboardEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: AnalyticsOverviewResponse
+    Ctrl --> UI: 200 ApiResponse
+  else forbidden role
+    Svc --> Ctrl: 403 FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  else invalid date range
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.74 Publish Tour Package
+
+#### 2.74.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Publish Tour Package Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TourPackageController << (C,#C8E6C9) controller >> {
+  -tourPackageService: TourPackageService
+  --
+  +create
+  +update
+  +publish
+  +unpublish
+  +addItineraryItem
+  +uploadImage
+}
+interface TourPackageService << (I,#B3E5FC) >> {
+  +create
+  +update
+  +publish
+  +unpublish
+}
+class TourPackageServiceImpl << (C,#FFF9C4) service >> {
+  +create
+  +update
+  +publish
+}
+class TourPackageRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findById
+}
+class PublicTourPackageController << (C,#C8E6C9) controller >> {
+  +search
+  +getBySlug
+}
+class TourPackageRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TourPackageResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class TourPackage << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TourPackageServiceImpl ..|> TourPackageService
+TourPackageController --> TourPackageService
+TourPackageServiceImpl --> TourPackageRepository
+TourPackageServiceImpl ..> TourPackage : persists
+TourPackageRepository ..> TourPackage : maps
+TourPackageController ..> TourPackageRequest : uses
+TourPackageServiceImpl ..> TourPackageResponse : returns
+@enduml
+```
+
+#### 2.74.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Publish Tour Package Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TourPackageController" as Ctrl
+participant "TourPackageService" as Svc
+participant "TourPackageStateMachine" as SM
+participant "TourPackageRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: publish tour package to catalog
+activate UI
+UI -> Ctrl: POST /api/v1/tour-packages/{id}/publish
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: publish(packageId, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Publish Tour Package
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> SM: check preconditions / collaborate
+  activate SM
+  SM --> Svc: precondition result
+  deactivate SM
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(PublishTourPackageEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: PUBLISHED
+    Ctrl --> UI: 200 ApiResponse
+  else incomplete package
+    Svc --> Ctrl: 409 PACKAGE_NOT_PUBLISHABLE
+    Ctrl --> UI: error status + ProblemDetail
+  else unauthorized
+    Svc --> Ctrl: 403 FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.75 Manage Destination
+
+#### 2.75.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Manage Destination Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class DestinationController << (C,#C8E6C9) controller >> {
+  -destinationService: DestinationService
+  --
+  +create
+  +update
+  +activate
+  +deactivate
+  +findAll
+}
+interface DestinationService << (I,#B3E5FC) >> {
+  +create
+  +update
+  +activate
+}
+class DestinationServiceImpl << (C,#FFF9C4) service >> {
+  +create
+  +update
+  +activate
+}
+class DestinationRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findById
+  +findAll
+}
+class DestinationRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class DestinationResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class Destination << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+DestinationServiceImpl ..|> DestinationService
+DestinationController --> DestinationService
+DestinationServiceImpl --> DestinationRepository
+DestinationServiceImpl ..> Destination : persists
+DestinationRepository ..> Destination : maps
+DestinationController ..> DestinationRequest : uses
+DestinationServiceImpl ..> DestinationResponse : returns
+@enduml
+```
+
+#### 2.75.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Manage Destination Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "DestinationController" as Ctrl
+participant "DestinationService" as Svc
+participant "DestinationRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: create or activate destination
+activate UI
+UI -> Ctrl: POST /api/v1/destinations
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: create(request)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Manage Destination
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ManageDestinationEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: DestinationResponse
+    Ctrl --> UI: 200 ApiResponse
+  else duplicate
+    Svc --> Ctrl: 409 DESTINATION_CONFLICT
+    Ctrl --> UI: error status + ProblemDetail
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.76 Manage Activity Template
+
+#### 2.76.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Manage Activity Template Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class ActivityController << (C,#C8E6C9) controller >> {
+  -activityService: ActivityService
+  --
+  +create
+  +update
+  +activate
+  +findAll
+}
+interface ActivityService << (I,#B3E5FC) >> {
+  +create
+  +update
+  +activate
+}
+class ActivityServiceImpl << (C,#FFF9C4) service >> {
+  +create
+  +update
+  +activate
+}
+class ActivityTemplateRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findByDestination
+}
+class ActivityRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ActivityResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class ActivityTemplate << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+ActivityServiceImpl ..|> ActivityService
+ActivityController --> ActivityService
+ActivityServiceImpl --> ActivityTemplateRepository
+ActivityServiceImpl ..> ActivityTemplate : persists
+ActivityTemplateRepository ..> ActivityTemplate : maps
+ActivityController ..> ActivityRequest : uses
+ActivityServiceImpl ..> ActivityResponse : returns
+@enduml
+```
+
+#### 2.76.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Manage Activity Template Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "ActivityController" as Ctrl
+participant "ActivityService" as Svc
+participant "DestinationRepository" as Dest
+participant "ActivityTemplateRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: create activity template for destination
+activate UI
+UI -> Ctrl: POST /api/v1/activities
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: create(request)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Manage Activity Template
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Dest: check preconditions / collaborate
+  activate Dest
+  Dest --> Svc: precondition result
+  deactivate Dest
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ManageActivityTemplateEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: ActivityTemplateResponse
+    Ctrl --> UI: 200 ApiResponse
+  else destination missing
+    Svc --> Ctrl: 404 DESTINATION_NOT_FOUND
+    Ctrl --> UI: error status + ProblemDetail
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.77 Offline Field Sync
+
+#### 2.77.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Offline Field Sync Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class OfflineSyncController << (C,#C8E6C9) controller >> {
+  -offlineSyncService: OfflineSyncService
+  --
+  +syncOffline(OfflineSyncRequest): ApiResponse~OfflineSyncResponse~
+}
+class OfflineSyncService << (C,#FFF9C4) service >> {
+  +sync(batch, actor)
+  +applyAttendanceEvents
+  +applyIncidentEvents
+}
+class AttendanceRecordRepository << (C,#FFE0B2) repository >> {
+  +saveAll
+}
+class FaceVectorController << (C,#C8E6C9) controller >> {
+  +listOfflineTemplates
+}
+class OfflineSyncRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class OfflineSyncResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class AttendanceRecord << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+OfflineSyncController --> OfflineSyncService
+OfflineSyncService --> AttendanceRecordRepository
+OfflineSyncService ..> AttendanceRecord : persists
+AttendanceRecordRepository ..> AttendanceRecord : maps
+OfflineSyncController ..> OfflineSyncRequest : uses
+OfflineSyncService ..> OfflineSyncResponse : returns
+@enduml
+```
+
+#### 2.77.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Offline Field Sync Sequence Diagram
+skinparam shadowing false
+actor "Guide" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "OfflineSyncController" as Ctrl
+participant "OfflineSyncService" as Svc
+participant "AttendanceSessionService" as Att
+participant "IdempotencyStore" as Idem
+participant "AttendanceRecordRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: upload offline attendance / field batch
+activate UI
+UI -> Ctrl: POST /api/v1/offline/sync
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: sync(batch, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Offline Field Sync
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Att: check preconditions / collaborate
+  activate Att
+  Att --> Svc: precondition result
+  deactivate Att
+  Svc -> Idem: support step
+  activate Idem
+  Idem --> Svc: OK / data
+  deactivate Idem
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(OfflineFieldSyncEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: sync accepted counts
+    Ctrl --> UI: 200 ApiResponse
+  else invalid batch schema
+    Svc --> Ctrl: 400 OFFLINE_SYNC_INVALID
+    Ctrl --> UI: error status + ProblemDetail
+  else idempotency conflict
+    Svc --> Ctrl: 409 OFFLINE_SYNC_CONFLICT
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.78 Tour Closing Confirm Handover
+
+#### 2.78.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Tour Closing Confirm Handover Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TourClosingController << (C,#C8E6C9) controller >> {
+  -tourClosingService: TourClosingService
+  --
+  +confirmHandover
+  +returnDevices
+  +generateReport
+  +approveReport
+  +submitFeedback
+}
+class TourClosingService << (C,#FFF9C4) service >> {
+  +confirmHandover
+  +returnDevices
+  +generateReport
+  +approveReport
+}
+class TourClosingChecklistRepository << (C,#FFE0B2) repository >> {
+  +findByPlanId
+  +save
+}
+class TourClosingRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TourClosingResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class TourClosingChecklist << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TourClosingController --> TourClosingService
+TourClosingService --> TourClosingChecklistRepository
+TourClosingService ..> TourClosingChecklist : persists
+TourClosingChecklistRepository ..> TourClosingChecklist : maps
+TourClosingController ..> TourClosingRequest : uses
+TourClosingService ..> TourClosingResponse : returns
+@enduml
+```
+
+#### 2.78.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Tour Closing Confirm Handover Sequence Diagram
+skinparam shadowing false
+actor "Tour Manager" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TourClosingController" as Ctrl
+participant "TourClosingService" as Svc
+participant "TourClosingChecklistService" as Chk
+participant "TourClosingChecklistRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: confirm student handover at closing
+activate UI
+UI -> Ctrl: POST /api/v1/tour-closing/{planId}/handover
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: confirmHandover(planId, request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Tour Closing Confirm Handover
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Chk: check preconditions / collaborate
+  activate Chk
+  Chk --> Svc: precondition result
+  deactivate Chk
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(TourClosingConfirmHandoverEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: handover confirmed
+    Ctrl --> UI: 200 ApiResponse
+  else attendance incomplete
+    Svc --> Ctrl: 409 TOUR_CLOSING_HANDOVER_BLOCKED
+    Ctrl --> UI: error status + ProblemDetail
+  else unauthorized
+    Svc --> Ctrl: 403 FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.79 Acknowledge Tracking Alert
+
+#### 2.79.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Acknowledge Tracking Alert Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TrackingAlertController << (C,#C8E6C9) controller >> {
+  -trackingAlertService: TrackingAlertService
+  --
+  +listAlerts
+  +acknowledgeAlert
+  +resolveAlert
+}
+class TrackingAlertService << (C,#FFF9C4) service >> {
+  +acknowledge
+  +resolve
+  +listOpen
+}
+class TrackingAlertRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+  +findOpenByPlan
+}
+class TrackingAlertRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TrackingAlertResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class TrackingAlert << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TrackingAlertController --> TrackingAlertService
+TrackingAlertService --> TrackingAlertRepository
+TrackingAlertService ..> TrackingAlert : persists
+TrackingAlertRepository ..> TrackingAlert : maps
+TrackingAlertController ..> TrackingAlertRequest : uses
+TrackingAlertService ..> TrackingAlertResponse : returns
+@enduml
+```
+
+#### 2.79.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Acknowledge Tracking Alert Sequence Diagram
+skinparam shadowing false
+actor "Ops Lead" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TrackingAlertController" as Ctrl
+participant "TrackingAlertService" as Svc
+participant "TrackingAlertRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: acknowledge open tracking alert
+activate UI
+UI -> Ctrl: POST /api/v1/tracking/alerts/{id}/acknowledge
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: acknowledge(alertId, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Acknowledge Tracking Alert
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(AcknowledgeTrackingAlertEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: ACKNOWLEDGED
+    Ctrl --> UI: 200 ApiResponse
+  else not found
+    Svc --> Ctrl: 404 ALERT_NOT_FOUND
+    Ctrl --> UI: error status + ProblemDetail
+  else already resolved
+    Svc --> Ctrl: 409 ALERT_INVALID_STATE
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.80 Send Field SOS
+
+#### 2.80.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Send Field SOS Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TrackingIncidentController << (C,#C8E6C9) controller >> {
+  -trackingIncidentService: TrackingIncidentService
+  --
+  +sendSos(SosRequest): ApiResponse~IncidentResponse~
+}
+class TrackingIncidentService << (C,#FFF9C4) service >> {
+  +sendSos(request, actor)
+  +attachTrackerSnapshot
+}
+class IncidentReportRepository << (C,#FFE0B2) repository >> {
+  +save
+}
+class NotificationService << (C,#FFF9C4) service >> {
+  +notifyOpsEscalation
+}
+class TrackingIncidentRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TrackingIncidentResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class IncidentReport << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TrackingIncidentController --> TrackingIncidentService
+TrackingIncidentService --> IncidentReportRepository
+TrackingIncidentService ..> IncidentReport : persists
+IncidentReportRepository ..> IncidentReport : maps
+TrackingIncidentController ..> TrackingIncidentRequest : uses
+TrackingIncidentService ..> TrackingIncidentResponse : returns
+@enduml
+```
+
+#### 2.80.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Send Field SOS Sequence Diagram
+skinparam shadowing false
+actor "Guide" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "TrackingIncidentController" as Ctrl
+participant "TrackingIncidentService" as Svc
+participant "TrackingSnapshotService" as Snap
+participant "IncidentService" as Inc
+participant "IncidentReportRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: press SOS on field app
+activate UI
+UI -> Ctrl: POST /api/v1/tracking/incidents/sos
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: sendSos(request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Send Field SOS
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Snap: check preconditions / collaborate
+  activate Snap
+  Snap --> Svc: precondition result
+  deactivate Snap
+  Svc -> Inc: support step
+  activate Inc
+  Inc --> Svc: OK / data
+  deactivate Inc
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(SendFieldSOSEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: SOS incident created
+    Ctrl --> UI: 200 ApiResponse
+  else plan not IN_PROGRESS
+    Svc --> Ctrl: 409 SOS_PRECONDITION_FAILED
+    Ctrl --> UI: error status + ProblemDetail
+  else unauthorized guide
+    Svc --> Ctrl: 403 FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.81 Create Staff Account
+
+#### 2.81.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Create Staff Account Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AccountAdminController << (C,#C8E6C9) controller >> {
+  -accountAdminService: AccountAdminService
+  --
+  +createStaffAccount
+  +lockAccount
+  +unlockAccount
+  +changeRole
+}
+class AccountAdminService << (C,#FFF9C4) service >> {
+  +createStaff
+  +lock
+  +changeRole
+}
+class AccountRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findByEmail
+}
+class RoleRepository << (C,#FFE0B2) repository >> {
+  +findByCode
+}
+class AccountAdminRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class AccountAdminResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class Account << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AccountAdminController --> AccountAdminService
+AccountAdminService --> AccountRepository
+AccountAdminService --> RoleRepository
+AccountAdminService ..> Account : persists
+AccountRepository ..> Account : maps
+AccountAdminController ..> AccountAdminRequest : uses
+AccountAdminService ..> AccountAdminResponse : returns
+@enduml
+```
+
+#### 2.81.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Create Staff Account Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "AccountAdminController" as Ctrl
+participant "AccountAdminService" as Svc
+participant "PasswordEncoder" as Enc
+participant "RoleRepository" as Role
+participant "AccountRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: provision staff account with role
+activate UI
+UI -> Ctrl: POST /api/v1/admin/accounts/staff
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: createStaff(request, admin)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Create Staff Account
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Enc: check preconditions / collaborate
+  activate Enc
+  Enc --> Svc: precondition result
+  deactivate Enc
+  Svc -> Role: support step
+  activate Role
+  Role --> Svc: OK / data
+  deactivate Role
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(CreateStaffAccountEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: staff Account created
+    Ctrl --> UI: 200 ApiResponse
+  else email exists
+    Svc --> Ctrl: 409 ACCOUNT_EMAIL_EXISTS
+    Ctrl --> UI: error status + ProblemDetail
+  else role invalid
+    Svc --> Ctrl: 400 ROLE_INVALID
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.82 Update Role Permissions
+
+#### 2.82.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Update Role Permissions Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AdminManagementController << (C,#C8E6C9) controller >> {
+  -adminManagementService: AdminManagementService
+  --
+  +updateRolePermissions
+  +updateSystemPolicy
+  +updateRetentionPolicy
+  +revokeSession
+}
+class AdminManagementService << (C,#FFF9C4) service >> {
+  +updateRolePermissions
+  +updateSystemPolicy
+  +revokeSession
+}
+class RoleRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class SystemPolicyRepository << (C,#FFE0B2) repository >> {
+  +save
+}
+class AdminManagementRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class AdminManagementResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class Role << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AdminManagementController --> AdminManagementService
+AdminManagementService --> RoleRepository
+AdminManagementService --> SystemPolicyRepository
+AdminManagementService ..> Role : persists
+RoleRepository ..> Role : maps
+AdminManagementController ..> AdminManagementRequest : uses
+AdminManagementService ..> AdminManagementResponse : returns
+@enduml
+```
+
+#### 2.82.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Update Role Permissions Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "AdminManagementController" as Ctrl
+participant "AdminManagementService" as Svc
+participant "AuditLogService" as Audit
+participant "RoleRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: edit RBAC permissions JSON for role
+activate UI
+UI -> Ctrl: PUT /api/v1/admin/roles/{id}/permissions
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: updateRolePermissions(roleId, permissions, admin)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Update Role Permissions
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Audit: check preconditions / collaborate
+  activate Audit
+  Audit --> Svc: precondition result
+  deactivate Audit
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(UpdateRolePermissionsEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: permissions saved
+    Ctrl --> UI: 200 ApiResponse
+  else system role locked
+    Svc --> Ctrl: 409 ROLE_PERMISSIONS_LOCKED
+    Ctrl --> UI: error status + ProblemDetail
+  else role not found
+    Svc --> Ctrl: 404 ROLE_NOT_FOUND
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.83 Parent Current Tour Dashboard
+
+#### 2.83.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Parent Current Tour Dashboard Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class ParentChildController << (C,#C8E6C9) controller >> {
+  -parentTourDashboardService: ParentTourDashboardService
+  --
+  +getCurrentTour
+  +getTourHistory
+  +getApprovedMedia
+  +submitTripConsents
+  +linkChildByFace
+  +authorizeFaceAttendance
+}
+class ParentTourDashboardService << (C,#FFF9C4) service >> {
+  +currentTour(parentId)
+  +tourHistory
+  +approvedMedia
+}
+class ParentLinkRepository << (C,#FFE0B2) repository >> {
+  +findByParentProfile
+}
+class OperationPlanRepository << (C,#FFE0B2) repository >> {
+  +findActiveForStudent
+}
+class ParentTourDashboardRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ParentTourDashboardResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class ParentLink << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+ParentChildController --> ParentTourDashboardService
+ParentTourDashboardService --> ParentLinkRepository
+ParentTourDashboardService --> OperationPlanRepository
+ParentTourDashboardService ..> ParentLink : persists
+ParentLinkRepository ..> ParentLink : maps
+ParentChildController ..> ParentTourDashboardRequest : uses
+ParentTourDashboardService ..> ParentTourDashboardResponse : returns
+@enduml
+```
+
+#### 2.83.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Parent Current Tour Dashboard Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "ParentChildController" as Ctrl
+participant "ParentTourDashboardService" as Svc
+participant "ParentLinkRepository" as Link
+participant "OperationPlanRepository" as Plan
+participant "ParentLinkRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: open parent current tour screen
+activate UI
+UI -> Ctrl: GET /api/v1/parent/children/current-tour
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: currentTour(parentProfileId)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Parent Current Tour Dashboard
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Link: check preconditions / collaborate
+  activate Link
+  Link --> Svc: precondition result
+  deactivate Link
+  Svc -> Plan: support step
+  activate Plan
+  Plan --> Svc: OK / data
+  deactivate Plan
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ParentCurrentTourDashboardEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: ParentCurrentTourResponse
+    Ctrl --> UI: 200 ApiResponse
+  else no linked child
+    Svc --> Ctrl: 404 PARENT_CHILD_NOT_LINKED
+    Ctrl --> UI: error status + ProblemDetail
+  else no active tour
+    Svc --> Ctrl: 404 PARENT_NO_ACTIVE_TOUR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.84 Verify Operation Plan Insurance
+
+#### 2.84.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Verify Operation Plan Insurance Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class OperationPlanInsuranceController << (C,#C8E6C9) controller >> {
+  -operationPlanInsuranceService: OperationPlanInsuranceService
+  --
+  +upload
+  +verify
+  +getInsurance
+}
+interface OperationPlanInsuranceService << (I,#B3E5FC) >> {
+  +upload
+  +verify
+}
+class OperationPlanInsuranceServiceImpl << (C,#FFF9C4) service >> {
+  +upload
+  +verify
+}
+class OperationPlanRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class OperationPlanInsuranceRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class OperationPlanInsuranceResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class OperationPlan << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+OperationPlanInsuranceServiceImpl ..|> OperationPlanInsuranceService
+OperationPlanInsuranceController --> OperationPlanInsuranceService
+OperationPlanInsuranceServiceImpl --> OperationPlanRepository
+OperationPlanInsuranceServiceImpl ..> OperationPlan : persists
+OperationPlanRepository ..> OperationPlan : maps
+OperationPlanInsuranceController ..> OperationPlanInsuranceRequest : uses
+OperationPlanInsuranceServiceImpl ..> OperationPlanInsuranceResponse : returns
+@enduml
+```
+
+#### 2.84.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Verify Operation Plan Insurance Sequence Diagram
+skinparam shadowing false
+actor "Tour Manager" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "OperationPlanInsuranceController" as Ctrl
+participant "OperationPlanInsuranceService" as Svc
+participant "OperationPlanRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: verify uploaded insurance document
+activate UI
+UI -> Ctrl: POST /api/v1/operation-plans/{id}/insurance/verify
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: verify(planId, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Verify Operation Plan Insurance
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(VerifyOperationPlanInsuranceEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: insurance verified
+    Ctrl --> UI: 200 ApiResponse
+  else file missing
+    Svc --> Ctrl: 409 INSURANCE_MISSING
+    Ctrl --> UI: error status + ProblemDetail
+  else already verified
+    Svc --> Ctrl: 409 INSURANCE_ALREADY_VERIFIED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.85 Lock Operation Plan Roster
+
+#### 2.85.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Lock Operation Plan Roster Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class OperationPlanController << (C,#C8E6C9) controller >> {
+  -operationPlanService: OperationPlanService
+  --
+  +findAll(): ResponseEntity~ApiResponse~List~OperationPlanResponse~~~
+  +findById(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +claim(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +submitForReview(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +review(UUID id, ReviewDecisionRequest): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +readyCheck(UUID id): ResponseEntity~ApiResponse~ReadyCheckResponse~~
+  +lock(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +start(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +complete(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +confirmRoster(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +lockRoster(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +assignStudentVehicle(...): ResponseEntity~ApiResponse~?~~
+  +assignAccompanyingVehicle(...): ResponseEntity~ApiResponse~?~~
+  +uploadInsurance(...): ResponseEntity~ApiResponse~?~~
+  +managePrepTasks(...): ResponseEntity~ApiResponse~?~~
+}
+interface OperationPlanService << (I,#B3E5FC) >> {
+  +lockRoster(planId, actor, request)
+}
+class OperationPlanServiceImpl << (C,#FFF9C4) service >> {
+  +lockRoster
+}
+class OperationPlanStateMachine << (C,#F5F5F5) component >> {
+  +recordRosterLock
+}
+class OperationPlanRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class OperationPlanRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class OperationPlanResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class OperationPlan << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+OperationPlanServiceImpl ..|> OperationPlanService
+OperationPlanController --> OperationPlanService
+OperationPlanServiceImpl --> OperationPlanRepository
+OperationPlanServiceImpl --> OperationPlanStateMachine
+OperationPlanServiceImpl ..> OperationPlan : persists
+OperationPlanRepository ..> OperationPlan : maps
+OperationPlanController ..> OperationPlanRequest : uses
+OperationPlanServiceImpl ..> OperationPlanResponse : returns
+@enduml
+```
+
+#### 2.85.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Lock Operation Plan Roster Sequence Diagram
+skinparam shadowing false
+actor "Ops Lead" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "OperationPlanController" as Ctrl
+participant "OperationPlanService" as Svc
+participant "OperationPlanStateMachine" as SM
+participant "BookingRosterStudentRepository" as Roster
+participant "OperationPlanRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: lock roster after school confirmation
+activate UI
+UI -> Ctrl: POST /api/v1/operation-plans/{id}/lock-roster
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: lockRoster(planId, actor, request)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Lock Operation Plan Roster
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> SM: check preconditions / collaborate
+  activate SM
+  SM --> Svc: precondition result
+  deactivate SM
+  Svc -> Roster: support step
+  activate Roster
+  Roster --> Svc: OK / data
+  deactivate Roster
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(LockOperationPlanRosterEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: rosterLockedAt set
+    Ctrl --> UI: 200 ApiResponse
+  else empty roster
+    Svc --> Ctrl: 409 OPPLAN_ROSTER_EMPTY
+    Ctrl --> UI: error status + ProblemDetail
+  else school not confirmed / phone attestation required
+    Svc --> Ctrl: 409 OPPLAN_ROSTER_NOT_CONFIRMED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.86 Register GPS Tracking Device
+
+#### 2.86.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Register GPS Tracking Device Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TrackerController << (C,#C8E6C9) controller >> {
+  -trackerService: TrackerService
+  --
+  +register
+  +findAll
+  +activate
+  +deactivate
+}
+class TrackingDeviceAdminController << (C,#C8E6C9) controller >> {
+  +registerDevice
+  +revokeCredential
+}
+interface TrackerService << (I,#B3E5FC) >> {
+  +register
+  +activate
+}
+class TrackerServiceImpl << (C,#FFF9C4) service >> {
+  +register
+  +activate
+}
+class GpsDeviceRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findByImei
+}
+class DeviceRegistryService << (C,#FFF9C4) service >> {
+  +provisionCredential
+}
+class TrackerRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TrackerResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class GpsDevice << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TrackerServiceImpl ..|> TrackerService
+TrackerController --> TrackerService
+TrackerServiceImpl --> GpsDeviceRepository
+TrackerServiceImpl ..> GpsDevice : persists
+GpsDeviceRepository ..> GpsDevice : maps
+TrackerController ..> TrackerRequest : uses
+TrackerServiceImpl ..> TrackerResponse : returns
+TrackingDeviceAdminController --> DeviceRegistryService
+@enduml
+```
+
+#### 2.86.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Register GPS Tracking Device Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TrackerController" as Ctrl
+participant "TrackerService" as Svc
+participant "DeviceRegistryService" as Reg
+participant "GpsDeviceRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: register GPS device into inventory
+activate UI
+UI -> Ctrl: POST /api/v1/trackers
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: register(request, admin)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Register GPS Tracking Device
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Reg: check preconditions / collaborate
+  activate Reg
+  Reg --> Svc: precondition result
+  deactivate Reg
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(RegisterGPSTrackingDeviceEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: GpsDevice AVAILABLE
+    Ctrl --> UI: 200 ApiResponse
+  else IMEI duplicate
+    Svc --> Ctrl: 409 DEVICE_IMEI_EXISTS
+    Ctrl --> UI: error status + ProblemDetail
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.87 Manage Transport Provider
+
+#### 2.87.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Manage Transport Provider Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TransportProviderController << (C,#C8E6C9) controller >> {
+  -transportProviderService: TransportProviderService
+  --
+  +create
+  +update
+  +activate
+  +findAll
+}
+interface TransportProviderService << (I,#B3E5FC) >> {
+  +create
+  +update
+  +activate
+}
+class TransportProviderServiceImpl << (C,#FFF9C4) service >> {
+  +create
+  +update
+  +activate
+}
+class TransportProviderRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findAll
+}
+class TransportProviderRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TransportProviderResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class TransportProvider << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TransportProviderServiceImpl ..|> TransportProviderService
+TransportProviderController --> TransportProviderService
+TransportProviderServiceImpl --> TransportProviderRepository
+TransportProviderServiceImpl ..> TransportProvider : persists
+TransportProviderRepository ..> TransportProvider : maps
+TransportProviderController ..> TransportProviderRequest : uses
+TransportProviderServiceImpl ..> TransportProviderResponse : returns
+@enduml
+```
+
+#### 2.87.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Manage Transport Provider Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TransportProviderController" as Ctrl
+participant "TransportProviderService" as Svc
+participant "TransportProviderRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: create transport provider
+activate UI
+UI -> Ctrl: POST /api/v1/transport-providers
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: create(request)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Manage Transport Provider
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ManageTransportProviderEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: TransportProviderResponse
+    Ctrl --> UI: 200 ApiResponse
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  else duplicate tax code
+    Svc --> Ctrl: 409 PROVIDER_CONFLICT
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.88 Manage Vehicle Fleet
+
+#### 2.88.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Manage Vehicle Fleet Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class VehicleController << (C,#C8E6C9) controller >> {
+  -vehicleService: VehicleService
+  --
+  +create
+  +update
+  +activate
+  +findAll
+}
+interface VehicleService << (I,#B3E5FC) >> {
+  +create
+  +update
+  +activate
+}
+class VehicleServiceImpl << (C,#FFF9C4) service >> {
+  +create
+  +update
+  +activate
+}
+class VehicleRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findByProvider
+}
+class VehicleRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class VehicleResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class Vehicle << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+VehicleServiceImpl ..|> VehicleService
+VehicleController --> VehicleService
+VehicleServiceImpl --> VehicleRepository
+VehicleServiceImpl ..> Vehicle : persists
+VehicleRepository ..> Vehicle : maps
+VehicleController ..> VehicleRequest : uses
+VehicleServiceImpl ..> VehicleResponse : returns
+@enduml
+```
+
+#### 2.88.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Manage Vehicle Fleet Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "VehicleController" as Ctrl
+participant "VehicleService" as Svc
+participant "TransportProviderRepository" as Prov
+participant "VehicleRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: register vehicle under provider
+activate UI
+UI -> Ctrl: POST /api/v1/vehicles
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: create(request)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Manage Vehicle Fleet
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Prov: check preconditions / collaborate
+  activate Prov
+  Prov --> Svc: precondition result
+  deactivate Prov
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ManageVehicleFleetEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: VehicleResponse
+    Ctrl --> UI: 200 ApiResponse
+  else provider missing
+    Svc --> Ctrl: 404 PROVIDER_NOT_FOUND
+    Ctrl --> UI: error status + ProblemDetail
+  else plate duplicate
+    Svc --> Ctrl: 409 VEHICLE_PLATE_EXISTS
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.89 Register Tour Guide
+
+#### 2.89.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Register Tour Guide Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TourGuideController << (C,#C8E6C9) controller >> {
+  -tourGuideService: TourGuideService
+  --
+  +register
+  +quickAdd
+  +activate
+  +deactivate
+  +findAll
+}
+interface TourGuideService << (I,#B3E5FC) >> {
+  +register
+  +quickAdd
+  +activate
+}
+class TourGuideServiceImpl << (C,#FFF9C4) service >> {
+  +register
+  +quickAdd
+  +activate
+}
+class UserProfileRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findByGuideCode
+}
+class TourGuideRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TourGuideResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class UserProfile << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TourGuideServiceImpl ..|> TourGuideService
+TourGuideController --> TourGuideService
+TourGuideServiceImpl --> UserProfileRepository
+TourGuideServiceImpl ..> UserProfile : persists
+UserProfileRepository ..> UserProfile : maps
+TourGuideController ..> TourGuideRequest : uses
+TourGuideServiceImpl ..> TourGuideResponse : returns
+@enduml
+```
+
+#### 2.89.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Register Tour Guide Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TourGuideController" as Ctrl
+participant "TourGuideService" as Svc
+participant "UserProfileRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: register tour guide profile
+activate UI
+UI -> Ctrl: POST /api/v1/tour-guides
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: register(request, admin)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Register Tour Guide
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(RegisterTourGuideEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: TourGuide profile created
+    Ctrl --> UI: 200 ApiResponse
+  else guide code duplicate
+    Svc --> Ctrl: 409 GUIDE_CODE_EXISTS
+    Ctrl --> UI: error status + ProblemDetail
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.90 Manage Managed School
+
+#### 2.90.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Manage Managed School Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class ManagedSchoolController << (C,#C8E6C9) controller >> {
+  -managedSchoolService: ManagedSchoolService
+  --
+  +create
+  +update
+  +search
+  +findById
+}
+class ManagedSchoolService << (C,#FFF9C4) service >> {
+  +create
+  +update
+  +search
+}
+class SchoolRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findById
+  +search
+}
+class ManagedSchoolRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ManagedSchoolResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class School << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+ManagedSchoolController --> ManagedSchoolService
+ManagedSchoolService --> SchoolRepository
+ManagedSchoolService ..> School : persists
+SchoolRepository ..> School : maps
+ManagedSchoolController ..> ManagedSchoolRequest : uses
+ManagedSchoolService ..> ManagedSchoolResponse : returns
+@enduml
+```
+
+#### 2.90.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Manage Managed School Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "ManagedSchoolController" as Ctrl
+participant "ManagedSchoolService" as Svc
+participant "SchoolRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: create managed school master record
+activate UI
+UI -> Ctrl: POST /api/v1/admin/managed-schools
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: create(request, admin)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Manage Managed School
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ManageManagedSchoolEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: School created
+    Ctrl --> UI: 200 ApiResponse
+  else duplicate school
+    Svc --> Ctrl: 409 SCHOOL_EXISTS
+    Ctrl --> UI: error status + ProblemDetail
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.91 Confirm Contract Amounts
+
+#### 2.91.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Confirm Contract Amounts Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class ContractController << (C,#C8E6C9) controller >> {
+  -contractService: ContractService
+  --
+  +create(CreateContractRequest): ResponseEntity~ApiResponse~ContractResponse~~
+  +findById(UUID id): ResponseEntity~ApiResponse~ContractResponse~~
+  +findByBooking(UUID bookingId): ResponseEntity~ApiResponse~ContractResponse~~
+  +uploadSigned(UUID id, MultipartFile file): ResponseEntity~ApiResponse~ContractResponse~~
+  +extractAmounts(UUID id): ResponseEntity~ApiResponse~ContractResponse~~
+  +review(UUID id, ReviewContractRequest): ResponseEntity~ApiResponse~ContractResponse~~
+  +finalize(UUID id): ResponseEntity~ApiResponse~ContractResponse~~
+}
+interface ContractService << (I,#B3E5FC) >> {
+  +confirmAmounts
+  +submitReview
+  +export
+}
+class ContractServiceImpl << (C,#FFF9C4) service >> {
+  +confirmAmounts
+  +submitReview
+}
+class ContractRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class ContractRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ContractResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class Contract << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+ContractServiceImpl ..|> ContractService
+ContractController --> ContractService
+ContractServiceImpl --> ContractRepository
+ContractServiceImpl ..> Contract : persists
+ContractRepository ..> Contract : maps
+ContractController ..> ContractRequest : uses
+ContractServiceImpl ..> ContractResponse : returns
+@enduml
+```
+
+#### 2.91.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Confirm Contract Amounts Sequence Diagram
+skinparam shadowing false
+actor "Sales Staff" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "ContractController" as Ctrl
+participant "ContractService" as Svc
+participant "ContractRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: confirm OCR/proposal commercial amounts
+activate UI
+UI -> Ctrl: POST /api/v1/contracts/{id}/confirm-amounts
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: confirmAmounts(id, amounts, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Confirm Contract Amounts
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ConfirmContractAmountsEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: confirmed amounts saved
+    Ctrl --> UI: 200 ApiResponse
+  else contract wrong state
+    Svc --> Ctrl: 409 CONTRACT_INVALID_STATE
+    Ctrl --> UI: error status + ProblemDetail
+  else amounts incomplete
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.92 Submit Contract for Review
+
+#### 2.92.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Submit Contract for Review Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class ContractController << (C,#C8E6C9) controller >> {
+  -contractService: ContractService
+  --
+  +create(CreateContractRequest): ResponseEntity~ApiResponse~ContractResponse~~
+  +findById(UUID id): ResponseEntity~ApiResponse~ContractResponse~~
+  +findByBooking(UUID bookingId): ResponseEntity~ApiResponse~ContractResponse~~
+  +uploadSigned(UUID id, MultipartFile file): ResponseEntity~ApiResponse~ContractResponse~~
+  +extractAmounts(UUID id): ResponseEntity~ApiResponse~ContractResponse~~
+  +review(UUID id, ReviewContractRequest): ResponseEntity~ApiResponse~ContractResponse~~
+  +finalize(UUID id): ResponseEntity~ApiResponse~ContractResponse~~
+}
+interface ContractService << (I,#B3E5FC) >> {
+  +submitReview
+}
+class ContractServiceImpl << (C,#FFF9C4) service >> {
+  +submitReview
+}
+class ContractRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class ContractRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ContractResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class Contract << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+ContractServiceImpl ..|> ContractService
+ContractController --> ContractService
+ContractServiceImpl --> ContractRepository
+ContractServiceImpl ..> Contract : persists
+ContractRepository ..> Contract : maps
+ContractController ..> ContractRequest : uses
+ContractServiceImpl ..> ContractResponse : returns
+@enduml
+```
+
+#### 2.92.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Submit Contract for Review Sequence Diagram
+skinparam shadowing false
+actor "Sales Staff" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "ContractController" as Ctrl
+participant "ContractService" as Svc
+participant "ContractStateMachine" as SM
+participant "ContractRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: submit signed contract for TM review
+activate UI
+UI -> Ctrl: POST /api/v1/contracts/{id}/submit-review
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: submitReview(id, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Submit Contract for Review
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> SM: check preconditions / collaborate
+  activate SM
+  SM --> Svc: precondition result
+  deactivate SM
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(SubmitContractforReviewEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: IN_REVIEW
+    Ctrl --> UI: 200 ApiResponse
+  else amounts not confirmed
+    Svc --> Ctrl: 409 CONTRACT_AMOUNTS_REQUIRED
+    Ctrl --> UI: error status + ProblemDetail
+  else signed file missing
+    Svc --> Ctrl: 409 CONTRACT_SIGNED_MISSING
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.93 Record School Booking Rejection
+
+#### 2.93.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Record School Booking Rejection Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class BookingController << (C,#C8E6C9) controller >> {
+  -bookingService: BookingService
+  --
+  +create(CreateBookingRequest): ResponseEntity~ApiResponse~BookingResponse~~
+  +findAll(): ResponseEntity~ApiResponse~List~BookingResponse~~~
+  +findById(UUID id): ResponseEntity~ApiResponse~BookingResponse~~
+  +findHistory(UUID id): ResponseEntity~ApiResponse~List~BookingStatusHistoryResponse~~~
+  +claim(UUID id): ResponseEntity~ApiResponse~BookingResponse~~
+  +decline(UUID id, DeclineBookingRequest): ResponseEntity~ApiResponse~BookingResponse~~
+  +recordRejection(UUID id, RejectBookingRequest): ResponseEntity~ApiResponse~BookingResponse~~
+  +cancel(UUID id, CancelBookingRequest): ResponseEntity~ApiResponse~BookingResponse~~
+}
+interface BookingService << (I,#B3E5FC) >> {
+  +recordRejection
+}
+class BookingServiceImpl << (C,#FFF9C4) service >> {
+  +recordRejection
+}
+class BookingStateMachine << (C,#F5F5F5) component >> {
+  +transition
+}
+class BookingRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class BookingRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class BookingResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class Booking << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+BookingServiceImpl ..|> BookingService
+BookingController --> BookingService
+BookingServiceImpl --> BookingRepository
+BookingServiceImpl --> BookingStateMachine
+BookingServiceImpl ..> Booking : persists
+BookingRepository ..> Booking : maps
+BookingController ..> BookingRequest : uses
+BookingServiceImpl ..> BookingResponse : returns
+@enduml
+```
+
+#### 2.93.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Record School Booking Rejection Sequence Diagram
+skinparam shadowing false
+actor "School Representative" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "BookingController" as Ctrl
+participant "BookingService" as Svc
+participant "BookingStateMachine" as SM
+participant "BookingRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: school records rejection of booking/proposal
+activate UI
+UI -> Ctrl: POST /api/v1/bookings/{id}/record-rejection
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: recordRejection(id, request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Record School Booking Rejection
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> SM: check preconditions / collaborate
+  activate SM
+  SM --> Svc: precondition result
+  deactivate SM
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(RecordSchoolBookingRejectionEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: booking REJECTED
+    Ctrl --> UI: 200 ApiResponse
+  else not school actor
+    Svc --> Ctrl: 403 FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  else invalid status
+    Svc --> Ctrl: 409 BOOKING_INVALID_STATE
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.94 Record Staff Authorization
+
+#### 2.94.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Record Staff Authorization Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AuthorizationRecordController << (C,#C8E6C9) controller >> {
+  -authorizationRecordService: AuthorizationRecordService
+  --
+  +recordByStaff
+  +recordBySchool
+  +listByPlan
+}
+class AuthorizationRecordService << (C,#FFF9C4) service >> {
+  +recordByStaff
+  +recordBySchool
+}
+class AuthorizationRecordRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findByPlanAndStudent
+}
+class AuthorizationRecordRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class AuthorizationRecordResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class AuthorizationRecord << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AuthorizationRecordController --> AuthorizationRecordService
+AuthorizationRecordService --> AuthorizationRecordRepository
+AuthorizationRecordService ..> AuthorizationRecord : persists
+AuthorizationRecordRepository ..> AuthorizationRecord : maps
+AuthorizationRecordController ..> AuthorizationRecordRequest : uses
+AuthorizationRecordService ..> AuthorizationRecordResponse : returns
+@enduml
+```
+
+#### 2.94.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Record Staff Authorization Sequence Diagram
+skinparam shadowing false
+actor "Ops Lead" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "AuthorizationRecordController" as Ctrl
+participant "AuthorizationRecordService" as Svc
+participant "AuthorizationRecordRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: staff records paper/phone authorization for student scope
+activate UI
+UI -> Ctrl: POST /api/v1/authorization-records/staff
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: recordByStaff(request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Record Staff Authorization
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(RecordStaffAuthorizationEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: AuthorizationRecord created
+    Ctrl --> UI: 200 ApiResponse
+  else student not on roster
+    Svc --> Ctrl: 404 STUDENT_NOT_ON_ROSTER
+    Ctrl --> UI: error status + ProblemDetail
+  else scope invalid
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.95 Parent Submit Trip Consents
+
+#### 2.95.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Parent Submit Trip Consents Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class ParentChildController << (C,#C8E6C9) controller >> {
+  -parentConsentService: ParentConsentService
+  --
+  +submitTripConsents
+  +authorizeFaceAttendance
+}
+class ParentConsentService << (C,#FFF9C4) service >> {
+  +submitTripConsents
+  +authorizeFaceAttendance
+}
+class AuthorizationRecordRepository << (C,#FFE0B2) repository >> {
+  +save
+}
+class ParentLinkRepository << (C,#FFE0B2) repository >> {
+  +findByParentAndStudent
+}
+class ParentConsentRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ParentConsentResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class AuthorizationRecord << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+ParentChildController --> ParentConsentService
+ParentConsentService --> AuthorizationRecordRepository
+ParentConsentService --> ParentLinkRepository
+ParentConsentService ..> AuthorizationRecord : persists
+AuthorizationRecordRepository ..> AuthorizationRecord : maps
+ParentChildController ..> ParentConsentRequest : uses
+ParentConsentService ..> ParentConsentResponse : returns
+@enduml
+```
+
+#### 2.95.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Parent Submit Trip Consents Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "ParentChildController" as Ctrl
+participant "ParentConsentService" as Svc
+participant "ParentLinkRepository" as Link
+participant "AuthorizationRecordRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: parent submits trip consent scopes in-app
+activate UI
+UI -> Ctrl: POST /api/v1/parent/trip-consents
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: submitTripConsents(request, parent)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Parent Submit Trip Consents
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Link: check preconditions / collaborate
+  activate Link
+  Link --> Svc: precondition result
+  deactivate Link
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ParentSubmitTripConsentsEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: scopes GRANTED/DENIED
+    Ctrl --> UI: 200 ApiResponse
+  else child not linked
+    Svc --> Ctrl: 403 PARENT_CHILD_NOT_LINKED
+    Ctrl --> UI: error status + ProblemDetail
+  else tour not eligible
+    Svc --> Ctrl: 409 CONSENT_PRECONDITION_FAILED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.96 Link Child By Face
+
+#### 2.96.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Link Child By Face Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class ParentChildController << (C,#C8E6C9) controller >> {
+  -parentChildLinkService: ParentChildLinkService
+  --
+  +linkChildByFace
+}
+class ParentChildLinkService << (C,#FFF9C4) service >> {
+  +linkChildByFace
+}
+class InsightFaceClient << (C,#B2EBF2) integration >> {
+  +match
+}
+class ParentLinkRepository << (C,#FFE0B2) repository >> {
+  +save
+}
+class FaceEmbeddingRepository << (C,#FFE0B2) repository >> {
+  +findByStudent
+}
+class ParentChildLinkRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ParentChildLinkResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class ParentLink << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+ParentChildController --> ParentChildLinkService
+ParentChildLinkService --> ParentLinkRepository
+ParentChildLinkService --> FaceEmbeddingRepository
+ParentChildLinkService ..> ParentLink : persists
+ParentLinkRepository ..> ParentLink : maps
+ParentChildController ..> ParentChildLinkRequest : uses
+ParentChildLinkService ..> ParentChildLinkResponse : returns
+@enduml
+```
+
+#### 2.96.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Link Child By Face Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "ParentChildController" as Ctrl
+participant "ParentChildLinkService" as Svc
+participant "InsightFaceClient" as Face
+participant "ParentLinkRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: link child using face match
+activate UI
+UI -> Ctrl: POST /api/v1/parent/children/link-by-face
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: linkChildByFace(request, parent)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Link Child By Face
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Face: check preconditions / collaborate
+  activate Face
+  Face --> Svc: precondition result
+  deactivate Face
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(LinkChildByFaceEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: ParentLink created
+    Ctrl --> UI: 200 ApiResponse
+  else no face match
+    Svc --> Ctrl: 422 FACE_NO_MATCH
+    Ctrl --> UI: error status + ProblemDetail
+  else link exists
+    Svc --> Ctrl: 409 LINK_EXISTS
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.97 Tour Closing Return Devices
+
+#### 2.97.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Tour Closing Return Devices Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TourClosingController << (C,#C8E6C9) controller >> {
+  -tourClosingService: TourClosingService
+  --
+  +returnDevices
+  +inspectDevices
+}
+class TourClosingService << (C,#FFF9C4) service >> {
+  +returnDevices
+  +inspectDevices
+}
+class TourClosingChecklistRepository << (C,#FFE0B2) repository >> {
+  +findByPlanId
+  +save
+}
+class TrackerAssignmentService << (C,#FFF9C4) service >> {
+  +releaseDevices
+}
+class TourClosingRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TourClosingResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class TourClosingChecklist << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TourClosingController --> TourClosingService
+TourClosingService --> TourClosingChecklistRepository
+TourClosingService ..> TourClosingChecklist : persists
+TourClosingChecklistRepository ..> TourClosingChecklist : maps
+TourClosingController ..> TourClosingRequest : uses
+TourClosingService ..> TourClosingResponse : returns
+@enduml
+```
+
+#### 2.97.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Tour Closing Return Devices Sequence Diagram
+skinparam shadowing false
+actor "Tour Manager" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TourClosingController" as Ctrl
+participant "TourClosingService" as Svc
+participant "TrackerAssignmentService" as Trk
+participant "TourClosingChecklistRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: return GPS devices at tour closing
+activate UI
+UI -> Ctrl: POST /api/v1/tour-closing/{planId}/return-devices
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: returnDevices(planId, request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Tour Closing Return Devices
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Trk: check preconditions / collaborate
+  activate Trk
+  Trk --> Svc: precondition result
+  deactivate Trk
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(TourClosingReturnDevicesEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: devices returned
+    Ctrl --> UI: 200 ApiResponse
+  else devices still assigned
+    Svc --> Ctrl: 409 DEVICES_STILL_ASSIGNED
+    Ctrl --> UI: error status + ProblemDetail
+  else unauthorized
+    Svc --> Ctrl: 403 FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.98 Tour Closing Generate Report
+
+#### 2.98.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Tour Closing Generate Report Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TourClosingController << (C,#C8E6C9) controller >> {
+  -tourClosingService: TourClosingService
+  --
+  +generateReport
+  +approveReport
+  +rejectReport
+  +exportReport
+}
+class TourClosingService << (C,#FFF9C4) service >> {
+  +generateReport
+  +approveReport
+  +rejectReport
+}
+class TourClosingChecklistRepository << (C,#FFE0B2) repository >> {
+  +findByPlanId
+  +save
+}
+class DocumentStorageService << (C,#B2EBF2) integration >> {
+  +putObject
+}
+class TourClosingRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TourClosingResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class TourClosingChecklist << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TourClosingController --> TourClosingService
+TourClosingService --> TourClosingChecklistRepository
+TourClosingService ..> TourClosingChecklist : persists
+TourClosingChecklistRepository ..> TourClosingChecklist : maps
+TourClosingController ..> TourClosingRequest : uses
+TourClosingService ..> TourClosingResponse : returns
+@enduml
+```
+
+#### 2.98.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Tour Closing Generate Report Sequence Diagram
+skinparam shadowing false
+actor "Tour Manager" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TourClosingController" as Ctrl
+participant "TourClosingService" as Svc
+participant "DocumentStorageService" as S3
+participant "TourClosingChecklistRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: generate tour closing report
+activate UI
+UI -> Ctrl: POST /api/v1/tour-closing/{planId}/report
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: generateReport(planId, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Tour Closing Generate Report
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> S3: check preconditions / collaborate
+  activate S3
+  S3 --> Svc: precondition result
+  deactivate S3
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(TourClosingGenerateReportEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: report document ready
+    Ctrl --> UI: 200 ApiResponse
+  else checklist incomplete
+    Svc --> Ctrl: 409 TOUR_CLOSING_NOT_READY
+    Ctrl --> UI: error status + ProblemDetail
+  else storage failure
+    Svc --> Ctrl: 502 STORAGE_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.99 Tour Closing Submit Feedback
+
+#### 2.99.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Tour Closing Submit Feedback Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TourClosingController << (C,#C8E6C9) controller >> {
+  -tourClosingService: TourClosingService
+  --
+  +submitFeedback
+}
+class TourClosingService << (C,#FFF9C4) service >> {
+  +submitFeedback
+}
+class TourClosingChecklistRepository << (C,#FFE0B2) repository >> {
+  +findByPlanId
+  +save
+}
+class TourClosingRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TourClosingResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class TourClosingChecklist << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TourClosingController --> TourClosingService
+TourClosingService --> TourClosingChecklistRepository
+TourClosingService ..> TourClosingChecklist : persists
+TourClosingChecklistRepository ..> TourClosingChecklist : maps
+TourClosingController ..> TourClosingRequest : uses
+TourClosingService ..> TourClosingResponse : returns
+@enduml
+```
+
+#### 2.99.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Tour Closing Submit Feedback Sequence Diagram
+skinparam shadowing false
+actor "School Representative" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TourClosingController" as Ctrl
+participant "TourClosingService" as Svc
+participant "TourClosingChecklistRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: submit post-tour feedback
+activate UI
+UI -> Ctrl: POST /api/v1/tour-closing/{planId}/feedback
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: submitFeedback(planId, request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Tour Closing Submit Feedback
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(TourClosingSubmitFeedbackEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: feedback stored
+    Ctrl --> UI: 200 ApiResponse
+  else tour not closable
+    Svc --> Ctrl: 409 TOUR_CLOSING_INVALID
+    Ctrl --> UI: error status + ProblemDetail
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.100 Complete Attendance Checkpoint
+
+#### 2.100.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Complete Attendance Checkpoint Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AttendanceSessionController << (C,#C8E6C9) controller >> {
+  -attendanceSessionService: AttendanceSessionService
+  --
+  +start(StartAttendanceSessionRequest): ResponseEntity~ApiResponse~AttendanceSessionResponse~~
+  +findById(UUID id): ResponseEntity~ApiResponse~AttendanceSessionResponse~~
+  +captureFace(UUID id, CaptureFaceRequest): ResponseEntity~ApiResponse~?~~
+  +overrideRecord(UUID id, OverrideAttendanceRequest): ResponseEntity~ApiResponse~?~~
+  +close(UUID id): ResponseEntity~ApiResponse~AttendanceSessionResponse~~
+  +checklist(UUID id): ResponseEntity~ApiResponse~?~~
+}
+class AttendanceSessionService << (C,#FFF9C4) service >> {
+  +completeCheckpoint
+  +updatePreTripChecklist
+}
+class OperationCheckpointRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class AttendanceSessionRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class AttendanceSessionResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class OperationCheckpoint << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AttendanceSessionController --> AttendanceSessionService
+AttendanceSessionService --> OperationCheckpointRepository
+AttendanceSessionService ..> OperationCheckpoint : persists
+OperationCheckpointRepository ..> OperationCheckpoint : maps
+AttendanceSessionController ..> AttendanceSessionRequest : uses
+AttendanceSessionService ..> AttendanceSessionResponse : returns
+@enduml
+```
+
+#### 2.100.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Complete Attendance Checkpoint Sequence Diagram
+skinparam shadowing false
+actor "Guide" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "AttendanceSessionController" as Ctrl
+participant "AttendanceSessionService" as Svc
+participant "OperationCheckpointRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: mark itinerary checkpoint completed
+activate UI
+UI -> Ctrl: POST /api/v1/attendance/checkpoints/{id}/complete
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: completeCheckpoint(checkpointId, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Complete Attendance Checkpoint
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(CompleteAttendanceCheckpointEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: checkpoint COMPLETED
+    Ctrl --> UI: 200 ApiResponse
+  else attendance incomplete
+    Svc --> Ctrl: 409 CHECKPOINT_BLOCKED
+    Ctrl --> UI: error status + ProblemDetail
+  else wrong plan state
+    Svc --> Ctrl: 409 OPPLAN_INVALID_STATE
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.101 Update Pre Trip Checklist
+
+#### 2.101.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Update Pre Trip Checklist Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AttendanceSessionController << (C,#C8E6C9) controller >> {
+  -attendanceSessionService: AttendanceSessionService
+  --
+  +start(StartAttendanceSessionRequest): ResponseEntity~ApiResponse~AttendanceSessionResponse~~
+  +findById(UUID id): ResponseEntity~ApiResponse~AttendanceSessionResponse~~
+  +captureFace(UUID id, CaptureFaceRequest): ResponseEntity~ApiResponse~?~~
+  +overrideRecord(UUID id, OverrideAttendanceRequest): ResponseEntity~ApiResponse~?~~
+  +close(UUID id): ResponseEntity~ApiResponse~AttendanceSessionResponse~~
+  +checklist(UUID id): ResponseEntity~ApiResponse~?~~
+}
+class AttendanceSessionService << (C,#FFF9C4) service >> {
+  +updatePreTripChecklist
+}
+class OperationVehicleRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class AttendanceSessionRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class AttendanceSessionResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class OperationVehicle << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AttendanceSessionController --> AttendanceSessionService
+AttendanceSessionService --> OperationVehicleRepository
+AttendanceSessionService ..> OperationVehicle : persists
+OperationVehicleRepository ..> OperationVehicle : maps
+AttendanceSessionController ..> AttendanceSessionRequest : uses
+AttendanceSessionService ..> AttendanceSessionResponse : returns
+@enduml
+```
+
+#### 2.101.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Update Pre Trip Checklist Sequence Diagram
+skinparam shadowing false
+actor "Guide" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "AttendanceSessionController" as Ctrl
+participant "AttendanceSessionService" as Svc
+participant "OperationVehicleRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: update pre-trip vehicle checklist
+activate UI
+UI -> Ctrl: PUT /api/v1/attendance/vehicles/{id}/pretrip-checklist
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: updatePreTripChecklist(vehicleId, items, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Update Pre Trip Checklist
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(UpdatePreTripChecklistEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: checklist saved
+    Ctrl --> UI: 200 ApiResponse
+  else vehicle not on plan
+    Svc --> Ctrl: 404 VEHICLE_NOT_FOUND
+    Ctrl --> UI: error status + ProblemDetail
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.102 Like Tour Media
+
+#### 2.102.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Like Tour Media Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TourMediaController << (C,#C8E6C9) controller >> {
+  -tourMediaService: TourMediaService
+  --
+  +toggleLike
+  +addComment
+  +hideByPolicy
+}
+class TourMediaService << (C,#FFF9C4) service >> {
+  +toggleLike
+  +addComment
+  +hideByPolicy
+}
+class TourMediaRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class TourMediaRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TourMediaResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class TourMedia << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TourMediaController --> TourMediaService
+TourMediaService --> TourMediaRepository
+TourMediaService ..> TourMedia : persists
+TourMediaRepository ..> TourMedia : maps
+TourMediaController ..> TourMediaRequest : uses
+TourMediaService ..> TourMediaResponse : returns
+@enduml
+```
+
+#### 2.102.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Like Tour Media Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "TourMediaController" as Ctrl
+participant "TourMediaService" as Svc
+participant "TourMediaRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: like an approved tour media item
+activate UI
+UI -> Ctrl: POST /api/v1/tour-media/{id}/like
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: toggleLike(mediaId, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Like Tour Media
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(LikeTourMediaEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: liked=true/false
+    Ctrl --> UI: 200 ApiResponse
+  else media not approved
+    Svc --> Ctrl: 409 MEDIA_NOT_APPROVED
+    Ctrl --> UI: error status + ProblemDetail
+  else unauthorized parent
+    Svc --> Ctrl: 403 FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.103 Get Livestream Replay
+
+#### 2.103.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Get Livestream Replay Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class LivestreamController << (C,#C8E6C9) controller >> {
+  -livestreamService: LivestreamService
+  --
+  +getReplaySessions
+  +getReplayPresignedUrl
+}
+class ParentLivestreamController << (C,#C8E6C9) controller >> {
+  +listActiveForParent
+}
+class LivestreamService << (C,#FFF9C4) service >> {
+  +listReplays
+  +presignReplay
+}
+class LivestreamSessionRepository << (C,#FFE0B2) repository >> {
+  +findReplaysByPlan
+}
+class S3StorageClient << (C,#B2EBF2) integration >> {
+  +presignGet
+}
+class LivestreamRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class LivestreamResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class LivestreamSession << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+LivestreamController --> LivestreamService
+LivestreamService --> LivestreamSessionRepository
+LivestreamService ..> LivestreamSession : persists
+LivestreamSessionRepository ..> LivestreamSession : maps
+LivestreamController ..> LivestreamRequest : uses
+LivestreamService ..> LivestreamResponse : returns
+@enduml
+```
+
+#### 2.103.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Get Livestream Replay Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "LivestreamController" as Ctrl
+participant "LivestreamService" as Svc
+participant "S3StorageClient" as S3
+participant "LivestreamSessionRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: open livestream replay URL
+activate UI
+UI -> Ctrl: GET /api/v1/livestreams/{id}/replay-url
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: presignReplay(sessionId, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Get Livestream Replay
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> S3: check preconditions / collaborate
+  activate S3
+  S3 --> Svc: precondition result
+  deactivate S3
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(GetLivestreamReplayEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: presigned replay URL
+    Ctrl --> UI: 200 ApiResponse
+  else recording not ready
+    Svc --> Ctrl: 409 REPLAY_NOT_READY
+    Ctrl --> UI: error status + ProblemDetail
+  else retention expired
+    Svc --> Ctrl: 410 REPLAY_EXPIRED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.104 Search Students And Media
+
+#### 2.104.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Search Students And Media Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class SearchController << (C,#C8E6C9) controller >> {
+  -searchService: SearchService
+  --
+  +searchStudents
+  +searchMedia
+}
+class SearchService << (C,#FFF9C4) service >> {
+  +searchStudents
+  +searchMedia
+}
+class ElasticsearchClient << (C,#B2EBF2) integration >> {
+  +search
+}
+class SearchRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class SearchResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class SearchEntity << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+SearchController --> SearchService
+SearchService --> ElasticsearchClient
+SearchService ..> SearchEntity : persists
+ElasticsearchClient ..> SearchEntity : maps
+SearchController ..> SearchRequest : uses
+SearchService ..> SearchResponse : returns
+@enduml
+```
+
+#### 2.104.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Search Students And Media Sequence Diagram
+skinparam shadowing false
+actor "Ops Lead" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "SearchController" as Ctrl
+participant "SearchService" as Svc
+participant "ElasticsearchClient" as ES
+participant "ElasticsearchClient" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: search students or tour media
+activate UI
+UI -> Ctrl: GET /api/v1/search/students?q=
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: searchStudents(q)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Search Students And Media
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> ES: check preconditions / collaborate
+  activate ES
+  ES --> Svc: precondition result
+  deactivate ES
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(SearchStudentsAndMediaEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: paged search hits
+    Ctrl --> UI: 200 ApiResponse
+  else query too short
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  else search backend down
+    Svc --> Ctrl: 502 SEARCH_UNAVAILABLE
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.105 Register Notification Device Token
+
+#### 2.105.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Register Notification Device Token Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class NotificationController << (C,#C8E6C9) controller >> {
+  -notificationService: NotificationService
+  --
+  +registerDeviceToken
+  +stream
+  +unreadCount
+}
+class NotificationService << (C,#FFF9C4) service >> {
+  +registerDeviceToken
+  +openSseStream
+}
+class DeviceTokenRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findByAccount
+}
+class FcmClient << (C,#B2EBF2) integration >> {
+  +send
+}
+class NotificationRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class NotificationResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class DeviceToken << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+NotificationController --> NotificationService
+NotificationService --> DeviceTokenRepository
+NotificationService ..> DeviceToken : persists
+DeviceTokenRepository ..> DeviceToken : maps
+NotificationController ..> NotificationRequest : uses
+NotificationService ..> NotificationResponse : returns
+@enduml
+```
+
+#### 2.105.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Register Notification Device Token Sequence Diagram
+skinparam shadowing false
+actor "User" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "NotificationController" as Ctrl
+participant "NotificationService" as Svc
+participant "DeviceTokenRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: register FCM/APNs device token
+activate UI
+UI -> Ctrl: POST /api/v1/notifications/device-tokens
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: registerDeviceToken(request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Register Notification Device Token
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(RegisterNotificationDeviceTokenEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: token registered
+    Ctrl --> UI: 200 ApiResponse
+  else invalid token
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  else unauthorized
+    Svc --> Ctrl: 401 UNAUTHORIZED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.106 View Public Blog Post
+
+#### 2.106.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title View Public Blog Post Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class PublicBlogController << (C,#C8E6C9) controller >> {
+  -blogPostService: BlogPostService
+  --
+  +listPublished
+  +getBySlug
+}
+class BlogInteractionController << (C,#C8E6C9) controller >> {
+  +like
+  +comment
+}
+interface BlogPostService << (I,#B3E5FC) >> {
+  +listPublished
+  +getBySlug
+}
+class BlogPostServiceImpl << (C,#FFF9C4) service >> {
+  +listPublished
+  +getBySlug
+}
+class BlogPostRepository << (C,#FFE0B2) repository >> {
+  +findBySlug
+  +findPublished
+}
+class BlogPostRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class BlogPostResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class BlogPost << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+BlogPostServiceImpl ..|> BlogPostService
+PublicBlogController --> BlogPostService
+BlogPostServiceImpl --> BlogPostRepository
+BlogPostServiceImpl ..> BlogPost : persists
+BlogPostRepository ..> BlogPost : maps
+PublicBlogController ..> BlogPostRequest : uses
+BlogPostServiceImpl ..> BlogPostResponse : returns
+@enduml
+```
+
+#### 2.106.2 Sequence Diagram
+
+```plantuml
+@startuml
+title View Public Blog Post Sequence Diagram
+skinparam shadowing false
+actor "Guest" as Actor
+participant "WebApp" as UI
+participant "PublicBlogController" as Ctrl
+participant "BlogPostService" as Svc
+participant "BlogPostRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: open public blog by slug
+activate UI
+UI -> Ctrl: GET /api/v1/public/blog/{slug}
+activate Ctrl
+note right of Ctrl: public endpoint — skip bearer auth
+Ctrl -> Ctrl: validate request DTO (@Valid)
+Ctrl -> Svc: getBySlug(slug)
+activate Svc
+Svc -> Repo: find / load aggregate for View Public Blog Post
+activate Repo
+Repo -> DB: SELECT ...
+DB --> Repo: rowset
+Repo --> Svc: entity / Optional
+deactivate Repo
+alt preconditions satisfied
+  Svc -> Svc: apply domain rules
+  Svc -> Repo: save(entity)
+  activate Repo
+  Repo -> DB: INSERT/UPDATE ...
+  DB --> Repo: ok
+  Repo --> Svc: persisted entity
+  deactivate Repo
+  opt side effects
+    Svc -> Events: publish(ViewPublicBlogPostEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+  end
+  Svc -> Svc: map entity -> response DTO
+  Svc --> Ctrl: BlogPostResponse
+  Ctrl --> UI: 200 ApiResponse
+else not published
+  Svc --> Ctrl: 404 BLOG_NOT_FOUND
+  Ctrl --> UI: error status + ProblemDetail
+else slug invalid
+  Svc --> Ctrl: 400 VALIDATION_ERROR
+  Ctrl --> UI: error status + ProblemDetail
+end
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.107 Configure Contact Site
+
+#### 2.107.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Configure Contact Site Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AdminContactConfigController << (C,#C8E6C9) controller >> {
+  -contactConfigService: ContactConfigService
+  --
+  +getConfig
+  +updateConfig
+}
+class PublicContactController << (C,#C8E6C9) controller >> {
+  +getPublicConfig
+  +submitInquiry
+}
+class ContactConfigService << (C,#FFF9C4) service >> {
+  +get
+  +update
+  +submitInquiry
+}
+class SystemPolicyRepository << (C,#FFE0B2) repository >> {
+  +findByKey
+  +save
+}
+class ContactConfigRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ContactConfigResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class SystemPolicy << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AdminContactConfigController --> ContactConfigService
+ContactConfigService --> SystemPolicyRepository
+ContactConfigService ..> SystemPolicy : persists
+SystemPolicyRepository ..> SystemPolicy : maps
+AdminContactConfigController ..> ContactConfigRequest : uses
+ContactConfigService ..> ContactConfigResponse : returns
+@enduml
+```
+
+#### 2.107.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Configure Contact Site Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "AdminContactConfigController" as Ctrl
+participant "ContactConfigService" as Svc
+participant "SystemPolicyRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: update public contact page config
+activate UI
+UI -> Ctrl: PUT /api/v1/admin/contact-config
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: update(config, admin)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Configure Contact Site
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ConfigureContactSiteEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: contact config saved
+    Ctrl --> UI: 200 ApiResponse
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  else forbidden
+    Svc --> Ctrl: 403 FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.108 Get App Distribution Config
+
+#### 2.108.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Get App Distribution Config Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class PublicAppDistributionController << (C,#C8E6C9) controller >> {
+  -appDistributionService: AppDistributionService
+  --
+  +getConfiguration
+}
+class AppDistributionService << (C,#FFF9C4) service >> {
+  +getConfiguration
+}
+class SystemPolicyRepository << (C,#FFE0B2) repository >> {
+  +findByKey
+}
+class AppDistributionRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class AppDistributionResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class SystemPolicy << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+PublicAppDistributionController --> AppDistributionService
+AppDistributionService --> SystemPolicyRepository
+AppDistributionService ..> SystemPolicy : persists
+SystemPolicyRepository ..> SystemPolicy : maps
+PublicAppDistributionController ..> AppDistributionRequest : uses
+AppDistributionService ..> AppDistributionResponse : returns
+@enduml
+```
+
+#### 2.108.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Get App Distribution Config Sequence Diagram
+skinparam shadowing false
+actor "Guest" as Actor
+participant "MobileApp" as UI
+participant "PublicAppDistributionController" as Ctrl
+participant "AppDistributionService" as Svc
+participant "SystemPolicyRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: fetch Android/iOS download links
+activate UI
+UI -> Ctrl: GET /api/v1/public/app-distribution
+activate Ctrl
+note right of Ctrl: public endpoint — skip bearer auth
+Ctrl -> Ctrl: validate request DTO (@Valid)
+Ctrl -> Svc: getConfiguration()
+activate Svc
+Svc -> Repo: find / load aggregate for Get App Distribution Config
+activate Repo
+Repo -> DB: SELECT ...
+DB --> Repo: rowset
+Repo --> Svc: entity / Optional
+deactivate Repo
+alt preconditions satisfied
+  Svc -> Svc: apply domain rules
+  Svc -> Repo: save(entity)
+  activate Repo
+  Repo -> DB: INSERT/UPDATE ...
+  DB --> Repo: ok
+  Repo --> Svc: persisted entity
+  deactivate Repo
+  opt side effects
+    Svc -> Events: publish(GetAppDistributionConfigEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+  end
+  Svc -> Svc: map entity -> response DTO
+  Svc --> Ctrl: store/APK links
+  Ctrl --> UI: 200 ApiResponse
+else config missing
+  Svc --> Ctrl: 404 APP_DISTRIBUTION_MISSING
+  Ctrl --> UI: error status + ProblemDetail
+else misconfigured
+  Svc --> Ctrl: 500 APP_DISTRIBUTION_INVALID
+  Ctrl --> UI: error status + ProblemDetail
+end
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.109 Parent Invitation Expiry Job
+
+#### 2.109.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Parent Invitation Expiry Job Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class InvitationExpiryJob << (C,#F5F5F5) scheduler >> {
+  -parentInvitationService: ParentInvitationService
+  --
+  +run()
+}
+class ParentInvitationService << (C,#FFF9C4) service >> {
+  +expireOverdue()
+}
+class ParentInvitationRepository << (C,#FFE0B2) repository >> {
+  +findExpiredPending
+  +saveAll
+}
+class ParentInvitationRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ParentInvitationResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class ParentInvitation << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+InvitationExpiryJob --> ParentInvitationService
+ParentInvitationService --> ParentInvitationRepository
+ParentInvitationService ..> ParentInvitation : persists
+ParentInvitationRepository ..> ParentInvitation : maps
+InvitationExpiryJob ..> ParentInvitationRequest : uses
+ParentInvitationService ..> ParentInvitationResponse : returns
+@enduml
+```
+
+#### 2.109.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Parent Invitation Expiry Job Sequence Diagram
+skinparam shadowing false
+actor "Scheduler" as Actor
+participant "WebApp" as UI
+participant "InvitationExpiryJob" as Ctrl
+participant "ParentInvitationService" as Svc
+participant "ParentInvitationRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: cron expire overdue parent invitations
+activate UI
+UI -> Ctrl: InvitationExpiryJob.run()
+activate Ctrl
+note right of Ctrl: public endpoint — skip bearer auth
+Ctrl -> Ctrl: validate request DTO (@Valid)
+Ctrl -> Svc: expireOverdue()
+activate Svc
+Svc -> Repo: find / load aggregate for Parent Invitation Expiry Job
+activate Repo
+Repo -> DB: SELECT ...
+DB --> Repo: rowset
+Repo --> Svc: entity / Optional
+deactivate Repo
+alt preconditions satisfied
+  Svc -> Svc: apply domain rules
+  Svc -> Repo: save(entity)
+  activate Repo
+  Repo -> DB: INSERT/UPDATE ...
+  DB --> Repo: ok
+  Repo --> Svc: persisted entity
+  deactivate Repo
+  opt side effects
+    Svc -> Events: publish(ParentInvitationExpiryJobEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+  end
+  Svc -> Svc: map entity -> response DTO
+  Svc --> Ctrl: expiredCount
+  Ctrl --> UI: 200 ApiResponse
+else no overdue rows
+  Svc --> Ctrl: 0 expired (no-op)
+  Ctrl --> UI: error status + ProblemDetail
+else DB error
+  Svc --> Ctrl: 500
+  Ctrl --> UI: error status + ProblemDetail
+end
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.110 Face Enrollment Reminder Job
+
+#### 2.110.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Face Enrollment Reminder Job Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class FaceEnrollmentReminderJob << (C,#F5F5F5) scheduler >> {
+  -faceEnrollmentReminderService: FaceEnrollmentReminderService
+  --
+  +run()
+}
+class FaceEnrollmentReminderService << (C,#FFF9C4) service >> {
+  +remindMissingEnrollments()
+}
+class NotificationService << (C,#FFF9C4) service >> {
+  +notifyParents
+}
+class AuthorizationRecordRepository << (C,#FFE0B2) repository >> {
+  +findGrantedWithoutEmbedding
+}
+class FaceEnrollmentReminderRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class FaceEnrollmentReminderResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class AuthorizationRecord << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+FaceEnrollmentReminderJob --> FaceEnrollmentReminderService
+FaceEnrollmentReminderService --> AuthorizationRecordRepository
+FaceEnrollmentReminderService ..> AuthorizationRecord : persists
+AuthorizationRecordRepository ..> AuthorizationRecord : maps
+FaceEnrollmentReminderJob ..> FaceEnrollmentReminderRequest : uses
+FaceEnrollmentReminderService ..> FaceEnrollmentReminderResponse : returns
+@enduml
+```
+
+#### 2.110.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Face Enrollment Reminder Job Sequence Diagram
+skinparam shadowing false
+actor "Scheduler" as Actor
+participant "WebApp" as UI
+participant "FaceEnrollmentReminderJob" as Ctrl
+participant "FaceEnrollmentReminderService" as Svc
+participant "NotificationService" as Notify
+participant "AuthorizationRecordRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: cron remind parents to enroll face
+activate UI
+UI -> Ctrl: FaceEnrollmentReminderJob.run()
+activate Ctrl
+note right of Ctrl: public endpoint — skip bearer auth
+Ctrl -> Ctrl: validate request DTO (@Valid)
+Ctrl -> Svc: remindMissingEnrollments()
+activate Svc
+Svc -> Repo: find / load aggregate for Face Enrollment Reminder Job
+activate Repo
+Repo -> DB: SELECT ...
+DB --> Repo: rowset
+Repo --> Svc: entity / Optional
+deactivate Repo
+Svc -> Notify: check preconditions / collaborate
+activate Notify
+Notify --> Svc: precondition result
+deactivate Notify
+alt preconditions satisfied
+  Svc -> Svc: apply domain rules
+  Svc -> Repo: save(entity)
+  activate Repo
+  Repo -> DB: INSERT/UPDATE ...
+  DB --> Repo: ok
+  Repo --> Svc: persisted entity
+  deactivate Repo
+  opt side effects
+    Svc -> Events: publish(FaceEnrollmentReminderJobEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+    Svc -> Notify: enqueue user/ops notification
+    activate Notify
+    Notify --> Svc: queued
+    deactivate Notify
+  end
+  Svc -> Svc: map entity -> response DTO
+  Svc --> Ctrl: reminders queued
+  Ctrl --> UI: 200 ApiResponse
+else none missing
+  Svc --> Ctrl: 0 reminders
+  Ctrl --> UI: error status + ProblemDetail
+else notify failure
+  Svc --> Ctrl: 502 NOTIFY_FAILED
+  Ctrl --> UI: error status + ProblemDetail
+end
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.111 Post Tour Retention Job
+
+#### 2.111.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Post Tour Retention Job Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class PostTourRetentionJob << (C,#F5F5F5) scheduler >> {
+  -retentionService: RetentionService
+  --
+  +run()
+}
+class RetentionService << (C,#FFF9C4) service >> {
+  +purgeExpiredFaceAndMedia()
+}
+class FaceEmbeddingRepository << (C,#FFE0B2) repository >> {
+  +deleteExpired
+}
+class TourMediaRepository << (C,#FFE0B2) repository >> {
+  +markExpiredHidden
+}
+class RetentionRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class RetentionResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class FaceEmbedding << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+PostTourRetentionJob --> RetentionService
+RetentionService --> FaceEmbeddingRepository
+RetentionService --> TourMediaRepository
+RetentionService ..> FaceEmbedding : persists
+FaceEmbeddingRepository ..> FaceEmbedding : maps
+PostTourRetentionJob ..> RetentionRequest : uses
+RetentionService ..> RetentionResponse : returns
+@enduml
+```
+
+#### 2.111.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Post Tour Retention Job Sequence Diagram
+skinparam shadowing false
+actor "Scheduler" as Actor
+participant "WebApp" as UI
+participant "PostTourRetentionJob" as Ctrl
+participant "RetentionService" as Svc
+participant "FaceEmbeddingRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: cron purge post-tour retained PII/media
+activate UI
+UI -> Ctrl: PostTourRetentionJob.run()
+activate Ctrl
+note right of Ctrl: public endpoint — skip bearer auth
+Ctrl -> Ctrl: validate request DTO (@Valid)
+Ctrl -> Svc: purgeExpiredFaceAndMedia()
+activate Svc
+Svc -> Repo: find / load aggregate for Post Tour Retention Job
+activate Repo
+Repo -> DB: SELECT ...
+DB --> Repo: rowset
+Repo --> Svc: entity / Optional
+deactivate Repo
+alt preconditions satisfied
+  Svc -> Svc: apply domain rules
+  Svc -> Repo: save(entity)
+  activate Repo
+  Repo -> DB: INSERT/UPDATE ...
+  DB --> Repo: ok
+  Repo --> Svc: persisted entity
+  deactivate Repo
+  opt side effects
+    Svc -> Events: publish(PostTourRetentionJobEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+  end
+  Svc -> Svc: map entity -> response DTO
+  Svc --> Ctrl: purged counts
+  Ctrl --> UI: 200 ApiResponse
+else nothing expired
+  Svc --> Ctrl: 0 purged
+  Ctrl --> UI: error status + ProblemDetail
+else storage delete fail
+  Svc --> Ctrl: 502 STORAGE_ERROR
+  Ctrl --> UI: error status + ProblemDetail
+end
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.112 Update Tracking Policy
+
+#### 2.112.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Update Tracking Policy Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class OperationTrackingPolicyController << (C,#C8E6C9) controller >> {
+  -trackingPolicyService: TrackingPolicyService
+  --
+  +getPolicy
+  +updatePolicy
+}
+class TrackingPolicyService << (C,#FFF9C4) service >> {
+  +getPolicy
+  +updatePolicy
+}
+class OperationPlanRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class TrackingPolicyRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TrackingPolicyResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class OperationPlan << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+OperationTrackingPolicyController --> TrackingPolicyService
+TrackingPolicyService --> OperationPlanRepository
+TrackingPolicyService ..> OperationPlan : persists
+OperationPlanRepository ..> OperationPlan : maps
+OperationTrackingPolicyController ..> TrackingPolicyRequest : uses
+TrackingPolicyService ..> TrackingPolicyResponse : returns
+@enduml
+```
+
+#### 2.112.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Update Tracking Policy Sequence Diagram
+skinparam shadowing false
+actor "Tour Manager" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "OperationTrackingPolicyController" as Ctrl
+participant "TrackingPolicyService" as Svc
+participant "OperationPlanRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: update per-tour tracking policy
+activate UI
+UI -> Ctrl: PUT /api/v1/operation-plans/{id}/tracking-policy
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: updatePolicy(planId, policy, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Update Tracking Policy
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(UpdateTrackingPolicyEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: policy saved
+    Ctrl --> UI: 200 ApiResponse
+  else plan locked
+    Svc --> Ctrl: 409 OPPLAN_INVALID_STATE
+    Ctrl --> UI: error status + ProblemDetail
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.113 View Tracking Trail Snapshot
+
+#### 2.113.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title View Tracking Trail Snapshot Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TrackingTrailController << (C,#C8E6C9) controller >> {
+  -trackingSnapshotService: TrackingSnapshotService
+  --
+  +getTrail
+}
+class TrackingOperationController << (C,#C8E6C9) controller >> {
+  +snapshot
+}
+class LocationSnapshotController << (C,#C8E6C9) controller >> {
+  +route
+}
+class TrackingSnapshotService << (C,#FFF9C4) service >> {
+  +trail
+  +snapshot
+  +eta
+}
+class TelemetryEventRepository << (C,#FFE0B2) repository >> {
+  +findByDeviceAndRange
+}
+class TrackingSnapshotRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TrackingSnapshotResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class TelemetryEvent << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TrackingTrailController --> TrackingSnapshotService
+TrackingSnapshotService --> TelemetryEventRepository
+TrackingSnapshotService ..> TelemetryEvent : persists
+TelemetryEventRepository ..> TelemetryEvent : maps
+TrackingTrailController ..> TrackingSnapshotRequest : uses
+TrackingSnapshotService ..> TrackingSnapshotResponse : returns
+@enduml
+```
+
+#### 2.113.2 Sequence Diagram
+
+```plantuml
+@startuml
+title View Tracking Trail Snapshot Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TrackingTrailController" as Ctrl
+participant "TrackingSnapshotService" as Svc
+participant "TelemetryEventRepository" as Tel
+participant "TelemetryEventRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: load vehicle trail / live snapshot
+activate UI
+UI -> Ctrl: GET /api/v1/tracking/trails
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: trail(planId, vehicleId, range)
+  activate Svc
+  Svc -> Repo: find / load aggregate for View Tracking Trail Snapshot
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Tel: check preconditions / collaborate
+  activate Tel
+  Tel --> Svc: precondition result
+  deactivate Tel
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ViewTrackingTrailSnapshotEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: GeoJSON / point list
+    Ctrl --> UI: 200 ApiResponse
+  else no telemetry
+    Svc --> Ctrl: 404 TRAIL_EMPTY
+    Ctrl --> UI: error status + ProblemDetail
+  else unauthorized viewer
+    Svc --> Ctrl: 403 FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
+```
+
+
+### 2.114 Assign Operation Plan
+
+#### 2.114.1 Class Diagram
+
+```plantuml
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Assign Operation Plan Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class OperationPlanController << (C,#C8E6C9) controller >> {
+  -operationPlanService: OperationPlanService
+  --
+  +findAll(): ResponseEntity~ApiResponse~List~OperationPlanResponse~~~
+  +findById(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +claim(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +submitForReview(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +review(UUID id, ReviewDecisionRequest): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +readyCheck(UUID id): ResponseEntity~ApiResponse~ReadyCheckResponse~~
+  +lock(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +start(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +complete(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +confirmRoster(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +lockRoster(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +assignStudentVehicle(...): ResponseEntity~ApiResponse~?~~
+  +assignAccompanyingVehicle(...): ResponseEntity~ApiResponse~?~~
+  +uploadInsurance(...): ResponseEntity~ApiResponse~?~~
+  +managePrepTasks(...): ResponseEntity~ApiResponse~?~~
+}
+interface OperationPlanService << (I,#B3E5FC) >> {
+  +assign
+}
+class OperationPlanServiceImpl << (C,#FFF9C4) service >> {
+  +assign
+}
+class OperationPlanRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class OperationPlanRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class OperationPlanResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class OperationPlan << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+OperationPlanServiceImpl ..|> OperationPlanService
+OperationPlanController --> OperationPlanService
+OperationPlanServiceImpl --> OperationPlanRepository
+OperationPlanServiceImpl ..> OperationPlan : persists
+OperationPlanRepository ..> OperationPlan : maps
+OperationPlanController ..> OperationPlanRequest : uses
+OperationPlanServiceImpl ..> OperationPlanResponse : returns
+@enduml
+```
+
+#### 2.114.2 Sequence Diagram
+
+```plantuml
+@startuml
+title Assign Operation Plan Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "OperationPlanController" as Ctrl
+participant "OperationPlanService" as Svc
+participant "OperationPlanRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: admin assigns lead operator to plan
+activate UI
+UI -> Ctrl: POST /api/v1/operation-plans/{id}/assign
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: assign(planId, operatorId, admin)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Assign Operation Plan
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(AssignOperationPlanEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: lead assigned
+    Ctrl --> UI: 200 ApiResponse
+  else already assigned
+    Svc --> Ctrl: 409 OPPLAN_ALREADY_ASSIGNED
+    Ctrl --> UI: error status + ProblemDetail
+  else operator not found
+    Svc --> Ctrl: 404 OPERATOR_NOT_FOUND
     Ctrl --> UI: error status + ProblemDetail
   end
   deactivate Svc

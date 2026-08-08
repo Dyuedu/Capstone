@@ -1,0 +1,49 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Manage Activity Template Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class ActivityController << (C,#C8E6C9) controller >> {
+  -activityService: ActivityService
+  --
+  +create
+  +update
+  +activate
+  +findAll
+}
+interface ActivityService << (I,#B3E5FC) >> {
+  +create
+  +update
+  +activate
+}
+class ActivityServiceImpl << (C,#FFF9C4) service >> {
+  +create
+  +update
+  +activate
+}
+class ActivityTemplateRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findByDestination
+}
+class ActivityRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ActivityResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class ActivityTemplate << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+ActivityServiceImpl ..|> ActivityService
+ActivityController --> ActivityService
+ActivityServiceImpl --> ActivityTemplateRepository
+ActivityServiceImpl ..> ActivityTemplate : persists
+ActivityTemplateRepository ..> ActivityTemplate : maps
+ActivityController ..> ActivityRequest : uses
+ActivityServiceImpl ..> ActivityResponse : returns
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Ingest Telemetry Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TelemetryController << (C,#C8E6C9) controller >> {
+  -telemetryIngestService: TelemetryIngestService
+  --
+  +ingest(TelemetryIngestRequest): ResponseEntity~ApiResponse~?~~
+  +ingestBatch(List~TelemetryIngestRequest~): ResponseEntity~ApiResponse~?~~
+  +health(): ResponseEntity~ApiResponse~?~~
+}
+class TelemetryIngestService << (C,#FFF9C4) service >> {
+  +ingest
+  +ingestBatch
+  +verifyHmacV2
+}
+class DeviceRegistryService << (C,#FFF9C4) service >> {
+  +resolveCredential(credentialRef)
+}
+class TelemetryEventRepository << (C,#FFE0B2) repository >> {
+  +save
+  +saveAll
+}
+class TelemetryIngestRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TelemetryIngestResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class TelemetryEvent << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TelemetryController --> TelemetryIngestService
+TelemetryIngestService --> TelemetryEventRepository
+TelemetryIngestService ..> TelemetryEvent : persists
+TelemetryEventRepository ..> TelemetryEvent : maps
+TelemetryController ..> TelemetryIngestRequest : uses
+TelemetryIngestService ..> TelemetryIngestResponse : returns
+@enduml

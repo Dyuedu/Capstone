@@ -1,0 +1,56 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Assign Operation Plan Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class OperationPlanController << (C,#C8E6C9) controller >> {
+  -operationPlanService: OperationPlanService
+  --
+  +findAll(): ResponseEntity~ApiResponse~List~OperationPlanResponse~~~
+  +findById(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +claim(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +submitForReview(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +review(UUID id, ReviewDecisionRequest): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +readyCheck(UUID id): ResponseEntity~ApiResponse~ReadyCheckResponse~~
+  +lock(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +start(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +complete(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +confirmRoster(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +lockRoster(UUID id): ResponseEntity~ApiResponse~OperationPlanResponse~~
+  +assignStudentVehicle(...): ResponseEntity~ApiResponse~?~~
+  +assignAccompanyingVehicle(...): ResponseEntity~ApiResponse~?~~
+  +uploadInsurance(...): ResponseEntity~ApiResponse~?~~
+  +managePrepTasks(...): ResponseEntity~ApiResponse~?~~
+}
+interface OperationPlanService << (I,#B3E5FC) >> {
+  +assign
+}
+class OperationPlanServiceImpl << (C,#FFF9C4) service >> {
+  +assign
+}
+class OperationPlanRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class OperationPlanRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class OperationPlanResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class OperationPlan << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+OperationPlanServiceImpl ..|> OperationPlanService
+OperationPlanController --> OperationPlanService
+OperationPlanServiceImpl --> OperationPlanRepository
+OperationPlanServiceImpl ..> OperationPlan : persists
+OperationPlanRepository ..> OperationPlan : maps
+OperationPlanController ..> OperationPlanRequest : uses
+OperationPlanServiceImpl ..> OperationPlanResponse : returns
+@enduml
