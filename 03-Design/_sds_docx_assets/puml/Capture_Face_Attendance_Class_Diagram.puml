@@ -1,0 +1,55 @@
+@startuml
+!pragma layout smetana
+title Capture Face Attendance Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class FaceVectorController << (C,#C8E6C9) controller >> {
+  -faceVectorService: FaceVectorService
+  --
+  +getStatus
+  +enroll
+  +enrollImage
+  +enrollMultiAngle
+  +updateMultiAngle
+  +search
+  +listStudentsNeedingFaceEnroll
+  +listOfflineTemplates
+  +captureAttendance
+  +captureAttendanceImage
+}
+class FaceVectorService << (C,#FFF9C4) service >> {
+  +captureAttendance
+  +captureAttendanceImage
+  +enroll
+  +search
+  +enrollMultiAngle
+}
+class ConsentGateService << (C,#FFF9C4) service >> {
+  +assertFaceGranted(studentId, planId)
+}
+class InsightFaceClient << (C,#B2EBF2) integration >> {
+  +match(embedding)
+}
+class AttendanceRecordRepository << (C,#FFE0B2) repository >> {
+  +save
+}
+class FaceVectorRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class FaceVectorResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class AttendanceRecord << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+FaceVectorController --> FaceVectorService
+FaceVectorService --> AttendanceRecordRepository
+FaceVectorService --> ConsentGateService
+FaceVectorService ..> AttendanceRecord : persists
+AttendanceRecordRepository ..> AttendanceRecord : maps
+FaceVectorController ..> FaceVectorRequest : uses
+FaceVectorService ..> FaceVectorResponse : returns
+@enduml

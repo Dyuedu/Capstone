@@ -1,0 +1,82 @@
+@startuml
+!pragma layout smetana
+title Cancel Booking Sequence Diagram
+skinparam shadowing false
+actor "School Representative" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "BookingController" as Ctrl
+participant "BookingService" as Svc
+participant "BookingStateMachine" as SM
+participant "OptimisticLockHelper" as Lock
+participant "BookingRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: cancel booking with reason
+activate UI
+UI -> Ctrl: POST /api/v1/bookings/{id}/cancel
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt authorized
+  Sec --> Ctrl: principal
+  deactivate Sec
+  Ctrl -> Svc: cancel(id, request, actor)
+  activate Svc
+  Svc -> Repo: findByIdForUpdate(bookingId)
+  activate Repo
+  Repo -> DB: SELECT ... FOR UPDATE
+  DB --> Repo: Booking
+  Repo --> Svc: Booking
+  deactivate Repo
+  Svc -> Lock: assertVersion(booking)
+  activate Lock
+  Lock --> Svc: OK / OptimisticLockException
+  deactivate Lock
+  Svc -> SM: canTransition(status, CANCEL)
+  activate SM
+  alt transition allowed
+    SM --> Svc: nextStatus
+    deactivate SM
+    Svc -> SM: transition(CANCEL)
+    activate SM
+    SM --> Svc: updated status
+    deactivate SM
+    Svc -> Repo: save(Booking)
+    activate Repo
+    Repo -> DB: UPDATE booking
+    DB --> Repo: ok
+    Repo --> Svc: Booking
+    deactivate Repo
+    Svc -> Events: publish(BookingCancelEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+    Svc -> Notify: notifyParties(cancelled)
+    activate Notify
+    Notify --> Svc: queued
+    deactivate Notify
+    Svc --> Ctrl: BookingResponse CANCELLED
+    Ctrl --> UI: 200 ApiResponse
+  else cancel not allowed in status
+    SM --> Svc: 409 BOOKING_INVALID_STATE
+    deactivate SM
+    Svc --> Ctrl: 409 BOOKING_INVALID_STATE
+    Ctrl --> UI: error
+  end
+  opt secondary guard failed (contract already FINALIZED)
+    Svc --> Ctrl: 409 BOOKING_CANCEL_BLOCKED
+    Ctrl --> UI: error
+  end
+  deactivate Svc
+else auth failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401/403
+end
+deactivate Ctrl
+UI --> Actor: render result
+deactivate UI
+@enduml

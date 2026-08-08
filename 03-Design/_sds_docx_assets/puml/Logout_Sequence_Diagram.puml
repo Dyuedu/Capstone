@@ -1,0 +1,58 @@
+@startuml
+!pragma layout smetana
+title Logout Sequence Diagram
+skinparam shadowing false
+actor "User" as Actor
+participant "WebApp" as UI
+participant "AuthController" as Ctrl
+participant "AuthService" as Svc
+participant "RefreshTokenService" as RT
+participant "TokenBlacklistService" as BL
+participant "RefreshTokenStore" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: click Logout
+activate UI
+UI -> Ctrl: POST /api/v1/auth/logout
+activate Ctrl
+Ctrl -> Svc: logout(refreshTokenFromCookie)
+activate Svc
+alt refresh cookie present
+  Svc -> RT: revoke(refreshToken)
+  activate RT
+  RT -> Repo: findByTokenHash
+  activate Repo
+  Repo -> DB: SELECT
+  DB --> Repo: row?
+  Repo --> RT: Optional
+  deactivate Repo
+  opt token found
+    RT -> BL: blacklist(jti)
+    activate BL
+    BL --> RT: ok
+    deactivate BL
+    RT -> Repo: markRevoked
+    activate Repo
+    Repo -> DB: UPDATE revoked_at
+    DB --> Repo: ok
+    Repo --> RT: revoked
+    deactivate Repo
+  end
+  RT --> Svc: done (idempotent)
+  deactivate RT
+  Svc -> Events: publish(UserLoggedOutEvent)
+  activate Events
+  Events --> Svc: published
+  deactivate Events
+  Svc --> Ctrl: void
+  Ctrl --> UI: 200 + clear refresh cookie
+else no cookie
+  Svc --> Ctrl: void (idempotent)
+  Ctrl --> UI: 200 already cleared
+end
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: redirect login
+deactivate UI
+@enduml

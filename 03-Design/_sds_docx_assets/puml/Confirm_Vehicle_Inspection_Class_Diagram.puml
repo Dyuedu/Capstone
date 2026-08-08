@@ -1,0 +1,42 @@
+@startuml
+!pragma layout smetana
+title Confirm Vehicle Inspection Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AttendanceSessionController << (C,#C8E6C9) controller >> {
+  -vehicleInspectionService: VehicleInspectionService
+  --
+  +start(StartAttendanceSessionRequest): ResponseEntity<ApiResponse<AttendanceSessionResponse>>
+  +findById(UUID id): ResponseEntity<ApiResponse<AttendanceSessionResponse>>
+  +captureFace(UUID id, CaptureFaceRequest): ResponseEntity<ApiResponse<?>>
+  +overrideRecord(UUID id, OverrideAttendanceRequest): ResponseEntity<ApiResponse<?>>
+  +close(UUID id): ResponseEntity<ApiResponse<AttendanceSessionResponse>>
+  +checklist(UUID id): ResponseEntity<ApiResponse<?>>
+}
+class VehicleInspectionService << (C,#FFF9C4) service >> {
+  +sendOtp
+  +confirm(planId, vehicleId, otp, checklist)
+}
+class OperationPlanRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class VehicleInspectionRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class VehicleInspectionResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class OperationPlan << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AttendanceSessionController --> VehicleInspectionService
+VehicleInspectionService --> OperationPlanRepository
+VehicleInspectionService ..> OperationPlan : persists
+OperationPlanRepository ..> OperationPlan : maps
+AttendanceSessionController ..> VehicleInspectionRequest : uses
+VehicleInspectionService ..> VehicleInspectionResponse : returns
+@enduml

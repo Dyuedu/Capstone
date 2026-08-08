@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+title Search Public Schools Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class PublicSchoolController << (C,#C8E6C9) controller >> {
+  -schoolSearchService: PublicSchoolSearchService
+  --
+  +searchSchools(...): ResponseEntity<Page<PublicSchoolSearchResponse>>
+}
+class PublicSchoolSearchService << (C,#FFF9C4) service >> {
+  +search(query, pageable): Page<...>
+}
+class SchoolRepository << (C,#FFE0B2) repository >> {
+  +searchByName(String, Pageable)
+}
+class PublicSchoolSearchRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class PublicSchoolSearchResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class School << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+PublicSchoolController --> PublicSchoolSearchService
+PublicSchoolSearchService --> SchoolRepository
+PublicSchoolSearchService ..> School : persists
+SchoolRepository ..> School : maps
+PublicSchoolController ..> PublicSchoolSearchRequest : uses
+PublicSchoolSearchService ..> PublicSchoolSearchResponse : returns
+@enduml

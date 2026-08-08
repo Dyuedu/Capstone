@@ -1,0 +1,38 @@
+@startuml
+!pragma layout smetana
+title Request Account Anonymization Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AnonymizationController << (C,#C8E6C9) controller >> {
+  -anonymizationService: AnonymizationService
+  --
+  +requestOwnAnonymization(...): ApiResponse<AnonymizationRequestResponse>
+  +approve(...): ApiResponse<AnonymizationRequestResponse>
+}
+class AnonymizationService << (C,#FFF9C4) service >> {
+  +requestOwnAnonymization(accountId)
+  +approve(requestId, adminId)
+}
+class DataAnonymizationRequestRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findById
+}
+class AnonymizationRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class AnonymizationResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class DataAnonymizationRequest << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AnonymizationController --> AnonymizationService
+AnonymizationService --> DataAnonymizationRequestRepository
+AnonymizationService ..> DataAnonymizationRequest : persists
+DataAnonymizationRequestRepository ..> DataAnonymizationRequest : maps
+AnonymizationController ..> AnonymizationRequest : uses
+AnonymizationService ..> AnonymizationResponse : returns
+@enduml

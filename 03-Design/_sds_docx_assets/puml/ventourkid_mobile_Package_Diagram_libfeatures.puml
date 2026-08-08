@@ -1,0 +1,36 @@
+@startuml
+!pragma layout smetana
+title ventourkid-mobile Package Diagram (lib/features)
+skinparam packageStyle rectangle
+skinparam shadowing false
+package "lib" {
+  package "features" as MF {
+    component "ai_assistant" as M_ai_assistant
+    component "attendance" as M_attendance
+    component "auth" as M_auth
+    component "child-linking" as M_child_linking
+    component "consent" as M_consent
+    component "document" as M_document
+    component "face_attendance" as M_face_attendance
+    component "guide" as M_guide
+    component "identity" as M_identity
+    component "incident" as M_incident
+    component "livestream" as M_livestream
+    component "media" as M_media
+    component "newsfeed" as M_newsfeed
+    component "notification" as M_notification
+    component "offline_sync" as M_offline_sync
+    component "parent" as M_parent
+    component "profile" as M_profile
+    component "teacher" as M_teacher
+    component "tour" as M_tour
+    component "tour_closing" as M_tour_closing
+    component "tracking" as M_tracking
+    component "vehicle_inspection" as M_vehicle_inspection
+  }
+  package "core" as MC
+  package "shared" as MS
+}
+MF ..> MC
+MF ..> MS
+@enduml

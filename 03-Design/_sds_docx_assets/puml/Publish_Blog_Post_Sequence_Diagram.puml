@@ -1,0 +1,80 @@
+@startuml
+!pragma layout smetana
+title Publish Blog Post Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "BlogPostController" as Ctrl
+participant "BlogPostService" as Svc
+participant "BlogPostStateMachine" as SM
+participant "SlugService" as Slug
+participant "BlogPostRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: publish blog post
+activate UI
+UI -> Ctrl: POST /api/v1/blog-posts/{id}/publish
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: publish(id, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Publish Blog Post
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> SM: check preconditions / collaborate
+  activate SM
+  SM --> Svc: precondition result
+  deactivate SM
+  Svc -> Slug: support step
+  activate Slug
+  Slug --> Svc: OK / data
+  deactivate Slug
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(PublishBlogPostEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: status PUBLISHED
+    Ctrl --> UI: 200 ApiResponse
+  else missing content
+    Svc --> Ctrl: 400 BLOG_CONTENT_REQUIRED
+    Ctrl --> UI: error status + ProblemDetail
+  else unauthorized editor
+    Svc --> Ctrl: 403 BLOG_FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

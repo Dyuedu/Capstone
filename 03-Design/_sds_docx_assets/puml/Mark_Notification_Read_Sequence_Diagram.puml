@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Mark Notification Read Sequence Diagram
+skinparam shadowing false
+actor "User" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "NotificationController" as Ctrl
+participant "NotificationService" as Svc
+participant "NotificationRecipientRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: mark notification read
+activate UI
+UI -> Ctrl: POST /api/v1/notifications/{id}/read
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: markRead(id, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Mark Notification Read
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(MarkNotificationReadEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: readAt set
+    Ctrl --> UI: 200 ApiResponse
+  else notification not owned
+    Svc --> Ctrl: 404 NOTIFICATION_NOT_FOUND
+    Ctrl --> UI: error status + ProblemDetail
+  else already read (idempotent)
+    Svc --> Ctrl: 200 already read
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

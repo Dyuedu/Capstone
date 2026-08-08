@@ -1,0 +1,80 @@
+@startuml
+!pragma layout smetana
+title Record Vehicle Departure Journey Sequence Diagram
+skinparam shadowing false
+actor "Tour Guide" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "VehicleJourneyController" as Ctrl
+participant "VehicleJourneyService" as Svc
+participant "VehicleInspectionService" as Insp
+participant "JourneyStateMachine" as SM
+participant "VehicleJourneyRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: confirm vehicle departure
+activate UI
+UI -> Ctrl: POST /api/v1/vehicle-journeys/{id}/depart
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: recordDeparture(id, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Record Vehicle Departure Journey
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Insp: check preconditions / collaborate
+  activate Insp
+  Insp --> Svc: precondition result
+  deactivate Insp
+  Svc -> SM: support step
+  activate SM
+  SM --> Svc: OK / data
+  deactivate SM
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(RecordVehicleDepartureJourneyEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: journey DEPARTED
+    Ctrl --> UI: 200 ApiResponse
+  else inspection not confirmed
+    Svc --> Ctrl: 409 JOURNEY_PRECONDITION_FAILED
+    Ctrl --> UI: error status + ProblemDetail
+  else already departed
+    Svc --> Ctrl: 409 JOURNEY_INVALID_STATE
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

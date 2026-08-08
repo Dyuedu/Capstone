@@ -1,0 +1,37 @@
+@startuml
+!pragma layout smetana
+title Record Vehicle Arrival Journey Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class VehicleJourneyController << (C,#C8E6C9) controller >> {
+  -vehicleJourneyService: VehicleJourneyService
+  --
+  +confirmArrival
+  +updateJourneyStatus
+}
+class VehicleJourneyService << (C,#FFF9C4) service >> {
+  +confirmArrival
+}
+class VehicleJourneyRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class VehicleJourneyRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class VehicleJourneyResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class VehicleJourney << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+VehicleJourneyController --> VehicleJourneyService
+VehicleJourneyService --> VehicleJourneyRepository
+VehicleJourneyService ..> VehicleJourney : persists
+VehicleJourneyRepository ..> VehicleJourney : maps
+VehicleJourneyController ..> VehicleJourneyRequest : uses
+VehicleJourneyService ..> VehicleJourneyResponse : returns
+@enduml

@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+title Report Incident Sequence Diagram
+skinparam shadowing false
+actor "Tour Guide" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "IncidentController" as Ctrl
+participant "IncidentService" as Svc
+participant "IncidentStateMachine" as SM
+participant "IncidentReportRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: report incident
+activate UI
+UI -> Ctrl: POST /api/v1/incidents
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: report(request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Report Incident
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> SM: check preconditions / collaborate
+  activate SM
+  SM --> Svc: precondition result
+  deactivate SM
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ReportIncidentEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: IncidentReport OPEN
+    Ctrl --> UI: 200 ApiResponse
+  else validation fail
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  else plan not active
+    Svc --> Ctrl: 409 INCIDENT_PRECONDITION_FAILED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

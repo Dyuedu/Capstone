@@ -1,0 +1,55 @@
+@startuml
+!pragma layout smetana
+title Import Roster Spreadsheet Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class RosterController << (C,#C8E6C9) controller >> {
+  -rosterImportService: RosterImportService
+  -rosterStudentCommandService: RosterStudentCommandService
+  -medicalService: RosterStudentMedicalService
+  --
+  +importRoster
+  +getImportStatus
+  +listStudents
+  +createStudent
+  +updateStudent
+  +deleteStudent
+  +upsertStudentMedical
+  +listAccompanying
+  +createAccompanying
+  +updateAccompanying
+  +deleteAccompanying
+  +downloadTemplate
+}
+class RosterImportService << (C,#FFF9C4) service >> {
+  +importRoster(bookingId, file, actor)
+  +getImportStatus(batchId)
+}
+class RosterImportBatchRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findById
+}
+class BookingRosterStudentRepository << (C,#FFE0B2) repository >> {
+  +saveAll
+  +findByBookingId
+}
+class RosterImportRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class RosterImportResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class BookingRosterStudent << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+RosterController --> RosterImportService
+RosterImportService --> BookingRosterStudentRepository
+RosterImportService --> RosterImportBatchRepository
+RosterImportService ..> BookingRosterStudent : persists
+BookingRosterStudentRepository ..> BookingRosterStudent : maps
+RosterController ..> RosterImportRequest : uses
+RosterImportService ..> RosterImportResponse : returns
+@enduml

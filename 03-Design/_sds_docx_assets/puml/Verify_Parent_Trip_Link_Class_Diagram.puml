@@ -1,0 +1,41 @@
+@startuml
+!pragma layout smetana
+title Verify Parent Trip Link Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class ParentChildController << (C,#C8E6C9) controller >> {
+  -parentTripLinkService: ParentTripLinkService
+  --
+  +createParentTripLink
+  +sendTripLinkOtp
+  +verifyTripLinkOtp
+  +listTripLinkCandidates
+}
+class ParentTripLinkService << (C,#FFF9C4) service >> {
+  +createParentTripLink
+  +sendTripLinkOtp
+  +verifyTripLinkOtp
+}
+class ParentLinkRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findPending
+}
+class ParentTripLinkRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ParentTripLinkResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class ParentLink << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+ParentChildController --> ParentTripLinkService
+ParentTripLinkService --> ParentLinkRepository
+ParentTripLinkService ..> ParentLink : persists
+ParentLinkRepository ..> ParentLink : maps
+ParentChildController ..> ParentTripLinkRequest : uses
+ParentTripLinkService ..> ParentTripLinkResponse : returns
+@enduml

@@ -1,0 +1,58 @@
+@startuml
+!pragma layout smetana
+title Create Contract Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+interface ContractService << (I,#B3E5FC) >> {
+  +createDraft(...)
+  +attachSignedFile
+  +extractAmounts
+  +confirmAmounts
+  +finalizeSignedContract
+  +submitReview
+}
+class ContractController << (C,#C8E6C9) controller >> {
+  -contractService: ContractService
+  -actorResolver: BookingActorResolver
+  --
+  +create(CreateContractRequest): ResponseEntity<ApiResponse<ContractResponse>>
+  +findById(UUID id): ResponseEntity<ApiResponse<ContractResponse>>
+  +findByBooking(UUID bookingId): ResponseEntity<ApiResponse<ContractResponse>>
+  +uploadSigned(UUID id, MultipartFile file): ResponseEntity<ApiResponse<ContractResponse>>
+  +extractAmounts(UUID id): ResponseEntity<ApiResponse<ContractResponse>>
+  +review(UUID id, ReviewContractRequest): ResponseEntity<ApiResponse<ContractResponse>>
+  +finalize(UUID id): ResponseEntity<ApiResponse<ContractResponse>>
+}
+class ContractServiceImpl << (C,#FFF9C4) service >> {
+  +createDraft(bookingVersionId, actor)
+  +attachSignedFile
+  +extractAmounts
+  +confirmAmounts
+  +finalizeSignedContract
+  +submitReview
+}
+class ContractRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findById
+  +findActiveByBookingVersion
+}
+class ContractRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ContractResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class Contract << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+ContractServiceImpl ..|> ContractService
+ContractController --> ContractService
+ContractServiceImpl --> ContractRepository
+ContractServiceImpl ..> Contract : persists
+ContractRepository ..> Contract : maps
+ContractController ..> ContractRequest : uses
+ContractServiceImpl ..> ContractResponse : returns
+@enduml

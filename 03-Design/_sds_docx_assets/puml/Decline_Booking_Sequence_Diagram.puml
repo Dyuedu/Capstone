@@ -1,0 +1,82 @@
+@startuml
+!pragma layout smetana
+title Decline Booking Sequence Diagram
+skinparam shadowing false
+actor "Sales Staff" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "BookingController" as Ctrl
+participant "BookingService" as Svc
+participant "BookingStateMachine" as SM
+participant "OptimisticLockHelper" as Lock
+participant "BookingRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: decline booking
+activate UI
+UI -> Ctrl: POST /api/v1/bookings/{id}/decline
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt authorized
+  Sec --> Ctrl: principal
+  deactivate Sec
+  Ctrl -> Svc: decline(id, request, actor)
+  activate Svc
+  Svc -> Repo: findByIdForUpdate(bookingId)
+  activate Repo
+  Repo -> DB: SELECT ... FOR UPDATE
+  DB --> Repo: Booking
+  Repo --> Svc: Booking
+  deactivate Repo
+  Svc -> Lock: assertVersion(booking)
+  activate Lock
+  Lock --> Svc: OK / OptimisticLockException
+  deactivate Lock
+  Svc -> SM: canTransition(status, DECLINE)
+  activate SM
+  alt transition allowed
+    SM --> Svc: nextStatus
+    deactivate SM
+    Svc -> SM: transition(DECLINE)
+    activate SM
+    SM --> Svc: updated status
+    deactivate SM
+    Svc -> Repo: save(Booking)
+    activate Repo
+    Repo -> DB: UPDATE booking
+    DB --> Repo: ok
+    Repo --> Svc: Booking
+    deactivate Repo
+    Svc -> Events: publish(BookingDeclineEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+    Svc -> Notify: notifySchoolRep(declined)
+    activate Notify
+    Notify --> Svc: queued
+    deactivate Notify
+    Svc --> Ctrl: BookingResponse DECLINED
+    Ctrl --> UI: 200 ApiResponse
+  else not claimable by actor
+    SM --> Svc: 403 BOOKING_FORBIDDEN
+    deactivate SM
+    Svc --> Ctrl: 403 BOOKING_FORBIDDEN
+    Ctrl --> UI: error
+  end
+  opt secondary guard failed (invalid decline state)
+    Svc --> Ctrl: 409 BOOKING_INVALID_STATE
+    Ctrl --> UI: error
+  end
+  deactivate Svc
+else auth failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401/403
+end
+deactivate Ctrl
+UI --> Actor: render result
+deactivate UI
+@enduml

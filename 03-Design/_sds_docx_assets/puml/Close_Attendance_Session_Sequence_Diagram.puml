@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+title Close Attendance Session Sequence Diagram
+skinparam shadowing false
+actor "Tour Guide" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "AttendanceSessionController" as Ctrl
+participant "AttendanceSessionService" as Svc
+participant "AttendanceSummaryService" as Sum
+participant "AttendanceSessionRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: close attendance session
+activate UI
+UI -> Ctrl: POST /api/v1/attendance-sessions/{id}/close
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: close(sessionId, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Close Attendance Session
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Sum: check preconditions / collaborate
+  activate Sum
+  Sum --> Svc: precondition result
+  deactivate Sum
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(CloseAttendanceSessionEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: session CLOSED
+    Ctrl --> UI: 200 ApiResponse
+  else already closed
+    Svc --> Ctrl: 409 ATTENDANCE_SESSION_CLOSED
+    Ctrl --> UI: error status + ProblemDetail
+  else unmarked critical students
+    Svc --> Ctrl: 409 ATTENDANCE_INCOMPLETE
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
