@@ -13,7 +13,8 @@ class ParentChildController << (C,#C8E6C9) controller >> {
   +getTourHistory
   +getApprovedMedia
   +submitTripConsents
-  +linkChildByFace
+  +submitFaceSample
+  +uploadFaceSample
   +authorizeFaceAttendance
 }
 class ParentTourDashboardService << (C,#FFF9C4) service >> {

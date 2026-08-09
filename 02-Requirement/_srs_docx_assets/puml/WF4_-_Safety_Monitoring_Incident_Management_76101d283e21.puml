@@ -1,0 +1,39 @@
+@startuml
+title WF4 - Safety Monitoring & Incident Management
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 12
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 13
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#FCE4D6|GPS / System|
+start
+:1. Ingest telemetry (HMAC);
+:2. Stream realtime tracking;
+|#DDEBF7|Guide / Teacher|
+:3. Replace tracker by QR (if needed);
+:4. Acknowledge tracking alert;
+:5. Send field SOS;
+:6. Report incident / missing student;
+|#FFF2CC|Tour Manager|
+:7. Escalate / resolve incident;
+|#E2EFDA|Parent|
+:8. View trip / media / livestream;
+|#FCE4D6|GPS / System|
+:9. Deliver notifications;
+stop
+@enduml

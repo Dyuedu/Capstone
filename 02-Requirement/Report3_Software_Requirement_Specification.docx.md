@@ -560,6 +560,19 @@ VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS)
 
 | Date | A, M, D | In charge | Change Description |
 | ----- | ----- | ----- | ----- |
+| 09/08/2026 | M | G70 | Rebuild context diagrams (Web/Mobile) and per-role UC diagrams with actor inheritance (User|>Guest; roles|>User) and <<extends>>; ortho PlantUML. |
+| 09/08/2026 | M | G70 | Rebuild context diagrams (Web/Mobile) and per-role UC diagrams with actor inheritance (User|>Guest; roles|>User) and <<extends>>; ortho PlantUML. |
+| 09/08/2026 | M | G70 | Rebuild context diagrams (Web/Mobile) and per-role UC diagrams with actor inheritance (User|>Guest; roles|>User) and <<extends>>; ortho PlantUML. |
+| 09/08/2026 | M | G70 | Rebuild context diagrams (Web/Mobile) and per-role UC diagrams with actor inheritance (User|>Guest; roles|>User) and <<extends>>; ortho PlantUML. |
+| 09/08/2026 | M | G70 | Rebuild context diagrams (Web/Mobile) and per-role UC diagrams with actor inheritance (User|>Guest; roles|>User) and <<extends>>; ortho PlantUML. |
+| 09/08/2026 | M | G70 | Rebuild UC specifications as UC-01..UC-114; remove SDS/§ trace text from UC tables; UC label color #93C47D. |
+| 09/08/2026 | M | G70 | Rebuild UC specifications as UC-01..UC-114; remove SDS/§ trace text from UC tables; UC label color #93C47D. |
+| 09/08/2026 | M | G70 | Rebuild SRS Use Cases (UC-2.1..UC-2.114), Business Rules, Epic EP01–EP15, and Main Workflow WF1–WF5 swimlanes to align with Report4 SDS §2.1–§2.114 and KTBMS_SDD_Main_Workflows. Removed Observer and Payment as mandatory scope. Generated artifacts under `02-Requirement/_generated/`. |
+| 09/08/2026 | M | G70 | Rebuild SRS Use Cases (UC-2.1..UC-2.114), Business Rules, Epic EP01–EP15, and Main Workflow WF1–WF5 swimlanes to align with Report4 SDS §2.1–§2.114 and KTBMS_SDD_Main_Workflows. Removed Observer and Payment as mandatory scope. Generated artifacts under `02-Requirement/_generated/`. |
+| 09/08/2026 | M | G70 | Rebuild SRS Use Cases (UC-2.1..UC-2.114), Business Rules, Epic EP01–EP15, and Main Workflow WF1–WF5 swimlanes to align with Report4 SDS §2.1–§2.114 and KTBMS_SDD_Main_Workflows. Removed Observer and Payment as mandatory scope. Generated artifacts under `02-Requirement/_generated/`. |
+| 09/08/2026 | M | G70 | Rebuild SRS Use Cases (UC-2.1..UC-2.114), Business Rules, Epic EP01–EP15, and Main Workflow WF1–WF5 swimlanes to align with Report4 SDS §2.1–§2.114 and KTBMS_SDD_Main_Workflows. Removed Observer and Payment as mandatory scope. Generated artifacts under `02-Requirement/_generated/`. |
+| 09/08/2026 | M | G70 | Rebuild SRS Use Cases (UC-2.1..UC-2.114), Business Rules, Epic EP01–EP15, and Main Workflow WF1–WF5 swimlanes to align with Report4 SDS §2.1–§2.114 and KTBMS_SDD_Main_Workflows. Removed Observer and Payment as mandatory scope. Generated artifacts under `02-Requirement/_generated/`. |
+| 09/08/2026 | M | G70 | Rebuild SRS Use Cases (UC-2.1..UC-2.114), Business Rules, Epic EP01–EP15, and Main Workflow WF1–WF5 swimlanes to align with Report4 SDS §2.1–§2.114 and KTBMS_SDD_Main_Workflows. Removed Observer and Payment as mandatory scope. Generated artifacts under `02-Requirement/_generated/`. |
 | 06/06/2026 | A | DuyHV | Add business rules, functional requirements, non functional requirements |
 | 11/06/2026 | A | DuyHV | Decompose to Epic |
 | 12/06/2026 | A | ChienTX | Add korean title |
@@ -587,3086 +600,3615 @@ The system is not designed as a public marketplace where parents independently p
 
 QR code attendance is not part of the current attendance scope. QR codes are used only for GPS/LBS device identification during tracker assignment or replacement. Attendance and safety confirmation are supported by face attendance, manual headcount confirmation by Teacher/Tour Guide, and selected tracker status for students who require higher supervision. Vehicle GPS/LBS tracking is the default location layer, while individual trackers are assigned only to selected students based on valid operational reasons and school-confirmed authorization records.
 
-![][image2] 
+![VentourKids Web Context Diagram](_generated/uc_diagrams/png/context_web.png)
 
-**Figure 1.1.1 VentourKid-Web Context Diagram**
+**Figure 1.1.1 VentourKids-Web Context Diagram**
 
-[***Detail***](https://drive.google.com/file/d/1z8vOnSsIXkLI2ynxjy2Si722Czxsg6bl/view?usp=sharing)
+![VentourKids Mobile Context Diagram](_generated/uc_diagrams/png/context_mobile.png)
 
-**![][image3]**
-
-**Figure 1.1.2 VentourKid-App Context Diagram**
-
-[***Detail***](https://drive.google.com/file/d/1eMO5nPSn6NHDaYjNDHBtaW1FQLN7gTNp/view?usp=sharing)
+**Figure 1.1.2 VentourKids-App Context Diagram**
 
 ### **1.1 Epic Decomposition:** {#1.1-epic-decomposition:}
 
-| Epic | Feature(s) | Representative User Story | Related Use Cases |
-| ----- | ----- | ----- | ----- |
-| **Epic 01 — Public Website & Tour Discovery** | Homepage, tour package listing, search/filter, package detail, news, contact, register entry | As a guest, I would like to see information about services, tour packages, news, and contact details so I can learn more before booking or submitting a request for advice. | UC-PUB-01, UC-PUB-02, UC-PUB-03, UC-PUB-04, UC-PUB-05, UC-PUB-06, UC-AUTH-01 |
-| **Epic 02 — Authentication, Profile & Privacy** | Login, reset password, profile management, account anonymization | As a user, I want to log in, manage my profile, and request the processing of my personal data to use the system securely and in accordance with the privacy policy. | UC-AUTH-02, UC-AUTH-03, UC-ACC-01, UC-ACC-02, UC-ACC-03 |
-| **Epic 03 — AI Assistant & Answer Boundary** | AI Q\&A, authorized AI context, answer source boundary | As a Guest/User, I would like to ask the AI ​​about tours, regulations, preparations, bookings, or trip information to receive quick assistance, but only based on permitted data. | UC-AI-01, UC-AI-02, UC-AI-03 |
-| **Epic 04 — Notification Management** | Notification list, read status, priority/fallback, notification policy | As a user, I want to receive and track important notifications so I don't miss any information about tours, bookings, incidents, payments, or operational changes. | UC-NOT-01, UC-NOT-02, UC-NOT-03, UC-NOT-04 |
-| **Epic 05 — Parent Portal, Child Linking & Authorization Status** | Link child, child profile, parent documents, authorization, trip info, incident view, face data, post-tour history | As a parent, I want to link my account with my child's, manage authorization, and view trip information to ensure my child is safely monitored during the tour. | UC-PAR-01, UC-PAR-02, UC-PAR-03, UC-PAR-04, UC-PAR-05, UC-PAR-06, UC-PAR-07, UC-PAR-08, UC-PAR-09, UC-PAR-12, UC-PAR-13 |
-| **Epic 06 — Accompanying Parent Media & Livestream** | Upload tour media, start livestream as accompanying parent | As an Accompanying Parent, I would like to share photos, videos, or livestreams of permitted activities so that parents and the school can follow the tour. | UC-PAR-10, UC-PAR-11 |
-| **Epic 07 — Observer Read-only Tour Monitoring** | Tour progress, incident updates, livestream, approved media, attendance summary | As an Observer, I want to view tour progress and access information in read-only mode so I can monitor it without interfering with operations. | UC-OBS-01, UC-OBS-02, UC-OBS-03, UC-OBS-04, UC-OBS-05 |
-| **Epic 08 — School Booking, Roster & Feedback** | School booking request, proposal status, roster upload, teacher account request, operation plan review, final student count, feedback | As a School Representative, I want to create tour requests, manage student lists, and confirm plans so that the school can coordinate and organize safe tours. | UC-SCH-01, UC-SCH-02, UC-SCH-03, UC-SCH-04, UC-SCH-05, UC-SCH-06, UC-SCH-07, UC-SCH-08 |
-| **Epic 09 — Teacher Supervision** | Assigned student list, medical info, face registration, tracking view, attendance view, livestream, media upload | As a teacher, I want to view the student roster, safety updates, and monitor my class/group to assist in managing students during the tour. | UC-TEA-01, UC-TEA-02, UC-TEA-03, UC-TEA-04, UC-TEA-05, UC-TEA-06, UC-TEA-07 |
-| **Epic 10 — Sales, Proposal & Contract Management** | Booking consultation, assigned booking, booking update, quotation/proposal, contract upload, contract approval, sales performance | As a Sales Staff member, I want to manage booking requests, quotations, and contracts to translate the school's needs into confirmed tours. | UC-SAL-01, UC-SAL-02, UC-SAL-03, UC-SAL-04, UC-SAL-05, UC-SAL-06, UC-SAL-07 |
-| **Epic 11 — Tour Management & Operation Governance** | Transport provider, destination partner, assign operator, approve operation plan, live dashboard, incident escalation, confirm tour, review report | As a Tour Manager, I want to manage partners, approve plans, and supervise tours to ensure they run smoothly and safely. | UC-TM-01, UC-TM-02, UC-TM-03, UC-TM-04, UC-TM-05, UC-TM-06, UC-TM-07, UC-TM-08 |
-| **Epic 12 — Operation Planning & Tour Package Management** | Assigned tour, operation plan, itinerary, vehicle, guide, tracker assignment, attendance list, plan review, dashboard, report, package management, plan lock | As a Tour Operator Staff member, I want to create and update detailed operational plans to ensure that tours have complete itineraries, vehicles, guides, trackers, and attendance lists before they begin. | UC-OPS-01, UC-OPS-02, UC-OPS-03, UC-OPS-04, UC-OPS-05, UC-OPS-06, UC-OPS-07, UC-OPS-08, UC-OPS-09, UC-OPS-10, UC-OPS-11, UC-OPS-12, UC-OPS-13, UC-OPS-14, UC-OPS-15, UC-OPS-16 |
-| **Epic 13 — Field Tour Guide Operations** | Assigned tour, manual attendance, incident report, checkpoint update, attendance confirmation, tracker replacement | As a tour guide, I want to oversee the assigned tour, update checkpoints, take attendance, and handle any incidents on-site to ensure the tour runs according to plan. | UC-GUI-01, UC-GUI-02, UC-GUI-03, UC-GUI-04, UC-GUI-05, UC-GUI-06 |
-| **Epic 14 — Attendance Management** | Checkpoint attendance, face attendance, review result, manual override, close attendance session | As a teacher/tour guide, I want to implement manual or facial recognition attendance checks at checkpoints to accurately record student attendance at each stage of the tour. | UC-ATT-01, UC-ATT-02, UC-ATT-03, UC-ATT-04, UC-ATT-05 |
-| **Epic 15 — GPS/LBS Tracker Management & Location Monitoring** | Register tracker, pair tracker, telemetry ingest, battery/signal status, last known location, deactivate/retire tracker | As a Tour Manager/Tour Operator/Tour Guide, I want to manage GPS/LBS devices and view location status to track vehicles, groups, or students requiring special supervision. | UC-TRK-01, UC-TRK-02, UC-TRK-03, UC-TRK-04, UC-TRK-05, UC-TRK-06 |
-| **Epic 16 — Offline Field Operation** | Save offline field data, later synchronization as internal behavior | As a teacher/tour guide, I want to record attendance, incidents, checkpoints, or track changes when the network connection is lost so that field data is not lost. | UC-FLD-01 |
-| **Epic 17 — Incident & Emergency Management** | Incident creation, evidence, acknowledgement, escalation, resolution, statistics, missing student escalation | As a Teacher/Tour Guide/Tour Manager, I want to document, address, and escalate incidents to ensure that dangerous situations, especially student loss, are handled quickly. | UC-INC-01, UC-INC-02, UC-INC-03, UC-INC-04, UC-INC-05, UC-INC-06, UC-EMG-01 |
-| **Epic 18 — Media Moderation & Livestream Management** | Media review, approve/reject, delete by policy, stop livestream, recording retention, playback | As a tour guide/tour operator/tour manager/admin, I want to moderate media and manage livestreams/recordings to ensure that shared content complies with authorization, access, and retention policies. | UC-MED-01, UC-MED-02, UC-MED-03, UC-LIV-01, UC-LIV-02, UC-LIV-03 |
-| **Epic 19 — Invoice, Payment & Refund Management** | Invoice, payment record, payment status, refund/adjustment | As a Sales Staff/Tour Manager, I want to create invoices, record payments, and adjust refunds to manage tour booking finances transparently. | UC-PAY-01, UC-PAY-02, UC-PAY-03, UC-PAY-04 |
-| **Epic 20 — Admin, Security & System Policy Management** | Role/permission, audit logs, system policies, system dashboard, account management, retention policies | As an administrator, I want to manage accounts, permissions, audit logs, and system policies to ensure the platform operates securely, with control and data compliance. | UC-ADM-01, UC-ADM-02, UC-ADM-03, UC-ADM-04, UC-ADM-05, UC-ADM-06 |
+# Epic Decomposition (SRS §1.1) — rebuilt
 
-**Table 1: Epic Decomposition**
+| Epic | Feature(s) | Representative User Story | Related Use Cases |
+|---|---|---|---|
+| **Epic 01 – Public Website & Catalog Discovery** | Homepage, published tour packages, search/filter, package detail, public blog, contact, app distribution<br><br>_Includes:_ Publish Blog Post; Publish Tour Package; Manage Destination; Manage Activity Template; View Public Blog Post; Configure Contact Site; Get App Distribution Config | As a guest, I want to browse published tour packages and company information so that I can discover suitable school tours before contacting sales/school registration. | UC-69, UC-74, UC-75, UC-76, UC-106, UC-107, UC-108 |
+| **Epic 02 – Authentication, Profile & Privacy** | Register/login, Google login, session refresh/logout, OTP password reset, profile, anonymization, school-rep registration<br><br>_Includes:_ Login; Register; Google Login; Refresh Session; Logout; Reset Password; Update Profile; Request Account Anonymization; … | As a user, I want to securely authenticate and manage my profile/privacy so that I can access role-appropriate features of VentourKids. | UC-01, UC-02, UC-03, UC-04, UC-05, UC-06, UC-07, UC-08, UC-09, UC-10, UC-11, UC-12 |
+| **Epic 03 – School & Sales Booking / Proposal / Contract** | Online/offline booking, claim/decline/cancel, proposal versions, contract upload/OCR/confirm/review/finalize, school rejection<br><br>_Includes:_ Create Booking; Claim Booking; Decline Booking; Cancel Booking; Create Booking Version Proposal; Accept Booking Version; Reject Booking Version; Create Contract; … | As a School Representative or Sales Staff, I want to create and finalize bookings with proposals and signed contracts so that a confirmed tour can seed an operation plan. | UC-13, UC-14, UC-15, UC-16, UC-17, UC-18, UC-19, UC-20, UC-21, UC-22, UC-23, UC-91, UC-92, UC-93 |
+| **Epic 04 – Roster, Consent, Invitation & Parent Linking** | Roster import/students/medical/accompanying staff, consent package, public consent, invitations, parent-child link, authorization, expiry jobs<br><br>_Includes:_ Import Roster Spreadsheet; Add Roster Student; Update Roster Student Medical Info; Manage Accompanying Staff; Confirm Operation Plan Roster; Dispatch Parent Consent Package; Submit Public Parent Consent; Face Consent Deadline Auto-Decline; … | As Ops/School/Parent, I want to prepare roster and collect consents/invitations so that students and parents are ready before the tour locks. | UC-24, UC-25, UC-26, UC-27, UC-28, UC-29, UC-30, UC-31, UC-42, UC-43, UC-44, UC-45, UC-46, UC-94, UC-109, UC-110 |
+| **Epic 05 – Operation Planning & Resource Assignment** | Claim/assign/submit/review operation plan, lock READY, start/complete, vehicles/guides/insurance/prep, GPS devices, transport/vehicles/guides catalog<br><br>_Includes:_ Claim Operation Plan; Submit Operation Plan for Review; Review Operation Plan; Lock Operation Plan to READY; Start Operation Plan; Complete Operation Plan; Assign Student to Vehicle; Assign Tour Guide to Vehicle; … | As a Tour Operator Staff, I want to build and lock a ready operation plan with resources assigned so that field teams can execute the tour safely. | UC-32, UC-33, UC-34, UC-35, UC-36, UC-37, UC-38, UC-39, UC-40, UC-41, UC-84, UC-85, UC-86, UC-87, UC-88, UC-89, UC-114 |
+| **Epic 06 – Parent Trip Experience** | Parent current-tour dashboard, trip consents, parent enroll linked student face<br><br>_Includes:_ Parent Current Tour Dashboard; Parent Submit Trip Consents; Parent Enroll Linked Student Face | As a Parent, I want to view my child's trip status, submit consents, and enroll my linked child's face so that I stay informed and prepare face attendance. | UC-83, UC-95, UC-96 |
+| **Epic 07 – Field Attendance & Face** | Attendance session start/capture/override/close, face enrollment, vehicle inspection, checkpoints, pre-trip checklist<br><br>_Includes:_ Start Attendance Session; Capture Face Attendance; Override Attendance Record; Close Attendance Session; Confirm Vehicle Inspection; Enroll Student Face Vectors; Complete Attendance Checkpoint; Update Pre Trip Checklist | As a Tour Guide or Teacher, I want to run face/manual attendance at checkpoints so that student presence is recorded accurately during the tour. | UC-47, UC-48, UC-49, UC-50, UC-51, UC-52, UC-100, UC-101 |
+| **Epic 08 – GPS Tracking, Alerts & SOS** | Assign/replace tracker, telemetry ingest, realtime stream, journeys, tracking alerts, SOS, trail snapshot, tracking policy<br><br>_Includes:_ Assign Tracking Device to Operation; Ingest Telemetry; Stream Realtime Tracking; Record Vehicle Departure Journey; Record Vehicle Arrival Journey; Replace Tracker by QR Scan; Acknowledge Tracking Alert; Send Field SOS; … | As field/ops staff, I want continuous GPS monitoring with alerts and SOS so that vehicle/group safety issues are detected and handled quickly. | UC-53, UC-54, UC-55, UC-56, UC-57, UC-58, UC-79, UC-80, UC-112, UC-113 |
+| **Epic 09 – Incident & Missing Student** | Report incident, missing student, escalate/resolve incident<br><br>_Includes:_ Report Incident; Report Missing Student; Escalate Resolve Incident | As a Tour Guide/Teacher/Tour Manager, I want to report and escalate incidents including missing students so that emergencies are tracked to resolution. | UC-64, UC-65, UC-66 |
+| **Epic 10 – Media, Livestream & Replay** | Upload/moderate media, like media, start/watch/stop livestream, replay<br><br>_Includes:_ Upload Tour Media; Moderate Tour Media; Start Livestream; Watch Livestream; Stop Livestream; Like Tour Media; Get Livestream Replay | As field staff or Parent, I want to share and view authorized tour media/livestream so that families can follow tour activities under moderation policy. | UC-59, UC-60, UC-61, UC-62, UC-63, UC-102, UC-103 |
+| **Epic 11 – Offline Field Sync** | Offline field sync envelope (attendance, incident, checkpoint, tracker replace)<br><br>_Includes:_ Offline Field Sync | As a Tour Guide or Teacher, I want to continue field operations offline and sync later so that poor connectivity does not block attendance or incident recording. | UC-77 |
+| **Epic 12 – Tour Closing & Evaluation** | Closing handover, return devices, generate/approve report, feedback, complete tour<br><br>_Includes:_ Tour Closing Complete; Tour Closing Confirm Handover; Tour Closing Return Devices; Tour Closing Generate Report; Tour Closing Submit Feedback | As Ops/Guide/Tour Manager/School/Parent, I want a structured closing checklist and evaluation so that the tour completes with returned devices and approved reports. | UC-70, UC-78, UC-97, UC-98, UC-99 |
+| **Epic 13 – Notification Delivery** | Notification list, mark read, register FCM device token<br><br>_Includes:_ List Notifications; Mark Notification Read; Register Notification Device Token | As a user, I want to receive and manage in-app/push notifications so that I am informed of booking, tour, and safety events. | UC-67, UC-68, UC-105 |
+| **Epic 14 – AI Assistant & Knowledge** | AI chat query, manage AI knowledge base<br><br>_Includes:_ AI Chat Query; Manage AI Knowledge Base | As a Guest/User/Admin, I want role-aware AI answers backed by an approved knowledge base so that I can get guided help without exposing unauthorized data. | UC-71, UC-72 |
+| **Epic 15 – Admin, RBAC, Analytics & Jobs** | Analytics dashboard, staff accounts, role permissions, managed schools, search, retention jobs<br><br>_Includes:_ View Analytics Dashboard; Create Staff Account; Update Role Permissions; Manage Managed School; Search Students And Media; Post Tour Retention Job | As an Admin or manager, I want RBAC, analytics, school administration, and retention jobs so that the platform stays secure, measurable, and compliant. | UC-73, UC-81, UC-82, UC-90, UC-104, UC-111 |
+
+> Full UC assignment detail: `02-Requirement/_generated/srs_uc_catalog.md`
 
 ## **2\. User Requirements (사용자 요구사항)** {#2.-user-requirements-(사용자-요구사항)}
 
 ### **2.1 Generalization \- Specialization** {#2.1-generalization---specialization}
 
-![][image4]
+![Actor Generalization](_generated/uc_diagrams/png/actor_generalization.png)
 
-**Figure 2.1.1 Generalization \- Specialization**
-
-[***Detail***](https://drive.google.com/file/d/1uH_aTUL0H_OyBFcN-ZQSjlJJvskcZZ-o/view?usp=sharing)
+**Figure 2.1.1 Generalization - Specialization**
 
 ### **2.2 Actors (액터)** {#2.2-actors-(액터)}
 
-| \# | Actor | Description |
-| ----- | ----- | ----- |
-| 1 | Guest | An unauthenticated visitor who can browse public tour information, view general service details, and submit inquiries before becoming a registered customer, parent, or school representative. |
-| 2 | User | An authenticated system user who can access protected system features according to assigned roles, permissions, and authorization rules. |
-| 3 | Parent | A registered guardian who manages their child’s profile, links the child using personal identification information, submits required documents, manages authorization, and views authorized tour updates, media, livestreams, notifications, and incident reports related to their child. |
-| 4 | School Representative | A school-authorized user who requests or confirms school tours, provides student rosters, manages school-side documents, coordinates parent information, and performs approvals required before and during the tour process. |
-| 5 | Teacher / School Supervisor | A school staff member who supervises assigned students, supports student face enrollment, views attendance and tracking status, confirms manual headcounts, verifies incidents, and supports student handover during tour operations. |
-| 6 | Sales Staff | A staff member responsible for managing school leads, recording consultation notes, recommending suitable tour packages, preparing draft tour requests, following up on proposals or contracts, and monitoring sales-related outcomes. |
-| 7 | Tour Manager | A management-level staff member who oversees tour operations, manages operational resources, transport providers, destination partners, tour packages, operation plans, staff assignments, tracking devices, incidents, and operational reports. |
-| 8 | Tour Operator Staff | An operations staff member who prepares detailed itineraries, schedules, activity information, transportation arrangements, operational checklists, attendance lists, and incident inputs under the supervision of the Tour Manager. |
-| 9 | Tour Guide | A field staff member who directly executes tour activities, manages checkpoint attendance and headcounts, updates tour progress, uploads tour media, reports incidents, and receives operational alerts during the tour. |
-| 10 | Admin | A platform administrator who manages user accounts, roles, permissions, system configurations, audit logs, security monitoring, and platform-level support activities. |
-| 11 | Observer | An authorized read-only user who monitors tour-related information without participating in tour operations. This actor may include parents staying at home or other approved users who can view tour progress, checkpoints, attendance summaries, shared media, livestreams, and incident notifications based on their access permissions. |
-| 12 | GPS/LBS Device | An independent tracking device that sends GPS, LBS, or telemetry data to the system for monitoring vehicles or selected individual trackers during tour operations. |
-| 13 | TrackAsia / Map Provider | An external map service that provides map display, route visualization, geolocation, and position data used for tracking tour progress and displaying movement information. |
-| 14 | CompreFace | An external or integrated face recognition service that processes face quality checks, face embedding extraction, and face matching requests based on valid authorization and system authorization. |
-| 15 | Cloudinary / S3 | An external storage service used to store and retrieve uploaded files such as documents, face samples, tour media, incident evidence, and generated reports. |
-| 16 | Google / Facebook | Third-party identity providers that support OAuth-based login and account authentication when social login is enabled by the system. |
-| 17 | Gmail / Notification Service | An external communication service used to send email notifications, system alerts, verification messages, and delivery status updates to authorized users. |
-| 18 | Elasticsearch | An external search engine service that supports fast searching, filtering, and indexing of tour packages, operational records, and other authorized internal data. |
-| 19 | LiveKit | An external real-time communication service that supports optional livestreaming sessions for authorized tours and approved viewers. |
-| 20 | Gemini | An external AI assistant service that supports optional question-answering, content assistance, or smart guidance features using controlled and permission-based system context. |
+## Actors (SRS §2.2)
 
-**Table 2: Actors**
+| Actor | Role code | Description |
+|---|---|---|
+| Admin | ADMIN | System administration, RBAC, retention, schools |
+| Sales Staff | SALES_STAFF | Booking claim, proposal, contract, offline booking |
+| School Representative | SCHOOL_REPRESENTATIVE | School booking, roster, proposal accept, feedback |
+| Tour Manager | TOUR_MANAGER | Contract/op-plan review, incidents, closing approval |
+| Tour Operator Staff | TOUR_OPERATOR_STAFF | Operation planning, resources, ready lock |
+| Teacher | TEACHER | Field supervision (shared field tools with guide) |
+| Tour Guide | TOUR_GUIDE | Field operations, attendance, media, SOS, closing |
+| Parent | PARENT | Child link, consents, trip dashboard, media/live view |
+
+**Removed:** Observer (merged into Guide/Teacher read/supervise capabilities).
 
 ### **2.3 Use Cases Diagrams (유스케이스 다이어그램)** {#2.3-use-cases-diagrams-(유스케이스-다이어그램)}
 
-![][image5]
+Actor inheritance: **User** specializes **Guest**; specialized roles specialize **User**.
+Role use-case diagrams follow the sample format (system boundary **VentourKids**,
+`<<extends>>`, secondary actors) and are maintained as **PlantUML source** (no auto PNG).
 
-***Figure 2.2.1.1 \- Guest Use Case Diagram***
+#### Context diagrams
 
-[***Detail***](https://drive.google.com/file/d/1Xd2gC-rrHk9l-sqrewSAtDnyaDNHSZ73/view?usp=sharing)
+![VentourKids Web Context Diagram](_generated/uc_diagrams/png/context_web.png)
 
-![][image6]
+**Figure 1.1.1 VentourKids-Web Context Diagram**
 
-***Figure 2.2.1.2 \- User Use Case Diagram***
+![VentourKids Mobile Context Diagram](_generated/uc_diagrams/png/context_mobile.png)
 
-[***Detail***](https://drive.google.com/file/d/1gTu8YSNmo8OMYvLxeLOCL0bhg1K66gUj/view?usp=sharing)
+**Figure 1.1.2 VentourKids-App Context Diagram**
 
-![][image7]
+#### Actor generalization
 
-***Figure 2.2.1.3 \- Admin Use Case Diagram***
+![Actor Generalization](_generated/uc_diagrams/png/actor_generalization.png)
 
-[***Detail***](https://drive.google.com/file/d/1oiciCw6SGq1YFs7ooMJj-cFRUWAykRpd/view?usp=sharing)
+**Figure 2.1.1 Generalization – Specialization**
 
-![][image8]
+#### Use case diagrams by role (PlantUML)
 
-***Figure 2.2.1.4 \- Tour Manager Use Case Diagram***
+**Figure 2.1.2 — Guest Use Case Diagram**
 
-[***Detail***](https://drive.google.com/file/d/1NYAkl-fFXuUHqrLqncPxIWFbJq2spSlP/view?usp=sharing)
+Source: [`_generated/uc_diagrams/puml/uc_guest.puml`](_generated/uc_diagrams/puml/uc_guest.puml)
 
-![][image9]
+```plantuml
+@startuml
+title Figure 2.1.2 — Guest Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
 
-***Figure 2.2.1.5 \- School Representative Use Case Diagram***
+actor "Guest" as Guest
+actor "Google OAuth" as Google_OAuth
 
-[***Detail***](https://drive.google.com/file/d/1lkjl0FbH70Z5KF0Vo4Szb43BJBDPZ29p/view?usp=sharing)
+rectangle "VentourKids" {
+  usecase "Browse Public\nWebsite" as browse
+  usecase "UC-106 View\nPublic Blog Post" as blog
+  usecase "UC-10 Search\nPublic Schools" as schools
+  usecase "UC-108 Get App\nDistribution Config" as appcfg
+  usecase "Authenticate" as auth
+  usecase "UC-02 Register" as register
+  usecase "UC-01 Login" as login
+}
 
-![][image10]
+Guest --> browse
+Guest --> auth
+blog ..> browse : <<extends>>
+schools ..> browse : <<extends>>
+appcfg ..> browse : <<extends>>
+register ..> auth : <<extends>>
+login ..> auth : <<extends>>
+Google_OAuth --> login
+@enduml
+```
 
-***Figure 2.2.1.6 \- Sale Staff Use Case Diagram***
+_Catalog UCs:_ UC-02, UC-10, UC-106, UC-108
 
-[***Detail***](https://drive.google.com/file/d/1bjQ0bwa-rG8mdSj462W1bPkC1ohDeENp/view?usp=sharing)
+**Figure 2.1.2b — User Use Case Diagram**
 
-![][image11]
+Source: [`_generated/uc_diagrams/puml/uc_user.puml`](_generated/uc_diagrams/puml/uc_user.puml)
 
-***Figure 2.2.1.7 \- Tour Operator Staff Use Case Diagram***
+```plantuml
+@startuml
+title Figure 2.1.2b — User Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
 
-[***Detail***](https://drive.google.com/file/d/1fKEYMJgcmvB31mXFbn_HCtAq2h-6_nKv/view?usp=sharing)
+actor "Guest" as Guest
+actor "User" as User
+User --|> Guest
+actor "Google OAuth" as Google_OAuth
+actor "FCM" as FCM
 
-![][image12] 
+rectangle "VentourKids" {
+  usecase "Session Management" as auth
+  usecase "UC-01 Login" as login
+  usecase "UC-03 Google Login" as google
+  usecase "UC-04 Refresh Session" as refresh
+  usecase "UC-05 Logout" as logout
+  usecase "UC-06 Reset Password" as reset
+  usecase "UC-07 Update Profile" as profile
+  usecase "UC-08 Request\nAnonymization" as anon
+  usecase "Notifications" as noti
+  usecase "UC-67 List\nNotifications" as list_noti
+  usecase "UC-68 Mark\nNotification Read" as read_noti
+  usecase "UC-105 Register\nDevice Token" as fcm
+  usecase "UC-71 AI Chat Query" as ai
+}
 
-***Figure 2.2.1.8 \- Tour Guide Use Case Diagram***
+User --> auth
+User --> profile
+User --> noti
+User --> ai
+login ..> auth : <<extends>>
+google ..> login : <<extends>>
+refresh ..> auth : <<extends>>
+logout ..> auth : <<extends>>
+reset ..> login : <<extends>>
+anon ..> profile : <<extends>>
+list_noti ..> noti : <<extends>>
+read_noti ..> list_noti : <<extends>>
+fcm ..> noti : <<extends>>
+Google_OAuth --> google
+FCM --> fcm
+FCM --> noti
+@enduml
+```
 
-[***Detail***](https://drive.google.com/file/d/18LnUG1vYvboLMs7-to33Nvenwwd-_9Db/view?usp=sharing)
+_Catalog UCs:_ UC-01, UC-03, UC-04, UC-05, UC-06, UC-07, UC-08, UC-67, UC-68, UC-71, UC-105
 
-![][image13]
+**Figure 2.1.7 — Admin Use Case Diagram**
 
-***Figure 2.2.1.9 \- Teacher Use Case Diagram***
+Source: [`_generated/uc_diagrams/puml/uc_admin.puml`](_generated/uc_diagrams/puml/uc_admin.puml)
 
-[***Detail***](https://drive.google.com/file/d/1uE9gpmDo1yMzHbe6RTjNOp4nX-GVSHlJ/view?usp=sharing)
+```plantuml
+@startuml
+title Figure 2.1.7 — Admin Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
 
-![][image14]
+actor "User" as User
+actor "Admin" as Admin
+Admin --|> User
+actor "Amazon S3" as Amazon_S3
+actor "Elasticsearch" as Elasticsearch
 
-***Figure 2.2.1.10 \- Parent Use Case Diagram***
+rectangle "VentourKids" {
+  usecase "Manage Accounts\n& RBAC" as accounts
+  usecase "UC-81 Create\nStaff Account" as staff
+  usecase "UC-82 Update\nRole Permissions" as roles
+  usecase "UC-90 Manage\nManaged School" as schools
+  usecase "Manage Public\nCatalog / CMS" as catalog
+  usecase "UC-69 Publish\nBlog Post" as blog
+  usecase "UC-74 Publish\nTour Package" as package
+  usecase "UC-75 Manage\nDestination" as dest
+  usecase "UC-76 Manage\nActivity Template" as activity
+  usecase "UC-107 Configure\nContact Site" as contact
+  usecase "System Policies\n& Retention" as policies
+  usecase "UC-09 Approve\nAnonymization" as anon
+  usecase "UC-111 Post-tour\nRetention Job" as retention
+  usecase "UC-72 Manage AI\nKnowledge Base" as ai
+  usecase "UC-86 Register\nGPS Device" as gps
+  usecase "UC-87/88 Manage\nTransport / Vehicles" as transport
+  usecase "UC-89 Register\nTour Guide" as guides
+  usecase "UC-114 Assign\nOperation Plan" as assign
+}
 
-[***Detail***](https://drive.google.com/file/d/1Ge_XYm43-NXqOg5MhHWGW445bkQK-UjV/view?usp=sharing)
+Admin --> accounts
+Admin --> catalog
+Admin --> policies
+staff ..> accounts : <<extends>>
+roles ..> accounts : <<extends>>
+schools ..> accounts : <<extends>>
+blog ..> catalog : <<extends>>
+package ..> catalog : <<extends>>
+dest ..> catalog : <<extends>>
+activity ..> catalog : <<extends>>
+contact ..> catalog : <<extends>>
+anon ..> policies : <<extends>>
+retention ..> policies : <<extends>>
+ai ..> policies : <<extends>>
+gps ..> accounts : <<extends>>
+transport ..> accounts : <<extends>>
+guides ..> accounts : <<extends>>
+assign ..> accounts : <<extends>>
+Amazon_S3 --> blog
+Amazon_S3 --> package
+Elasticsearch --> catalog
+@enduml
+```
 
-![][image15]
+_Catalog UCs:_ UC-09, UC-69, UC-72, UC-74, UC-75, UC-76, UC-81, UC-82, UC-86, UC-87, UC-88, UC-89, UC-90, UC-107, UC-114
 
-***Figure 2.2.1.10 \- Observer Use Case Diagram***
+**Figure 2.1.4 — Sales Staff Use Case Diagram**
 
-[***Detail***](https://drive.google.com/file/d/1Kqkfa-eRqeUy3UY08bA6LhcDRen-flNA/view?usp=sharing)
+Source: [`_generated/uc_diagrams/puml/uc_sales_staff.puml`](_generated/uc_diagrams/puml/uc_sales_staff.puml)
 
+```plantuml
+@startuml
+title Figure 2.1.4 — Sales Staff Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
+
+actor "User" as User
+actor "Sales Staff" as Sales_Staff
+Sales_Staff --|> User
+actor "VietOCR" as VietOCR
+actor "Amazon S3" as Amazon_S3
+
+rectangle "VentourKids" {
+  usecase "Manage Booking\nQueue" as queue
+  usecase "UC-13 Create\nOffline Booking" as offline
+  usecase "UC-14 Claim\nBooking" as claim
+  usecase "UC-15 Decline\nBooking" as decline
+  usecase "UC-17 Create\nProposal Version" as proposal
+  usecase "UC-20 Create\nContract" as contract
+  usecase "UC-21 Upload\nSigned Contract" as upload
+  usecase "UC-22 Extract\nContract Amounts" as ocr
+  usecase "UC-91 Confirm\nContract Amounts" as confirm
+  usecase "UC-92 Submit\nContract for Review" as submit
+  usecase "Manage Catalog\n(Destinations/Packages)" as catalog
+  usecase "UC-73 View\nSales Analytics" as analytics
+}
+
+Sales_Staff --> queue
+Sales_Staff --> catalog
+offline ..> queue : <<extends>>
+claim ..> queue : <<extends>>
+decline ..> claim : <<extends>>
+proposal ..> claim : <<extends>>
+contract ..> proposal : <<extends>>
+upload ..> contract : <<extends>>
+ocr ..> upload : <<extends>>
+confirm ..> ocr : <<extends>>
+submit ..> confirm : <<extends>>
+analytics ..> queue : <<extends>>
+VietOCR --> ocr
+Amazon_S3 --> upload
+@enduml
+```
+
+_Catalog UCs:_ UC-14, UC-15, UC-17, UC-20, UC-21, UC-22, UC-91, UC-92
+
+**Figure 2.1.3 — School Representative Use Case Diagram**
+
+Source: [`_generated/uc_diagrams/puml/uc_school_representative.puml`](_generated/uc_diagrams/puml/uc_school_representative.puml)
+
+```plantuml
+@startuml
+title Figure 2.1.3 — School Representative Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
+
+actor "User" as User
+actor "School Representative" as School_Representative
+School_Representative --|> User
+actor "Amazon S3" as Amazon_S3
+actor "FCM" as FCM
+
+rectangle "VentourKids" {
+  usecase "UC-11/12 School\nRegistration / Verify" as reg
+  usecase "UC-13 Create\nBooking" as booking
+  usecase "UC-16 Cancel\nBooking" as cancel
+  usecase "UC-93 Record\nBooking Rejection" as reject_book
+  usecase "UC-18 Accept\nBooking Version" as accept
+  usecase "UC-19 Reject\nBooking Version" as reject_ver
+  usecase "Manage Student\nRoster" as roster
+  usecase "UC-24 Import\nRoster Spreadsheet" as import
+  usecase "UC-25 Add\nRoster Student" as add_stu
+  usecase "UC-26 Update\nMedical Info" as medical
+  usecase "UC-27 Manage\nAccompanying Staff" as accompany
+  usecase "UC-29 Dispatch\nConsent Package" as consent
+  usecase "UC-42 Dispatch\nParent Invitations" as invite
+  usecase "Review Operation\nPlan" as plan
+  usecase "UC-99 Submit\nTour Feedback" as feedback
+}
+
+School_Representative --> booking
+School_Representative --> roster
+School_Representative --> plan
+cancel ..> booking : <<extends>>
+reject_book ..> booking : <<extends>>
+accept ..> booking : <<extends>>
+reject_ver ..> accept : <<extends>>
+import ..> roster : <<extends>>
+add_stu ..> roster : <<extends>>
+medical ..> add_stu : <<extends>>
+accompany ..> roster : <<extends>>
+consent ..> roster : <<extends>>
+invite ..> consent : <<extends>>
+feedback ..> plan : <<extends>>
+Amazon_S3 --> import
+FCM --> invite
+FCM --> consent
+@enduml
+```
+
+_Catalog UCs:_ UC-11, UC-12, UC-13, UC-16, UC-18, UC-19, UC-24, UC-25, UC-26, UC-27, UC-29, UC-42, UC-46, UC-93, UC-99
+
+**Figure 2.1.6 — Tour Manager Use Case Diagram**
+
+Source: [`_generated/uc_diagrams/puml/uc_tour_manager.puml`](_generated/uc_diagrams/puml/uc_tour_manager.puml)
+
+```plantuml
+@startuml
+title Figure 2.1.6 — Tour Manager Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
+
+actor "User" as User
+actor "Tour Manager" as Tour_Manager
+Tour_Manager --|> User
+actor "Amazon S3" as Amazon_S3
+actor "LiveKit" as LiveKit
+
+rectangle "VentourKids" {
+  usecase "Review Operation\nPlans" as review
+  usecase "UC-34 Review\nOperation Plan" as review_plan
+  usecase "UC-35 Lock Plan\nto READY" as lock
+  usecase "UC-23 Finalize\nContract" as finalize
+  usecase "UC-84 Verify\nInsurance" as insurance
+  usecase "Manage Incidents" as incidents
+  usecase "UC-66 Escalate /\nResolve Incident" as escalate
+  usecase "UC-60 Moderate\nTour Media" as media
+  usecase "Tour Closing\n& Reports" as closing
+  usecase "UC-78 Confirm\nHandover" as handover
+  usecase "UC-97 Return\nDevices" as devices
+  usecase "UC-98 Generate\nClosing Report" as report
+  usecase "UC-70 Tour Closing\nComplete" as complete
+  usecase "UC-112 Update\nTracking Policy" as policy
+  usecase "UC-73 View\nAnalytics" as analytics
+}
+
+Tour_Manager --> review
+Tour_Manager --> incidents
+Tour_Manager --> closing
+Tour_Manager --> media
+review_plan ..> review : <<extends>>
+lock ..> review_plan : <<extends>>
+insurance ..> review : <<extends>>
+finalize ..> review : <<extends>>
+escalate ..> incidents : <<extends>>
+handover ..> closing : <<extends>>
+devices ..> closing : <<extends>>
+report ..> closing : <<extends>>
+complete ..> closing : <<extends>>
+policy ..> review : <<extends>>
+analytics ..> review : <<extends>>
+Amazon_S3 --> media
+Amazon_S3 --> report
+LiveKit --> media
+@enduml
+```
+
+_Catalog UCs:_ UC-23, UC-34, UC-35, UC-60, UC-66, UC-70, UC-73, UC-78, UC-84, UC-97, UC-98, UC-112
+
+**Figure 2.1.5 — Tour Operator Staff Use Case Diagram**
+
+Source: [`_generated/uc_diagrams/puml/uc_tour_operator_staff.puml`](_generated/uc_diagrams/puml/uc_tour_operator_staff.puml)
+
+```plantuml
+@startuml
+title Figure 2.1.5 — Tour Operator Staff Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
+
+actor "User" as User
+actor "Tour Operator Staff" as Tour_Operator_Staff
+Tour_Operator_Staff --|> User
+actor "MQTT GPS Gateway" as MQTT_GPS_Gateway
+actor "Map4D" as Map4D
+actor "Amazon S3" as Amazon_S3
+
+rectangle "VentourKids" {
+  usecase "Manage Operation\nPlans" as plans
+  usecase "UC-32 Claim\nOperation Plan" as claim
+  usecase "UC-33 Submit Plan\nfor Review" as submit
+  usecase "UC-36 Start\nOperation Plan" as start
+  usecase "UC-37 Complete\nOperation Plan" as complete
+  usecase "UC-28 Confirm\nPlan Roster" as roster
+  usecase "UC-85 Lock\nPlan Roster" as lock_roster
+  usecase "UC-38 Assign Student\nto Vehicle" as veh_stu
+  usecase "UC-39 Assign Guide\nto Vehicle" as veh_guide
+  usecase "UC-53 Assign Tracking\nDevice" as gps_assign
+  usecase "UC-40 Upload\nInsurance" as insurance
+  usecase "UC-41 Manage\nPrep Tasks" as prep
+  usecase "Manage Resources\n(Vehicles/Guides)" as resources
+  usecase "UC-55 Stream\nRealtime Tracking" as live
+  usecase "UC-79 Acknowledge\nTracking Alert" as alert
+}
+
+Tour_Operator_Staff --> plans
+Tour_Operator_Staff --> resources
+Tour_Operator_Staff --> live
+claim ..> plans : <<extends>>
+submit ..> claim : <<extends>>
+start ..> plans : <<extends>>
+complete ..> start : <<extends>>
+roster ..> plans : <<extends>>
+lock_roster ..> roster : <<extends>>
+veh_stu ..> plans : <<extends>>
+veh_guide ..> plans : <<extends>>
+gps_assign ..> plans : <<extends>>
+insurance ..> plans : <<extends>>
+prep ..> plans : <<extends>>
+alert ..> live : <<extends>>
+MQTT_GPS_Gateway --> live
+MQTT_GPS_Gateway --> gps_assign
+Map4D --> live
+Amazon_S3 --> insurance
+@enduml
+```
+
+_Catalog UCs:_ UC-28, UC-32, UC-33, UC-36, UC-37, UC-38, UC-39, UC-40, UC-41, UC-53, UC-55, UC-79, UC-85, UC-94, UC-104
+
+**Figure 2.1.9 — Teacher Use Case Diagram**
+
+Source: [`_generated/uc_diagrams/puml/uc_teacher.puml`](_generated/uc_diagrams/puml/uc_teacher.puml)
+
+```plantuml
+@startuml
+title Figure 2.1.9 — Teacher Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
+
+actor "User" as User
+actor "Teacher" as Teacher
+Teacher --|> User
+actor "InsightFace" as InsightFace
+actor "Amazon S3" as Amazon_S3
+actor "GPS Device" as GPS_Device
+actor "Map4D" as Map4D
+
+rectangle "VentourKids" {
+  usecase "View Assigned\nOperation Plans" as op_plans
+  usecase "View Assigned\nStudent List" as student_list
+  usecase "View Student\nMedical Information" as medical
+  usecase "View Checkpoints" as checkpoints
+  usecase "UC-51 Confirm\nVehicle Inspection" as inspect
+  usecase "UC-47 Start\nAttendance Session" as att_start
+  usecase "UC-48 Capture\nFace Attendance" as att_face
+  usecase "UC-52 Enroll Student\nFace Vectors" as enroll
+  usecase "UC-49 Override\nAttendance" as att_override
+  usecase "UC-100 Complete\nCheckpoint" as checkpoint_done
+  usecase "UC-64 Report\nIncident" as incident
+  usecase "UC-65 Report\nMissing Student" as missing
+  usecase "UC-59 Upload\nTour Media" as upload_media
+  usecase "View Media" as view_media
+  usecase "View Tracker Data" as tracker
+  usecase "UC-77 Offline\nField Sync" as offline
+  usecase "UC-99 Submit\nTour Feedback" as feedback
+}
+
+Teacher --> op_plans
+Teacher --> checkpoints
+Teacher --> view_media
+Teacher --> tracker
+student_list ..> op_plans : <<extends>>
+medical ..> student_list : <<extends>>
+att_start ..> checkpoints : <<extends>>
+inspect ..> checkpoints : <<extends>>
+checkpoint_done ..> checkpoints : <<extends>>
+incident ..> checkpoints : <<extends>>
+upload_media ..> checkpoints : <<extends>>
+att_face ..> att_start : <<extends>>
+att_override ..> att_face : <<extends>>
+enroll ..> att_face : <<extends>>
+offline ..> att_start : <<extends>>
+missing ..> incident : <<extends>>
+feedback ..> op_plans : <<extends>>
+InsightFace --> att_face
+InsightFace --> enroll
+Amazon_S3 --> view_media
+Amazon_S3 --> upload_media
+GPS_Device --> tracker
+Map4D --> tracker
+@enduml
+```
+
+_Catalog UCs:_ UC-47, UC-48, UC-49, UC-50, UC-51, UC-52, UC-56, UC-57, UC-58, UC-59, UC-61, UC-63, UC-64, UC-65, UC-77, UC-80, UC-100, UC-101
+
+**Figure 2.1.8 — Tour Guide Use Case Diagram**
+
+Source: [`_generated/uc_diagrams/puml/uc_tour_guide.puml`](_generated/uc_diagrams/puml/uc_tour_guide.puml)
+
+```plantuml
+@startuml
+title Figure 2.1.8 — Tour Guide Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
+
+actor "User" as User
+actor "Tour Guide" as Tour_Guide
+Tour_Guide --|> User
+actor "LiveKit" as LiveKit
+actor "GPS Device" as GPS_Device
+actor "Map4D" as Map4D
+actor "Amazon S3" as Amazon_S3
+actor "InsightFace" as InsightFace
+
+rectangle "VentourKids" {
+  usecase "View Assigned\nOperation Plans" as op_plans
+  usecase "View Assigned\nStudent List" as student_list
+  usecase "View Student\nMedical Information" as medical
+  usecase "View Checkpoints" as checkpoints
+  usecase "UC-47 Start\nAttendance Session" as att_start
+  usecase "UC-48 Capture\nFace Attendance" as att_face
+  usecase "UC-100 Complete\nAttendance Checkpoint" as checkpoint_done
+  usecase "UC-61 Start\nLivestream" as live_start
+  usecase "UC-64 Report\nIncident" as incident
+  usecase "Update Incident Info" as incident_upd
+  usecase "UC-59 Upload\nTour Media" as upload_media
+  usecase "View Media" as view_media
+  usecase "View Tracker Data" as tracker
+  usecase "UC-77 Offline\nField Sync" as offline
+  usecase "UC-70/78 Tour\nClosing / Handover" as closing
+}
+
+Tour_Guide --> op_plans
+Tour_Guide --> checkpoints
+Tour_Guide --> view_media
+Tour_Guide --> tracker
+student_list ..> op_plans : <<extends>>
+medical ..> student_list : <<extends>>
+att_start ..> checkpoints : <<extends>>
+checkpoint_done ..> checkpoints : <<extends>>
+live_start ..> checkpoints : <<extends>>
+incident ..> checkpoints : <<extends>>
+upload_media ..> checkpoints : <<extends>>
+att_face ..> att_start : <<extends>>
+offline ..> att_start : <<extends>>
+incident_upd ..> incident : <<extends>>
+closing ..> op_plans : <<extends>>
+LiveKit --> live_start
+GPS_Device --> tracker
+Map4D --> tracker
+Amazon_S3 --> view_media
+Amazon_S3 --> upload_media
+InsightFace --> att_face
+@enduml
+```
+
+_Catalog UCs:_ UC-47, UC-48, UC-49, UC-50, UC-51, UC-56, UC-57, UC-58, UC-59, UC-61, UC-63, UC-64, UC-65, UC-77, UC-80, UC-100, UC-101
+
+**Figure 2.1.10 — Parent Use Case Diagram**
+
+Source: [`_generated/uc_diagrams/puml/uc_parent.puml`](_generated/uc_diagrams/puml/uc_parent.puml)
+
+```plantuml
+@startuml
+title Figure 2.1.10 — Parent Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
+
+actor "User" as User
+actor "Parent" as Parent
+Parent --|> User
+actor "LiveKit" as LiveKit
+actor "Amazon S3" as Amazon_S3
+actor "FCM" as FCM
+actor "InsightFace" as InsightFace
+actor "Map4D" as Map4D
+
+rectangle "VentourKids" {
+  usecase "UC-43 Accept\nParent Invitation" as invite
+  usecase "UC-44 Link Parent\nto Child" as link
+  usecase "UC-45 Verify\nParent Trip Link" as otp
+  usecase "UC-96 Parent Enroll\nLinked Student Face" as face_enroll
+  usecase "UC-30/95 Submit\nTrip Consents" as consent
+  usecase "UC-83 Parent Current\nTour Dashboard" as dashboard
+  usecase "View Approved\nTour Media" as media
+  usecase "UC-102 Like\nTour Media" as like
+  usecase "UC-62 Watch\nLivestream" as live
+  usecase "UC-103 Get\nLivestream Replay" as replay
+  usecase "UC-113 View Tracking\nTrail Snapshot" as tracking
+  usecase "UC-99 Submit\nTour Feedback" as feedback
+  usecase "UC-67/68\nNotifications" as noti
+}
+
+Parent --> dashboard
+Parent --> consent
+Parent --> media
+Parent --> tracking
+link ..> invite : <<extends>>
+otp ..> link : <<extends>>
+face_enroll ..> link : <<extends>>
+consent ..> invite : <<extends>>
+like ..> media : <<extends>>
+live ..> dashboard : <<extends>>
+replay ..> live : <<extends>>
+tracking ..> dashboard : <<extends>>
+feedback ..> dashboard : <<extends>>
+noti ..> dashboard : <<extends>>
+media ..> dashboard : <<extends>>
+LiveKit --> live
+LiveKit --> replay
+Amazon_S3 --> media
+Amazon_S3 --> face_enroll
+FCM --> noti
+InsightFace --> face_enroll
+Map4D --> tracking
+@enduml
+```
+
+_Catalog UCs:_ UC-30, UC-43, UC-44, UC-45, UC-62, UC-83, UC-95, UC-96, UC-102, UC-103, UC-113
+
+Observer and Payment use-case packages from prior SRS revisions remain **removed**.
+
+> Role UC PlantUML: `02-Requirement/_generated/uc_diagrams/puml/uc_*.puml`
 ### **2.4 Use Cases Descriptions (유스케이스 설명)** {#2.4-use-cases-descriptions-(유스케이스-설명)}
 
-| Prefix | Module |
-| :---- | :---- |
-| UC-PUB | Public/Guest-facing functions |
-| UC-AUTH | Authentication |
-| UC-ACC | Account and privacy requests |
-| UC-AI | AI assistant and answer boundary |
-| UC-NOT | Notifications |
-| UC-PAR | Parent and accompanying parent |
-| UC-OBS | Read-only observer access |
-| UC-SCH | School representative |
-| UC-TEA | Teacher |
-| UC-SAL | Sales staff |
-| UC-TM | Tour Manager |
-| UC-OPS | Tour Operator Staff |
-| UC-GUI | Tour Guide |
-| UC-ATT | Attendance lifecycle |
-| UC-TRK | GPS/LBS tracker and telemetry |
-| UC-FLD | Offline field operation |
-| UC-INC | Incident management |
-| UC-EMG | Emergency escalation |
-| UC-MED | Media moderation |
-| UC-LIV | Livestream access and retention |
-| UC-PAY | Invoice and payment tracking |
-| UC-ADM | Administration and audit |
+# Use Case Descriptions
 
-**Table 3: Use Case Prefix**
+| UC ID | Name | Primary Actor | Brief Description | Epic |
+|---|---|---|---|---|
+| UC-01 | Login | User | User performs Login via WebApp. | EP02 |
+| UC-02 | Register | Guest | Guest performs Register via WebApp. | EP02 |
+| UC-03 | Google Login | User | User performs Google Login via WebApp. | EP02 |
+| UC-04 | Refresh Session | User | User performs Refresh Session via WebApp. | EP02 |
+| UC-05 | Logout | User | User performs Logout via WebApp. | EP02 |
+| UC-06 | Reset Password | User | User performs Reset Password via WebApp. | EP02 |
+| UC-07 | Update Profile | User | User performs Update Profile via WebApp. | EP02 |
+| UC-08 | Request Account Anonymization | User | User performs Request Account Anonymization via WebApp. | EP02 |
+| UC-09 | Approve Anonymization Request | Admin | Admin performs Approve Anonymization Request via WebApp. | EP02 |
+| UC-10 | Search Public Schools | Guest | Guest performs Search Public Schools via WebApp. | EP02 |
+| UC-11 | Submit School Representative Registration | School Representative | School Representative performs Submit School Representative Registration via WebApp. | EP02 |
+| UC-12 | Verify School Representative Phone | School Representative | School Representative performs Verify School Representative Phone via WebApp. | EP02 |
+| UC-13 | Create Booking | School Representative | School Representative performs Create Booking via WebApp. | EP03 |
+| UC-14 | Claim Booking | Sales Staff | Sales Staff performs Claim Booking via WebApp. | EP03 |
+| UC-15 | Decline Booking | Sales Staff | Sales Staff performs Decline Booking via WebApp. | EP03 |
+| UC-16 | Cancel Booking | School Representative | School Representative performs Cancel Booking via WebApp. | EP03 |
+| UC-17 | Create Booking Version Proposal | Sales Staff | Sales Staff performs Create Booking Version Proposal via WebApp. | EP03 |
+| UC-18 | Accept Booking Version | School Representative | School Representative performs Accept Booking Version via WebApp. | EP03 |
+| UC-19 | Reject Booking Version | School Representative | School Representative performs Reject Booking Version via WebApp. | EP03 |
+| UC-20 | Create Contract | Sales Staff | Sales Staff performs Create Contract via WebApp. | EP03 |
+| UC-21 | Upload Signed Contract | Sales Staff | Sales Staff performs Upload Signed Contract via WebApp. | EP03 |
+| UC-22 | Extract Contract Amounts | Sales Staff | Sales Staff performs Extract Contract Amounts via WebApp. | EP03 |
+| UC-23 | Finalize Contract | Tour Manager | Tour Manager performs Finalize Contract via WebApp. | EP03 |
+| UC-24 | Import Roster Spreadsheet | School Representative | School Representative performs Import Roster Spreadsheet via WebApp. | EP04 |
+| UC-25 | Add Roster Student | School Representative | School Representative performs Add Roster Student via WebApp. | EP04 |
+| UC-26 | Update Roster Student Medical Info | School Representative | School Representative performs Update Roster Student Medical Info via WebApp. | EP04 |
+| UC-27 | Manage Accompanying Staff | School Representative | School Representative performs Manage Accompanying Staff via WebApp. | EP04 |
+| UC-28 | Confirm Operation Plan Roster | Tour Operator Staff | Tour Operator Staff performs Confirm Operation Plan Roster via WebApp. | EP04 |
+| UC-29 | Dispatch Parent Consent Package | School Representative | School Representative performs Dispatch Parent Consent Package via WebApp. | EP04 |
+| UC-30 | Submit Public Parent Consent | Parent | Parent performs Submit Public Parent Consent via WebApp PublicConsentPage. | EP04 |
+| UC-31 | Face Consent Deadline Auto-Decline | System | System performs Face Consent Deadline Auto-Decline via Scheduler. | EP04 |
+| UC-32 | Claim Operation Plan | Tour Operator Staff | Tour Operator Staff performs Claim Operation Plan via WebApp. | EP05 |
+| UC-33 | Submit Operation Plan for Review | Tour Operator Staff | Tour Operator Staff performs Submit Operation Plan for Review via WebApp. | EP05 |
+| UC-34 | Review Operation Plan | Tour Manager | Tour Manager performs Review Operation Plan via WebApp. | EP05 |
+| UC-35 | Lock Operation Plan to READY | Tour Manager | Tour Manager performs Lock Operation Plan to READY via WebApp. | EP05 |
+| UC-36 | Start Operation Plan | Tour Operator Staff | Tour Operator Staff performs Start Operation Plan via WebApp. | EP05 |
+| UC-37 | Complete Operation Plan | Tour Operator Staff | Tour Operator Staff performs Complete Operation Plan via WebApp. | EP05 |
+| UC-38 | Assign Student to Vehicle | Tour Operator Staff | Tour Operator Staff performs Assign Student to Vehicle via WebApp. | EP05 |
+| UC-39 | Assign Tour Guide to Vehicle | Tour Operator Staff | Tour Operator Staff performs Assign Tour Guide to Vehicle via WebApp. | EP05 |
+| UC-40 | Upload Operation Plan Insurance | Tour Operator Staff | Tour Operator Staff performs Upload Operation Plan Insurance via WebApp. | EP05 |
+| UC-41 | Manage Operation Prep Tasks | Tour Operator Staff | Tour Operator Staff performs Manage Operation Prep Tasks via WebApp. | EP05 |
+| UC-42 | Dispatch Parent Invitations | School Representative | School Representative performs Dispatch Parent Invitations via WebApp. | EP04 |
+| UC-43 | Accept Parent Invitation | Parent | Parent performs Accept Parent Invitation via MobileApp. | EP04 |
+| UC-44 | Link Parent to Child | Parent | Parent performs Link Parent to Child via MobileApp. | EP04 |
+| UC-45 | Verify Parent Trip Link | Parent | Parent performs Verify Parent Trip Link via MobileApp. | EP04 |
+| UC-46 | Dispatch Accompanying Field Invitations | School Representative | School Representative performs Dispatch Accompanying Field Invitations via WebApp. | EP04 |
+| UC-47 | Start Attendance Session | Tour Guide | Tour Guide performs Start Attendance Session via MobileApp. | EP07 |
+| UC-48 | Capture Face Attendance | Tour Guide | Tour Guide performs Capture Face Attendance via MobileApp. | EP07 |
+| UC-49 | Override Attendance Record | Tour Guide | Tour Guide performs Override Attendance Record via MobileApp. | EP07 |
+| UC-50 | Close Attendance Session | Tour Guide | Tour Guide performs Close Attendance Session via MobileApp. | EP07 |
+| UC-51 | Confirm Vehicle Inspection | Tour Guide | Tour Guide performs Confirm Vehicle Inspection via MobileApp. | EP07 |
+| UC-52 | Enroll Student Face Vectors | Teacher | Teacher performs Enroll Student Face Vectors via MobileApp. | EP07 |
+| UC-53 | Assign Tracking Device to Operation | Tour Operator Staff | Tour Operator Staff performs Assign Tracking Device to Operation via WebApp. | EP08 |
+| UC-54 | Ingest Telemetry | GPS/LBS Device | GPS/LBS Device performs Ingest Telemetry via GPS Device Gateway. | EP08 |
+| UC-55 | Stream Realtime Tracking | Tour Operator Staff | Tour Operator Staff performs Stream Realtime Tracking via WebApp. | EP08 |
+| UC-56 | Record Vehicle Departure Journey | Tour Guide | Tour Guide performs Record Vehicle Departure Journey via MobileApp. | EP08 |
+| UC-57 | Record Vehicle Arrival Journey | Tour Guide | Tour Guide performs Record Vehicle Arrival Journey via MobileApp. | EP08 |
+| UC-58 | Replace Tracker by QR Scan | Tour Guide | Tour Guide performs Replace Tracker by QR Scan via MobileApp. | EP08 |
+| UC-59 | Upload Tour Media | Tour Guide | Tour Guide performs Upload Tour Media via MobileApp. | EP10 |
+| UC-60 | Moderate Tour Media | Tour Manager | Tour Manager performs Moderate Tour Media via WebApp. | EP10 |
+| UC-61 | Start Livestream | Tour Guide | Tour Guide performs Start Livestream via MobileApp. | EP10 |
+| UC-62 | Watch Livestream | Parent | Parent performs Watch Livestream via MobileApp. | EP10 |
+| UC-63 | Stop Livestream | Tour Guide | Tour Guide performs Stop Livestream via MobileApp. | EP10 |
+| UC-64 | Report Incident | Tour Guide | Tour Guide performs Report Incident via MobileApp. | EP09 |
+| UC-65 | Report Missing Student | Tour Guide | Tour Guide performs Report Missing Student via MobileApp. | EP09 |
+| UC-66 | Escalate Resolve Incident | Tour Manager | Tour Manager performs Escalate Resolve Incident via WebApp. | EP09 |
+| UC-67 | List Notifications | User | User performs List Notifications via MobileApp. | EP13 |
+| UC-68 | Mark Notification Read | User | User performs Mark Notification Read via MobileApp. | EP13 |
+| UC-69 | Publish Blog Post | Admin | Admin performs Publish Blog Post via WebApp. | EP01 |
+| UC-70 | Tour Closing Complete | Tour Manager | Tour Manager performs Tour Closing Complete via WebApp. | EP12 |
+| UC-71 | AI Chat Query | User | User performs AI Chat Query via WebApp. | EP14 |
+| UC-72 | Manage AI Knowledge Base | Admin | Admin performs Manage AI Knowledge Base via WebApp. | EP14 |
+| UC-73 | View Analytics Dashboard | Manager | Manager performs View Analytics Dashboard via WebApp. | EP15 |
+| UC-74 | Publish Tour Package | Admin | Admin performs Publish Tour Package via WebApp. | EP01 |
+| UC-75 | Manage Destination | Admin | Admin performs Manage Destination via WebApp. | EP01 |
+| UC-76 | Manage Activity Template | Admin | Admin performs Manage Activity Template via WebApp. | EP01 |
+| UC-77 | Offline Field Sync | Guide | Guide performs Offline Field Sync via MobileApp. | EP11 |
+| UC-78 | Tour Closing Confirm Handover | Tour Manager | Tour Manager performs Tour Closing Confirm Handover via WebApp. | EP12 |
+| UC-79 | Acknowledge Tracking Alert | Ops Lead | Ops Lead performs Acknowledge Tracking Alert via WebApp. | EP08 |
+| UC-80 | Send Field SOS | Guide | Guide performs Send Field SOS via MobileApp. | EP08 |
+| UC-81 | Create Staff Account | Admin | Admin performs Create Staff Account via WebApp. | EP15 |
+| UC-82 | Update Role Permissions | Admin | Admin performs Update Role Permissions via WebApp. | EP15 |
+| UC-83 | Parent Current Tour Dashboard | Parent | Parent performs Parent Current Tour Dashboard via MobileApp. | EP06 |
+| UC-84 | Verify Operation Plan Insurance | Tour Manager | Tour Manager performs Verify Operation Plan Insurance via WebApp. | EP05 |
+| UC-85 | Lock Operation Plan Roster | Ops Lead | Ops Lead performs Lock Operation Plan Roster via WebApp. | EP05 |
+| UC-86 | Register GPS Tracking Device | Admin | Admin performs Register GPS Tracking Device via WebApp. | EP05 |
+| UC-87 | Manage Transport Provider | Admin | Admin performs Manage Transport Provider via WebApp. | EP05 |
+| UC-88 | Manage Vehicle Fleet | Admin | Admin performs Manage Vehicle Fleet via WebApp. | EP05 |
+| UC-89 | Register Tour Guide | Admin | Admin performs Register Tour Guide via WebApp. | EP05 |
+| UC-90 | Manage Managed School | Admin | Admin performs Manage Managed School via WebApp. | EP15 |
+| UC-91 | Confirm Contract Amounts | Sales Staff | Sales Staff performs Confirm Contract Amounts via WebApp. | EP03 |
+| UC-92 | Submit Contract for Review | Sales Staff | Sales Staff performs Submit Contract for Review via WebApp. | EP03 |
+| UC-93 | Record School Booking Rejection | School Representative | School Representative performs Record School Booking Rejection via WebApp. | EP03 |
+| UC-94 | Record Staff Authorization | Ops Lead | Ops Lead performs Record Staff Authorization via WebApp. | EP04 |
+| UC-95 | Parent Submit Trip Consents | Parent | Parent performs Parent Submit Trip Consents via MobileApp. | EP06 |
+| UC-96 | Parent Enroll Linked Student Face | Parent | Parent enrolls face samples for a linked student on MobileApp so attendance can use face recognition. | EP06 |
+| UC-97 | Tour Closing Return Devices | Tour Manager | Tour Manager performs Tour Closing Return Devices via WebApp. | EP12 |
+| UC-98 | Tour Closing Generate Report | Tour Manager | Tour Manager performs Tour Closing Generate Report via WebApp. | EP12 |
+| UC-99 | Tour Closing Submit Feedback | School Representative | School Representative performs Tour Closing Submit Feedback via WebApp. | EP12 |
+| UC-100 | Complete Attendance Checkpoint | Guide | Guide performs Complete Attendance Checkpoint via MobileApp. | EP07 |
+| UC-101 | Update Pre Trip Checklist | Guide | Guide performs Update Pre Trip Checklist via MobileApp. | EP07 |
+| UC-102 | Like Tour Media | Parent | Parent performs Like Tour Media via MobileApp. | EP10 |
+| UC-103 | Get Livestream Replay | Parent | Parent performs Get Livestream Replay via MobileApp. | EP10 |
+| UC-104 | Search Students And Media | Ops Lead | Ops Lead performs Search Students And Media via WebApp. | EP15 |
+| UC-105 | Register Notification Device Token | User | User performs Register Notification Device Token via MobileApp. | EP13 |
+| UC-106 | View Public Blog Post | Guest | Guest performs View Public Blog Post via WebApp. | EP01 |
+| UC-107 | Configure Contact Site | Admin | Admin performs Configure Contact Site via WebApp. | EP01 |
+| UC-108 | Get App Distribution Config | Guest | Guest performs Get App Distribution Config via MobileApp. | EP01 |
+| UC-109 | Parent Invitation Expiry Job | Scheduler | Scheduler performs Parent Invitation Expiry Job via WebApp. | EP04 |
+| UC-110 | Face Enrollment Reminder Job | Scheduler | Scheduler performs Face Enrollment Reminder Job via WebApp. | EP04 |
+| UC-111 | Post Tour Retention Job | Scheduler | Scheduler performs Post Tour Retention Job via WebApp. | EP15 |
+| UC-112 | Update Tracking Policy | Tour Manager | Tour Manager performs Update Tracking Policy via WebApp. | EP08 |
+| UC-113 | View Tracking Trail Snapshot | Parent | Parent performs View Tracking Trail Snapshot via WebApp. | EP08 |
+| UC-114 | Assign Operation Plan | Admin | Admin performs Assign Operation Plan via WebApp. | EP05 |
 
-| ID | Use Case | Actor(s) | Description |
-| :---- | :---- | :---- | :---- |
-| **UC-PUB-01** | View Homepage | Guest | View the public homepage, service overview, safety highlights, featured tour packages, news, and contact entry points. |
-| **UC-PUB-02** | List Published Tour Packages | Guest | View published tour packages that are available for schools or public inquiry. |
-| **UC-PUB-03** | Search and Filter Tour Packages | Guest | Search or filter published tour packages by destination, grade/age range, duration, theme, capacity, price range, and safety conditions. |
-| **UC-PUB-04** | View Tour Package Detail | Guest | View detailed package information such as itinerary preview, destinations, activities, expected duration, target students, capacity, inclusions, and safety notes. |
-| **UC-PUB-05** | View News and Announcements | Guest | View public news, operational announcements, policy updates, and tour-related notices. |
-| **UC-PUB-06** | View Contact Information | Guest | View company contact details, support channels, consultation information, and inquiry instructions. |
-| **UC-AUTH-01** | Register Account | Guest | Create a new account using an approved registration method and role-specific registration flow. |
-| **UC-AUTH-02** | Login | User | Authenticate by email/password or approved third-party login if enabled, then receive an authenticated session or token. |
-| **UC-AUTH-03** | Reset Password with OTP | User | Request password reset, receive OTP by configured email/SMS channel, verify OTP, and set a new password. |
-| **UC-ACC-01** | View Profile | User | View own profile and permitted account data according to role and data access policy. |
-| **UC-ACC-02** | Update Profile | User | Update allowed personal profile fields while restricted or verified fields remain controlled by policy. |
-| **UC-ACC-03** | Request Account Data Anonymization | Parent | Request data erasure or anonymization according to the approved privacy policy. Parent requests apply to the parent account and parent-child link; school-managed student roster identifiers are handled by school request, retention expiry, or legal basis. |
-| **UC-AI-01** | Ask AI Assistant | Guest, User, AI Service | Ask tour, preparation, policy, baggage, safety, booking, or assigned-tour questions. The system provides answers only from approved public content or authorized user-specific context. |
-| **UC-AI-02** | Build Authorized AI Context | AI Service | Build an AI prompt context from approved tour information, FAQs, policy text, and role-authorized assignment data before sending the request to the AI service. |
-| **UC-AI-03** | Show AI Answer Source Boundary | User | Display that AI answers are generated from approved sources and authorized context only. If confidence or source coverage is insufficient, instruct the user to contact the relevant school representative, tour guide, sales staff, or tour manager. |
-| **UC-NOT-01** | View Notification List | User | View application notifications relevant to the user role, linked child, assigned tour, booking, incident, payment, or system status. |
-| **UC-NOT-02** | Mark Notification as Read | User | Mark one or more notifications as read so that unread counts and notification status are updated. |
-| **UC-NOT-03** | Handle Notification Priority and Fallback | System, Notification Service | Classify notifications by priority, deliver through required channels, retry failed deliveries, and record escalation logs. Critical notifications use push plus fallback email/SMS if configured. |
-| **UC-NOT-04** | Configure Notification Policies | Admin, Tour Manager | Configure notification channels, priority rules, fallback behavior, retry limits, and escalation timers according to operational policy. |
-| **UC-PAR-01** | Link Child by Verified Identifiers | Parent | Link a parent account to a child by entering the child personal identification/CCCD number or approved fallback keys such as school internal student code, student date of birth, and registered parent phone number. |
-| **UC-PAR-02** | View Linked Child Profile | Parent | View linked child profile summary, school/class data, authorization status, medical notes if permitted, and assigned trips. |
-| **UC-PAR-03** | View Participation Document Status | Parent | View school-managed participation document requirements and submit optional child welfare notes only when the school enables parent input. Required paper authorization/commitment forms are collected and managed by the school. |
-| **UC-PAR-04** | View Document and Authorization Status | Parent | View school-managed document readiness, paper authorization status, and reviewer notes for linked children and assigned tours. |
-| **UC-PAR-05** | View Face Attendance Authorization Status | Parent | View whether the linked child has school-confirmed authorization for face enrollment and face-assisted attendance. Parent cannot dynamically record or invalidate this authorization in the MVP. |
-| **UC-PAR-06** | View Media and Livestream Authorization Status | Parent | View whether the linked child has school-confirmed authorization for approved tour media visibility and livestream access. |
-| **UC-PAR-07** | View Selected Tracker Authorization Status | Parent | View whether the linked child is eligible for a selected individual GPS/LBS tracker based on school-confirmed authorization, valid operational reason, and tracker assignment status. |
-| **UC-PAR-08** | View Trip Information | Parent | View itinerary, schedule, vehicle assignment, authorized location summary, approved media, livestream availability, attendance updates, notifications, and tour contacts for linked children. |
-| **UC-PAR-09** | View Child Incident Reports | Parent | View authorized incident reports involving the linked child, including time, location, severity, handling status, approved evidence, and staff notes allowed by policy. |
-| **UC-PAR-10** | Upload Tour Media as Accompanying Parent | Accompanying Parent | Upload images or videos captured during the tour. The system verifies the parent is assigned to the tour and links uploaded media to the tour, activity, checkpoint, or group for moderation before visibility. |
-| **UC-PAR-11** | Start Livestream as Accompanying Parent | Accompanying Parent | Start a livestream for an approved tour activity only when assigned as an accompanying parent and when livestream policy, schedule, and authorization conditions allow it. |
-| **UC-PAR-12** | View Child Face Enrollment Status | Parent | View whether child face enrollment data exists and whether it is eligible for face attendance according to school-confirmed authorization. |
-| **UC-PAR-13** | View Post-Tour History | Parent | View limited post-tour history for linked children during the configured retention window. Real-time location and live livestream access are unavailable after tour closure. |
-| **UC-OBS-01** | View Tour Progress | Observer | View real-time progress of an assigned tour, including current status, visited checkpoints, upcoming destinations, estimated schedule, attendance summaries, approved media, livestream availability, and incident notifications if authorized. |
-| **UC-OBS-02** | View Incident Updates | Observer | View authorized incident updates in read-only mode, including incident type, time, location, severity, current handling status, staff notes, and approved evidence if available. |
-| **UC-OBS-03** | View Livestream | Observer | Watch an active livestream of an assigned tour in read-only mode after the system verifies tour authorization and livestream access policy. |
-| **UC-OBS-04** | View Approved Tour Media | Observer | View approved tour images and videos in read-only mode according to assigned tour access and media authorization restrictions. |
-| **UC-OBS-05** | View Attendance Summary | Observer | View authorized attendance status and checkpoint-based headcount summaries for an assigned tour without modifying attendance records. |
-| **UC-SCH-01** | Create School Booking Request | School Representative | Create a school-led tour request for a student group including school information, contact person, expected date, student quantity, target grade, package interest, and special requirements. |
-| **UC-SCH-02** | View Booking and Proposal Status | School Representative | View booking request status, proposal/quotation status, contract status, payment status, and related follow-up information. |
-| **UC-SCH-03** | Upload Student Roster | School Representative | Import student roster including required student identifiers, class/group data, parent contact information, and safety-related notes according to approved template and privacy policy. |
-| **UC-SCH-04** | Review and Accept Proposal | School Representative | Review proposal or quotation details such as package, itinerary, estimated cost, capacity, payment terms, and service conditions, then accept or request changes. |
-| **UC-SCH-05** | Request Teacher Accounts | School Representative | Request teacher or school supervisor accounts for staff who participate in tour supervision, including name, email, phone, assigned class, and role. |
-| **UC-SCH-06** | Review Operation Plan | School Representative | Review proposed operation plan before execution, including itinerary, transport, assigned tour guides, activity schedule, checkpoints, safety procedures, attendance process, emergency contacts, and handover information. |
-| **UC-SCH-07** | Confirm Final Student Count | School Representative | Confirm the final number of participating students and related roster changes before the operation plan is locked. |
-| **UC-SCH-08** | Submit Tour Feedback | School Representative | Provide post-tour ratings, comments, suggestions, and evaluations about tour organization, transportation, destination quality, guide performance, student safety, learning activities, and overall satisfaction. |
-| **UC-TEA-01** | View Assigned Student List | Teacher | View students assigned to the teacher for a specific tour or class group, including basic information, parent contact, authorization status, medical notes, and face enrollment status if authorized. |
-| **UC-TEA-02** | Provide Student Medical Information | Teacher | Provide or update student medical information when authorized by the school or parent, including allergies, health conditions, medication notes, emergency instructions, and safety remarks. |
-| **UC-TEA-03** | Register Student Face Data | Teacher | Capture or upload student face data for assigned students only when valid school-confirmed face authorization exists. The system checks image quality, detects the face, and links the generated face data to the student profile. |
-| **UC-TEA-04** | View Vehicle Tracking | Teacher | View authorized vehicle tracking information during an ongoing tour, including current vehicle position, route progress, estimated arrival time, and movement status. |
-| **UC-TEA-05** | View Class Attendance Status | Teacher | View attendance status and checkpoint-based headcount summaries for students assigned to the teacher class/group according to permission. |
-| **UC-TEA-06** | Start Livestream | Teacher | Start a livestream during an approved tour activity only when assigned to the tour or class group and when livestream policy, schedule, and authorization conditions allow it. |
-| **UC-TEA-07** | Upload Tour Media | Teacher | Upload images and videos captured during the tour. The system links uploaded media to the relevant tour, activity, checkpoint, or group and may require moderation before visibility. |
-| **UC-SAL-01** | Create Booking Request | Sales Staff | Create a booking request based on customer consultation, including tour package, expected date, student quantity, school information, contact details, and special requirements. |
-| **UC-SAL-02** | View Assigned Booking Request | Sales Staff | View assigned booking request details, school information, selected or proposed package, expected date, student quantity, status, special requirements, and follow-up history. |
-| **UC-SAL-03** | Update Booking Request | Sales Staff | Update booking request details such as package, expected date, student quantity, contact information, special requirements, notes, and request status based on customer follow-up. |
-| **UC-SAL-04** | Create Proposal or Quotation | Sales Staff | Create a proposal or quotation for a school booking request, including package scope, estimated price, deposit requirement, payment terms, validity period, and included services. |
-| **UC-SAL-05** | Upload Contract | Sales Staff | Upload a draft or signed contract and link it to the corresponding booking request for review, approval, storage, and further processing. |
-| **UC-SAL-06** | Submit Contract for Approval | Sales Staff | Submit contract information and attached files to the authorized reviewer before the booking is converted into a confirmed tour instance. |
-| **UC-SAL-07** | Track Sales Performance | Sales Staff | View handled leads, booking requests, conversions, pending follow-ups, contracts, and estimated revenue to monitor sales progress. |
-| **UC-TM-01** | Manage Transport Provider | Tour Manager | Create, update, deactivate, and review transport providers, vehicles, drivers, service areas, capacity, safety documentation, and provider status. |
-| **UC-TM-02** | Manage Destination Partner | Tour Manager | Create, update, deactivate, and review destination partners, activities, venue capacity, safety rules, operational constraints, and partner status. |
-| **UC-TM-03** | Assign Tour Operator Staff | Tour Manager | Assign a confirmed tour instance to a Tour Operator Staff member who prepares the detailed operation plan. |
-| **UC-TM-04** | Review and Approve Operation Plan | Tour Manager | Review submitted operation plans and either approve them for execution or return them for revision with comments. |
-| **UC-TM-05** | Monitor Live Operations Dashboard | Tour Manager | Monitor active tours through a dashboard showing route progress, vehicle tracking, selected individual tracker status, attendance status, incident alerts, media/livestream status, and operation timeline. |
-| **UC-TM-06** | Manage Incident Escalation | Tour Manager | Acknowledge incidents, review severity, request additional information, coordinate escalation, assign follow-up actions, and mark incidents as resolved when conditions are met. |
-| **UC-TM-07** | Confirm Tour Instance | Tour Manager | Confirm a tour instance after proposal/contract approval and required planning prerequisites are satisfied. |
-| **UC-TM-08** | Review Operation Report | Tour Manager | Review post-tour operation reports, attendance summaries, incident logs, tracker summaries, media notes, checklist outcomes, and handover confirmation. |
-| **UC-OPS-01** | View Assigned Tour | Tour Operator Staff | View confirmed tour instances assigned by the Tour Manager, including school, student count, date, destination, package, and operational status. |
-| **UC-OPS-02** | Create Operation Plan | Tour Operator Staff | Create a detailed operation plan for a confirmed tour covering itinerary, transport, guide assignment, group division, attendance milestones, trackers, emergency contacts, and readiness checklist. |
-| **UC-OPS-03** | Prepare Itinerary | Tour Operator Staff | Prepare or update the detailed itinerary including schedule, destinations, activities, meal/rest periods, movement time, and checkpoint order. |
-| **UC-OPS-04** | Select or Assign Vehicle | Tour Operator Staff | Select transport provider and assign suitable vehicles based on student count, route, capacity, availability, and safety requirements. |
-| **UC-OPS-05** | Assign Tour Guide | Tour Operator Staff | Assign available tour guides to a tour, vehicle, or student group according to schedule, capacity, assignment constraints, and operational requirements. |
-| **UC-OPS-06** | Assign Vehicle Tracker | Tour Operator Staff | Assign GPS/LBS tracking devices to vehicles for vehicle-level journey monitoring. Student groups are not GPS tracking targets in the MVP. |
-| **UC-OPS-07** | Prepare Selected Individual Tracker Plan | Tour Operator Staff | Prepare selected individual tracker assignments for students requiring higher supervision based on valid reason, authorization status, device availability, and Tour Manager policy. |
-| **UC-OPS-08** | Prepare Attendance List | Tour Operator Staff | Generate attendance and headcount lists for teachers and tour guides based on approved student roster, group plan, and tour checkpoints. |
-| **UC-OPS-09** | Submit Operation Plan for Review | Tour Operator Staff | Submit a completed operation plan to the Tour Manager for review, approval, or revision request. |
-| **UC-OPS-10** | Update Operation Plan | Tour Operator Staff | Update the operation plan when returned by the Tour Manager or school representative with comments, missing information, or required corrections. |
-| **UC-OPS-11** | View Tour Dashboard | Tour Operator Staff | View the operational dashboard for assigned tours, including readiness checklist, itinerary status, tracker assignment, attendance preparation, incident status, and media/livestream status. |
-| **UC-OPS-12** | Prepare Operation Report Draft | Tour Operator Staff | Prepare a post-tour report draft using attendance records, incident logs, tracker summary, media notes, checklist results, and handover confirmation. |
-| **UC-OPS-13** | Generate Operation Report | Tour Operator Staff | Generate the final operation report after tour completion and required post-tour data review. |
-| **UC-OPS-14** | Coordinate Incident Follow-up | Tour Operator Staff | Support field staff during incidents by coordinating transport, destination contact, school communication, and operational resources under Tour Manager supervision. |
-| **UC-OPS-15** | Manage Tour Packages | Tour Operator Staff | Create, update, publish, or deactivate reusable tour packages based on destinations, activities, duration, capacity, target grade, price, and safety notes. |
-| **UC-OPS-16** | Lock Operation Plan Before Tour | Tour Operator Staff, Tour Manager | Lock the approved operation plan before tour execution so that critical itinerary, roster, vehicle, guide, and tracker assignments are controlled by change policy. |
-| **UC-GUI-01** | View Assigned Tour | Tour Guide | View assigned tour, vehicle/group, roster, itinerary, checkpoints, attendance tasks, emergency contacts, and operational instructions. |
-| **UC-GUI-02** | Confirm Manual Attendance | Tour Guide | Confirm attendance or headcount manually when needed, with timestamp, checkpoint, group, and optional note. |
-| **UC-GUI-03** | Report Incident | Tour Guide | Create incident reports with type, severity, time, location, description, affected students if applicable, and evidence attachments. |
-| **UC-GUI-04** | Update Checkpoint Status | Tour Guide | Update checkpoint status during the tour so the system can track real-time progress, record timing/location information, and notify authorized users about tour movement. |
-| **UC-GUI-05** | View and Confirm Attendance Status | Tour Guide | View attendance status and checkpoint-based headcount summaries for assigned groups, then confirm, correct, or escalate attendance discrepancies according to permission. |
-| **UC-GUI-06** | Replace or Swap Tracker by QR Scan | Tour Guide | Replace a failed or lost vehicle tracker or selected student tracker by scanning the QR code on a spare device. The system validates device availability, updates assignment history, and notifies the Tour Manager. |
-| **UC-ATT-01** | Start Checkpoint Attendance | Teacher, Tour Guide | Start an attendance session for a checkpoint, vehicle, group, or activity based on the approved operation plan. |
-| **UC-ATT-02** | Capture Face Attendance | Teacher, Tour Guide | Capture student face images for attendance when valid authorization exists, detect faces, compare with enrolled face data, and produce attendance suggestions with confidence level. |
-| **UC-ATT-03** | Review Face Attendance Results | Teacher, Tour Guide | Review face attendance suggestions, confirm matched students, flag uncertain results, and handle students requiring manual verification. |
-| **UC-ATT-04** | Override Attendance Manually | Teacher, Tour Guide | Manually override attendance status with required reason, timestamp, checkpoint, actor identity, and audit log. |
-| **UC-ATT-05** | Close Attendance Session | Teacher, Tour Guide | Close the checkpoint attendance session after review so attendance records become part of the official tour operation record. |
-| **UC-TRK-01** | Register Tracker Device | Admin, Tour Manager | Register GPS/LBS tracker devices with device code, QR code value, hardware identifier, firmware version, SIM/network information, status, and secure authentication secret or credential. |
-| **UC-TRK-02** | Pair Tracker with Vehicle or Selected Student | Tour Operator Staff, Tour Guide | Pair a tracker with a vehicle or selected individual student according to assignment plan, school-confirmed authorization status, device availability, and QR/device-code validation. |
-| **UC-TRK-03** | Ingest Telemetry | GPS/LBS Device, System | Send telemetry payloads to backend for assigned vehicle trackers or selected student trackers, including device identifier, timestamp, GPS/LBS data, battery level, signal quality, movement status, and optional diagnostic fields. |
-| **UC-TRK-04** | View Tracker Battery and Signal Status | Tour Manager, Tour Operator Staff, Tour Guide | View tracker battery, signal quality, online/offline status, last telemetry time, assigned target, and alert status. |
-| **UC-TRK-05** | View Last Known Location | User | View the last known authorized location for a vehicle or selected individual tracker when real-time GPS is unavailable or after source confidence is degraded. |
-| **UC-TRK-06** | Deactivate or Retire Tracker | Admin, Tour Manager | Deactivate, retire, or mark a tracker as lost, damaged, under maintenance, or unavailable while preserving historical assignment and telemetry audit records. |
-| **UC-FLD-01** | Save Offline Field Operation | Tour Guide, Teacher | Save manual headcount, incident report, checkpoint update, or tracker replacement locally when network connection is unavailable. |
-| **UC-INC-01** | Create Incident Report | Teacher, Tour Guide | Create an incident report with type, severity, time, location, description, affected students, involved staff, and initial handling action. |
-| **UC-INC-02** | Attach Incident Evidence | Teacher, Tour Guide | Attach approved images, videos, documents, tracker references, attendance records, or notes as incident evidence according to access and privacy rules. |
-| **UC-INC-03** | Acknowledge Incident | Tour Manager, Tour Operator Staff | Acknowledge a reported incident, confirm receipt, classify handling priority, and assign responsible follow-up actor. |
-| **UC-INC-04** | Escalate Incident | System, Tour Manager | Escalate incident severity based on configured policy, elapsed time, missing critical information, or manual Tour Manager decision. |
-| **UC-INC-05** | Resolve Incident | Tour Manager | Mark an incident as resolved with resolution summary, final handling notes, evidence review, and notification to authorized stakeholders where required. |
-| **UC-INC-06** | View Incident Statistics | Tour Manager | Review incident statistics by tour, severity, type, destination, time, response status, and resolution outcome for service improvement. |
-| **UC-EMG-01** | Handle Missing Student Escalation | Teacher, Tour Guide, Tour Manager, System | Handle a missing child emergency: Teacher or Tour Guide marks a student as missing; system attaches last checkpoint, latest tracker data if available, last attendance/headcount status, assigned guide/bus/group, then notifies Tour Manager, Teacher, and assigned Guide. If unresolved after a configured timer, severity escalates automatically and recovery/found-student status must be recorded. |
-| **UC-MED-01** | Review Uploaded Media | Tour Guide, Tour Operator Staff, Tour Manager | Review uploaded tour media before publication when moderation is required, checking tour relevance, authorization restrictions, visibility rules, and content appropriateness. |
-| **UC-MED-02** | Approve or Reject Media | Tour Guide, Tour Operator Staff, Tour Manager | Approve media for authorized viewers or reject media with reason. The system records moderator, timestamp, decision, and visibility scope. |
-| **UC-MED-03** | Delete Media by Policy | Admin, Tour Manager | Delete or hide media according to privacy, authorization, retention, moderation, or legal policy while preserving audit information. |
-| **UC-LIV-01** | Stop Livestream Session | Teacher, Accompanying Parent, Tour Manager | Stop an active livestream manually or automatically when the session ends, policy condition changes, or an authorized manager terminates the session. |
-| **UC-LIV-02** | Manage Livestream Recording and Retention | Tour Manager, Admin | Configure whether a LiveKit session is recorded, store recording metadata if enabled, apply retention rules, and restrict access to authorized roles only. |
-| **UC-LIV-03** | View Livestream Recording | User | View livestream playback only if recording is enabled, within the retention window, and access is authorized by role, tour assignment, and authorization policy. |
-| **UC-PAY-01** | Create Invoice | Tour Manager, Sales Staff | Create an invoice for a confirmed school tour booking, including quotation amount, deposit requirement, due date, payment terms, and invoice status. |
-| **UC-PAY-02** | Record Payment | Tour Manager, Sales Staff | Record a deposit or full payment against an issued invoice. The system stores payment amount, payment date, method, evidence file if available, and updates invoice/payment status. |
-| **UC-PAY-03** | View Payment Status | Tour Manager, Sales Staff, School Representative | View payment status from booking, proposal, contract, or school booking detail, including invoice amount, paid amount, outstanding balance, due date, and payment history. |
-| **UC-PAY-04** | Record Refund or Payment Adjustment | Tour Manager, Sales Staff | Record refund or payment adjustment for a booking. The system stores refund amount, reason, status, evidence, and updates invoice/payment balance. This is internal tracking, not direct bank transfer execution. |
-| **UC-ADM-01** | Manage Role and Permission | Admin | Configure roles, permissions, role-to-feature mapping, and access rules for system users. |
-| **UC-ADM-02** | View Audit Logs | Admin | View sensitive activity logs including authentication, authorization status changes, profile updates, roster imports, tracker assignments/replacements, telemetry acceptance, attendance overrides, incident changes, media decisions, and payment updates. |
-| **UC-ADM-03** | Configure System Policies | Admin | Configure system-wide policies for data retention, notifications, tracking, school-managed authorization records, AI answer boundary, media visibility, livestream recording, and security settings. |
-| **UC-ADM-04** | View System Dashboard | Admin | Monitor service status, device status, external integration health, user/account summary, notification delivery, and operational system alerts. |
-| **UC-ADM-05** | Manage Account | Admin | Create, lock, unlock, deactivate, or update user accounts according to administrative permission and audit policy. |
-| **UC-ADM-06** | Manage Data Retention Policies | Admin | Configure retention windows for tour history, location data, livestream recordings, media, incident records, audit logs, and anonymization schedules. |
 
-**Table 4: Use Case Description**
+> Legacy UC ID mapping: see `02-Requirement/_generated/srs_uc_catalog.md` (Legacy UC map).
 
 ### **2.5 Use Case Specifications (유스케이스 명세서)** {#2.5-use-case-specifications-(유스케이스-명세서)}
 
-| Workflow | Use Case IDs | Count |
-| ----- | ----- | ----- |
-| **1\. Authentication & Account Management Workflow** | UC-AUTH-01 → UC-AUTH-03, UC-ACC-01, UC-ACC-02, UC-NOT-01, UC-NOT-02, UC-ADM-01, UC-ADM-05 | **9** |
-| **2\. Sales & Booking Workflow** | UC-PUB-01 → UC-PUB-06, UC-AI-01 → UC-AI-03, UC-SCH-01, UC-SCH-02, UC-SCH-04, UC-SAL-01 → UC-SAL-07, UC-TM-07, UC-PAY-01 → UC-PAY-04 | **24** |
-| **3\. Roster & Documentation Workflow** | UC-SCH-03, UC-SCH-05, UC-SCH-07, UC-PAR-01 → UC-PAR-04, UC-TEA-01, UC-TEA-02 | **9** |
-| **4\. School Authorization & Biometrics Workflow** | UC-PAR-05, UC-PAR-06, UC-PAR-07, UC-PAR-12, UC-TEA-03, UC-ATT-02, UC-ATT-03 | **7** |
-| **5\. Operation Planning Workflow** | UC-SCH-06, UC-TM-01 → UC-TM-04, UC-OPS-01 → UC-OPS-11, UC-OPS-15, UC-OPS-16 | **18** |
-| **6\. Field Execution & Monitoring Workflow** | UC-TEA-04, UC-TEA-05, UC-GUI-01, UC-GUI-02, UC-GUI-04, UC-GUI-05, UC-GUI-06, UC-ATT-01, UC-ATT-04, UC-ATT-05, UC-TRK-01 → UC-TRK-06, UC-OBS-01, UC-OBS-05, UC-PAR-08, UC-TM-05 | **20** |
-| **7\. Media & Broadcasting Workflow** | UC-PAR-10, UC-PAR-11, UC-TEA-06, UC-TEA-07, UC-OBS-03, UC-OBS-04, UC-MED-01 → UC-MED-03, UC-LIV-01 → UC-LIV-03 | **12** |
-| **8\. Emergency & Offline Workflow** | UC-FLD-01, UC-GUI-03, UC-INC-01 → UC-INC-06, UC-EMG-01, UC-OBS-02, UC-PAR-09, UC-TM-06, UC-OPS-14, UC-NOT-03 | **14** |
-| **9\. Post-Tour & Data Lifecycle Workflow** | UC-ACC-03, UC-PAR-13, UC-SCH-08, UC-OPS-12, UC-OPS-13, UC-TM-08, UC-ADM-02, UC-ADM-03, UC-ADM-04, UC-ADM-06, UC-NOT-04 | **11** |
-| **Total** |  | **124** |
-
-**Table 5: Workflow classification**
-
-#### ***2.5.1 Shared*** {#2.5.1-shared}
-
-This group contains 14 use case specifications.
-
-##### ***2.5.1.1. UC-AUTH-01 Register Account*** {#2.5.1.1.-uc-auth-01-register-account}
-
-| UC ID and Name | UC-AUTH-01 Register Account |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Guest | **Secondary Actors:** | None |
-| **Trigger** | Guest needs to create or access an account. |  |  |
-| **Description** | Create a new account using an approved registration method and role-specific registration flow. |  |  |
-| **Preconditions** | PRE-1. The public application is available.PRE-2. Required public content or configuration has been published. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Guest opens the Register Account function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-08, BR-13, BR-14, BR-61, BR-65, BR-69 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.1: UC-AUTH-01 Register Account**
-
-##### ***2.5.1.2. UC-AUTH-02 Login*** {#2.5.1.2.-uc-auth-02-login}
-
-| UC ID and Name | UC-AUTH-02 Login |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | User | **Secondary Actors:** | None |
-| **Trigger** | User needs to create or access an account. |  |  |
-| **Description** | Authenticate by email/password or approved third-party login if enabled, then receive an authenticated session or token. |  |  |
-| **Preconditions** | PRE-1. The authentication service is available. PRE-2. The user has a valid account or registered contact channel where applicable. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. User initiates the Login use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-13, BR-14, BR-15, BR-61, BR-65 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.2: UC-AUTH-02 Login**
-
-##### ***2.5.1.3. UC-AUTH-03 Reset Password with OTP*** {#2.5.1.3.-uc-auth-03-reset-password-with-otp}
-
-| UC ID and Name | UC-AUTH-03 Reset Password with OTP |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | User | **Secondary Actors:** | None |
-| **Trigger** | User needs to create or access an account. |  |  |
-| **Description** | Request password reset, receive OTP by configured email/SMS channel, verify OTP, and set a new password. |  |  |
-| **Preconditions** | PRE-1. The authentication service is available. PRE-2. The user has a valid account or registered contact channel where applicable. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. User initiates the Reset Password with OTP use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-13, BR-14, BR-61, BR-65 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.3: UC-AUTH-03 Reset Password with OTP**
-
-##### ***2.5.1.4. UC-ACC-01 View Profile*** {#2.5.1.4.-uc-acc-01-view-profile}
-
-| UC ID and Name | UC-ACC-01 View Profile |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | User | **Secondary Actors:** | None |
-| **Trigger** | User selects the View Profile function in the related workflow. |  |  |
-| **Description** | View own profile and permitted account data according to role and data access policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized. PRE-2. Required data exists. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. User opens the View Profile function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-61, BR-62, BR-65 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.4: UC-ACC-01 View Profile**
-
-##### ***2.5.1.5. UC-ACC-02 Update Profile*** {#2.5.1.5.-uc-acc-02-update-profile}
-
-| UC ID and Name | UC-ACC-02 Update Profile |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | User | **Secondary Actors:** | None |
-| **Trigger** | User selects the Update Profile function in the related workflow. |  |  |
-| **Description** | Update allowed personal profile fields while restricted or verified fields remain controlled by policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized. PRE-2. Required data exists. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. User opens the Update Profile function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-61, BR-65 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.5: UC-ACC-02 Update Profile**
-
-##### ***2.5.1.6. UC-ACC-03 Request Account Data Anonymization*** {#2.5.1.6.-uc-acc-03-request-account-data-anonymization}
-
-| UC ID and Name | UC-ACC-03 Request Account Data Anonymization |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the Request Account Data Anonymization function in the related workflow. |  |  |
-| **Description** | Request data erasure or anonymization according to the approved privacy policy. Parent requests apply to the parent account and parent-child link; school-managed student roster identifiers are handled by school request, retention expiry, or legal basis. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the Request Account Data Anonymization function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Rare / Event-driven |  |  |
-| **Business Rules** | BR-13, BR-14, BR-61, BR-71, BR-83, BR-84, BR-97, BR-98 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.6: UC-ACC-03 Request Account Data Anonymization**
-
-##### ***2.5.1.7. UC-AI-01 Ask AI Assistant*** {#2.5.1.7.-uc-ai-01-ask-ai-assistant}
-
-| UC ID and Name | UC-AI-01 Ask AI Assistant |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Guest | **Secondary Actors:** | User, AI Service |
-| **Trigger** | Guest selects the Ask AI Assistant function in the related workflow. |  |  |
-| **Description** | Ask tour, preparation, policy, baggage, safety, booking, or assigned-tour questions. The system provides answers only from approved public content or authorized user-specific context. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. Guest initiates the Ask AI Assistant use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-66, BR-77, BR-78, BR-89, BR-99, BR-106 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.7: UC-AI-01 Ask AI Assistant**
-
-##### ***2.5.1.8. UC-AI-02 Build Authorized AI Context*** {#2.5.1.8.-uc-ai-02-build-authorized-ai-context}
-
-| UC ID and Name | UC-AI-02 Build Authorized AI Context |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | AI Service | **Secondary Actors:** | None |
-| **Trigger** | AI Service selects the Build Authorized AI Context function in the related workflow. |  |  |
-| **Description** | Build an AI prompt context from approved tour information, FAQs, policy text, and role-authorized assignment data before sending the request to the AI service. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. AI Service initiates the Build Authorized AI Context use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-66, BR-77, BR-89, BR-99 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.8: UC-AI-02 Build Authorized AI Context**
-
-##### ***2.5.1.9. UC-AI-03 Show AI Answer Source Boundary*** {#2.5.1.9.-uc-ai-03-show-ai-answer-source-boundary}
-
-| UC ID and Name | UC-AI-03 Show AI Answer Source Boundary |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | User | **Secondary Actors:** | None |
-| **Trigger** | User selects the Show AI Answer Source Boundary function in the related workflow. |  |  |
-| **Description** | Display that AI answers are generated from approved sources and authorized context only. If confidence or source coverage is insufficient, instruct the user to contact the relevant school representative, tour guide, sales staff, or tour manager. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. User initiates the Show AI Answer Source Boundary use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-78, BR-106 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.9: UC-AI-03 Show AI Answer Source Boundary**
-
-##### ***2.5.1.10. UC-NOT-01 View Notification List*** {#2.5.1.10.-uc-not-01-view-notification-list}
-
-| UC ID and Name | UC-NOT-01 View Notification List |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | User | **Secondary Actors:** | None |
-| **Trigger** | User opens notifications or a notification event is generated by a related workflow. |  |  |
-| **Description** | View application notifications relevant to the user role, linked child, assigned tour, booking, incident, payment, or system status. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized. PRE-2. Required data exists. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. User opens the View Notification List function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-65, BR-103 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.10: UC-NOT-01 View Notification List**
-
-##### ***2.5.1.11. UC-NOT-02 Mark Notification as Read*** {#2.5.1.11.-uc-not-02-mark-notification-as-read}
-
-| UC ID and Name | UC-NOT-02 Mark Notification as Read |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | User | **Secondary Actors:** | None |
-| **Trigger** | User opens notifications or a notification event is generated by a related workflow. |  |  |
-| **Description** | Mark one or more notifications as read so that unread counts and notification status are updated. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized. PRE-2. Required data exists. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. User opens the Mark Notification as Read function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-65, BR-103 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.11: UC-NOT-02 Mark Notification as Read**
-
-##### ***2.5.1.12. UC-NOT-03 Handle Notification Priority and Fallback*** {#2.5.1.12.-uc-not-03-handle-notification-priority-and-fallback}
-
-| UC ID and Name | UC-NOT-03 Handle Notification Priority and Fallback |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Notification Service | **Secondary Actors:** | None |
-| **Trigger** | Notification Service opens notifications or a notification event is generated by a related workflow. |  |  |
-| **Description** | Classify notifications by priority, deliver through required channels, retry failed deliveries, and record escalation logs. Critical notifications use push plus fallback email/SMS if configured. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. Notification Service initiates the Handle Notification Priority and Fallback use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Incident severity changes during handling: the actor updates severity or escalates according to policy. AF2. Required evidence is unavailable: the actor submits the report with note and adds evidence later if permitted. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-86, BR-101, BR-102, BR-103 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.12: UC-NOT-03 Handle Notification Priority and Fallback**
-
-##### ***2.5.1.13. UC-NOT-04 Configure Notification Policies*** {#2.5.1.13.-uc-not-04-configure-notification-policies}
-
-| UC ID and Name | UC-NOT-04 Configure Notification Policies |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Admin | **Secondary Actors:** | Tour Manager |
-| **Trigger** | Admin opens notifications or a notification event is generated by a related workflow. |  |  |
-| **Description** | Configure notification channels, priority rules, fallback behavior, retry limits, and escalation timers according to operational policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Admin opens the Configure Notification Policies function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-70, BR-103 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.1.13: UC-NOT-04 Configure Notification Policies**
-
-##### ***2.5.1.14. UC-TRK-03 Ingest Telemetry*** {#2.5.1.14.-uc-trk-03-ingest-telemetry}
-
-| UC ID and Name | UC-TRK-03 Ingest Telemetry |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | GPS/LBS Device | **Secondary Actors:** | None |
-| **Trigger** | A GPS/LBS Device sends a telemetry payload to the backend endpoint. |  |  |
-| **Description** | Send telemetry payloads to backend for assigned vehicle trackers or selected individual student trackers, including device identifier, timestamp, GPS/LBS data, battery level, signal quality, movement status, and optional diagnostic fields. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. The GPS/LBS Device prepares a telemetry payload. Step 2\. The device sends device identifier, timestamp, location, battery, and signal data to backend. Step 3\. The system authenticates and validates the payload. Step 4\. The system stores accepted telemetry and updates device status. Step 5\. The system triggers alerts or location updates where applicable. |  |  |
-| **Alternative Flows** | AF1. Tracker is offline or has weak signal: the system shows last known status and allows follow-up action. AF2. The selected tracker is unavailable: the actor selects another eligible tracker. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Continuous / Event-driven |  |  |
-| **Business Rules** | BR-34, BR-41, BR-42, BR-44, BR-45, BR-46, BR-61, BR-62, BR-65 |  |  |
-| **Other Information** | Group: 2.5.1 Shared. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-        	**Table 2.5.1.14: UC-TRK-03 Ingest Telemetry** 
-
-#### **2.5.2 Web** {#2.5.2-web}
-
-This group contains 65 use case specifications.
-
-##### ***2.5.2.1. UC-PUB-01 View Homepage*** {#2.5.2.1.-uc-pub-01-view-homepage}
-
-| UC ID and Name | UC-PUB-01 View Homepage |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Guest | **Secondary Actors:** | None |
-| **Trigger** | Guest accesses the public website or selects the View Homepage option. |  |  |
-| **Description** | View the public homepage, service overview, safety highlights, featured tour packages, news, and contact entry points. |  |  |
-| **Preconditions** | PRE-1. The public application is available. PRE-2. Required public content or configuration has been published. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Guest opens the View Homepage function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-69, BR-109 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.1: UC-PUB-01 View Homepage**
-
-##### ***2.5.2.2. UC-PUB-02 List Published Tour Packages*** {#2.5.2.2.-uc-pub-02-list-published-tour-packages}
-
-| UC ID and Name | UC-PUB-02 List Published Tour Packages |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Guest | **Secondary Actors:** | None |
-| **Trigger** | Guest accesses the public website or selects the List Published Tour Packages option. |  |  |
-| **Description** | View published tour packages that are available for schools or public inquiry. |  |  |
-| **Preconditions** | PRE-1. The public application is available. PRE-2. Required public content or configuration has been published. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Guest opens the List Published Tour Packages function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-04, BR-54, BR-69, BR-109 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.2: UC-PUB-02 List Published Tour Packages**
-
-##### ***2.5.2.3. UC-PUB-03 Search and Filter Tour Packages*** {#2.5.2.3.-uc-pub-03-search-and-filter-tour-packages}
-
-| UC ID and Name | UC-PUB-03 Search and Filter Tour Packages |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Guest | **Secondary Actors:** | None |
-| **Trigger** | Guest accesses the public website or selects the Search and Filter Tour Packages option. |  |  |
-| **Description** | Search or filter published tour packages by destination, grade/age range, duration, theme, capacity, price range, and safety conditions. |  |  |
-| **Preconditions** | PRE-1. The public application is available. PRE-2. Required public content or configuration has been published. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Guest opens the search/filter function. Step 2\. The actor enters keywords or filter criteria. Step 3\. The system validates criteria and searches published data. Step 4\. The system displays matching results and applied filters. Step 5\. The actor may select a result to view details. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-04, BR-54, BR-69, BR-109 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.3: UC-PUB-03 Search and Filter Tour Packages**
-
-##### ***2.5.2.4. UC-PUB-04 View Tour Package Detail*** {#2.5.2.4.-uc-pub-04-view-tour-package-detail}
-
-| UC ID and Name | UC-PUB-04 View Tour Package Detail |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Guest | **Secondary Actors:** | None |
-| **Trigger** | Guest accesses the public website or selects the View Tour Package Detail option. |  |  |
-| **Description** | View detailed package information such as itinerary preview, destinations, activities, expected duration, target students, capacity, inclusions, and safety notes. |  |  |
-| **Preconditions** | PRE-1. The public application is available. PRE-2. Required public content or configuration has been published. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Guest opens the View Tour Package Detail function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-04, BR-54, BR-69, BR-109 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.4: UC-PUB-04 View Tour Package Detail**
-
-##### ***2.5.2.5. UC-PUB-05 View News and Announcements*** {#2.5.2.5.-uc-pub-05-view-news-and-announcements}
-
-| UC ID and Name | UC-PUB-05 View News and Announcements |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Guest | **Secondary Actors:** | None |
-| **Trigger** | Guest accesses the public website or selects the View News and Announcements option. |  |  |
-| **Description** | View public news, operational announcements, policy updates, and tour-related notices. |  |  |
-| **Preconditions** | PRE-1. The public application is available. PRE-2. Required public content or configuration has been published. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Guest opens the View News and Announcements function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-69, BR-109 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.5: UC-PUB-05 View News and Announcements**
-
-##### ***2.5.2.6. UC-PUB-06 View Contact Information*** {#2.5.2.6.-uc-pub-06-view-contact-information}
-
-| UC ID and Name | UC-PUB-06 View Contact Information |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Guest | **Secondary Actors:** | None |
-| **Trigger** | Guest accesses the public website or selects the View Contact Information option. |  |  |
-| **Description** | View company contact details, support channels, consultation information, and inquiry instructions. |  |  |
-| **Preconditions** | PRE-1. The public application is available. PRE-2. Required public content or configuration has been published. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Guest opens the View Contact Information function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-69, BR-109 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.6: UC-PUB-06 View Contact Information**
-
-##### ***2.5.2.7. UC-SCH-01 Create School Booking Request*** {#2.5.2.7.-uc-sch-01-create-school-booking-request}
-
-| UC ID and Name | UC-SCH-01 Create School Booking Request |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | School Representative | **Secondary Actors:** | None |
-| **Trigger** | School Representative selects the Create School Booking Request function in the related workflow. |  |  |
-| **Description** | Create a school-led tour request for a student group including school information, contact person, expected date, student quantity, target grade, package interest, and special requirements. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. School Representative opens the Create School Booking Request function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-01, BR-02, BR-03, BR-04 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.7: UC-SCH-01 Create School Booking Request**
-
-##### ***2.5.2.8. UC-SCH-02 View Booking and Proposal Status*** {#2.5.2.8.-uc-sch-02-view-booking-and-proposal-status}
-
-| UC ID and Name | UC-SCH-02 View Booking and Proposal Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | School Representative | **Secondary Actors:** | None |
-| **Trigger** | School Representative selects the View Booking and Proposal Status function in the related workflow. |  |  |
-| **Description** | View booking request status, proposal/quotation status, contract status, payment status, and related follow-up information. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. School Representative opens the View Booking and Proposal Status function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-01, BR-03, BR-04, BR-110, BR-117, BR-118 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.8: UC-SCH-02 View Booking and Proposal Status**
-
-##### ***2.5.2.9. UC-SCH-03 Upload Student Roster*** {#2.5.2.9.-uc-sch-03-upload-student-roster}
-
-| UC ID and Name | UC-SCH-03 Upload Student Roster |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | School Representative | **Secondary Actors:** | None |
-| **Trigger** | School Representative selects the Upload Student Roster function in the related workflow. |  |  |
-| **Description** | Import student roster including required student identifiers, class/group data, parent contact information, and safety-related notes according to approved template and privacy policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for the related school/tour. PRE-2. Required school, class, roster, or child-linking data is available where applicable. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. School Representative opens the Upload Student Roster function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-05, BR-06, BR-07, BR-61, BR-62, BR-65, BR-84 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.9: UC-SCH-03 Upload Student Roster**
-
-##### ***2.5.2.10. UC-SCH-04 Review and Accept Proposal*** {#2.5.2.10.-uc-sch-04-review-and-accept-proposal}
-
-| UC ID and Name | UC-SCH-04 Review and Accept Proposal |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | School Representative | **Secondary Actors:** | None |
-| **Trigger** | School Representative selects the Review and Accept Proposal function in the related workflow. |  |  |
-| **Description** | Review proposal or quotation details such as package, itinerary, estimated cost, capacity, payment terms, and service conditions, then accept or request changes. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. School Representative initiates the Review and Accept Proposal use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-01, BR-03, BR-04, BR-110, BR-112 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.10: UC-SCH-04 Review and Accept Proposal**
-
-##### ***2.5.2.11. UC-SCH-05 Request Teacher Accounts*** {#2.5.2.11.-uc-sch-05-request-teacher-accounts}
-
-| UC ID and Name | UC-SCH-05 Request Teacher Accounts |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | School Representative | **Secondary Actors:** | None |
-| **Trigger** | School Representative selects the Request Teacher Accounts function in the related workflow. |  |  |
-| **Description** | Request teacher or school supervisor accounts for staff who participate in tour supervision, including name, email, phone, assigned class, and role. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for the related school/tour. PRE-2. Required school, class, roster, or child-linking data is available where applicable. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. School Representative opens the Request Teacher Accounts function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-14, BR-15, BR-57, BR-65 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.11: UC-SCH-05 Request Teacher Accounts**
-
-##### ***2.5.2.12. UC-SCH-06 Review Operation Plan*** {#2.5.2.12.-uc-sch-06-review-operation-plan}
-
-| UC ID and Name | UC-SCH-06 Review Operation Plan |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | School Representative | **Secondary Actors:** | None |
-| **Trigger** | School Representative selects the Review Operation Plan function in the related workflow. |  |  |
-| **Description** | Review proposed operation plan before execution, including itinerary, transport, assigned tour guides, activity schedule, checkpoints, safety procedures, attendance process, emergency contacts, and handover information. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. School Representative initiates the Review Operation Plan use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-55, BR-100, BR-105 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.12: UC-SCH-06 Review Operation Plan**
-
-##### ***2.5.2.13. UC-SCH-07 Confirm Final Student Count*** {#2.5.2.13.-uc-sch-07-confirm-final-student-count}
-
-| UC ID and Name | UC-SCH-07 Confirm Final Student Count |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | School Representative | **Secondary Actors:** | None |
-| **Trigger** | School Representative selects the Confirm Final Student Count function in the related workflow. |  |  |
-| **Description** | Confirm the final number of participating students and related roster changes before the operation plan is locked. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for the related school/tour. PRE-2. Required school, class, roster, or child-linking data is available where applicable. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. School Representative opens the Confirm Final Student Count function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-04, BR-05, BR-06, BR-55, BR-100 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.13: UC-SCH-07 Confirm Final Student Count**
-
-##### ***2.5.2.14. UC-SCH-08 Submit Tour Feedback*** {#2.5.2.14.-uc-sch-08-submit-tour-feedback}
-
-| UC ID and Name | UC-SCH-08 Submit Tour Feedback |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | School Representative | **Secondary Actors:** | None |
-| **Trigger** | School Representative selects the Submit Tour Feedback function in the related workflow. |  |  |
-| **Description** | Provide post-tour ratings, comments, suggestions, and evaluations about tour organization, transportation, destination quality, guide performance, student safety, learning activities, and overall satisfaction. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. School Representative opens the Submit Tour Feedback function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-105, BR-107 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.14: UC-SCH-08 Submit Tour Feedback**
-
-##### ***2.5.2.15. UC-SAL-01 Create Booking Request*** {#2.5.2.15.-uc-sal-01-create-booking-request}
-
-| UC ID and Name | UC-SAL-01 Create Booking Request |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Sales Staff | **Secondary Actors:** | None |
-| **Trigger** | Sales Staff selects the Create Booking Request function in the related workflow. |  |  |
-| **Description** | Create a booking request based on customer consultation, including tour package, expected date, student quantity, school information, contact details, and special requirements. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Sales Staff opens the Create Booking Request function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-01, BR-02, BR-03, BR-04 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.15: UC-SAL-01 Create Booking Request**
-
-##### ***2.5.2.16. UC-SAL-02 View Assigned Booking Request*** {#2.5.2.16.-uc-sal-02-view-assigned-booking-request}
-
-| UC ID and Name | UC-SAL-02 View Assigned Booking Request |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Sales Staff | **Secondary Actors:** | None |
-| **Trigger** | Sales Staff selects the View Assigned Booking Request function in the related workflow. |  |  |
-| **Description** | View assigned booking request details, school information, selected or proposed package, expected date, student quantity, status, special requirements, and follow-up history. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Sales Staff opens the View Assigned Booking Request function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-03, BR-04, BR-49, BR-65 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.16: UC-SAL-02 View Assigned Booking Request**
-
-##### ***2.5.2.17. UC-SAL-03 Update Booking Request*** {#2.5.2.17.-uc-sal-03-update-booking-request}
-
-| UC ID and Name | UC-SAL-03 Update Booking Request |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Sales Staff | **Secondary Actors:** | None |
-| **Trigger** | Sales Staff selects the Update Booking Request function in the related workflow. |  |  |
-| **Description** | Update booking request details such as package, expected date, student quantity, contact information, special requirements, notes, and request status based on customer follow-up. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Sales Staff opens the Update Booking Request function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-03, BR-04, BR-49, BR-65 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.17: UC-SAL-03 Update Booking Request**
-
-##### ***2.5.2.18. UC-SAL-04 Create Proposal or Quotation*** {#2.5.2.18.-uc-sal-04-create-proposal-or-quotation}
-
-| UC ID and Name | UC-SAL-04 Create Proposal or Quotation |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Sales Staff | **Secondary Actors:** | None |
-| **Trigger** | Sales Staff selects the Create Proposal or Quotation function in the related workflow. |  |  |
-| **Description** | Create a proposal or quotation for a school booking request, including package scope, estimated price, deposit requirement, payment terms, validity period, and included services. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Sales Staff opens the Create Proposal or Quotation function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-03, BR-04, BR-110, BR-112 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.18: UC-SAL-04 Create Proposal or Quotation**
-
-##### ***2.5.2.19. UC-SAL-05 Upload Contract*** {#2.5.2.19.-uc-sal-05-upload-contract}
-
-| UC ID and Name | UC-SAL-05 Upload Contract |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Sales Staff | **Secondary Actors:** | None |
-| **Trigger** | Sales Staff selects the Upload Contract function in the related workflow. |  |  |
-| **Description** | Upload a draft or signed contract and link it to the corresponding booking request for review, approval, storage, and further processing. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Sales Staff opens the Upload Contract function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-03, BR-65, BR-110, BR-112 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.19: UC-SAL-05 Upload Contract**
-
-##### ***2.5.2.20. UC-SAL-06 Submit Contract for Approval*** {#2.5.2.20.-uc-sal-06-submit-contract-for-approval}
-
-| UC ID and Name | UC-SAL-06 Submit Contract for Approval |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Sales Staff | **Secondary Actors:** | None |
-| **Trigger** | Sales Staff selects the Submit Contract for Approval function in the related workflow. |  |  |
-| **Description** | Submit contract information and attached files to the authorized reviewer before the booking is converted into a confirmed tour instance. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Sales Staff opens the Submit Contract for Approval function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-03, BR-65, BR-110, BR-112 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.20: UC-SAL-06 Submit Contract for Approval**
-
-##### ***2.5.2.21. UC-SAL-07 Track Sales Performance*** {#2.5.2.21.-uc-sal-07-track-sales-performance}
-
-| UC ID and Name | UC-SAL-07 Track Sales Performance |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Sales Staff | **Secondary Actors:** | None |
-| **Trigger** | Sales Staff selects the Track Sales Performance function in the related workflow. |  |  |
-| **Description** | View handled leads, booking requests, conversions, pending follow-ups, contracts, and estimated revenue to monitor sales progress. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Sales Staff initiates the Track Sales Performance use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-65, BR-116, BR-118 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.21: UC-SAL-07 Track Sales Performance**
-
-##### ***2.5.2.22. UC-TM-01 Manage Transport Provider*** {#2.5.2.22.-uc-tm-01-manage-transport-provider}
-
-| UC ID and Name | UC-TM-01 Manage Transport Provider |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
-| **Trigger** | Tour Manager selects the Manage Transport Provider function in the related workflow. |  |  |
-| **Description** | Create, update, deactivate, and review transport providers, vehicles, drivers, service areas, capacity, safety documentation, and provider status. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Manage Transport Provider function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-50, BR-52, BR-53 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.22: UC-TM-01 Manage Transport Provider**
-
-##### ***2.5.2.23. UC-TM-02 Manage Destination Partner*** {#2.5.2.23.-uc-tm-02-manage-destination-partner}
-
-| UC ID and Name | UC-TM-02 Manage Destination Partner |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
-| **Trigger** | Tour Manager selects the Manage Destination Partner function in the related workflow. |  |  |
-| **Description** | Create, update, deactivate, and review destination partners, activities, venue capacity, safety rules, operational constraints, and partner status. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Manage Destination Partner function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-51, BR-52, BR-54 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.23: UC-TM-02 Manage Destination Partner**
-
-##### ***2.5.2.24. UC-TM-03 Assign Tour Operator Staff*** {#2.5.2.24.-uc-tm-03-assign-tour-operator-staff}
-
-| UC ID and Name | UC-TM-03 Assign Tour Operator Staff |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
-| **Trigger** | Tour Manager selects the Assign Tour Operator Staff function in the related workflow. |  |  |
-| **Description** | Assign a confirmed tour instance to a Tour Operator Staff member who prepares the detailed operation plan. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Assign Tour Operator Staff function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-55, BR-65 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.24: UC-TM-03 Assign Tour Operator Staff**
-
-##### ***2.5.2.25. UC-TM-04 Review and Approve Operation Plan*** {#2.5.2.25.-uc-tm-04-review-and-approve-operation-plan}
-
-| UC ID and Name | UC-TM-04 Review and Approve Operation Plan |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
-| **Trigger** | Tour Manager selects the Review and Approve Operation Plan function in the related workflow. |  |  |
-| **Description** | Review submitted operation plans and either approve them for execution or return them for revision with comments. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager initiates the Review and Approve Operation Plan use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-55, BR-100 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.25: UC-TM-04 Review and Approve Operation Plan**
-
-##### ***2.5.2.26. UC-TM-05 Monitor Live Operations Dashboard*** {#2.5.2.26.-uc-tm-05-monitor-live-operations-dashboard}
-
-| UC ID and Name | UC-TM-05 Monitor Live Operations Dashboard |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
-| **Trigger** | Tour Manager selects the Monitor Live Operations Dashboard function in the related workflow. |  |  |
-| **Description** | Monitor active tours through a dashboard showing route progress, vehicle tracking, attendance status, incident alerts, tracker status, media/livestream status, and operation timeline. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager initiates the Monitor Live Operations Dashboard use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-44, BR-45, BR-59, BR-65, BR-103 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.26: UC-TM-05 Monitor Live Operations Dashboard**
-
-##### ***2.5.2.27. UC-TM-06 Manage Incident Escalation*** {#2.5.2.27.-uc-tm-06-manage-incident-escalation}
-
-| UC ID and Name | UC-TM-06 Manage Incident Escalation |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
-| **Trigger** | Tour Manager selects the Manage Incident Escalation function in the related workflow. |  |  |
-| **Description** | Acknowledge incidents, review severity, request additional information, coordinate escalation, assign follow-up actions, and mark incidents as resolved when conditions are met. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Manage Incident Escalation function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Incident severity changes during handling: the actor updates severity or escalates according to policy. AF2. Required evidence is unavailable: the actor submits the report with note and adds evidence later if permitted. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-58, BR-59, BR-101, BR-102, BR-103 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.27: UC-TM-06 Manage Incident Escalation**
-
-##### ***2.5.2.28. UC-TM-07 Confirm Tour Instance*** {#2.5.2.28.-uc-tm-07-confirm-tour-instance}
-
-| UC ID and Name | UC-TM-07 Confirm Tour Instance |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
-| **Trigger** | Tour Manager selects the Confirm Tour Instance function in the related workflow. |  |  |
-| **Description** | Confirm a tour instance after proposal/contract approval and required planning prerequisites are satisfied. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Confirm Tour Instance function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-04, BR-05, BR-55, BR-100, BR-110 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.28: UC-TM-07 Confirm Tour Instance**
-
-##### ***2.5.2.29. UC-TM-08 Review Operation Report*** {#2.5.2.29.-uc-tm-08-review-operation-report}
-
-| UC ID and Name | UC-TM-08 Review Operation Report |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
-| **Trigger** | Tour Manager selects the Review Operation Report function in the related workflow. |  |  |
-| **Description** | Review post-tour operation reports, attendance summaries, incident logs, tracker summaries, media notes, checklist outcomes, and handover confirmation. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager initiates the Review Operation Report use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-58, BR-59, BR-105 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.29: UC-TM-08 Review Operation Report**
-
-##### ***2.5.2.30. UC-OPS-01 View Assigned Tour*** {#2.5.2.30.-uc-ops-01-view-assigned-tour}
-
-| UC ID and Name | UC-OPS-01 View Assigned Tour |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the View Assigned Tour function in the related workflow. |  |  |
-| **Description** | View confirmed tour instances assigned by the Tour Manager, including school, student count, date, destination, package, and operational status. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the View Assigned Tour function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-55, BR-65 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.30: UC-OPS-01 View Assigned Tour**
-
-##### ***2.5.2.31. UC-OPS-02 Create Operation Plan*** {#2.5.2.31.-uc-ops-02-create-operation-plan}
-
-| UC ID and Name | UC-OPS-02 Create Operation Plan |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Create Operation Plan function in the related workflow. |  |  |
-| **Description** | Create a detailed operation plan for a confirmed tour covering itinerary, transport, guide assignment, group division, attendance milestones, trackers, emergency contacts, and readiness checklist. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Create Operation Plan function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-05, BR-55, BR-100 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.31: UC-OPS-02 Create Operation Plan**
-
-##### ***2.5.2.32. UC-OPS-03 Prepare Itinerary*** {#2.5.2.32.-uc-ops-03-prepare-itinerary}
-
-| UC ID and Name | UC-OPS-03 Prepare Itinerary |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Prepare Itinerary function in the related workflow. |  |  |
-| **Description** | Prepare or update the detailed itinerary including schedule, destinations, activities, meal/rest periods, movement time, and checkpoint order. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Prepare Itinerary function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-55, BR-100 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.32: UC-OPS-03 Prepare Itinerary**
-
-##### ***2.5.2.33. UC-OPS-04 Select or Assign Vehicle*** {#2.5.2.33.-uc-ops-04-select-or-assign-vehicle}
-
-| UC ID and Name | UC-OPS-04 Select or Assign Vehicle |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Select or Assign Vehicle function in the related workflow. |  |  |
-| **Description** | Select transport provider and assign suitable vehicles based on student count, route, capacity, availability, and safety requirements. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff initiates the Select or Assign Vehicle use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-50, BR-52, BR-53, BR-100 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.33: UC-OPS-04 Select or Assign Vehicle**
-
-##### ***2.5.2.34. UC-OPS-05 Assign Tour Guide*** {#2.5.2.34.-uc-ops-05-assign-tour-guide}
-
-| UC ID and Name | UC-OPS-05 Assign Tour Guide |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Assign Tour Guide function in the related workflow. |  |  |
-| **Description** | Assign available tour guides to a tour, vehicle, or student group according to schedule, capacity, assignment constraints, and operational requirements. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Assign Tour Guide function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-55, BR-100 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.34: UC-OPS-05 Assign Tour Guide**
-
-##### ***2.5.2.35. UC-OPS-06 Assign Vehicle Tracker*** {#2.5.2.35.-uc-ops-06-assign-vehicle-tracker}
-
-| UC ID and Name | UC-OPS-06 Assign Vehicle Tracker |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Assign Vehicle Tracker function in the related workflow. |  |  |
-| **Description** | Assign GPS/LBS tracking devices to vehicles for vehicle-level journey monitoring. Student groups are not GPS tracking targets in the MVP. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Assign Vehicle Tracker function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Tracker is offline or has weak signal: the system shows last known status and allows follow-up action. AF2. The selected tracker is unavailable: the actor selects another eligible tracker. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-34, BR-40, BR-41, BR-42, BR-100 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.35: UC-OPS-06 Assign Vehicle Tracker**
-
-##### ***2.5.2.36. UC-OPS-07 Prepare Selected Individual Tracker Plan*** {#2.5.2.36.-uc-ops-07-prepare-selected-individual-tracker-plan}
-
-| UC ID and Name | UC-OPS-07 Prepare Selected Individual Tracker Plan |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Prepare Selected Individual Tracker Plan function in the related workflow. |  |  |
-| **Description** | Prepare selected individual tracker assignments for students requiring higher supervision based on valid reason, authorization status, device availability, and Tour Manager policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Prepare Selected Individual Tracker Plan function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Tracker is offline or has weak signal: the system shows last known status and allows follow-up action. AF2. The selected tracker is unavailable: the actor selects another eligible tracker. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-35, BR-36, BR-37, BR-38, BR-39, BR-40, BR-41, BR-42, BR-100 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.36: UC-OPS-07 Prepare Selected Individual Tracker Plan**
-
-##### ***2.5.2.37. UC-OPS-08 Prepare Attendance List*** {#2.5.2.37.-uc-ops-08-prepare-attendance-list}
-
-| UC ID and Name | UC-OPS-08 Prepare Attendance List |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Prepare Attendance List function in the related workflow. |  |  |
-| **Description** | Generate attendance and headcount lists for teachers and tour guides based on approved student roster, group plan, and tour checkpoints. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Prepare Attendance List function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Face matching is uncertain: the actor performs manual verification or override according to policy. AF2. Student is not found in the assigned list: the actor flags the discrepancy for review. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-23, BR-24, BR-32, BR-100 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.37: UC-OPS-08 Prepare Attendance List**
-
-##### ***2.5.2.38. UC-OPS-09 Submit Operation Plan for Review*** {#2.5.2.38.-uc-ops-09-submit-operation-plan-for-review}
-
-| UC ID and Name | UC-OPS-09 Submit Operation Plan for Review |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Submit Operation Plan for Review function in the related workflow. |  |  |
-| **Description** | Submit a completed operation plan to the Tour Manager for review, approval, or revision request. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Submit Operation Plan for Review function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-55, BR-100 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.38: UC-OPS-09 Submit Operation Plan for Review**
-
-##### ***2.5.2.39. UC-OPS-10 Update Operation Plan*** {#2.5.2.39.-uc-ops-10-update-operation-plan}
-
-| UC ID and Name | UC-OPS-10 Update Operation Plan |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Update Operation Plan function in the related workflow. |  |  |
-| **Description** | Update the operation plan when returned by the Tour Manager or school representative with comments, missing information, or required corrections. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Update Operation Plan function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-55, BR-100 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.39: UC-OPS-10 Update Operation Plan**
-
-##### ***2.5.2.40. UC-OPS-11 View Tour Dashboard*** {#2.5.2.40.-uc-ops-11-view-tour-dashboard}
-
-| UC ID and Name | UC-OPS-11 View Tour Dashboard |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the View Tour Dashboard function in the related workflow. |  |  |
-| **Description** | View the operational dashboard for assigned tours, including readiness checklist, itinerary status, tracker assignment, attendance preparation, incident status, and media/livestream status. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the View Tour Dashboard function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-55, BR-100, BR-65 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.40: UC-OPS-11 View Tour Dashboard**
-
-##### ***2.5.2.41. UC-OPS-12 Prepare Operation Report Draft*** {#2.5.2.41.-uc-ops-12-prepare-operation-report-draft}
-
-| UC ID and Name | UC-OPS-12 Prepare Operation Report Draft |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Prepare Operation Report Draft function in the related workflow. |  |  |
-| **Description** | Prepare a post-tour report draft using attendance records, incident logs, tracker summary, media notes, checklist results, and handover confirmation. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Prepare Operation Report Draft function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-58, BR-59, BR-105 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.41: UC-OPS-12 Prepare Operation Report Draft**
-
-##### ***2.5.2.42. UC-OPS-13 Generate Operation Report*** {#2.5.2.42.-uc-ops-13-generate-operation-report}
-
-| UC ID and Name | UC-OPS-13 Generate Operation Report |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Generate Operation Report function in the related workflow. |  |  |
-| **Description** | Generate the final operation report after tour completion and required post-tour data review. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Generate Operation Report function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-58, BR-59, BR-105 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.42: UC-OPS-13 Generate Operation Report**
-
-##### ***2.5.2.43. UC-OPS-14 Coordinate Incident Follow-up*** {#2.5.2.43.-uc-ops-14-coordinate-incident-follow-up}
-
-| UC ID and Name | UC-OPS-14 Coordinate Incident Follow-up |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Coordinate Incident Follow-up function in the related workflow. |  |  |
-| **Description** | Support field staff during incidents by coordinating transport, destination contact, school communication, and operational resources under Tour Manager supervision. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff initiates the Coordinate Incident Follow-up use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Incident severity changes during handling: the actor updates severity or escalates according to policy. AF2. Required evidence is unavailable: the actor submits the report with note and adds evidence later if permitted. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-58, BR-59, BR-101, BR-102, BR-103 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.43: UC-OPS-14 Coordinate Incident Follow-up**
-
-##### ***2.5.2.44. UC-OPS-15 Manage Tour Packages*** {#2.5.2.44.-uc-ops-15-manage-tour-packages}
-
-| UC ID and Name | UC-OPS-15 Manage Tour Packages |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | None |
-| **Trigger** | Tour Operator Staff selects the Manage Tour Packages function in the related workflow. |  |  |
-| **Description** | Create, update, publish, or deactivate reusable tour packages based on destinations, activities, duration, capacity, target grade, price, and safety notes. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Manage Tour Packages function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-04, BR-50, BR-51, BR-54, BR-69, BR-109 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.44: UC-OPS-15 Manage Tour Packages**
-
-##### ***2.5.2.45. UC-OPS-16 Lock Operation Plan Before Tour*** {#2.5.2.45.-uc-ops-16-lock-operation-plan-before-tour}
-
-| UC ID and Name | UC-OPS-16 Lock Operation Plan Before Tour |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | Tour Manager |
-| **Trigger** | Tour Operator Staff selects the Lock Operation Plan Before Tour function in the related workflow. |  |  |
-| **Description** | Lock the approved operation plan before tour execution so that critical itinerary, roster, vehicle, guide, and tracker assignments are controlled by change policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour planning workflow. PRE-2. A booking or confirmed tour instance exists with required baseline data. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Lock Operation Plan Before Tour function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-55, BR-100, BR-105 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.45: UC-OPS-16 Lock Operation Plan Before Tour**
-
-##### ***2.5.2.46. UC-TRK-01 Register Tracker Device*** {#2.5.2.46.-uc-trk-01-register-tracker-device}
-
-| UC ID and Name | UC-TRK-01 Register Tracker Device |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Admin | **Secondary Actors:** | Tour Manager |
-| **Trigger** | Admin selects the Register Tracker Device function in the related workflow. |  |  |
-| **Description** | Register GPS/LBS tracker devices with device code, hardware identifier, firmware version, SIM/network information, status, and secure authentication secret or credential. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Admin opens the Register Tracker Device function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Tracker is offline or has weak signal: the system shows last known status and allows follow-up action. AF2. The selected tracker is unavailable: the actor selects another eligible tracker. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-34, BR-40, BR-41, BR-42, BR-61, BR-62, BR-65 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.46: UC-TRK-01 Register Tracker Device**
-
-##### ***2.5.2.47. UC-TRK-06 Deactivate or Retire Tracker*** {#2.5.2.47.-uc-trk-06-deactivate-or-retire-tracker}
-
-| UC ID and Name | UC-TRK-06 Deactivate or Retire Tracker |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Admin | **Secondary Actors:** | Tour Manager |
-| **Trigger** | Admin selects the Deactivate or Retire Tracker function in the related workflow. |  |  |
-| **Description** | Deactivate, retire, or mark a tracker as lost, damaged, under maintenance, or unavailable while preserving historical assignment and telemetry audit records. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Admin opens the Deactivate or Retire Tracker function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Tracker is offline or has weak signal: the system shows last known status and allows follow-up action. AF2. The selected tracker is unavailable: the actor selects another eligible tracker. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Rare / Event-driven |  |  |
-| **Business Rules** | BR-40, BR-41, BR-42, BR-43, BR-52, BR-65 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.47: UC-TRK-06 Deactivate or Retire Tracker**
-
-##### ***2.5.2.48. UC-MED-01 Review Uploaded Media*** {#2.5.2.48.-uc-med-01-review-uploaded-media}
-
-| UC ID and Name | UC-MED-01 Review Uploaded Media |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Guide | **Secondary Actors:** | Tour Operator Staff, Tour Manager |
-| **Trigger** | Tour Guide selects the Review Uploaded Media function in the related workflow. |  |  |
-| **Description** | Review uploaded tour media before publication when moderation is required, checking tour relevance, authorization restrictions, visibility rules, and content appropriateness. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Guide initiates the Review Uploaded Media use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-60, BR-61, BR-65, BR-90, BR-91, BR-92 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.48: UC-MED-01 Review Uploaded Media**
-
-##### ***2.5.2.49. UC-MED-02 Approve or Reject Media*** {#2.5.2.49.-uc-med-02-approve-or-reject-media}
-
-| UC ID and Name | UC-MED-02 Approve or Reject Media |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Guide | **Secondary Actors:** | Tour Operator Staff, Tour Manager |
-| **Trigger** | Tour Guide selects the Approve or Reject Media function in the related workflow. |  |  |
-| **Description** | Approve media for authorized viewers or reject media with reason. The system records moderator, timestamp, decision, and visibility scope. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Guide opens the Approve or Reject Media function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-60, BR-65, BR-90, BR-91, BR-92 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.49: UC-MED-02 Approve or Reject Media**
-
-##### ***2.5.2.50. UC-MED-03 Delete Media by Policy*** {#2.5.2.50.-uc-med-03-delete-media-by-policy}
-
-| UC ID and Name | UC-MED-03 Delete Media by Policy |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Admin | **Secondary Actors:** | Tour Manager |
-| **Trigger** | Admin selects the Delete Media by Policy function in the related workflow. |  |  |
-| **Description** | Delete or hide media according to privacy, authorization, retention, moderation, or legal policy while preserving audit information. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Admin opens the Delete Media by Policy function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-60, BR-61, BR-65, BR-90, BR-91 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.50: UC-MED-03 Delete Media by Policy**
-
-##### ***2.5.2.51. UC-LIV-02 Manage Livestream Recording and Retention*** {#2.5.2.51.-uc-liv-02-manage-livestream-recording-and-retention}
-
-| UC ID and Name | UC-LIV-02 Manage Livestream Recording and Retention |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | Admin |
-| **Trigger** | Tour Manager selects the Manage Livestream Recording and Retention function in the related workflow. |  |  |
-| **Description** | Configure whether a LiveKit session is recorded, store recording metadata if enabled, apply retention rules, and restrict access to authorized roles only. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Manage Livestream Recording and Retention function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-76, BR-104, BR-108 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.51: UC-LIV-02 Manage Livestream Recording and Retention**
-
-##### ***2.5.2.52. UC-PAY-01 Create Invoice*** {#2.5.2.52.-uc-pay-01-create-invoice}
-
-| UC ID and Name | UC-PAY-01 Create Invoice |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | Sales Staff |
-| **Trigger** | Tour Manager selects the Create Invoice function in the related workflow. |  |  |
-| **Description** | Create an invoice for a confirmed school tour booking, including quotation amount, deposit requirement, due date, payment terms, and invoice status. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Create Invoice function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-110, BR-111, BR-112, BR-116, BR-117 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.52: UC-PAY-01 Create Invoice**
-
-##### ***2.5.2.53. UC-PAY-02 Record Payment*** {#2.5.2.53.-uc-pay-02-record-payment}
-
-| UC ID and Name | UC-PAY-02 Record Payment |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | Sales Staff |
-| **Trigger** | Tour Manager selects the Record Payment function in the related workflow. |  |  |
-| **Description** | Record a deposit or full payment against an issued invoice. The system stores payment amount, payment date, method, evidence file if available, and updates invoice/payment status. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Record Payment function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-113, BR-114, BR-115, BR-116, BR-118 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.53: UC-PAY-02 Record Payment**
-
-##### ***2.5.2.54. UC-PAY-03 View Payment Status*** {#2.5.2.54.-uc-pay-03-view-payment-status}
-
-| UC ID and Name | UC-PAY-03 View Payment Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | Sales Staff, School Representative |
-| **Trigger** | Tour Manager selects the View Payment Status function in the related workflow. |  |  |
-| **Description** | View payment status from booking, proposal, contract, or school booking detail, including invoice amount, paid amount, outstanding balance, due date, and payment history. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the View Payment Status function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-115, BR-116, BR-117, BR-118 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.54: UC-PAY-03 View Payment Status**
-
-##### ***2.5.2.55. UC-PAY-04 Record Refund or Payment Adjustment*** {#2.5.2.55.-uc-pay-04-record-refund-or-payment-adjustment}
-
-| UC ID and Name | UC-PAY-04 Record Refund or Payment Adjustment |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | Sales Staff |
-| **Trigger** | Tour Manager selects the Record Refund or Payment Adjustment function in the related workflow. |  |  |
-| **Description** | Record refund or payment adjustment for a booking. The system stores refund amount, reason, status, evidence, and updates invoice/payment balance. This is internal tracking, not direct bank transfer execution. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for booking or payment data. PRE-2. The related booking, proposal, contract, or invoice context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Record Refund or Payment Adjustment function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Rare / Event-driven |  |  |
-| **Business Rules** | BR-119, BR-120, BR-121, BR-116, BR-118 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.55: UC-PAY-04 Record Refund or Payment Adjustment**
-
-##### ***2.5.2.56. UC-ADM-01 Manage Role and Permission*** {#2.5.2.56.-uc-adm-01-manage-role-and-permission}
-
-| UC ID and Name | UC-ADM-01 Manage Role and Permission |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Admin | **Secondary Actors:** | None |
-| **Trigger** | Admin selects the Manage Role and Permission function in the related workflow. |  |  |
-| **Description** | Configure roles, permissions, role-to-feature mapping, and access rules for system users. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized. PRE-2. Required data exists. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Admin opens the Manage Role and Permission function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-65, BR-67, BR-68 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.56: UC-ADM-01 Manage Role and Permission**
-
-##### ***2.5.2.57. UC-ADM-02 View Audit Logs*** {#2.5.2.57.-uc-adm-02-view-audit-logs}
-
-| UC ID and Name | UC-ADM-02 View Audit Logs |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Admin | **Secondary Actors:** | None |
-| **Trigger** | Admin selects the View Audit Logs function in the related workflow. |  |  |
-| **Description** | View sensitive activity logs including authentication, authorization changes, profile updates, roster imports, tracker assignments, telemetry acceptance, attendance overrides, incident changes, media decisions, and payment updates. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Admin opens the View Audit Logs function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-15, BR-61, BR-65, BR-67, BR-68, BR-89, BR-120 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.57: UC-ADM-02 View Audit Logs**
-
-##### ***2.5.2.58. UC-ADM-03 Configure System Policies*** {#2.5.2.58.-uc-adm-03-configure-system-policies}
-
-| UC ID and Name | UC-ADM-03 Configure System Policies |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Admin | **Secondary Actors:** | None |
-| **Trigger** | Admin selects the Configure System Policies function in the related workflow. |  |  |
-| **Description** | Configure system-wide policies for data retention, notifications, tracking, authorization, AI answer boundary, media visibility, livestream recording, and security settings. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Admin opens the Configure System Policies function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-61, BR-64, BR-70, BR-103, BR-104, BR-105, BR-106, BR-109 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.58: UC-ADM-03 Configure System Policies**
-
-##### ***2.5.2.59. UC-ADM-04 View System Dashboard*** {#2.5.2.59.-uc-adm-04-view-system-dashboard}
-
-| UC ID and Name | UC-ADM-04 View System Dashboard |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Admin | **Secondary Actors:** | None |
-| **Trigger** | Admin selects the View System Dashboard function in the related workflow. |  |  |
-| **Description** | Monitor service status, device status, external integration health, user/account summary, notification delivery, and operational system alerts. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Admin opens the View System Dashboard function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-70, BR-103, BR-109 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.59: UC-ADM-04 View System Dashboard**
-
-##### ***2.5.2.60. UC-ADM-05 Manage Account*** {#2.5.2.60.-uc-adm-05-manage-account}
-
-| UC ID and Name | UC-ADM-05 Manage Account |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Admin | **Secondary Actors:** | None |
-| **Trigger** | Admin selects the Manage Account function in the related workflow. |  |  |
-| **Description** | Create, lock, unlock, deactivate, or update user accounts according to administrative permission and audit policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized. PRE-2. Required data exists. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Admin opens the Manage Account function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-13, BR-14, BR-15, BR-65, BR-71, BR-83 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.60: UC-ADM-05 Manage Account**
-
-##### ***2.5.2.61. UC-ADM-06 Manage Data Retention Policies*** {#2.5.2.61.-uc-adm-06-manage-data-retention-policies}
-
-| UC ID and Name | UC-ADM-06 Manage Data Retention Policies |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Admin | **Secondary Actors:** | None |
-| **Trigger** | Admin selects the Manage Data Retention Policies function in the related workflow. |  |  |
-| **Description** | Configure retention windows for tour history, location data, livestream recordings, media, incident records, audit logs, and anonymization schedules. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Admin opens the Manage Data Retention Policies function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-61, BR-64, BR-71, BR-83, BR-84, BR-90, BR-104, BR-105, BR-107 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.61: UC-ADM-06 Manage Data Retention Policies**
-
-##### ***2.5.2.62. UC-INC-03 Acknowledge Incident*** {#2.5.2.62.-uc-inc-03-acknowledge-incident}
-
-| UC ID and Name | UC-INC-03 Acknowledge Incident |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | Tour Operator Staff |
-| **Trigger** | An incident occurs or requires follow-up during or after tour operation. |  |  |
-| **Description** | Acknowledge a reported incident, confirm receipt, classify handling priority, and assign responsible follow-up actor. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Acknowledge Incident function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Incident severity changes during handling: the actor updates severity or escalates according to policy. AF2. Required evidence is unavailable: the actor submits the report with note and adds evidence later if permitted. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Rare / Event-driven |  |  |
-| **Business Rules** | BR-58, BR-59, BR-103 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.62: UC-INC-03 Acknowledge Incident**
-
-##### ***2.5.2.63. UC-INC-04 Escalate Incident*** {#2.5.2.63.-uc-inc-04-escalate-incident}
-
-| UC ID and Name | UC-INC-04 Escalate Incident |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
-| **Trigger** | An incident occurs or requires follow-up during or after tour operation. |  |  |
-| **Description** | Escalate incident severity based on configured policy, elapsed time, missing critical information, or manual Tour Manager decision. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Escalate Incident function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Incident severity changes during handling: the actor updates severity or escalates according to policy. AF2. Required evidence is unavailable: the actor submits the report with note and adds evidence later if permitted. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Rare / Event-driven |  |  |
-| **Business Rules** | BR-101, BR-102, BR-103 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.63: UC-INC-04 Escalate Incident**
-
-##### ***2.5.2.64. UC-INC-05 Resolve Incident*** {#2.5.2.64.-uc-inc-05-resolve-incident}
-
-| UC ID and Name | UC-INC-05 Resolve Incident |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
-| **Trigger** | An incident occurs or requires follow-up during or after tour operation. |  |  |
-| **Description** | Mark an incident as resolved with resolution summary, final handling notes, evidence review, and notification to authorized stakeholders where required. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the Resolve Incident function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Incident severity changes during handling: the actor updates severity or escalates according to policy. AF2. Required evidence is unavailable: the actor submits the report with note and adds evidence later if permitted. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Rare / Event-driven |  |  |
-| **Business Rules** | BR-58, BR-59, BR-105 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.64: UC-INC-05 Resolve Incident**
-
-##### ***2.5.2.65. UC-INC-06 View Incident Statistics*** {#2.5.2.65.-uc-inc-06-view-incident-statistics}
-
-| UC ID and Name | UC-INC-06 View Incident Statistics |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | None |
-| **Trigger** | An incident occurs or requires follow-up during or after tour operation. |  |  |
-| **Description** | Review incident statistics by tour, severity, type, destination, time, response status, and resolution outcome for service improvement. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the View Incident Statistics function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Rare / Event-driven |  |  |
-| **Business Rules** | BR-58, BR-59, BR-65 |  |  |
-| **Other Information** | Group: 2.5.2 Web. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.2.65: UC-INC-06 View Incident Statistics**
-
-#### **2.5.3 Mobile** {#2.5.3-mobile}
-
-This group contains 45 use case specifications.
-
-##### ***2.5.3.1. UC-PAR-01 Link Child by Verified Identifiers*** {#2.5.3.1.-uc-par-01-link-child-by-verified-identifiers}
-
-| UC ID and Name | UC-PAR-01 Link Child by Verified Identifiers |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the Link Child by Verified Identifiers function in the related workflow. |  |  |
-| **Description** | Link a parent account to a child by entering the child personal identification/CCCD number or approved fallback keys such as school internal student code, student date of birth, and registered parent phone number. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for the related school/tour. PRE-2. Required school, class, roster, or child-linking data is available where applicable. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. Parent initiates the Link Child by Verified Identifiers use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-08, BR-09, BR-10, BR-11, BR-12, BR-72, BR-73 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.1: UC-PAR-01 Link Child by Verified Identifiers**
-
-##### ***2.5.3.2. UC-PAR-02 View Linked Child Profile*** {#2.5.3.2.-uc-par-02-view-linked-child-profile}
-
-| UC ID and Name | UC-PAR-02 View Linked Child Profile |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the View Linked Child Profile function in the related workflow. |  |  |
-| **Description** | View linked child profile summary, school/class data, authorization status, medical notes if permitted, and assigned trips. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for the related school/tour. PRE-2. Required school, class, roster, or child-linking data is available where applicable. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the View Linked Child Profile function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-11, BR-12, BR-61, BR-62, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.2: UC-PAR-02 View Linked Child Profile**
-
-##### ***2.5.3.3. UC-PAR-03 View Participation Document Status*** {#2.5.3.3.-uc-par-03-view-participation-document-status}
-
-| UC ID and Name | UC-PAR-03 View Participation Document Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the View Participation Document Status function in the related workflow. |  |  |
-| **Description** | Allows Parent to view school-managed participation document requirements and submit optional child welfare notes only when the school enables parent input. Required paper authorization and commitment forms are collected and managed by the school. |  |  |
-| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
-| **Postconditions** | POST-1. Document readiness and optional welfare note status are displayed.POST-2. Optional welfare note changes are saved only when the school enables parent input. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the View Participation Document Status function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-16, BR-20, BR-21, BR-22, BR-61, BR-62, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.3: UC-PAR-03 View Participation Document Status**
-
-##### ***2.5.3.4. UC-PAR-04 View Document and Authorization Status*** {#2.5.3.4.-uc-par-04-view-document-and-authorization-status}
-
-| UC ID and Name | UC-PAR-04 View Document and Authorization Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the View Document and Authorization Status function in the related workflow. |  |  |
-| **Description** | Allows Parent to view school-managed document readiness and paper authorization status for participation, face attendance support, media/livestream visibility, and selected tracker eligibility. |  |  |
-| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
-| **Postconditions** | POST-1. The requested status is displayed according to access rights.POST-2. No school-managed authorization record is changed by the Parent. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the View Document and Authorization Status function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-16, BR-17, BR-18, BR-19, BR-20, BR-21, BR-22, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.4: UC-PAR-04 View Document and Authorization Status**
-
-##### ***2.5.3.5. UC-PAR-05 View Face Attendance Authorization Status*** {#2.5.3.5.-uc-par-05-view-face-attendance-authorization-status}
-
-| UC ID and Name | UC-PAR-05 View Face Attendance Authorization Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the View Face Attendance Authorization Status function in the related workflow. |  |  |
-| **Description** | Allows Parent to view whether face enrollment and face-assisted attendance are allowed based on school-confirmed paper authorization. Parent cannot dynamically record or invalidate face authorization in the MVP. |  |  |
-| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
-| **Postconditions** | POST-1. The requested status is displayed according to access rights.POST-2. No school-managed authorization record is changed by the Parent. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the View Face Attendance Authorization Status function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-25, BR-61, BR-63, BR-64, BR-93, BR-95 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.5: UC-PAR-05 View Face Attendance Authorization Status**
-
-##### ***2.5.3.6. UC-PAR-06 View Media and Livestream Authorization Status*** {#2.5.3.6.-uc-par-06-view-media-and-livestream-authorization-status}
-
-| UC ID and Name | UC-PAR-06 View Media and Livestream Authorization Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the View Media and Livestream Authorization Status function in the related workflow. |  |  |
-| **Description** | Allows Parent to view whether approved tour media visibility and livestream access are allowed based on school-confirmed authorization and tour policy. Parent cannot dynamically record or invalidate this authorization in the MVP. |  |  |
-| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
-| **Postconditions** | POST-1. The requested status is displayed according to access rights.POST-2. No school-managed authorization record is changed by the Parent. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the View Media and Livestream Authorization Status function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-60, BR-61, BR-63, BR-64, BR-75, BR-90, BR-91, BR-93, BR-95 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.6: UC-PAR-06 View Media and Livestream Authorization Status**
-
-##### ***2.5.3.7. UC-PAR-07 View Selected Tracker Authorization Status*** {#2.5.3.7.-uc-par-07-view-selected-tracker-authorization-status}
-
-| UC ID and Name | UC-PAR-07 View Selected Tracker Authorization Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the View Selected Tracker Authorization Status function in the related workflow. |  |  |
-| **Description** | Allows Parent to view whether the linked child is eligible for a selected individual GPS/LBS tracker based on school-confirmed authorization, operational reason, and tracker assignment status. |  |  |
-| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
-| **Postconditions** | POST-1. The requested status is displayed according to access rights.POST-2. No school-managed authorization record is changed by the Parent. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the View Selected Tracker Authorization Status function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Tracker is offline or has weak signal: the system shows last known status and allows follow-up action. AF2. The selected tracker is unavailable: the actor selects another eligible tracker. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-36, BR-37, BR-38, BR-39, BR-63, BR-64, BR-95 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.7: UC-PAR-07 View Selected Tracker Authorization Status**
-
-##### ***2.5.3.8. UC-PAR-08 View Trip Information*** {#2.5.3.8.-uc-par-08-view-trip-information}
-
-| UC ID and Name | UC-PAR-08 View Trip Information |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the View Trip Information function in the related workflow. |  |  |
-| **Description** | View itinerary, schedule, vehicle assignment, authorized location summary, approved media, livestream availability, attendance updates, notifications, and tour contacts for linked children. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the View Trip Information function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-44, BR-45, BR-46, BR-47, BR-48, BR-60, BR-65, BR-75, BR-107 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.8: UC-PAR-08 View Trip Information**
-
-##### ***2.5.3.9. UC-PAR-09 View Child Incident Reports*** {#2.5.3.9.-uc-par-09-view-child-incident-reports}
-
-| UC ID and Name | UC-PAR-09 View Child Incident Reports |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the View Child Incident Reports function in the related workflow. |  |  |
-| **Description** | View authorized incident reports involving the linked child, including time, location, severity, handling status, approved evidence, and staff notes allowed by policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the View Child Incident Reports function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-58, BR-59, BR-61, BR-62, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.9: UC-PAR-09 View Child Incident Reports**
-
-##### ***2.5.3.10. UC-PAR-10 Upload Tour Media as Accompanying Parent*** {#2.5.3.10.-uc-par-10-upload-tour-media-as-accompanying-parent}
-
-| UC ID and Name | UC-PAR-10 Upload Tour Media as Accompanying Parent |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Accompanying Parent | **Secondary Actors:** | None |
-| **Trigger** | Accompanying Parent selects the Upload Tour Media as Accompanying Parent function in the related workflow. |  |  |
-| **Description** | Upload images or videos captured during the tour. The system verifies the parent is assigned to the tour and links uploaded media to the tour, activity, checkpoint, or group for moderation before visibility. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Accompanying Parent opens the Upload Tour Media as Accompanying Parent function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-60, BR-61, BR-65, BR-90, BR-91 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.10: UC-PAR-10 Upload Tour Media as Accompanying Parent**
-
-##### ***2.5.3.11. UC-PAR-11 Start Livestream as Accompanying Parent*** {#2.5.3.11.-uc-par-11-start-livestream-as-accompanying-parent}
-
-| UC ID and Name | UC-PAR-11 Start Livestream as Accompanying Parent |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Accompanying Parent | **Secondary Actors:** | None |
-| **Trigger** | Accompanying Parent selects the Start Livestream as Accompanying Parent function in the related workflow. |  |  |
-| **Description** | Start a livestream for an approved tour activity only when assigned as an accompanying parent and when livestream policy, schedule, and authorization conditions allow it. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Accompanying Parent selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, authorization, and policy conditions. Step 3\. The actor confirms the start livestream as accompanying parent action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
-| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-74, BR-75, BR-76, BR-88, BR-92, BR-104, BR-108 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.11: UC-PAR-11 Start Livestream as Accompanying Parent**
-
-##### ***2.5.3.12. UC-PAR-12 View Child Face Enrollment Status*** {#2.5.3.12.-uc-par-12-view-child-face-enrollment-status}
-
-| UC ID and Name | UC-PAR-12 View Child Face Enrollment Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the View Child Face Enrollment Status function in the related workflow. |  |  |
-| **Description** | Allows Parent to view whether face enrollment data exists and whether it can be used for face-based attendance according to school-confirmed authorization. Face data is captured by authorized Teacher/Tour staff, not dynamically uploaded by Parent in the MVP. |  |  |
-| **Preconditions** | PRE-1. Parent is authenticated.PRE-2. Child is linked to the Parent account.PRE-3. The related tour or student record exists. |  |  |
-| **Postconditions** | POST-1. The requested status is displayed according to access rights.POST-2. No school-managed authorization record is changed by the Parent. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the View Child Face Enrollment Status function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-25, BR-28, BR-29, BR-61, BR-62, BR-63, BR-93, BR-95 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.12: UC-PAR-12 View Child Face Enrollment Status**
-
-##### ***2.5.3.13. UC-PAR-13 View Post-Tour History*** {#2.5.3.13.-uc-par-13-view-post-tour-history}
-
-| UC ID and Name | UC-PAR-13 View Post-Tour History |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Parent | **Secondary Actors:** | None |
-| **Trigger** | Parent selects the View Post-Tour History function in the related workflow. |  |  |
-| **Description** | View limited post-tour history for linked children during the configured retention window. Real-time location and live livestream access are unavailable after tour closure. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for post-tour, audit, or administrative data. PRE-2. The related tour has completed or the policy configuration context exists. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Parent opens the View Post-Tour History function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-104, BR-105, BR-107 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.13: UC-PAR-13 View Post-Tour History**
-
-##### ***2.5.3.14. UC-OBS-01 View Tour Progress*** {#2.5.3.14.-uc-obs-01-view-tour-progress}
-
-| UC ID and Name | UC-OBS-01 View Tour Progress |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Observer | **Secondary Actors:** | None |
-| **Trigger** | Observer selects the View Tour Progress function in the related workflow. |  |  |
-| **Description** | View real-time progress of an assigned tour, including current status, visited checkpoints, upcoming destinations, estimated schedule, attendance summaries, approved media, livestream availability, and incident notifications if authorized. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Observer opens the View Tour Progress function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-44, BR-45, BR-47, BR-60, BR-65, BR-75 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.14: UC-OBS-01 View Tour Progress**
-
-##### ***2.5.3.15. UC-OBS-02 View Incident Updates*** {#2.5.3.15.-uc-obs-02-view-incident-updates}
-
-| UC ID and Name | UC-OBS-02 View Incident Updates |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Observer | **Secondary Actors:** | None |
-| **Trigger** | Observer selects the View Incident Updates function in the related workflow. |  |  |
-| **Description** | View authorized incident updates in read-only mode, including incident type, time, location, severity, current handling status, staff notes, and approved evidence if available. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Observer opens the View Incident Updates function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-58, BR-59, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.15: UC-OBS-02 View Incident Updates**
-
-##### ***2.5.3.16. UC-OBS-03 View Livestream*** {#2.5.3.16.-uc-obs-03-view-livestream}
-
-| UC ID and Name | UC-OBS-03 View Livestream |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Observer | **Secondary Actors:** | None |
-| **Trigger** | Observer selects the View Livestream function in the related workflow. |  |  |
-| **Description** | Watch an active livestream of an assigned tour in read-only mode after the system verifies tour authorization and livestream access policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Observer opens the View Livestream function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-75, BR-76, BR-104, BR-108 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.16: UC-OBS-03 View Livestream**
-
-##### ***2.5.3.17. UC-OBS-04 View Approved Tour Media*** {#2.5.3.17.-uc-obs-04-view-approved-tour-media}
-
-| UC ID and Name | UC-OBS-04 View Approved Tour Media |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Observer | **Secondary Actors:** | None |
-| **Trigger** | Observer selects the View Approved Tour Media function in the related workflow. |  |  |
-| **Description** | View approved tour images and videos in read-only mode according to assigned tour access and media authorization restrictions. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Observer opens the View Approved Tour Media function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-60, BR-65, BR-90, BR-91 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.17: UC-OBS-04 View Approved Tour Media**
-
-##### ***2.5.3.18. UC-OBS-05 View Attendance Summary*** {#2.5.3.18.-uc-obs-05-view-attendance-summary}
-
-| UC ID and Name | UC-OBS-05 View Attendance Summary |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Observer | **Secondary Actors:** | None |
-| **Trigger** | Observer selects the View Attendance Summary function in the related workflow. |  |  |
-| **Description** | View authorized attendance status and checkpoint-based headcount summaries for an assigned tour without modifying attendance records. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Observer opens the View Attendance Summary function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Frequent |  |  |
-| **Business Rules** | BR-23, BR-24, BR-32, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.18: UC-OBS-05 View Attendance Summary**
-
-##### ***2.5.3.19. UC-TEA-01 View Assigned Student List*** {#2.5.3.19.-uc-tea-01-view-assigned-student-list}
-
-| UC ID and Name | UC-TEA-01 View Assigned Student List |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | None |
-| **Trigger** | Teacher selects the View Assigned Student List function in the related workflow. |  |  |
-| **Description** | View students assigned to the teacher for a specific tour or class group, including basic information, parent contact, authorization status, medical notes, and face enrollment status if authorized. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for the related school/tour. PRE-2. Required school, class, roster, or child-linking data is available where applicable. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Teacher opens the View Assigned Student List function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-18, BR-57, BR-61, BR-62, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.19: UC-TEA-01 View Assigned Student List**
-
-##### ***2.5.3.20. UC-TEA-02 Provide Student Medical Information*** {#2.5.3.20.-uc-tea-02-provide-student-medical-information}
-
-| UC ID and Name | UC-TEA-02 Provide Student Medical Information |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | None |
-| **Trigger** | Teacher selects the Provide Student Medical Information function in the related workflow. |  |  |
-| **Description** | Provide or update student medical information when authorized by the school or parent, including allergies, health conditions, medication notes, emergency instructions, and safety remarks. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and authorized for the related school/tour. PRE-2. Required school, class, roster, or child-linking data is available where applicable. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher opens the Provide Student Medical Information function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-57, BR-61, BR-62, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.20: UC-TEA-02 Provide Student Medical Information**
-
-##### ***2.5.3.21. UC-TEA-03 Register Student Face Data*** {#2.5.3.21.-uc-tea-03-register-student-face-data}
-
-| UC ID and Name | UC-TEA-03 Register Student Face Data |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | None |
-| **Trigger** | Teacher selects the Register Student Face Data function in the related workflow. |  |  |
-| **Description** | Capture or upload student face data for assigned students only when valid school-confirmed face authorization exists. The system checks image quality, detects the face, and links the generated face data to the student profile for face-based attendance. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and authorization policy are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher opens the Register Student Face Data function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-25, BR-26, BR-27, BR-28, BR-29, BR-61, BR-62, BR-79, BR-80, BR-93, BR-95 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.21: UC-TEA-03 Register Student Face Data**
-
-##### ***2.5.3.22. UC-TEA-04 View Vehicle or Vehicle Tracking*** {#2.5.3.22.-uc-tea-04-view-vehicle-or-vehicle-tracking}
-
-| UC ID and Name | UC-TEA-04 View Vehicle Tracking |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | None |
-| **Trigger** | Teacher selects the View Vehicle or Vehicle Tracking function in the related workflow. |  |  |
-| **Description** | View authorized vehicle tracking information during an ongoing tour, including current vehicle position, route progress, estimated arrival time, movement status, and selected tracker status if relevant to assigned students. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Teacher opens the View Vehicle or Vehicle Tracking function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-44, BR-45, BR-46, BR-47, BR-48, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.22: UC-TEA-04 View Vehicle or Vehicle Tracking**
-
-##### ***2.5.3.23. UC-TEA-05 View Class Attendance Status*** {#2.5.3.23.-uc-tea-05-view-class-attendance-status}
-
-| UC ID and Name | UC-TEA-05 View Class Attendance Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | None |
-| **Trigger** | Teacher selects the View Class Attendance Status function in the related workflow. |  |  |
-| **Description** | View attendance status and checkpoint-based headcount summaries for students assigned to the teacher class/group according to permission. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Teacher opens the View Class Attendance Status function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-23, BR-24, BR-31, BR-32, BR-33, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.23: UC-TEA-05 View Class Attendance Status**
-
-##### ***2.5.3.24. UC-TEA-06 Start Livestream*** {#2.5.3.24.-uc-tea-06-start-livestream}
-
-| UC ID and Name | UC-TEA-06 Start Livestream |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | None |
-| **Trigger** | Teacher selects the Start Livestream function in the related workflow. |  |  |
-| **Description** | Start a livestream during an approved tour activity only when assigned to the tour or class group and when livestream policy, schedule, and authorization conditions allow it. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, authorization, and policy conditions. Step 3\. The actor confirms the start livestream action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
-| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-74, BR-75, BR-76, BR-88, BR-92, BR-104, BR-108 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.24: UC-TEA-06 Start Livestream**
-
-##### ***2.5.3.25. UC-TEA-07 Upload Tour Media*** {#2.5.3.25.-uc-tea-07-upload-tour-media}
-
-| UC ID and Name | UC-TEA-07 Upload Tour Media |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | None |
-| **Trigger** | Teacher selects the Upload Tour Media function in the related workflow. |  |  |
-| **Description** | Upload images and videos captured during the tour. The system links uploaded media to the relevant tour, activity, checkpoint, or group and may require moderation before visibility. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher opens the Upload Tour Media function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-60, BR-61, BR-65, BR-90, BR-91 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.25: UC-TEA-07 Upload Tour Media**
-
-##### ***2.5.3.26. UC-GUI-01 View Assigned Tour*** {#2.5.3.26.-uc-gui-01-view-assigned-tour}
-
-| UC ID and Name | UC-GUI-01 View Assigned Tour |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Guide | **Secondary Actors:** | None |
-| **Trigger** | Tour Guide selects the View Assigned Tour function in the related workflow. |  |  |
-| **Description** | View assigned tour, vehicle/group, roster, itinerary, checkpoints, attendance tasks, emergency contacts, and operational instructions. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Tour Guide opens the View Assigned Tour function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-56, BR-65, BR-100 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.26: UC-GUI-01 View Assigned Tour**
-
-##### ***2.5.3.27. UC-GUI-02 Confirm Manual Attendance*** {#2.5.3.27.-uc-gui-02-confirm-manual-attendance}
-
-| UC ID and Name | UC-GUI-02 Confirm Manual Attendance |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Guide | **Secondary Actors:** | None |
-| **Trigger** | Tour Guide selects the Confirm Manual Attendance function in the related workflow. |  |  |
-| **Description** | Confirm attendance or headcount manually when needed, with timestamp, checkpoint, group, and optional note. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Guide opens the Confirm Manual Attendance function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Face matching is uncertain: the actor performs manual verification or override according to policy. AF2. Student is not found in the assigned list: the actor flags the discrepancy for review. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-23, BR-24, BR-31, BR-32, BR-33, BR-85 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.27: UC-GUI-02 Confirm Manual Attendance**
-
-##### ***2.5.3.28. UC-GUI-03 Report Incident*** {#2.5.3.28.-uc-gui-03-report-incident}
-
-| UC ID and Name | UC-GUI-03 Report Incident |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Guide | **Secondary Actors:** | None |
-| **Trigger** | An incident occurs or requires follow-up during or after tour operation. |  |  |
-| **Description** | Create incident reports with type, severity, time, location, description, affected students if applicable, and evidence attachments. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. Tour Guide initiates the Report Incident use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Incident severity changes during handling: the actor updates severity or escalates according to policy. AF2. Required evidence is unavailable: the actor submits the report with note and adds evidence later if permitted. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-56, BR-58, BR-59, BR-85, BR-101 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.28: UC-GUI-03 Report Incident**
-
-##### ***2.5.3.29. UC-GUI-04 Update Checkpoint Status*** {#2.5.3.29.-uc-gui-04-update-checkpoint-status}
-
-| UC ID and Name | UC-GUI-04 Update Checkpoint Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Guide | **Secondary Actors:** | None |
-| **Trigger** | Tour Guide selects the Update Checkpoint Status function in the related workflow. |  |  |
-| **Description** | Update checkpoint status during the tour so the system can track real-time progress, record timing/location information, and notify authorized users about tour movement. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Guide opens the Update Checkpoint Status function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Required data is incomplete: the system highlights missing fields and allows the actor to correct them. AF2. The actor cancels the operation before final confirmation; no business record is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-56, BR-85, BR-100 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.29: UC-GUI-04 Update Checkpoint Status**
-
-##### ***2.5.3.30. UC-GUI-05 View and Confirm Attendance Status*** {#2.5.3.30.-uc-gui-05-view-and-confirm-attendance-status}
-
-| UC ID and Name | UC-GUI-05 View and Confirm Attendance Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Guide | **Secondary Actors:** | None |
-| **Trigger** | Tour Guide selects the View and Confirm Attendance Status function in the related workflow. |  |  |
-| **Description** | View attendance status and checkpoint-based headcount summaries for assigned groups, then confirm, correct, or escalate attendance discrepancies according to permission. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Tour Guide opens the View and Confirm Attendance Status function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-23, BR-24, BR-31, BR-32, BR-33, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.30: UC-GUI-05 View and Confirm Attendance Status**
-
-##### ***2.5.3.31. UC-GUI-06 Replace or Swap Tracker in Field*** {#2.5.3.31.-uc-gui-06-replace-or-swap-tracker-in-field}
-
-| UC ID and Name | UC-GUI-06 Replace or Swap Tracker by QR Scan |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Guide | **Secondary Actors:** | None |
-| **Trigger** | Tour Guide selects the Replace or Swap Tracker in Field function in the related workflow. |  |  |
-| **Description** | Emergency replacement of a failed or lost vehicle tracker or selected student tracker by scanning the QR code on the spare device or entering the spare device code. If offline, the action is stored locally and synced later; Tour Manager is notified after sync. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Guide opens the Replace or Swap Tracker in Field function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Tracker is offline or has weak signal: the system shows last known status and allows follow-up action. AF2. The selected tracker is unavailable: the actor selects another eligible tracker. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-40, BR-43, BR-81, BR-82, BR-85, BR-86, BR-87, BR-94, BR-96 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.31: UC-GUI-06 Replace or Swap Tracker in Field**
-
-##### ***2.5.3.32. UC-ATT-01 Start Checkpoint Attendance*** {#2.5.3.32.-uc-att-01-start-checkpoint-attendance}
-
-| UC ID and Name | UC-ATT-01 Start Checkpoint Attendance |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | Tour Guide |
-| **Trigger** | Teacher selects the Start Checkpoint Attendance function in the related workflow. |  |  |
-| **Description** | Start an attendance session for a checkpoint, vehicle, group, or activity based on the approved operation plan. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, authorization, and policy conditions. Step 3\. The actor confirms the start checkpoint attendance action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
-| **Alternative Flows** | AF1. Face matching is uncertain: the actor performs manual verification or override according to policy. AF2. Student is not found in the assigned list: the actor flags the discrepancy for review. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-23, BR-24, BR-32, BR-100 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.32: UC-ATT-01 Start Checkpoint Attendance**
-
-##### ***2.5.3.33. UC-ATT-02 Capture Face Attendance*** {#2.5.3.33.-uc-att-02-capture-face-attendance}
-
-| UC ID and Name | UC-ATT-02 Capture Face Attendance |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | Tour Guide |
-| **Trigger** | Teacher selects the Capture Face Attendance function in the related workflow. |  |  |
-| **Description** | Capture student face images for attendance when valid authorization exists, detect faces, compare with enrolled face data, and produce attendance suggestions with confidence level. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and authorization policy are available. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. Teacher initiates the Capture Face Attendance use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Face matching is uncertain: the actor performs manual verification or override according to policy. AF2. Student is not found in the assigned list: the actor flags the discrepancy for review. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-24, BR-25, BR-27, BR-28, BR-29, BR-30, BR-31, BR-61, BR-62, BR-93, BR-95 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.33: UC-ATT-02 Capture Face Attendance**
-
-##### ***2.5.3.34. UC-ATT-03 Review Face Attendance Results*** {#2.5.3.34.-uc-att-03-review-face-attendance-results}
-
-| UC ID and Name | UC-ATT-03 Review Face Attendance Results |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | Tour Guide |
-| **Trigger** | Teacher selects the Review Face Attendance Results function in the related workflow. |  |  |
-| **Description** | Review face attendance suggestions, confirm matched students, flag uncertain results, and handle students requiring manual verification. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and linked to the relevant student or class group. PRE-2. The related student profile and authorization policy are available. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. Teacher initiates the Review Face Attendance Results use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Face matching is uncertain: the actor performs manual verification or override according to policy. AF2. Student is not found in the assigned list: the actor flags the discrepancy for review. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-24, BR-30, BR-31, BR-33, BR-61, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.34: UC-ATT-03 Review Face Attendance Results**
-
-##### ***2.5.3.35. UC-ATT-04 Override Attendance Manually*** {#2.5.3.35.-uc-att-04-override-attendance-manually}
-
-| UC ID and Name | UC-ATT-04 Override Attendance Manually |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | Tour Guide |
-| **Trigger** | Teacher selects the Override Attendance Manually function in the related workflow. |  |  |
-| **Description** | Manually override attendance status with required reason, timestamp, checkpoint, actor identity, and audit log. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher opens the Override Attendance Manually function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Face matching is uncertain: the actor performs manual verification or override according to policy. AF2. Student is not found in the assigned list: the actor flags the discrepancy for review. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-23, BR-24, BR-31, BR-32, BR-33, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.35: UC-ATT-04 Override Attendance Manually**
-
-##### ***2.5.3.36. UC-ATT-05 Close Attendance Session*** {#2.5.3.36.-uc-att-05-close-attendance-session}
-
-| UC ID and Name | UC-ATT-05 Close Attendance Session |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | Tour Guide |
-| **Trigger** | Teacher selects the Close Attendance Session function in the related workflow. |  |  |
-| **Description** | Close the checkpoint attendance session after review so attendance records become part of the official tour operation record. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher opens the Close Attendance Session function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Face matching is uncertain: the actor performs manual verification or override according to policy. AF2. Student is not found in the assigned list: the actor flags the discrepancy for review. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-24, BR-32, BR-105 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.36: UC-ATT-05 Close Attendance Session**
-
-##### ***2.5.3.37. UC-TRK-02 Pair Tracker with Vehicle or Selected Student*** {#2.5.3.37.-uc-trk-02-pair-tracker-with-vehicle-or-selected-student}
-
-| UC ID and Name | UC-TRK-02 Pair Tracker with Vehicle or Selected Student |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Operator Staff | **Secondary Actors:** | Tour Guide |
-| **Trigger** | Tour Operator Staff selects the Pair Tracker with Vehicle or Selected Student function in the related workflow. |  |  |
-| **Description** | Pair a tracker with a vehicle or selected individual student according to assignment plan, school-confirmed authorization status, and device availability. Student groups are not GPS tracker targets in the MVP. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Tour Operator Staff opens the Pair Tracker with Vehicle or Selected Student function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Tracker is offline or has weak signal: the system shows last known status and allows follow-up action. AF2. The selected tracker is unavailable: the actor selects another eligible tracker. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-36, BR-37, BR-38, BR-39, BR-40, BR-41, BR-42, BR-100 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.37: UC-TRK-02 Pair Tracker with Vehicle or Selected Student**
-
-##### ***2.5.3.38. UC-TRK-04 View Tracker Battery and Signal Status*** {#2.5.3.38.-uc-trk-04-view-tracker-battery-and-signal-status}
-
-| UC ID and Name | UC-TRK-04 View Tracker Battery and Signal Status |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Manager | **Secondary Actors:** | Tour Operator Staff, Tour Guide |
-| **Trigger** | Tour Manager selects the View Tracker Battery and Signal Status function in the related workflow. |  |  |
-| **Description** | View tracker battery, signal quality, online/offline status, last telemetry time, assigned target, and alert status. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. Tour Manager opens the View Tracker Battery and Signal Status function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-34, BR-40, BR-41, BR-42, BR-44, BR-45, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.38: UC-TRK-04 View Tracker Battery and Signal Status**
-
-##### ***2.5.3.39. UC-TRK-05 View Last Known Location*** {#2.5.3.39.-uc-trk-05-view-last-known-location}
-
-| UC ID and Name | UC-TRK-05 View Last Known Location |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | User | **Secondary Actors:** | None |
-| **Trigger** | User selects the View Last Known Location function in the related workflow. |  |  |
-| **Description** | View the last known authorized location for a vehicle or selected individual tracker when real-time GPS is unavailable or after source confidence is degraded. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the active tour, group, vehicle, or tracker. PRE-2. The approved operation plan is available online or cached offline. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. User opens the View Last Known Location function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Invalid device credential or telemetry payload: the system rejects the data and records the rejection. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-44, BR-45, BR-46, BR-47, BR-48, BR-49, BR-107 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.39: UC-TRK-05 View Last Known Location**
-
-##### ***2.5.3.40. UC-FLD-01 Save Offline Field Operation*** {#2.5.3.40.-uc-fld-01-save-offline-field-operation}
-
-| UC ID and Name | UC-FLD-01 Save Offline Field Operation |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Tour Guide | **Secondary Actors:** | Teacher |
-| **Trigger** | Tour Guide selects the Save Offline Field Operation function in the related workflow. |  |  |
-| **Description** | Save manual headcount, incident report, checkpoint update, or tracker replacement locally when network connection is unavailable. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. Tour Guide initiates the Save Offline Field Operation use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Incident severity changes during handling: the actor updates severity or escalates according to policy. AF2. Required evidence is unavailable: the actor submits the report with note and adds evidence later if permitted. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-81, BR-85, BR-86, BR-87, BR-94, BR-96, BR-103 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.40: UC-FLD-01 Save Offline Field Operation**
-
-##### ***2.5.3.41. UC-INC-01 Create Incident Report*** {#2.5.3.41.-uc-inc-01-create-incident-report}
-
-| UC ID and Name | UC-INC-01 Create Incident Report |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | Tour Guide |
-| **Trigger** | An incident occurs or requires follow-up during or after tour operation. |  |  |
-| **Description** | Create an incident report with type, severity, time, location, description, affected students, involved staff, and initial handling action. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher opens the Create Incident Report function. Step 2\. The system verifies the actor role, assignment, and required context. Step 3\. The actor enters or selects the required information. Step 4\. The system validates the input against business rules and policy. Step 5\. The system saves the result and updates the related workflow status. Step 6\. The system records an audit log and sends notifications where applicable. |  |  |
-| **Alternative Flows** | AF1. Incident severity changes during handling: the actor updates severity or escalates according to policy. AF2. Required evidence is unavailable: the actor submits the report with note and adds evidence later if permitted. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Rare / Event-driven |  |  |
-| **Business Rules** | BR-33, BR-58, BR-59, BR-85, BR-101 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.41: UC-INC-01 Create Incident Report**
-
-##### ***2.5.3.42. UC-INC-02 Attach Incident Evidence*** {#2.5.3.42.-uc-inc-02-attach-incident-evidence}
-
-| UC ID and Name | UC-INC-02 Attach Incident Evidence |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | Tour Guide |
-| **Trigger** | An incident occurs or requires follow-up during or after tour operation. |  |  |
-| **Description** | Attach approved images, videos, documents, tracker references, attendance records, or notes as incident evidence according to access and privacy rules. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. Teacher initiates the Attach Incident Evidence use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Incident severity changes during handling: the actor updates severity or escalates according to policy. AF2. Required evidence is unavailable: the actor submits the report with note and adds evidence later if permitted. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Rare / Event-driven |  |  |
-| **Business Rules** | BR-58, BR-59, BR-61, BR-62, BR-65 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.42: UC-INC-02 Attach Incident Evidence**
-
-##### ***2.5.3.43. UC-EMG-01 Handle Missing Student Escalation*** {#2.5.3.43.-uc-emg-01-handle-missing-student-escalation}
-
-| UC ID and Name | UC-EMG-01 Handle Missing Student Escalation |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | Tour Guide, Tour Manager |
-| **Trigger** | A student is suspected missing or unresolved safety status requires escalation. |  |  |
-| **Description** | Handle a missing child emergency: Teacher or Tour Guide marks a student as missing; system attaches last checkpoint, latest tracker data if available, last attendance/headcount status, assigned guide/bus/group, then notifies Tour Manager, Teacher, and assigned Guide. If unresolved after a configured timer, severity escalates automatically and recovery/found-student status must be recorded. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated or the external service is configured for emergency/offline handling. PRE-2. The related tour, student, attendance, incident, or notification context exists where required. |  |  |
-| **Postconditions** | POST-1. The use case completes and relevant records are updated or displayed according to policy. |  |  |
-| **Normal Flow** | Step 1\. Teacher initiates the Handle Missing Student Escalation use case. Step 2\. The system verifies access and required context. Step 3\. The system processes the request according to business rules. Step 4\. The system displays or records the result. Step 5\. The use case ends successfully. |  |  |
-| **Alternative Flows** | AF1. Incident severity changes during handling: the actor updates severity or escalates according to policy. AF2. Required evidence is unavailable: the actor submits the report with note and adds evidence later if permitted. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. E4. Offline state: the system stores permitted field data locally and marks it for later synchronization. |  |  |
-| **Priority** | High |  |  |
-| **Frequency of Use** | Rare / Event-driven |  |  |
-| **Business Rules** | BR-33, BR-85, BR-86, BR-101, BR-102, BR-103 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.43: UC-EMG-01 Handle Missing Student Escalation**
-
-##### ***2.5.3.44. UC-LIV-01 Stop Livestream Session*** {#2.5.3.44.-uc-liv-01-stop-livestream-session}
-
-| UC ID and Name | UC-LIV-01 Stop Livestream Session |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | Teacher | **Secondary Actors:** | Accompanying Parent, Tour Manager |
-| **Trigger** | Teacher selects the Stop Livestream Session function in the related workflow. |  |  |
-| **Description** | Stop an active livestream manually or automatically when the session ends, policy condition changes, or an authorized manager terminates the session. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. The requested change is saved with status, timestamp, and actor identity. POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
-| **Normal Flow** | Step 1\. Teacher selects the target session or tour activity. Step 2\. The system verifies assignment, schedule, authorization, and policy conditions. Step 3\. The actor confirms the stop livestream session action. Step 4\. The system updates the session state. Step 5\. The system notifies authorized stakeholders where applicable. |  |  |
-| **Alternative Flows** | AF1. Authorization or visibility policy does not allow the action: the system blocks publication or viewing and shows the reason. AF2. The actor cancels the action before submission; no data is changed. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-74, BR-76, BR-88, BR-104, BR-105 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.44: UC-LIV-01 Stop Livestream Session**
-
-##### ***2.5.3.45. UC-LIV-03 View Livestream Recording*** {#2.5.3.45.-uc-liv-03-view-livestream-recording}
-
-| UC ID and Name | UC-LIV-03 View Livestream Recording |  |  |
-| :---- | ----- | :---- | :---- |
-| **Created By** | DuyHV | **Date Created:** | 05/06/26 |
-| **Primary Actor** | User | **Secondary Actors:** | None |
-| **Trigger** | User selects the View Livestream Recording function in the related workflow. |  |  |
-| **Description** | View livestream playback only if recording is enabled, within the retention window, and access is authorized by role, tour assignment, and authorization policy. |  |  |
-| **Preconditions** | PRE-1. The actor is authenticated and assigned to the tour or authorized media workflow. PRE-2. Media, livestream, and authorization policies are available. |  |  |
-| **Postconditions** | POST-1. Requested information is displayed according to access rights. POST-2. No business data is modified except optional access/activity logging. |  |  |
-| **Normal Flow** | Step 1\. User opens the View Livestream Recording function. Step 2\. The system verifies access rights and applicable policy. Step 3\. The system retrieves the relevant data. Step 4\. The system displays the information in the permitted scope. Step 5\. The actor reviews the displayed information. |  |  |
-| **Alternative Flows** | AF1. No matching data is found: the system displays an empty state and optional guidance. AF2. The actor changes filter or search criteria and repeats the retrieval step. |  |  |
-| **Exceptions** | E1. Unauthorized access: the system denies the action and records the attempt where required. E2. Validation error or policy violation: the system displays an error message and does not save invalid data. E3. Service, network, or integration failure: the system shows a failure message and preserves existing data. |  |  |
-| **Priority** | Medium |  |  |
-| **Frequency of Use** | Occasional |  |  |
-| **Business Rules** | BR-75, BR-104, BR-107 |  |  |
-| **Other Information** | Group: 2.5.3 Mobile. |  |  |
-| **Assumptions** | Users provide accurate, authorized, and policy-compliant information. Required external services are available when the use case depends on them. |  |  |
-
-**Table 2.5.3.45: UC-LIV-03 View Livestream Recording**
+# Use Case Specifications
+
+Each use case uses the standard **UC Description table** (2/4-column layout).
+
+### UC-01 Login
+
+| UC ID and Name | UC-01 Login |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | User | Secondary Actors | None |
+| Trigger | User needs to login. |  |  |
+| Description | Perform Login using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Login is published.<br>PRE-3. User meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. User opens the Login function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. User provides input: submit credentials.<br>Step 4. The system validates authorization/input and executes: login(username, password).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. User cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-02 Register
+
+| UC ID and Name | UC-02 Register |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Guest | Secondary Actors | None |
+| Trigger | Guest needs to register. |  |  |
+| Description | Perform Register using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Register is published.<br>PRE-3. Guest meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Guest opens the Register function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Guest provides input: submit registration + OTP.<br>Step 4. The system validates authorization/input and executes: register(request).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Guest cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-03 Google Login
+
+| UC ID and Name | UC-03 Google Login |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | User | Secondary Actors | None |
+| Trigger | User needs to google login. |  |  |
+| Description | Perform Google Login using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Google Login is published.<br>PRE-3. User meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. User opens the Google Login function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. User provides input: Google ID token.<br>Step 4. The system validates authorization/input and executes: googleLogin(idToken).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. User cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-04 Refresh Session
+
+| UC ID and Name | UC-04 Refresh Session |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | User | Secondary Actors | None |
+| Trigger | User needs to refresh session. |  |  |
+| Description | Perform Refresh Session using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Refresh Session is published.<br>PRE-3. User meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. User opens the Refresh Session function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. User provides input: refresh cookie / token.<br>Step 4. The system validates authorization/input and executes: refresh(refreshToken).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. User cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-05 Logout
+
+| UC ID and Name | UC-05 Logout |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | User | Secondary Actors | None |
+| Trigger | User needs to logout. |  |  |
+| Description | Perform Logout using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Logout is published.<br>PRE-3. User meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. User opens the Logout function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. User provides input: logout.<br>Step 4. The system validates authorization/input and executes: logout(refreshToken).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. User cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-06 Reset Password
+
+| UC ID and Name | UC-06 Reset Password |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | User | Secondary Actors | None |
+| Trigger | User needs to reset password. |  |  |
+| Description | Perform Reset Password using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Reset Password is published.<br>PRE-3. User meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. User opens the Reset Password function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. User provides input: OTP + new password.<br>Step 4. The system validates authorization/input and executes: resetPassword(request).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. User cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-07 Update Profile
+
+| UC ID and Name | UC-07 Update Profile |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | User | Secondary Actors | None |
+| Trigger | User needs to update profile. |  |  |
+| Description | Perform Update Profile using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Update Profile is published.<br>PRE-3. User meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. User opens the Update Profile function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. User provides input: update profile fields.<br>Step 4. The system validates authorization/input and executes: updateOwnProfile(accountId, request).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. User cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-08 Request Account Anonymization
+
+| UC ID and Name | UC-08 Request Account Anonymization |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | User | Secondary Actors | None |
+| Trigger | User needs to request account anonymization. |  |  |
+| Description | Perform Request Account Anonymization using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Request Account Anonymization is published.<br>PRE-3. User meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. User opens the Request Account Anonymization function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. User provides input: request anonymization.<br>Step 4. The system validates authorization/input and executes: requestOwnAnonymization(accountId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. User cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | Medium |  |  |
+| Frequency of Use | Occasional |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-09 Approve Anonymization Request
+
+| UC ID and Name | UC-09 Approve Anonymization Request |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to approve anonymization request. |  |  |
+| Description | Perform Approve Anonymization Request using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Approve Anonymization Request is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Approve Anonymization Request function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: approve anonymization request.<br>Step 4. The system validates authorization/input and executes: approve(requestId, adminId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | Medium |  |  |
+| Frequency of Use | Occasional |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-10 Search Public Schools
+
+| UC ID and Name | UC-10 Search Public Schools |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Guest | Secondary Actors | None |
+| Trigger | Guest needs to search public schools. |  |  |
+| Description | Perform Search Public Schools using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Search Public Schools is published.<br>PRE-3. Guest meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Guest opens the Search Public Schools function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Guest provides input: search schools by keyword.<br>Step 4. The system validates authorization/input and executes: search(query, pageable).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Guest cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-11 Submit School Representative Registration
+
+| UC ID and Name | UC-11 Submit School Representative Registration |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to submit school representative registration. |  |  |
+| Description | Perform Submit School Representative Registration using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Submit School Representative Registration is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Submit School Representative Registration function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: submit school registration form.<br>Step 4. The system validates authorization/input and executes: submitRegistration(request).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-12 Verify School Representative Phone
+
+| UC ID and Name | UC-12 Verify School Representative Phone |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to verify school representative phone. |  |  |
+| Description | Perform Verify School Representative Phone using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Verify School Representative Phone is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Verify School Representative Phone function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: submit phone OTP.<br>Step 4. The system validates authorization/input and executes: verifyPhoneOtp(requestId, otp).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-03, BR-ID-04, BR-PR-01 |  |  |
+| Other Information | Group: EP02. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-13 Create Booking
+
+| UC ID and Name | UC-13 Create Booking |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to create booking. |  |  |
+| Description | Perform Create Booking using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Create Booking is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Create Booking function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: create booking.<br>Step 4. The system validates authorization/input and executes: create(req, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-14 Claim Booking
+
+| UC ID and Name | UC-14 Claim Booking |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Sales Staff | Secondary Actors | None |
+| Trigger | Sales Staff needs to claim booking. |  |  |
+| Description | Perform Claim Booking using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Claim Booking is published.<br>PRE-3. Sales Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Sales Staff opens the Claim Booking function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Sales Staff provides input: claim booking from queue.<br>Step 4. The system validates authorization/input and executes: claim(id, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Sales Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-15 Decline Booking
+
+| UC ID and Name | UC-15 Decline Booking |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Sales Staff | Secondary Actors | None |
+| Trigger | Sales Staff needs to decline booking. |  |  |
+| Description | Perform Decline Booking using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Decline Booking is published.<br>PRE-3. Sales Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Sales Staff opens the Decline Booking function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Sales Staff provides input: decline booking.<br>Step 4. The system validates authorization/input and executes: decline(id, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Sales Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-16 Cancel Booking
+
+| UC ID and Name | UC-16 Cancel Booking |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to cancel booking. |  |  |
+| Description | Perform Cancel Booking using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Cancel Booking is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Cancel Booking function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: cancel booking with reason.<br>Step 4. The system validates authorization/input and executes: cancel(id, reason, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-17 Create Booking Version Proposal
+
+| UC ID and Name | UC-17 Create Booking Version Proposal |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Sales Staff | Secondary Actors | None |
+| Trigger | Sales Staff needs to create booking version proposal. |  |  |
+| Description | Perform Create Booking Version Proposal using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Create Booking Version Proposal is published.<br>PRE-3. Sales Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Sales Staff opens the Create Booking Version Proposal function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Sales Staff provides input: create version proposal.<br>Step 4. The system validates authorization/input and executes: createProposal(bookingId, request, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Sales Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-18 Accept Booking Version
+
+| UC ID and Name | UC-18 Accept Booking Version |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to accept booking version. |  |  |
+| Description | Perform Accept Booking Version using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Accept Booking Version is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Accept Booking Version function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: accept proposed version.<br>Step 4. The system validates authorization/input and executes: accept(id, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-19 Reject Booking Version
+
+| UC ID and Name | UC-19 Reject Booking Version |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to reject booking version. |  |  |
+| Description | Perform Reject Booking Version using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Reject Booking Version is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Reject Booking Version function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: reject proposed version.<br>Step 4. The system validates authorization/input and executes: reject(id, reason, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-20 Create Contract
+
+| UC ID and Name | UC-20 Create Contract |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Sales Staff | Secondary Actors | None |
+| Trigger | Sales Staff needs to create contract. |  |  |
+| Description | Perform Create Contract using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Create Contract is published.<br>PRE-3. Sales Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Sales Staff opens the Create Contract function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Sales Staff provides input: create contract draft.<br>Step 4. The system validates authorization/input and executes: createDraft(bookingVersionId, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Sales Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-21 Upload Signed Contract
+
+| UC ID and Name | UC-21 Upload Signed Contract |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Sales Staff | Secondary Actors | None |
+| Trigger | Sales Staff needs to upload signed contract. |  |  |
+| Description | Perform Upload Signed Contract using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Upload Signed Contract is published.<br>PRE-3. Sales Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Sales Staff opens the Upload Signed Contract function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Sales Staff provides input: upload signed PDF.<br>Step 4. The system validates authorization/input and executes: attachSignedFile(id, file, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Sales Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-22 Extract Contract Amounts
+
+| UC ID and Name | UC-22 Extract Contract Amounts |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Sales Staff | Secondary Actors | None |
+| Trigger | Sales Staff needs to extract contract amounts. |  |  |
+| Description | Perform Extract Contract Amounts using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Extract Contract Amounts is published.<br>PRE-3. Sales Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Sales Staff opens the Extract Contract Amounts function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Sales Staff provides input: extract amounts from signed contract.<br>Step 4. The system validates authorization/input and executes: extractAmounts(id, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Sales Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-23 Finalize Contract
+
+| UC ID and Name | UC-23 Finalize Contract |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Tour Manager | Secondary Actors | None |
+| Trigger | Tour Manager needs to finalize contract. |  |  |
+| Description | Perform Finalize Contract using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Finalize Contract is published.<br>PRE-3. Tour Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Manager opens the Finalize Contract function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Manager provides input: finalize signed contract.<br>Step 4. The system validates authorization/input and executes: finalizeSignedContract(id, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-24 Import Roster Spreadsheet
+
+| UC ID and Name | UC-24 Import Roster Spreadsheet |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to import roster spreadsheet. |  |  |
+| Description | Perform Import Roster Spreadsheet using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Import Roster Spreadsheet is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Import Roster Spreadsheet function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: upload roster spreadsheet.<br>Step 4. The system validates authorization/input and executes: importRoster(bookingId, file, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-25 Add Roster Student
+
+| UC ID and Name | UC-25 Add Roster Student |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to add roster student. |  |  |
+| Description | Perform Add Roster Student using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Add Roster Student is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Add Roster Student function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: add student to roster.<br>Step 4. The system validates authorization/input and executes: createStudent(bookingId, request).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-26 Update Roster Student Medical Info
+
+| UC ID and Name | UC-26 Update Roster Student Medical Info |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to update roster student medical info. |  |  |
+| Description | Perform Update Roster Student Medical Info using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Update Roster Student Medical Info is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Update Roster Student Medical Info function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: upsert medical info.<br>Step 4. The system validates authorization/input and executes: upsert(studentId, medicalRequest).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-27 Manage Accompanying Staff
+
+| UC ID and Name | UC-27 Manage Accompanying Staff |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to manage accompanying staff. |  |  |
+| Description | Perform Manage Accompanying Staff using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Manage Accompanying Staff is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Manage Accompanying Staff function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: manage accompanying adults.<br>Step 4. The system validates authorization/input and executes: create/update/delete accompanying.<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-28 Confirm Operation Plan Roster
+
+| UC ID and Name | UC-28 Confirm Operation Plan Roster |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Tour Operator Staff | Secondary Actors | None |
+| Trigger | Tour Operator Staff needs to confirm operation plan roster. |  |  |
+| Description | Perform Confirm Operation Plan Roster using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Confirm Operation Plan Roster is published.<br>PRE-3. Tour Operator Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Operator Staff opens the Confirm Operation Plan Roster function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Operator Staff provides input: confirm / lock roster on plan.<br>Step 4. The system validates authorization/input and executes: confirmRoster(id, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Operator Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-29 Dispatch Parent Consent Package
+
+| UC ID and Name | UC-29 Dispatch Parent Consent Package |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to dispatch parent consent package. |  |  |
+| Description | Perform Dispatch Parent Consent Package using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Dispatch Parent Consent Package is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Dispatch Parent Consent Package function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: dispatch consent package.<br>Step 4. The system validates authorization/input and executes: dispatch(planId, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-30 Submit Public Parent Consent
+
+| UC ID and Name | UC-30 Submit Public Parent Consent |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Parent | Secondary Actors | None |
+| Trigger | Parent needs to submit public parent consent. |  |  |
+| Description | Perform Submit Public Parent Consent using the approved WebApp PublicConsentPage flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp PublicConsentPage channel is available.<br>PRE-2. Required public/authenticated configuration for Submit Public Parent Consent is published.<br>PRE-3. Parent meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Parent opens the Submit Public Parent Consent function on WebApp PublicConsentPage.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Parent provides input: open link + OTP + submit FACE choice.<br>Step 4. The system validates authorization/input and executes: submit(token, otp, choices).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Parent cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp PublicConsentPage. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-31 Face Consent Deadline Auto-Decline
+
+| UC ID and Name | UC-31 Face Consent Deadline Auto-Decline |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | System | Secondary Actors | None |
+| Trigger | System needs to face consent deadline auto-decline. |  |  |
+| Description | Perform Face Consent Deadline Auto-Decline using the approved Scheduler flow for the actor role. |  |  |
+| Preconditions | PRE-1. The Scheduler channel is available.<br>PRE-2. Required public/authenticated configuration for Face Consent Deadline Auto-Decline is published.<br>PRE-3. System meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. System opens the Face Consent Deadline Auto-Decline function on Scheduler.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. System provides input: scheduled tick.<br>Step 4. The system validates authorization/input and executes: autoDeclineExpired().<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. System cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: Scheduler. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-32 Claim Operation Plan
+
+| UC ID and Name | UC-32 Claim Operation Plan |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Operator Staff | Secondary Actors | None |
+| Trigger | Tour Operator Staff needs to claim operation plan. |  |  |
+| Description | Perform Claim Operation Plan using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Claim Operation Plan is published.<br>PRE-3. Tour Operator Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Operator Staff opens the Claim Operation Plan function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Operator Staff provides input: claim operation plan.<br>Step 4. The system validates authorization/input and executes: claim(id, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Operator Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-33 Submit Operation Plan for Review
+
+| UC ID and Name | UC-33 Submit Operation Plan for Review |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Tour Operator Staff | Secondary Actors | None |
+| Trigger | Tour Operator Staff needs to submit operation plan for review. |  |  |
+| Description | Perform Submit Operation Plan for Review using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Submit Operation Plan for Review is published.<br>PRE-3. Tour Operator Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Operator Staff opens the Submit Operation Plan for Review function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Operator Staff provides input: submit plan for review.<br>Step 4. The system validates authorization/input and executes: submit(id, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Operator Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-34 Review Operation Plan
+
+| UC ID and Name | UC-34 Review Operation Plan |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Tour Manager | Secondary Actors | None |
+| Trigger | Tour Manager needs to review operation plan. |  |  |
+| Description | Perform Review Operation Plan using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Review Operation Plan is published.<br>PRE-3. Tour Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Manager opens the Review Operation Plan function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Manager provides input: approve or request changes.<br>Step 4. The system validates authorization/input and executes: review(id, decision, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-35 Lock Operation Plan to READY
+
+| UC ID and Name | UC-35 Lock Operation Plan to READY |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Tour Manager | Secondary Actors | None |
+| Trigger | Tour Manager needs to lock operation plan to ready. |  |  |
+| Description | Perform Lock Operation Plan to READY using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Lock Operation Plan to READY is published.<br>PRE-3. Tour Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Manager opens the Lock Operation Plan to READY function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Manager provides input: lock plan to READY.<br>Step 4. The system validates authorization/input and executes: lock(id, actor) after readyCheck.<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-36 Start Operation Plan
+
+| UC ID and Name | UC-36 Start Operation Plan |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Operator Staff | Secondary Actors | None |
+| Trigger | Tour Operator Staff needs to start operation plan. |  |  |
+| Description | Perform Start Operation Plan using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Start Operation Plan is published.<br>PRE-3. Tour Operator Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Operator Staff opens the Start Operation Plan function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Operator Staff provides input: start operation.<br>Step 4. The system validates authorization/input and executes: start(id, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Operator Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-37 Complete Operation Plan
+
+| UC ID and Name | UC-37 Complete Operation Plan |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Tour Operator Staff | Secondary Actors | None |
+| Trigger | Tour Operator Staff needs to complete operation plan. |  |  |
+| Description | Perform Complete Operation Plan using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Complete Operation Plan is published.<br>PRE-3. Tour Operator Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Operator Staff opens the Complete Operation Plan function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Operator Staff provides input: complete operation.<br>Step 4. The system validates authorization/input and executes: complete(id, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Operator Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-38 Assign Student to Vehicle
+
+| UC ID and Name | UC-38 Assign Student to Vehicle |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Operator Staff | Secondary Actors | None |
+| Trigger | Tour Operator Staff needs to assign student to vehicle. |  |  |
+| Description | Perform Assign Student to Vehicle using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Assign Student to Vehicle is published.<br>PRE-3. Tour Operator Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Operator Staff opens the Assign Student to Vehicle function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Operator Staff provides input: assign student to vehicle.<br>Step 4. The system validates authorization/input and executes: assignStudentVehicle(planId, studentId, vehicleId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Operator Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-39 Assign Tour Guide to Vehicle
+
+| UC ID and Name | UC-39 Assign Tour Guide to Vehicle |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Operator Staff | Secondary Actors | None |
+| Trigger | Tour Operator Staff needs to assign tour guide to vehicle. |  |  |
+| Description | Perform Assign Tour Guide to Vehicle using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Assign Tour Guide to Vehicle is published.<br>PRE-3. Tour Operator Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Operator Staff opens the Assign Tour Guide to Vehicle function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Operator Staff provides input: assign guide to vehicle.<br>Step 4. The system validates authorization/input and executes: assignGuide(planId, vehicleRowId, guideId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Operator Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-40 Upload Operation Plan Insurance
+
+| UC ID and Name | UC-40 Upload Operation Plan Insurance |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Tour Operator Staff | Secondary Actors | None |
+| Trigger | Tour Operator Staff needs to upload operation plan insurance. |  |  |
+| Description | Perform Upload Operation Plan Insurance using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Upload Operation Plan Insurance is published.<br>PRE-3. Tour Operator Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Operator Staff opens the Upload Operation Plan Insurance function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Operator Staff provides input: upload insurance document.<br>Step 4. The system validates authorization/input and executes: upload(planId, file, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Operator Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-41 Manage Operation Prep Tasks
+
+| UC ID and Name | UC-41 Manage Operation Prep Tasks |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Operator Staff | Secondary Actors | None |
+| Trigger | Tour Operator Staff needs to manage operation prep tasks. |  |  |
+| Description | Perform Manage Operation Prep Tasks using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Manage Operation Prep Tasks is published.<br>PRE-3. Tour Operator Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Operator Staff opens the Manage Operation Prep Tasks function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Operator Staff provides input: create/update prep task.<br>Step 4. The system validates authorization/input and executes: create / updateStatus.<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Operator Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-42 Dispatch Parent Invitations
+
+| UC ID and Name | UC-42 Dispatch Parent Invitations |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to dispatch parent invitations. |  |  |
+| Description | Perform Dispatch Parent Invitations using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Dispatch Parent Invitations is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Dispatch Parent Invitations function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: dispatch parent invitations.<br>Step 4. The system validates authorization/input and executes: invite(batchRequest).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-43 Accept Parent Invitation
+
+| UC ID and Name | UC-43 Accept Parent Invitation |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Parent | Secondary Actors | None |
+| Trigger | Parent needs to accept parent invitation. |  |  |
+| Description | Perform Accept Parent Invitation using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Accept Parent Invitation is published.<br>PRE-3. Parent meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Parent opens the Accept Parent Invitation function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Parent provides input: accept invitation token.<br>Step 4. The system validates authorization/input and executes: accept(token) / setPassword.<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Parent cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-44 Link Parent to Child
+
+| UC ID and Name | UC-44 Link Parent to Child |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Parent | Secondary Actors | None |
+| Trigger | Parent needs to link parent to child. |  |  |
+| Description | Perform Link Parent to Child using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Link Parent to Child is published.<br>PRE-3. Parent meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Parent opens the Link Parent to Child function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Parent provides input: link parent to child.<br>Step 4. The system validates authorization/input and executes: linkChild / linkChildByStudentId.<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Parent cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-45 Verify Parent Trip Link
+
+| UC ID and Name | UC-45 Verify Parent Trip Link |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Parent | Secondary Actors | None |
+| Trigger | Parent needs to verify parent trip link. |  |  |
+| Description | Perform Verify Parent Trip Link using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Verify Parent Trip Link is published.<br>PRE-3. Parent meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Parent opens the Verify Parent Trip Link function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Parent provides input: verify trip link OTP.<br>Step 4. The system validates authorization/input and executes: verifyTripLinkOtp(otp).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Parent cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-46 Dispatch Accompanying Field Invitations
+
+| UC ID and Name | UC-46 Dispatch Accompanying Field Invitations |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to dispatch accompanying field invitations. |  |  |
+| Description | Perform Dispatch Accompanying Field Invitations using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Dispatch Accompanying Field Invitations is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Dispatch Accompanying Field Invitations function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: invite accompanying field staff.<br>Step 4. The system validates authorization/input and executes: invite(batch).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-47 Start Attendance Session
+
+| UC ID and Name | UC-47 Start Attendance Session |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to start attendance session. |  |  |
+| Description | Perform Start Attendance Session using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Start Attendance Session is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Start Attendance Session function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: start attendance session.<br>Step 4. The system validates authorization/input and executes: startSession(tourId, checkpointId, mode).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-AT-01, BR-AT-02, BR-AT-03, BR-AT-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP07. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-48 Capture Face Attendance
+
+| UC ID and Name | UC-48 Capture Face Attendance |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to capture face attendance. |  |  |
+| Description | Perform Capture Face Attendance using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Capture Face Attendance is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Capture Face Attendance function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: capture face for attendance.<br>Step 4. The system validates authorization/input and executes: captureAttendance(sessionId, image).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-AT-01, BR-AT-02, BR-AT-03, BR-AT-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP07. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-49 Override Attendance Record
+
+| UC ID and Name | UC-49 Override Attendance Record |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to override attendance record. |  |  |
+| Description | Perform Override Attendance Record using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Override Attendance Record is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Override Attendance Record function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: manual override attendance.<br>Step 4. The system validates authorization/input and executes: overrideRecord(...).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-AT-01, BR-AT-02, BR-AT-03, BR-AT-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP07. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-50 Close Attendance Session
+
+| UC ID and Name | UC-50 Close Attendance Session |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to close attendance session. |  |  |
+| Description | Perform Close Attendance Session using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Close Attendance Session is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Close Attendance Session function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: close attendance session.<br>Step 4. The system validates authorization/input and executes: closeSession(sessionId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-AT-01, BR-AT-02, BR-AT-03, BR-AT-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP07. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-51 Confirm Vehicle Inspection
+
+| UC ID and Name | UC-51 Confirm Vehicle Inspection |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to confirm vehicle inspection. |  |  |
+| Description | Perform Confirm Vehicle Inspection using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Confirm Vehicle Inspection is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Confirm Vehicle Inspection function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: confirm vehicle inspection with OTP.<br>Step 4. The system validates authorization/input and executes: confirm(planId, vehicleId, otp, checklist).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-AT-01, BR-AT-02, BR-AT-03, BR-AT-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP07. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-52 Enroll Student Face Vectors
+
+| UC ID and Name | UC-52 Enroll Student Face Vectors |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Teacher | Secondary Actors | None |
+| Trigger | Teacher needs to enroll student face vectors. |  |  |
+| Description | Perform Enroll Student Face Vectors using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Enroll Student Face Vectors is published.<br>PRE-3. Teacher meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Teacher opens the Enroll Student Face Vectors function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Teacher provides input: enroll multi-angle face.<br>Step 4. The system validates authorization/input and executes: enrollMultiAngle(studentId, images).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Teacher cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-AT-01, BR-AT-02, BR-AT-03, BR-AT-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP07. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-53 Assign Tracking Device to Operation
+
+| UC ID and Name | UC-53 Assign Tracking Device to Operation |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Tour Operator Staff | Secondary Actors | None |
+| Trigger | Tour Operator Staff needs to assign tracking device to operation. |  |  |
+| Description | Perform Assign Tracking Device to Operation using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Assign Tracking Device to Operation is published.<br>PRE-3. Tour Operator Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Operator Staff opens the Assign Tracking Device to Operation function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Operator Staff provides input: assign tracker to vehicle/student.<br>Step 4. The system validates authorization/input and executes: assignTracker / assign(...).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Operator Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-TK-01, BR-TK-02, BR-TK-03, BR-TK-04, BR-TK-05, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP08. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-54 Ingest Telemetry
+
+| UC ID and Name | UC-54 Ingest Telemetry |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | GPS/LBS Device | Secondary Actors | None |
+| Trigger | GPS/LBS Device needs to ingest telemetry. |  |  |
+| Description | Perform Ingest Telemetry using the approved GPS Device Gateway flow for the actor role. |  |  |
+| Preconditions | PRE-1. The GPS Device Gateway channel is available.<br>PRE-2. Required public/authenticated configuration for Ingest Telemetry is published.<br>PRE-3. GPS/LBS Device meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. GPS/LBS Device opens the Ingest Telemetry function on GPS Device Gateway.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. GPS/LBS Device provides input: POST telemetry payload.<br>Step 4. The system validates authorization/input and executes: ingest(request) with HMAC v2.<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. GPS/LBS Device cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-TK-01, BR-TK-02, BR-TK-03, BR-TK-04, BR-TK-05, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP08. UI: GPS Device Gateway. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-55 Stream Realtime Tracking
+
+| UC ID and Name | UC-55 Stream Realtime Tracking |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Operator Staff | Secondary Actors | None |
+| Trigger | Tour Operator Staff needs to stream realtime tracking. |  |  |
+| Description | Perform Stream Realtime Tracking using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Stream Realtime Tracking is published.<br>PRE-3. Tour Operator Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Operator Staff opens the Stream Realtime Tracking function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Operator Staff provides input: open realtime tracking stream.<br>Step 4. The system validates authorization/input and executes: createTicket + stream(SSE).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Operator Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-TK-01, BR-TK-02, BR-TK-03, BR-TK-04, BR-TK-05, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP08. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-56 Record Vehicle Departure Journey
+
+| UC ID and Name | UC-56 Record Vehicle Departure Journey |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to record vehicle departure journey. |  |  |
+| Description | Perform Record Vehicle Departure Journey using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Record Vehicle Departure Journey is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Record Vehicle Departure Journey function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: confirm vehicle departure.<br>Step 4. The system validates authorization/input and executes: confirmDeparture(operationPlanId, vehicleId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-TK-01, BR-TK-02, BR-TK-03, BR-TK-04, BR-TK-05, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP08. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-57 Record Vehicle Arrival Journey
+
+| UC ID and Name | UC-57 Record Vehicle Arrival Journey |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to record vehicle arrival journey. |  |  |
+| Description | Perform Record Vehicle Arrival Journey using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Record Vehicle Arrival Journey is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Record Vehicle Arrival Journey function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: confirm vehicle arrival.<br>Step 4. The system validates authorization/input and executes: confirmArrival(journeyId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-TK-01, BR-TK-02, BR-TK-03, BR-TK-04, BR-TK-05, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP08. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-58 Replace Tracker by QR Scan
+
+| UC ID and Name | UC-58 Replace Tracker by QR Scan |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to replace tracker by qr scan. |  |  |
+| Description | Perform Replace Tracker by QR Scan using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Replace Tracker by QR Scan is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Replace Tracker by QR Scan function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: scan QR to replace tracker.<br>Step 4. The system validates authorization/input and executes: replaceByQr(...).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-TK-01, BR-TK-02, BR-TK-03, BR-TK-04, BR-TK-05, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP08. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-59 Upload Tour Media
+
+| UC ID and Name | UC-59 Upload Tour Media |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to upload tour media. |  |  |
+| Description | Perform Upload Tour Media using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Upload Tour Media is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Upload Tour Media function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: upload tour photo/video.<br>Step 4. The system validates authorization/input and executes: upload(tourId, file, tags).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-MD-01, BR-MD-02, BR-MD-03 |  |  |
+| Other Information | Group: EP10. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-60 Moderate Tour Media
+
+| UC ID and Name | UC-60 Moderate Tour Media |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Tour Manager | Secondary Actors | None |
+| Trigger | Tour Manager needs to moderate tour media. |  |  |
+| Description | Perform Moderate Tour Media using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Moderate Tour Media is published.<br>PRE-3. Tour Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Manager opens the Moderate Tour Media function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Manager provides input: approve/hide/delete media.<br>Step 4. The system validates authorization/input and executes: moderate / hideByPolicy.<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-MD-01, BR-MD-02, BR-MD-03 |  |  |
+| Other Information | Group: EP10. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-61 Start Livestream
+
+| UC ID and Name | UC-61 Start Livestream |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to start livestream. |  |  |
+| Description | Perform Start Livestream using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Start Livestream is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Start Livestream function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: start livestream.<br>Step 4. The system validates authorization/input and executes: startLivestream(tourId, options).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-MD-01, BR-MD-02, BR-MD-03 |  |  |
+| Other Information | Group: EP10. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-62 Watch Livestream
+
+| UC ID and Name | UC-62 Watch Livestream |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Parent | Secondary Actors | None |
+| Trigger | Parent needs to watch livestream. |  |  |
+| Description | Perform Watch Livestream using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Watch Livestream is published.<br>PRE-3. Parent meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Parent opens the Watch Livestream function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Parent provides input: watch active livestream.<br>Step 4. The system validates authorization/input and executes: watchLivestream(sessionId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Parent cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-MD-01, BR-MD-02, BR-MD-03 |  |  |
+| Other Information | Group: EP10. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-63 Stop Livestream
+
+| UC ID and Name | UC-63 Stop Livestream |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to stop livestream. |  |  |
+| Description | Perform Stop Livestream using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Stop Livestream is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Stop Livestream function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: stop livestream.<br>Step 4. The system validates authorization/input and executes: stopLivestream(sessionId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-MD-01, BR-MD-02, BR-MD-03 |  |  |
+| Other Information | Group: EP10. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-64 Report Incident
+
+| UC ID and Name | UC-64 Report Incident |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to report incident. |  |  |
+| Description | Perform Report Incident using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Report Incident is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Report Incident function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: report incident.<br>Step 4. The system validates authorization/input and executes: create(reportRequest).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-IN-01, BR-IN-02, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP09. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-65 Report Missing Student
+
+| UC ID and Name | UC-65 Report Missing Student |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Guide | Secondary Actors | None |
+| Trigger | Tour Guide needs to report missing student. |  |  |
+| Description | Perform Report Missing Student using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Report Missing Student is published.<br>PRE-3. Tour Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Guide opens the Report Missing Student function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Guide provides input: report missing student.<br>Step 4. The system validates authorization/input and executes: missingStudent(...).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-IN-01, BR-IN-02, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP09. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-66 Escalate Resolve Incident
+
+| UC ID and Name | UC-66 Escalate Resolve Incident |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Tour Manager | Secondary Actors | None |
+| Trigger | Tour Manager needs to escalate resolve incident. |  |  |
+| Description | Perform Escalate Resolve Incident using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Escalate Resolve Incident is published.<br>PRE-3. Tour Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Manager opens the Escalate Resolve Incident function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Manager provides input: escalate or resolve incident.<br>Step 4. The system validates authorization/input and executes: escalate / resolve.<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-IN-01, BR-IN-02, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP09. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-67 List Notifications
+
+| UC ID and Name | UC-67 List Notifications |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | User | Secondary Actors | None |
+| Trigger | User needs to list notifications. |  |  |
+| Description | Perform List Notifications using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for List Notifications is published.<br>PRE-3. User meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. User opens the List Notifications function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. User provides input: list notifications.<br>Step 4. The system validates authorization/input and executes: list(accountId, page).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. User cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-NT-01, BR-NT-02 |  |  |
+| Other Information | Group: EP13. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-68 Mark Notification Read
+
+| UC ID and Name | UC-68 Mark Notification Read |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | User | Secondary Actors | None |
+| Trigger | User needs to mark notification read. |  |  |
+| Description | Perform Mark Notification Read using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Mark Notification Read is published.<br>PRE-3. User meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. User opens the Mark Notification Read function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. User provides input: mark notification read.<br>Step 4. The system validates authorization/input and executes: markRead(recipientId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. User cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-NT-01, BR-NT-02 |  |  |
+| Other Information | Group: EP13. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-69 Publish Blog Post
+
+| UC ID and Name | UC-69 Publish Blog Post |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to publish blog post. |  |  |
+| Description | Perform Publish Blog Post using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Publish Blog Post is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Publish Blog Post function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: publish blog post.<br>Step 4. The system validates authorization/input and executes: publish(id).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | Medium |  |  |
+| Frequency of Use | Occasional |  |  |
+| Business Rules | BR-ID-01 |  |  |
+| Other Information | Group: EP01. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-70 Tour Closing Complete
+
+| UC ID and Name | UC-70 Tour Closing Complete |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Tour Manager | Secondary Actors | None |
+| Trigger | Tour Manager needs to tour closing complete. |  |  |
+| Description | Perform Tour Closing Complete using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Tour Closing Complete is published.<br>PRE-3. Tour Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Manager opens the Tour Closing Complete function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Manager provides input: complete tour closing checklist.<br>Step 4. The system validates authorization/input and executes: completeTour(planId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-CL-01, BR-CL-02, BR-CL-03, BR-CL-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP12. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-71 AI Chat Query
+
+| UC ID and Name | UC-71 AI Chat Query |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | User | Secondary Actors | None |
+| Trigger | User needs to ai chat query. |  |  |
+| Description | Perform AI Chat Query using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for AI Chat Query is published.<br>PRE-3. User meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. User opens the AI Chat Query function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. User provides input: ask AI assistant a question.<br>Step 4. The system validates authorization/input and executes: query(request, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. User cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-AI-01, BR-AI-02 |  |  |
+| Other Information | Group: EP14. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-72 Manage AI Knowledge Base
+
+| UC ID and Name | UC-72 Manage AI Knowledge Base |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to manage ai knowledge base. |  |  |
+| Description | Perform Manage AI Knowledge Base using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Manage AI Knowledge Base is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Manage AI Knowledge Base function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: upsert FAQ / knowledge chunk.<br>Step 4. The system validates authorization/input and executes: upsertChunk(request, admin).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-AI-01, BR-AI-02 |  |  |
+| Other Information | Group: EP14. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-73 View Analytics Dashboard
+
+| UC ID and Name | UC-73 View Analytics Dashboard |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Manager | Secondary Actors | None |
+| Trigger | Manager needs to view analytics dashboard. |  |  |
+| Description | Perform View Analytics Dashboard using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for View Analytics Dashboard is published.<br>PRE-3. Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Manager opens the View Analytics Dashboard function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Manager provides input: open analytics dashboard.<br>Step 4. The system validates authorization/input and executes: overview(dateRange).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | Medium |  |  |
+| Frequency of Use | Occasional |  |  |
+| Business Rules | BR-ID-01, BR-ID-02, BR-AD-01, BR-AD-02, BR-PR-01 |  |  |
+| Other Information | Group: EP15. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-74 Publish Tour Package
+
+| UC ID and Name | UC-74 Publish Tour Package |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to publish tour package. |  |  |
+| Description | Perform Publish Tour Package using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Publish Tour Package is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Publish Tour Package function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: publish tour package to catalog.<br>Step 4. The system validates authorization/input and executes: publish(packageId, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01 |  |  |
+| Other Information | Group: EP01. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-75 Manage Destination
+
+| UC ID and Name | UC-75 Manage Destination |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to manage destination. |  |  |
+| Description | Perform Manage Destination using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Manage Destination is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Manage Destination function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: create or activate destination.<br>Step 4. The system validates authorization/input and executes: create(request) / activate(id).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01 |  |  |
+| Other Information | Group: EP01. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-76 Manage Activity Template
+
+| UC ID and Name | UC-76 Manage Activity Template |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to manage activity template. |  |  |
+| Description | Perform Manage Activity Template using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Manage Activity Template is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Manage Activity Template function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: create activity template for destination.<br>Step 4. The system validates authorization/input and executes: create(request).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01 |  |  |
+| Other Information | Group: EP01. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-77 Offline Field Sync
+
+| UC ID and Name | UC-77 Offline Field Sync |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Guide | Secondary Actors | None |
+| Trigger | Guide needs to offline field sync. |  |  |
+| Description | Perform Offline Field Sync using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Offline Field Sync is published.<br>PRE-3. Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Guide opens the Offline Field Sync function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Guide provides input: upload offline attendance / field batch.<br>Step 4. The system validates authorization/input and executes: sync(batch, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-OF-01, BR-OF-02 |  |  |
+| Other Information | Group: EP11. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-78 Tour Closing Confirm Handover
+
+| UC ID and Name | UC-78 Tour Closing Confirm Handover |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Tour Manager | Secondary Actors | None |
+| Trigger | Tour Manager needs to tour closing confirm handover. |  |  |
+| Description | Perform Tour Closing Confirm Handover using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Tour Closing Confirm Handover is published.<br>PRE-3. Tour Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Manager opens the Tour Closing Confirm Handover function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Manager provides input: confirm student handover at closing.<br>Step 4. The system validates authorization/input and executes: confirmHandover(planId, request, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-CL-01, BR-CL-02, BR-CL-03, BR-CL-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP12. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-79 Acknowledge Tracking Alert
+
+| UC ID and Name | UC-79 Acknowledge Tracking Alert |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Ops Lead | Secondary Actors | None |
+| Trigger | Ops Lead needs to acknowledge tracking alert. |  |  |
+| Description | Perform Acknowledge Tracking Alert using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Acknowledge Tracking Alert is published.<br>PRE-3. Ops Lead meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Ops Lead opens the Acknowledge Tracking Alert function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Ops Lead provides input: acknowledge open tracking alert.<br>Step 4. The system validates authorization/input and executes: acknowledge(alertId, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Ops Lead cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-TK-01, BR-TK-02, BR-TK-03, BR-TK-04, BR-TK-05, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP08. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-80 Send Field SOS
+
+| UC ID and Name | UC-80 Send Field SOS |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Guide | Secondary Actors | None |
+| Trigger | Guide needs to send field sos. |  |  |
+| Description | Perform Send Field SOS using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Send Field SOS is published.<br>PRE-3. Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Guide opens the Send Field SOS function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Guide provides input: press SOS on field app.<br>Step 4. The system validates authorization/input and executes: sendSos(request, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-TK-01, BR-TK-02, BR-TK-03, BR-TK-04, BR-TK-05, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP08. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-81 Create Staff Account
+
+| UC ID and Name | UC-81 Create Staff Account |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to create staff account. |  |  |
+| Description | Perform Create Staff Account using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Create Staff Account is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Create Staff Account function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: provision staff account with role.<br>Step 4. The system validates authorization/input and executes: createStaff(request, admin).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-02, BR-AD-01, BR-AD-02, BR-PR-01 |  |  |
+| Other Information | Group: EP15. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-82 Update Role Permissions
+
+| UC ID and Name | UC-82 Update Role Permissions |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to update role permissions. |  |  |
+| Description | Perform Update Role Permissions using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Update Role Permissions is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Update Role Permissions function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: edit RBAC permissions JSON for role.<br>Step 4. The system validates authorization/input and executes: updateRolePermissions(roleId, permissions, admin).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-02, BR-AD-01, BR-AD-02, BR-PR-01 |  |  |
+| Other Information | Group: EP15. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-83 Parent Current Tour Dashboard
+
+| UC ID and Name | UC-83 Parent Current Tour Dashboard |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Parent | Secondary Actors | None |
+| Trigger | Parent needs to parent current tour dashboard. |  |  |
+| Description | Perform Parent Current Tour Dashboard using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Parent Current Tour Dashboard is published.<br>PRE-3. Parent meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Parent opens the Parent Current Tour Dashboard function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Parent provides input: open parent current tour screen.<br>Step 4. The system validates authorization/input and executes: currentTour(parentProfileId).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Parent cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-CN-05, BR-CN-06 |  |  |
+| Other Information | Group: EP06. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-84 Verify Operation Plan Insurance
+
+| UC ID and Name | UC-84 Verify Operation Plan Insurance |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Manager | Secondary Actors | None |
+| Trigger | Tour Manager needs to verify operation plan insurance. |  |  |
+| Description | Perform Verify Operation Plan Insurance using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Verify Operation Plan Insurance is published.<br>PRE-3. Tour Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Manager opens the Verify Operation Plan Insurance function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Manager provides input: verify uploaded insurance document.<br>Step 4. The system validates authorization/input and executes: verify(planId, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-85 Lock Operation Plan Roster
+
+| UC ID and Name | UC-85 Lock Operation Plan Roster |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Ops Lead | Secondary Actors | None |
+| Trigger | Ops Lead needs to lock operation plan roster. |  |  |
+| Description | Perform Lock Operation Plan Roster using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Lock Operation Plan Roster is published.<br>PRE-3. Ops Lead meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Ops Lead opens the Lock Operation Plan Roster function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Ops Lead provides input: lock roster after school confirmation.<br>Step 4. The system validates authorization/input and executes: lockRoster(planId, actor, request).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Ops Lead cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-86 Register GPS Tracking Device
+
+| UC ID and Name | UC-86 Register GPS Tracking Device |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to register gps tracking device. |  |  |
+| Description | Perform Register GPS Tracking Device using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Register GPS Tracking Device is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Register GPS Tracking Device function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: register GPS device into inventory.<br>Step 4. The system validates authorization/input and executes: register(request, admin).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-87 Manage Transport Provider
+
+| UC ID and Name | UC-87 Manage Transport Provider |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to manage transport provider. |  |  |
+| Description | Perform Manage Transport Provider using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Manage Transport Provider is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Manage Transport Provider function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: create transport provider.<br>Step 4. The system validates authorization/input and executes: create(request).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-88 Manage Vehicle Fleet
+
+| UC ID and Name | UC-88 Manage Vehicle Fleet |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to manage vehicle fleet. |  |  |
+| Description | Perform Manage Vehicle Fleet using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Manage Vehicle Fleet is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Manage Vehicle Fleet function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: register vehicle under provider.<br>Step 4. The system validates authorization/input and executes: create(request).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-89 Register Tour Guide
+
+| UC ID and Name | UC-89 Register Tour Guide |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to register tour guide. |  |  |
+| Description | Perform Register Tour Guide using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Register Tour Guide is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Register Tour Guide function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: register tour guide profile.<br>Step 4. The system validates authorization/input and executes: register(request, admin).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-90 Manage Managed School
+
+| UC ID and Name | UC-90 Manage Managed School |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to manage managed school. |  |  |
+| Description | Perform Manage Managed School using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Manage Managed School is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Manage Managed School function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: create managed school master record.<br>Step 4. The system validates authorization/input and executes: create(request, admin).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-02, BR-AD-01, BR-AD-02, BR-PR-01 |  |  |
+| Other Information | Group: EP15. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-91 Confirm Contract Amounts
+
+| UC ID and Name | UC-91 Confirm Contract Amounts |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Sales Staff | Secondary Actors | None |
+| Trigger | Sales Staff needs to confirm contract amounts. |  |  |
+| Description | Perform Confirm Contract Amounts using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Confirm Contract Amounts is published.<br>PRE-3. Sales Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Sales Staff opens the Confirm Contract Amounts function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Sales Staff provides input: confirm OCR/proposal commercial amounts.<br>Step 4. The system validates authorization/input and executes: confirmAmounts(id, amounts, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Sales Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-92 Submit Contract for Review
+
+| UC ID and Name | UC-92 Submit Contract for Review |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Sales Staff | Secondary Actors | None |
+| Trigger | Sales Staff needs to submit contract for review. |  |  |
+| Description | Perform Submit Contract for Review using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Submit Contract for Review is published.<br>PRE-3. Sales Staff meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Sales Staff opens the Submit Contract for Review function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Sales Staff provides input: submit signed contract for TM review.<br>Step 4. The system validates authorization/input and executes: submitReview(id, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Sales Staff cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-93 Record School Booking Rejection
+
+| UC ID and Name | UC-93 Record School Booking Rejection |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to record school booking rejection. |  |  |
+| Description | Perform Record School Booking Rejection using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Record School Booking Rejection is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Record School Booking Rejection function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: school records rejection of booking/proposal.<br>Step 4. The system validates authorization/input and executes: recordRejection(id, request, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-BK-01, BR-BK-02, BR-BK-03, BR-BK-04, BR-CT-01, BR-CT-02, BR-CT-03, BR-CT-04 |  |  |
+| Other Information | Group: EP03. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-94 Record Staff Authorization
+
+| UC ID and Name | UC-94 Record Staff Authorization |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Ops Lead | Secondary Actors | None |
+| Trigger | Ops Lead needs to record staff authorization. |  |  |
+| Description | Perform Record Staff Authorization using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Record Staff Authorization is published.<br>PRE-3. Ops Lead meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Ops Lead opens the Record Staff Authorization function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Ops Lead provides input: staff records paper/phone authorization for student scope.<br>Step 4. The system validates authorization/input and executes: recordByStaff(request, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Ops Lead cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-95 Parent Submit Trip Consents
+
+| UC ID and Name | UC-95 Parent Submit Trip Consents |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Parent | Secondary Actors | None |
+| Trigger | Parent needs to parent submit trip consents. |  |  |
+| Description | Perform Parent Submit Trip Consents using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Parent Submit Trip Consents is published.<br>PRE-3. Parent meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Parent opens the Parent Submit Trip Consents function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Parent provides input: parent submits trip consent scopes in-app.<br>Step 4. The system validates authorization/input and executes: submitTripConsents(request, parent).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Parent cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-CN-05, BR-CN-06 |  |  |
+| Other Information | Group: EP06. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-96 Parent Enroll Linked Student Face
+
+| UC ID and Name | UC-96 Parent Enroll Linked Student Face |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Parent | Secondary Actors | None |
+| Trigger | Parent needs to enroll face samples for an already-linked child so face attendance can run on tour. |  |  |
+| Description | Parent uses MobileApp ParentFaceEnroll to capture/upload face samples for a linked student. The system verifies an active parent trip link, stores the sample image, embeds via InsightFace, and persists face_embedding / face_sample_submissions for attendance readiness. |  |  |
+| Preconditions | PRE-1. Parent is authenticated on MobileApp.<br>PRE-2. Parent has an ACTIVE parent–child link and ACTIVE parent trip link for the student.<br>PRE-3. Target roster student exists on an eligible operation plan.<br>PRE-4. Camera/on-device face capture or image upload is available on the device. |  |  |
+| Postconditions | POST-1. Face sample submission is stored (status ENROLLING) and linked to the student.<br>POST-2. Face embedding is persisted (or quality rejection is returned without corrupting prior valid state).<br>POST-3. Downstream consumers (attendance needs-enroll, reminders, search sync) can observe enrollment state. |  |  |
+| Normal Flow | Step 1. Parent opens Face Enroll from Parent dashboard for a linked child.<br>Step 2. MobileApp captures face image(s) / on-device embedding.<br>Step 3. Parent submits upload to POST /api/v1/parents/children/{studentId}/face/samples/upload (or JSON submitFaceSample with imageUrl).<br>Step 4. ParentChildController authenticates Parent and calls ParentChildService.uploadFaceSample / submitFaceSample.<br>Step 5. Service asserts active trip link, uploads image via FaceVectorService, and enrolls embedding via InsightFace.<br>Step 6. System inserts face_sample_submissions and returns ParentFaceSampleResponse; UI shows success. |  |  |
+| Alternative Flows | AF1. Parent cancels camera capture — no API call; no state change.<br>AF2. Parent retries after quality guidance — new upload creates a new submission attempt.<br>AF3. Parent uses JSON imageUrl path (submitFaceSample) when image was pre-uploaded. |  |  |
+| Exceptions | E1. Unauthorized / non-Parent — 401/403; no enrollment.<br>E2. No active parent trip link — 403 PARENT_TRIP_LINK_REQUIRED; enrollment blocked.<br>E3. Embedding quality too low — 422 FACE_QUALITY_LOW; UI prompts recapture.<br>E4. Storage/InsightFace failure — system returns error; parent may retry. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Occasional |  |  |
+| Business Rules | BR-CN-05, BR-CN-06 |  |  |
+| Other Information | Group: EP06. UI: MobileApp. |  |  |
+| Assumptions | Child is already linked (UC-44) and trip link verified when required; InsightFace and object storage are available; teacher-assisted enroll (UC-52) remains a fallback. |  |  |
+
+### UC-97 Tour Closing Return Devices
+
+| UC ID and Name | UC-97 Tour Closing Return Devices |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Tour Manager | Secondary Actors | None |
+| Trigger | Tour Manager needs to tour closing return devices. |  |  |
+| Description | Perform Tour Closing Return Devices using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Tour Closing Return Devices is published.<br>PRE-3. Tour Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Manager opens the Tour Closing Return Devices function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Manager provides input: return GPS devices at tour closing.<br>Step 4. The system validates authorization/input and executes: returnDevices(planId, request, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-CL-01, BR-CL-02, BR-CL-03, BR-CL-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP12. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-98 Tour Closing Generate Report
+
+| UC ID and Name | UC-98 Tour Closing Generate Report |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Tour Manager | Secondary Actors | None |
+| Trigger | Tour Manager needs to tour closing generate report. |  |  |
+| Description | Perform Tour Closing Generate Report using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Tour Closing Generate Report is published.<br>PRE-3. Tour Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Manager opens the Tour Closing Generate Report function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Manager provides input: generate tour closing report.<br>Step 4. The system validates authorization/input and executes: generateReport(planId, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-CL-01, BR-CL-02, BR-CL-03, BR-CL-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP12. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-99 Tour Closing Submit Feedback
+
+| UC ID and Name | UC-99 Tour Closing Submit Feedback |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | School Representative | Secondary Actors | None |
+| Trigger | School Representative needs to tour closing submit feedback. |  |  |
+| Description | Perform Tour Closing Submit Feedback using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Tour Closing Submit Feedback is published.<br>PRE-3. School Representative meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. School Representative opens the Tour Closing Submit Feedback function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. School Representative provides input: submit post-tour feedback.<br>Step 4. The system validates authorization/input and executes: submitFeedback(planId, request, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. School Representative cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-CL-01, BR-CL-02, BR-CL-03, BR-CL-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP12. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-100 Complete Attendance Checkpoint
+
+| UC ID and Name | UC-100 Complete Attendance Checkpoint |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Guide | Secondary Actors | None |
+| Trigger | Guide needs to complete attendance checkpoint. |  |  |
+| Description | Perform Complete Attendance Checkpoint using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Complete Attendance Checkpoint is published.<br>PRE-3. Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Guide opens the Complete Attendance Checkpoint function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Guide provides input: mark itinerary checkpoint completed.<br>Step 4. The system validates authorization/input and executes: completeCheckpoint(checkpointId, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-AT-01, BR-AT-02, BR-AT-03, BR-AT-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP07. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-101 Update Pre Trip Checklist
+
+| UC ID and Name | UC-101 Update Pre Trip Checklist |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Guide | Secondary Actors | None |
+| Trigger | Guide needs to update pre trip checklist. |  |  |
+| Description | Perform Update Pre Trip Checklist using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Update Pre Trip Checklist is published.<br>PRE-3. Guide meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Guide opens the Update Pre Trip Checklist function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Guide provides input: update pre-trip vehicle checklist.<br>Step 4. The system validates authorization/input and executes: updatePreTripChecklist(vehicleId, items, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Guide cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-AT-01, BR-AT-02, BR-AT-03, BR-AT-04, BR-WF-01, BR-WF-02, BR-WF-03, BR-WF-04 |  |  |
+| Other Information | Group: EP07. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-102 Like Tour Media
+
+| UC ID and Name | UC-102 Like Tour Media |  |  |
+|---|---|---|---|
+| Created By | GiapPQ | Date Created | 05/06/2026 |
+| Primary Actor | Parent | Secondary Actors | None |
+| Trigger | Parent needs to like tour media. |  |  |
+| Description | Perform Like Tour Media using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Like Tour Media is published.<br>PRE-3. Parent meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Parent opens the Like Tour Media function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Parent provides input: like an approved tour media item.<br>Step 4. The system validates authorization/input and executes: toggleLike(mediaId, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Parent cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | Medium |  |  |
+| Frequency of Use | Occasional |  |  |
+| Business Rules | BR-MD-01, BR-MD-02, BR-MD-03 |  |  |
+| Other Information | Group: EP10. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-103 Get Livestream Replay
+
+| UC ID and Name | UC-103 Get Livestream Replay |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Parent | Secondary Actors | None |
+| Trigger | Parent needs to get livestream replay. |  |  |
+| Description | Perform Get Livestream Replay using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Get Livestream Replay is published.<br>PRE-3. Parent meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Parent opens the Get Livestream Replay function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Parent provides input: open livestream replay URL.<br>Step 4. The system validates authorization/input and executes: presignReplay(sessionId, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Parent cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-MD-01, BR-MD-02, BR-MD-03 |  |  |
+| Other Information | Group: EP10. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-104 Search Students And Media
+
+| UC ID and Name | UC-104 Search Students And Media |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Ops Lead | Secondary Actors | None |
+| Trigger | Ops Lead needs to search students and media. |  |  |
+| Description | Perform Search Students And Media using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Search Students And Media is published.<br>PRE-3. Ops Lead meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Ops Lead opens the Search Students And Media function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Ops Lead provides input: search students or tour media.<br>Step 4. The system validates authorization/input and executes: searchStudents(q) / searchMedia(q).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Ops Lead cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01, BR-ID-02, BR-AD-01, BR-AD-02, BR-PR-01 |  |  |
+| Other Information | Group: EP15. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-105 Register Notification Device Token
+
+| UC ID and Name | UC-105 Register Notification Device Token |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | User | Secondary Actors | None |
+| Trigger | User needs to register notification device token. |  |  |
+| Description | Perform Register Notification Device Token using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Register Notification Device Token is published.<br>PRE-3. User meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. User opens the Register Notification Device Token function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. User provides input: register FCM/APNs device token.<br>Step 4. The system validates authorization/input and executes: registerDeviceToken(request, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. User cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-NT-01, BR-NT-02 |  |  |
+| Other Information | Group: EP13. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-106 View Public Blog Post
+
+| UC ID and Name | UC-106 View Public Blog Post |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Guest | Secondary Actors | None |
+| Trigger | Guest needs to view public blog post. |  |  |
+| Description | Perform View Public Blog Post using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for View Public Blog Post is published.<br>PRE-3. Guest meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Guest opens the View Public Blog Post function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Guest provides input: open public blog by slug.<br>Step 4. The system validates authorization/input and executes: getBySlug(slug).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Guest cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | Medium |  |  |
+| Frequency of Use | Occasional |  |  |
+| Business Rules | BR-ID-01 |  |  |
+| Other Information | Group: EP01. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-107 Configure Contact Site
+
+| UC ID and Name | UC-107 Configure Contact Site |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to configure contact site. |  |  |
+| Description | Perform Configure Contact Site using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Configure Contact Site is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Configure Contact Site function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: update public contact page config.<br>Step 4. The system validates authorization/input and executes: update(config, admin).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | Medium |  |  |
+| Frequency of Use | Occasional |  |  |
+| Business Rules | BR-ID-01 |  |  |
+| Other Information | Group: EP01. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-108 Get App Distribution Config
+
+| UC ID and Name | UC-108 Get App Distribution Config |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Guest | Secondary Actors | None |
+| Trigger | Guest needs to get app distribution config. |  |  |
+| Description | Perform Get App Distribution Config using the approved MobileApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The MobileApp channel is available.<br>PRE-2. Required public/authenticated configuration for Get App Distribution Config is published.<br>PRE-3. Guest meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Guest opens the Get App Distribution Config function on MobileApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Guest provides input: fetch Android/iOS download links.<br>Step 4. The system validates authorization/input and executes: getConfiguration().<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Guest cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-ID-01 |  |  |
+| Other Information | Group: EP01. UI: MobileApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-109 Parent Invitation Expiry Job
+
+| UC ID and Name | UC-109 Parent Invitation Expiry Job |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Scheduler | Secondary Actors | None |
+| Trigger | Scheduler needs to parent invitation expiry job. |  |  |
+| Description | Perform Parent Invitation Expiry Job using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Parent Invitation Expiry Job is published.<br>PRE-3. Scheduler meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Scheduler opens the Parent Invitation Expiry Job function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Scheduler provides input: cron expire overdue parent invitations.<br>Step 4. The system validates authorization/input and executes: expireOverdue().<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Scheduler cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | Medium |  |  |
+| Frequency of Use | Occasional |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-110 Face Enrollment Reminder Job
+
+| UC ID and Name | UC-110 Face Enrollment Reminder Job |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Scheduler | Secondary Actors | None |
+| Trigger | Scheduler needs to face enrollment reminder job. |  |  |
+| Description | Perform Face Enrollment Reminder Job using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Face Enrollment Reminder Job is published.<br>PRE-3. Scheduler meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Scheduler opens the Face Enrollment Reminder Job function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Scheduler provides input: cron remind parents to enroll face.<br>Step 4. The system validates authorization/input and executes: remindMissingEnrollments().<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Scheduler cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | Medium |  |  |
+| Frequency of Use | Occasional |  |  |
+| Business Rules | BR-RS-01, BR-RS-02, BR-RS-03, BR-CN-01, BR-CN-02, BR-CN-03, BR-CN-04, BR-CN-05 |  |  |
+| Other Information | Group: EP04. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-111 Post Tour Retention Job
+
+| UC ID and Name | UC-111 Post Tour Retention Job |  |  |
+|---|---|---|---|
+| Created By | DuyHV | Date Created | 05/06/2026 |
+| Primary Actor | Scheduler | Secondary Actors | None |
+| Trigger | Scheduler needs to post tour retention job. |  |  |
+| Description | Perform Post Tour Retention Job using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Post Tour Retention Job is published.<br>PRE-3. Scheduler meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Scheduler opens the Post Tour Retention Job function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Scheduler provides input: cron purge post-tour retained PII/media.<br>Step 4. The system validates authorization/input and executes: purgeExpiredFaceAndMedia().<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Scheduler cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | Medium |  |  |
+| Frequency of Use | Occasional |  |  |
+| Business Rules | BR-ID-01, BR-ID-02, BR-AD-01, BR-AD-02, BR-PR-01 |  |  |
+| Other Information | Group: EP15. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-112 Update Tracking Policy
+
+| UC ID and Name | UC-112 Update Tracking Policy |  |  |
+|---|---|---|---|
+| Created By | AnhCPT | Date Created | 05/06/2026 |
+| Primary Actor | Tour Manager | Secondary Actors | None |
+| Trigger | Tour Manager needs to update tracking policy. |  |  |
+| Description | Perform Update Tracking Policy using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Update Tracking Policy is published.<br>PRE-3. Tour Manager meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Tour Manager opens the Update Tracking Policy function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Tour Manager provides input: update per-tour tracking policy.<br>Step 4. The system validates authorization/input and executes: updatePolicy(planId, policy, actor).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Tour Manager cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-TK-01, BR-TK-02, BR-TK-03, BR-TK-04, BR-TK-05, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP08. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-113 View Tracking Trail Snapshot
+
+| UC ID and Name | UC-113 View Tracking Trail Snapshot |  |  |
+|---|---|---|---|
+| Created By | ChienTX | Date Created | 05/06/2026 |
+| Primary Actor | Parent | Secondary Actors | None |
+| Trigger | Parent needs to view tracking trail snapshot. |  |  |
+| Description | Perform View Tracking Trail Snapshot using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for View Tracking Trail Snapshot is published.<br>PRE-3. Parent meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Parent opens the View Tracking Trail Snapshot function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Parent provides input: load vehicle trail / live snapshot.<br>Step 4. The system validates authorization/input and executes: trail(planId, vehicleId, range).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Parent cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-TK-01, BR-TK-02, BR-TK-03, BR-TK-04, BR-TK-05, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP08. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
+
+### UC-114 Assign Operation Plan
+
+| UC ID and Name | UC-114 Assign Operation Plan |  |  |
+|---|---|---|---|
+| Created By | HoangDT | Date Created | 05/06/2026 |
+| Primary Actor | Admin | Secondary Actors | None |
+| Trigger | Admin needs to assign operation plan. |  |  |
+| Description | Perform Assign Operation Plan using the approved WebApp flow for the actor role. |  |  |
+| Preconditions | PRE-1. The WebApp channel is available.<br>PRE-2. Required public/authenticated configuration for Assign Operation Plan is published.<br>PRE-3. Admin meets authorization rules when the operation is protected.<br>PRE-4. Required upstream entities exist (account/booking/plan/session/device as applicable). |  |  |
+| Postconditions | POST-1. The requested change is saved with status, timestamp, and actor identity.<br>POST-2. Related audit records, notifications, or downstream workflow states are updated where applicable. |  |  |
+| Normal Flow | Step 1. Admin opens the Assign Operation Plan function on WebApp.<br>Step 2. The system presents required inputs and validation rules.<br>Step 3. Admin provides input: admin assigns lead operator to plan.<br>Step 4. The system validates authorization/input and executes: assign(planId, operatorId, admin).<br>Step 5. The system persists results and returns confirmation or the updated view.<br>Step 6. Optional side-effects (notification/audit/workflow handoff) complete successfully. |  |  |
+| Alternative Flows | AF1. Incomplete or invalid input — system highlights errors; no persistent state change.<br>AF2. Admin cancels or navigates away before submit — no change is saved. |  |  |
+| Exceptions | E1. Unauthorized access — system denies the request and records a security/audit event when configured.<br>E2. Validation or business-rule violation — system returns a clear error and preserves prior valid state.<br>E3. Downstream/system failure — system reports failure and supports retry/offline path when defined. |  |  |
+| Priority | High |  |  |
+| Frequency of Use | Frequent |  |  |
+| Business Rules | BR-RS-03, BR-OP-01, BR-OP-02, BR-OP-03, BR-OP-04, BR-WF-01, BR-WF-02, BR-WF-03 |  |  |
+| Other Information | Group: EP05. UI: WebApp. |  |  |
+| Assumptions | Users provide accurate information; required external services (auth, storage, face, OCR, LiveKit, MQTT/FCM as applicable) are available. |  |  |
 
 ### **2.6. Main Workflow (주요 업무 흐름)** {#2.6.-main-workflow-(주요-업무-흐름)}
 
-##### ***2.6.1. Booking work flow*** {#2.6.1.-booking-work-flow}
+# Main Workflow (SRS §2.6) — WF1–WF5 Swimlanes
 
-![][image16] 
+Source: `03-Design/KTBMS_SDD_Main_Workflows_WF1-WF5.md`.
 
-**Figure 2.6.1: [Booking flow](https://drive.google.com/file/d/1OIrcThqcUY2ewGVN_KLTuJiWiC3K1JiI/view?usp=sharing)**
+Diagram conventions:
+- PlantUML **activity swimlanes** (not sequence)
+- **Actor header row** on top of each lane
+- Outer **top and bottom borders** around the swimlane frame
+- Steps are **numbered** in the diagram
+- A step description table follows each diagram
+## Overview
 
-| Step | Step Name | Detailed Description | Role | Note |
-| :---: | :---: | ----- | :---: | :---: |
-| 1 | Submit Tour Request | **Input:** Tour request including tentative date, destination, expected number of students, and special notes. **Activities:** School Representative logs into the system, fills out the tour request form, and submits it. **Output:** A new Tour Request record is created in the system with the status **"Pending"**. | School Representative | Start of workflow |
-| 2 | Review Request | **Input:** Tour Request record submitted by the school. **Activities:** Sales Staff reviews the request, assesses feasibility, checks operational capacity, and verifies information completeness. **Output:** Preliminary evaluation result of the request (**valid or invalid**). | Sales Staff | Validate constraints |
-| 3 | Request Valid? | **Input:** Evaluation result from the Review Request step. **Activities:** Verify whether the request satisfies all required conditions (feasibility and policy compliance) to proceed with proposal preparation. **Output:** Workflow routing decision (**Yes / No**). | Sales Staff | Decision point |
-| 4 | Reject Request | **Input:** Invalid tour request. **Activities:** Sales Staff updates the request status to rejected in the system and records the rejection reason to notify the school. **Output:** Tour Request record is marked as **"Rejected"** and a notification is sent to the school. | Sales Staff | Executed if request is invalid (**No**) |
-| 5 | Prepare Proposal | **Input:** Valid tour request. **Activities:** Sales Staff selects an appropriate tour package, prepares a detailed itinerary, and calculates costs to create a commercial proposal. **Output:** Completed commercial proposal and itinerary. | Sales Staff | Executed if request is valid (**Yes**) |
-| 6 | Review Proposal | **Input:** Commercial proposal prepared by Sales Staff. **Activities:** School Representative reviews the detailed itinerary, pricing, and terms of the proposal. **Output:** School Representative’s decision regarding the proposal. | School Representative | Proposal evaluation |
-| 7 | Approve Proposal | **Input:** Feedback and evaluation from the School Representative. **Activities:** Confirm whether the School Representative accepts the proposal or requests revisions. **Output:** Workflow routing decision (**Yes / No**). | School Representative | Decision point |
-| 8 | Revise Proposal | **Input:** Change requests and feedback from the School Representative. **Activities:** Sales Staff receives feedback, revises the itinerary and pricing, updates the proposal, and resubmits it to Step 6 for review. **Output:** Updated commercial proposal. | Sales Staff | Executed if not approved (**No**) |
-| 9 | Create Tour Booking | **Input:** Proposal officially approved by the School Representative. **Activities:** The system automatically converts proposal information into an official Booking record and reserves the required operational capacities. **Output:** An official Tour Booking record is created in the system. | System | Triggered after approval (**Yes**) |
-| 10 | Send Booking Confirmation | **Input:** Successfully created Tour Booking record. **Activities:** The system automatically compiles confirmation details and sends notifications to relevant stakeholders (School Representative, Sales Staff, Tour Manager, etc.). **Output:** Booking confirmation notification/email is successfully delivered. | System | End of successful flow |
+```plantuml
+@startuml
+title KTBMS - End-to-End Main Workflow
+left to right direction
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #E8E8E8
+  BorderColor #000000
+  BorderThickness 1.5
+}
+rectangle "WF1\nBooking, Proposal\n& Contract Upload" as WF1
+rectangle "WF2\nPre-tour Preparation" as WF2
+rectangle "WF3\nTour Operation\n& Attendance" as WF3
+rectangle "WF4\nSafety Monitoring\n& Incident Management" as WF4
+rectangle "WF5\nTour Closing\n& Evaluation" as WF5
+WF1 --> WF2
+WF2 --> WF3
+WF3 --> WF4
+WF4 --> WF5
+@enduml
+```
 
-**Table 2.6.1: Booking work flow**
+### Handoff markers
 
-##### ***2.6.2. Roster and document*** {#2.6.2.-roster-and-document}
+| From → To | Trigger | Related BR / UC |
+|---|---|---|
+| WF1 → WF2 | Contract finalized → Booking **CONFIRMED** → OperationPlan **PENDING_PLANNING** | BR-CT-03, BR-WF-01; UC-23 |
+| WF2 → WF3 | OperationPlan **lockToReady** → **READY** | BR-OP-01, BR-WF-02; UC-35 |
+| WF3 → WF4 | Tour **IN_PROGRESS**; telemetry/incidents concurrent | BR-WF-03; UC-36, UC-54+ |
+| WF4 → WF5 | Closing checklist / completeTour → **COMPLETED** | BR-CL-01, BR-WF-04; UC-70 |
 
-![][image17] 
+---
 
-**Figure 2.6.2: [Roster and document Flow](https://drive.google.com/file/d/16gw07rxlXeHuGk4zzWj5zfGZJVfa8KsS/view?usp=sharing)**
+## WF1 — Booking, Proposal & Contract Upload
 
-| Step | Step Name | Detailed Description | Role | Note |
-| ----- | ----- | ----- | ----- | ----- |
-| 1 | Upload Student Roster | **Input:** Student roster file (typically Excel/CSV) containing basic student information (full name, identifier, class, etc.). **Activities:** School Representative accesses the system, selects the roster upload function, and uploads the student list file for a specific tour. **Output:** Student roster file is successfully uploaded to the system. | School Representative | Start of workflow |
-| 2 | Validate Student Data | **Input:** Uploaded student roster file. **Activities:** The system automatically scans and validates the data in the file (file format, required fields, duplicate checks, etc.). **Output:** Data validation result (**valid or contains errors**). | System | Automated check |
-| 3 | Data Valid? | **Input:** Validation result from the Validate Student Data step. **Activities:** The system determines whether the uploaded data satisfies all conditions required for storage. **Output:** Workflow routing decision (**Yes**) | System | Decision point |
-| 4 | Store Roster | **Input:** Validated student roster data. **Activities:** The system stores the information in the database, creates student records, and associates them with the corresponding tour ID .**Output:** Student roster is successfully stored in the system. | System | Executed if data is valid (**Yes**) |
-| 5 | Upload Required Documents | **Input: Required document submission request from the school and document/image files provided by parents (e.g., authorization forms, medical records, etc.).** **Activities:** Parent logs into the system, selects their child’s profile, and uploads the mandatory documents required for the tour. **Output:** Required documents are successfully attached to the student profile. | Parent | Parent action |
-| 6 | Review Documents | **Input:** Documents uploaded by parents. **Activities:** School Representative opens each student profile, reviews, and verifies the submitted documents to ensure validity and completeness. **Output:** School evaluation result for the submitted documents. | School Representative | School verification |
-| 7 | Approve Documents? | **Input:** Document evaluation result from the Review Documents step. **Activities:** School Representative decides whether to approve valid documents or reject them. **Output:** Workflow routing decision (**Yes / No**). | School Representative | Decision point |
-| 8 | Update Student Status | **Input:** Approved document decision (**Yes**). **Activities:** The system automatically updates the student's status (e.g., **"Eligible for Participation"**, **"Required Documents Submitted"**) in the database. **Output:** Student status is updated successfully. | System | Triggered after approval (**Yes**) |
+**Epics:** EP03.  
+**Scope (SDD):** School booking ONLINE/OFFLINE → Sales claim & proposal → School accept/reject → Contract upload/OCR/TM review → finalize CONFIRMED → seed OperationPlan.
 
-	
+```plantuml
+@startuml
+title WF1 - Booking, Proposal & Contract Upload (Detailed)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#BDD7EE|School Rep|
+start
+:1. Create booking request\n(ONLINE);
+note right
+  Offline path: Sales creates
+  booking on behalf of school
+end note
+|#FFE699|Sales Staff|
+:2. Claim booking from queue;
+label proposal_loop
+:3. Create / revise proposal version;
+:4. Send proposal to school;
+|#BDD7EE|School Rep|
+:5. Review proposal details;
+if (6. Accept proposal?) then (no)
+  :7. Reject / request changes;
+  |#FFE699|Sales Staff|
+  goto proposal_loop
+else (yes)
+  |#FFE699|Sales Staff|
+  :8. Create contract draft;
+  :9. Upload signed & sealed PDF;
+  :10. Extract amounts (OCR);
+  :11. Confirm contract amounts;
+  :12. Submit contract for review;
+  |#FFF2CC|Tour Manager|
+  if (13. Contract approved?) then (no)
+    :14. Return contract for correction;
+    |#FFE699|Sales Staff|
+    :9. Upload signed & sealed PDF;
+    :10. Extract amounts (OCR);
+    :11. Confirm contract amounts;
+    :12. Submit contract for review;
+    |#FFF2CC|Tour Manager|
+  else (yes)
+  endif
+  |#FFE699|Sales Staff|
+  :15. Finalize contract;
+  |#F8CBAD|System|
+  :16. Set booking CONFIRMED;
+  :17. Seed OperationPlan\n(PENDING_PLANNING);
+  stop
+endif
+@enduml
+```
 
-					**Table 2.6.2: Roster and document**
+| Step No | Step Name | Detailed Description | Role | Note |
+|---|---|---|---|---|
+| 1 | Create booking request | School creates ONLINE booking (package, dates, capacity, requirements). Sales may create OFFLINE booking for the school. | School Rep / Sales | UC-13; channel ONLINE/OFFLINE |
+| 2 | Claim booking from queue | Sales claims the pending booking before preparing a proposal. | Sales Staff | UC-14 |
+| 3 | Create / revise proposal version | Sales builds or revises a booking version/quotation. | Sales Staff | UC-17; loop after reject |
+| 4 | Send proposal to school | Proposal version is sent for school review. | Sales Staff | UC-17 status PROPOSAL_SENT |
+| 5 | Review proposal details | School reviews itinerary, cost, capacity and conditions. | School Rep | UC-18/UC-02.19 |
+| 6 | Accept proposal? | Decision gate: accept or reject/request changes. | School Rep | Branch |
+| 7 | Reject / request changes | School rejects version or records rejection reason; returns to proposal revision. | School Rep | UC-19, UC-93 |
+| 8 | Create contract draft | Sales creates contract linked to accepted booking version. | Sales Staff | UC-20 |
+| 9 | Upload signed & sealed PDF | Sales uploads signed contract document. | Sales Staff | UC-21 |
+| 10 | Extract amounts (OCR) | System/OCR extracts total/deposit amounts from the signed file. | Sales Staff / System | UC-22 VietOCR |
+| 11 | Confirm contract amounts | Sales confirms or corrects OCR amounts. | Sales Staff | UC-91 |
+| 12 | Submit contract for review | Contract is submitted to Tour Manager review queue. | Sales Staff | UC-92 |
+| 13 | Contract approved? | Tour Manager approves for finalize or returns for correction. | Tour Manager | Branch |
+| 14 | Return contract for correction | TM rejects/returns; sales re-uploads and resubmits. | Tour Manager | Correction loop |
+| 15 | Finalize contract | Sales finalizes approved signed contract. | Sales Staff | UC-23 |
+| 16 | Set booking CONFIRMED | System confirms booking after finalize. | System | BR-CT-03, BR-WF-01 |
+| 17 | Seed OperationPlan | System creates OperationPlan in PENDING_PLANNING (handoff WF1→WF2). | System | BR-WF-01 |
 
-##### ***2.6.3. Authorization & Biometrics Workflow***  {#2.6.3.-authorization-&-biometrics-workflow}
+---
 
-![][image18] 
+## WF2 — Pre-tour Preparation
 
-**Figure 2.6.3: Authorization & Biometrics Workflow**
+**Epics:** EP04, EP05, EP06.  
+**Scope (SDD):** Roster, consent/invitation, resource assignment, insurance/prep, review, lock READY.
 
-| Step | Step Name | Detailed Description | Role | Note |
-| ----- | ----- | ----- | ----- | ----- |
-| 1 | Submit Authorization | **Input: Authorization form submitted by the parent regarding the use of images and/or biometric data.** **Activities: Parent logs into the system, reviews the privacy terms, and confirms submission of the authorization form.** **Output: Parent authorization status is recorded in the system.** | Parent | Start of workflow |
-| 2 | Validate Authorization Scope | **Input: Submitted authorization form.** **Activities: The system validates the recorded permission scope and verifies account eligibility.** **Output: Authorization validation result (Valid / Invalid).** | System | Automated check |
-| 3 | Authorization Approved? | **Input: Validation result from the Validate Authorization Scope step.** **Activities:** The system determines whether the parent has approved biometric data collection authorization. **Output:** Decision (**Yes / No**). (If No, the workflow ends.) | System | Decision point |
-| 4 | Start Face Enrollment | **Input:** Approval decision (**Yes**) from the system. **Activities:** Teacher receives notification that face enrollment can begin for the student and opens the Face Enrollment function. **Output:** Face enrollment screen is ready for operation. | Teacher | Triggered if approved (**Yes**) |
-| 5 | Capture Face Sample | **Input:** Student facial image captured through a camera. **Activities:** Teacher captures/scans the student’s face to obtain the biometric sample. **Output:** Initial facial image data is generated. | Teacher | Field activity |
-| 6 | Send for Face Comparison | **Input:** Captured facial image data. **Activities:** The system sends the facial sample to the face recognition service (CompreFace) for comparison, analysis, and image quality evaluation. **Output:** Face quality assessment result (clarity, duplication check, validity, etc.). | System | API integration |
-| 7 | Face Sample Valid? | **Input:** Analysis result from the face recognition service. **Activities:** The system evaluates whether the captured sample meets storage quality standards (lighting, image sharpness, acceptable face angle, etc.). **Output:** Decision (**Yes / No**). (If No, the workflow ends and the teacher may need to recapture the sample.) | System | Decision point |
-| 8 | Save Enrollment | **Input:** Valid facial sample (**Yes**). **Activities:** The system encrypts and stores the facial embedding data in the student's biometric database. **Output:** Facial data is successfully stored and the student becomes ready for Face Attendance. | System | End of successful flow |
+```plantuml
+@startuml
+title WF2 - Pre-tour Preparation (Detailed)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#C6EFCE|Tour Operator|
+start
+:1. Claim / assign operation plan;
+:2. Import roster spreadsheet;
+:3. Add/update students & medical notes;
+:4. Manage accompanying staff;
+:5. Confirm / lock roster;
+:6. Assign students to vehicles;
+:7. Assign tour guides to vehicles;
+:8. Assign tracking devices;
+:9. Upload insurance documents;
+:10. Verify insurance;
+:11. Manage prep tasks;
+:12. Dispatch parent consent package;
+:13. Dispatch parent invitations;
+:14. Dispatch accompanying field invitations;
+|#DDEBF7|Parent|
+:15. Accept parent invitation;
+:16. Link parent to child;
+:17. Verify parent trip link (OTP);
+:18. Submit public / trip consents;
+:19. Parent enroll linked student face;
+|#E2EFDA|Teacher|
+:20. Teacher enroll student face (fallback);
+|#F8CBAD|System|
+:21. Face consent deadline auto-decline;
+:22. Invitation expiry job;
+:23. Face enrollment reminder job;
+|#C6EFCE|Tour Operator|
+:24. Submit operation plan for review;
+|#FFF2CC|Tour Manager|
+:25. Review operation plan;
+if (Approved?) then (no)
+  :26. Return plan for rework;
+  |#C6EFCE|Tour Operator|
+  :24. Submit operation plan for review;
+  |#FFF2CC|Tour Manager|
+else (yes)
+endif
+|#C6EFCE|Tour Operator|
+:27. Run ready-check;
+:28. Lock plan to READY;
+stop
+@enduml
+```
 
-**Table 2.6.3: Authorization & Biometrics Workflow** 
+| Step No | Step Name | Detailed Description | Role | Note |
+|---|---|---|---|---|
+| 1 | Claim / assign operation plan | Operator claims/is assigned the seeded plan and opens workspace. | Tour Operator | UC-32, UC-114 |
+| 2 | Import roster spreadsheet | Import students from approved Excel template with validation errors. | Tour Operator | UC-24 |
+| 3 | Add/update students & medical notes | Maintain roster rows and medical/safety notes before lock. | Tour Operator | UC-25, UC-26 |
+| 4 | Manage accompanying staff | Maintain accompanying adults/staff on roster. | Tour Operator | UC-27 |
+| 5 | Confirm / lock roster | Confirm participating set; lock roster when ready. | Tour Operator | UC-28, UC-85 |
+| 6 | Assign students to vehicles | Allocate students into vehicles/groups. | Tour Operator | UC-38 |
+| 7 | Assign tour guides to vehicles | Assign guides to vehicle groups. | Tour Operator | UC-39 |
+| 8 | Assign tracking devices | Assign GPS trackers to operation/vehicles. | Tour Operator | UC-53 |
+| 9 | Upload insurance documents | Upload group insurance files for the plan. | Tour Operator | UC-40 |
+| 10 | Verify insurance | Verify insurance completeness/validity for ready-check. | Tour Operator / TM | UC-84 |
+| 11 | Manage prep tasks | Track operational preparation checklist tasks. | Tour Operator | UC-41 |
+| 12 | Dispatch parent consent package | Send consent package for FACE/media/tracker authorizations. | Tour Operator | UC-29 |
+| 13 | Dispatch parent invitations | Invite parents to activate/link for the trip. | Tour Operator | UC-42 |
+| 14 | Dispatch accompanying field invitations | Invite accompanying field adults when applicable. | Tour Operator | UC-46 |
+| 15 | Accept parent invitation | Parent accepts invitation token/link. | Parent | UC-43 |
+| 16 | Link parent to child | Parent links to roster student using verified identifiers. | Parent | UC-44 |
+| 17 | Verify parent trip link (OTP) | OTP/trip-link verification for authorized access. | Parent | UC-45 |
+| 18 | Submit public / trip consents | Submit public consent token and/or trip consents. | Parent | UC-30, UC-95 |
+| 19 | Parent enroll linked student face | Parent enrolls face samples for an already-linked child when required for attendance. | Parent | UC-96 |
+| 20 | Teacher enroll student face (fallback) | Teacher enrolls faces for students needing enrollment within tour grant scope. | Teacher | UC-52 |
+| 21 | Face consent deadline auto-decline | Unanswered face consent auto-declines after deadline. | System | UC-31 |
+| 22 | Invitation expiry job | Expire unused parent invitations after TTL. | System | UC-109 |
+| 23 | Face enrollment reminder job | Remind parents about pending face enrollment. | System | UC-110 |
+| 24 | Submit operation plan for review | Operator submits plan to Tour Manager. | Tour Operator | UC-33 |
+| 25 | Review operation plan | TM reviews itinerary, resources, readiness evidence. | Tour Manager | UC-34 |
+| 26 | Return plan for rework | If rejected, operator reworks and resubmits. | Tour Manager | Rework loop |
+| 27 | Run ready-check | Validate vehicles/guides/trackers/insurance/prep gates. | Tour Operator | Ready-check before lock |
+| 28 | Lock plan to READY | Lock plan READY (handoff WF2→WF3). | Tour Operator | UC-35; BR-WF-02 |
 
-##### ***2.6.4. Operation Planning Workflow***  {#2.6.4.-operation-planning-workflow}
+---
 
-![][image19] 
+## WF3 — Tour Operation & Attendance
 
-**Figure 2.6.4: [Operation Planning Workflow](https://drive.google.com/file/d/1l5t8oyNa3bL8CLj-kxJUV3cZvQvmeQn-/view?usp=sharing)** 
+**Epics:** EP07, EP08, EP10, EP11.  
+**Scope (SDD):** Start tour, pre-trip/vehicle checks, attendance sessions, checkpoints, media/live, offline sync, journeys.
 
-| Step | Step Name | Detailed Description | Role | Note |
-| ----- | ----- | ----- | ----- | ----- |
-| 1 | Create Operation Plan | **Input:** Confirmed Tour Booking record. **Activities:** Tour Operator Staff creates a new Operation Plan based on the overall tour information. **Output:** Draft Operation Plan is created. | Tour Operator Staff | Start of workflow |
-| 2 | Assign Groups | **Input:** Draft operation plan and participating student roster. **Activities:** Tour Operator Staff organizes students into groups and assigns teachers and tour guides responsible for each group. **Output:** Group allocation list with assigned members is completed. | Tour Operator Staff | Resource allocation |
-| 3 | Assign Vehicles | **Input:** Group allocation and transportation requirements. **Activities:** Tour Operator Staff assigns transportation vehicles to each specific group. **Output:** Vehicle and driver information is linked to each group/tour. | Tour Operator Staff | Resource allocation |
-| 4 | Assign Trackers | **Input:** Group information, vehicle assignments, and monitoring requirements. **Activities:** Tour Operator Staff allocates and assigns tracking devices (GPS/LBS trackers) to vehicles, group leaders, or individuals with special monitoring requirements. **Output:** Tracking devices are activated and successfully paired. | Tour Operator Staff | Device allocation |
-| 5 | Review Operation Plan | **Input:** Completed operation plan with detailed arrangements. **Activities:** Tour Manager reviews the entire operation plan (groups, vehicles, devices, personnel) to ensure compliance with safety standards and cost expectations. **Output:** Overall evaluation of the operation plan. | Tour Manager | Managerial review |
-| 6 | Approve Operation Plan? | **Input:** Review result from the Tour Manager. **Activities:** Tour Manager decides whether to approve or reject the operation plan. **Output:** Decision (**Yes / No**). (If No, the workflow ends or returns for revision.) | Tour Manager | Decision point |
-| 7 | Freeze Operation Data | **Input:** Approved operation plan (**Yes**). **Activities:** The system locks operational data (student roster, groups, vehicles, assignments) to prevent unexpected changes before departure. **Output:** Operational data status is changed to **"Locked"**. | System | Data consistency |
-| 8 | Generate Schedule | **Input:** Locked operational data. **Activities:** The system automatically generates a detailed operational schedule (timeline, checkpoints) and publishes it to the mobile application for relevant stakeholders. **Output:** Detailed digital schedule is ready for use. | System | Automated task |
-| 9 | Notify Assigned Staff | **Input:** Completed digital schedule. **Activities:** The system automatically sends assignment notifications and schedules to teachers, tour guides, drivers, and assigned personnel. **Output:** Notifications are successfully delivered. | System | End of successful flow |
+```plantuml
+@startuml
+title WF3 - Tour Operation & Attendance (Detailed)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#FFF2CC|Tour Manager|
+start
+:1. Start operation plan\n(IN_PROGRESS);
+|#DDEBF7|Guide / Teacher|
+:2. Update pre-trip checklist;
+:3. Confirm vehicle inspection;
+|#F8CBAD|System|
+:4. Validate start gates\n(roster/ready/locks);
+|#DDEBF7|Guide / Teacher|
+partition "Per checkpoint / vehicle" {
+  :5. Start attendance session;
+  :6. Capture face attendance;
+  :7. Override attendance record\n(if needed);
+  :8. Complete attendance checkpoint;
+  :9. Close attendance session;
+}
+:10. Upload tour media;
+:11. Moderate media queue\n(ops/admin path);
+:12. Start livestream;
+:13. Watch livestream (authorized);
+:14. Stop livestream;
+|#F8CBAD|System|
+:15. Accept offline sync envelope\nwhen reconnected;
+|#DDEBF7|Guide / Teacher|
+:16. Record vehicle departure;
+:17. Record vehicle arrival;
+:18. Like / interact with media\n(optional);
+stop
+@enduml
+```
 
-**Table 2.6.4: Operation Planning Workflow** 
+| Step No | Step Name | Detailed Description | Role | Note |
+|---|---|---|---|---|
+| 1 | Start operation plan | TM/Ops starts READY plan; status IN_PROGRESS. | Tour Manager | UC-36; BR-WF-03 |
+| 2 | Update pre-trip checklist | Field staff complete pre-trip checklist items. | Guide / Teacher | UC-101 |
+| 3 | Confirm vehicle inspection | Confirm vehicle inspection/OTP gate before departure. | Guide / Teacher | UC-51 |
+| 4 | Validate start gates | System validates roster lock/ready conditions for start. | System | Ready/lock gates |
+| 5 | Start attendance session | Open session for checkpoint/vehicle context. | Guide / Teacher | UC-47 |
+| 6 | Capture face attendance | Capture and match face vectors for present students. | Guide / Teacher | UC-48 |
+| 7 | Override attendance record | Authorized override with reason when face match fails/exception. | Guide / Teacher | UC-49 |
+| 8 | Complete attendance checkpoint | Mark checkpoint complete in itinerary progress. | Guide / Teacher | UC-100 |
+| 9 | Close attendance session | Close session after headcount finished. | Guide / Teacher | UC-50 |
+| 10 | Upload tour media | Upload images/videos linked to tour/activity. | Guide / Teacher | UC-59 |
+| 11 | Moderate media queue | Review/approve/hide media before parent visibility. | Ops / Admin | UC-60 |
+| 12 | Start livestream | Start LiveKit session for approved activity window. | Guide / Teacher | UC-61 |
+| 13 | Watch livestream | Authorized parents/staff watch live session. | Parent / Staff | UC-62 |
+| 14 | Stop livestream | Stop session and prepare recording/replay metadata. | Guide / Teacher | UC-63 |
+| 15 | Offline sync envelope | Sync offline attendance/incident/checkpoint/replace commands. | System | UC-77 |
+| 16 | Record vehicle departure | Record departure journey event. | Guide / Teacher | UC-56 |
+| 17 | Record vehicle arrival | Record arrival journey event. | Guide / Teacher | UC-57 |
+| 18 | Like / interact with media | Optional engagement on approved media. | Parent / Staff | UC-102 |
 
-##### ***2.6.5. Field Execution & Monitoring Workflow*** {#2.6.5.-field-execution-&-monitoring-workflow}
+---
 
-![][image20] 
+## WF4 — Safety Monitoring & Incident Management
 
-**Figure 2.6.5: [Field Execution & Monitoring Workflow](https://drive.google.com/file/d/1yvw2CW3er08F8ZipjRN7aMlKcKF9Uzad/view?usp=sharing)** 
+**Epics:** EP08, EP09, EP10, EP13.  
+**Scope (SDD):** Telemetry/live map, tracker replace, alerts/SOS, incidents/missing student, parent visibility, notifications.
 
-| Step | Step Name | Detailed Description | Role | Note |
-| ----- | ----- | ----- | ----- | ----- |
-| 1 | Start Tour Activity | **Input:** Actual activity time and tour operation application. **Activities:** Tour Guide taps the **"Start"** button to begin an activity or travel phase (e.g., boarding the vehicle, arriving at a destination) in the application. **Output:** Activity status changes to **"In Progress"**. | Tour Guide | Start of workflow |
-| 2 | Perform Attendance | **Input:** Student group roster. **Activities:** Tour Guide conducts attendance using the application (face recognition or manual check-in). **Output:** Raw attendance data is generated. | Tour Guide | Field activity |
-| 3 | Receive Attendance Data | **Input:** Attendance data submitted by the Tour Guide. **Activities:** The system receives and synchronizes attendance data and aggregates actual headcount against the original roster. **Output:** Current headcount report. | System | Data synchronization |
-| 4 | Headcount Match? | **Input:** Headcount report generated by the system. **Activities:** The system compares the number of present students against the expected roster count. **Output:** Matching status (**Yes**) or headcount discrepancy (**No**). | System | Decision point |
-| 5 | Perform Manual Verification | **Input:** Headcount discrepancy notification (**No**) from the system. **Activities:** Tour Guide manually verifies attendance, recounts students, and reviews each student to identify the reason for the discrepancy. **Output:** Manual verification result. | Tour Guide | Triggered if **No** |
-| 6 | Create Missing Student Alert | **Input:** Confirmation that a student is absent or missing after manual verification. **Activities:** Tour Guide creates an emergency **Missing Student Alert** through the application to report the situation. **Output:** Missing student alert is successfully created. | Tour Guide | Exception handling |
-| 7 | Submit Field Updates | **Input:** Missing alert or field status updates and notes. **Activities:** Tour Guide submits real-time field updates to the operation center through the system. **Output:** Field updates are synchronized to the server. | Tour Guide | Data submission |
-| 8 | Store Tracking Data | **Input:** Field updates or actual attendance data. **Activities:** The system stores tracking records, incidents, and location data in the trip monitoring database. **Output:** Tracking logs are securely stored. | System | Data persistence |
-| 9 | Update Monitoring Dashboard | **Input:** Matched attendance data (**Yes**) or field data from Step 8\. **Activities:** The system updates the monitoring dashboard in real time (status, location, headcount). **Output:** Dashboard displays the latest operational information. | System | Triggered if **Yes** |
-| 10 | View Monitoring Status | **Input:** Data displayed on the Monitoring Dashboard. **Activities:** Parent opens the application and views trip status, attendance information, safety notifications, or location data.  **Output:** Parent receives real-time visibility into the tour status. | Parent | End of flow |
+```plantuml
+@startuml
+title WF4 - Safety Monitoring & Incident Management (Detailed)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#F8CBAD|GPS Device / System|
+start
+:1. Register / provision GPS device;
+:2. Ingest telemetry with HMAC;
+:3. Update location snapshot;
+:4. Stream realtime tracking (SSE);
+:5. Provide trail / policy views;
+|#DDEBF7|Guide / Teacher|
+:6. Replace tracker by QR scan;
+:7. Acknowledge tracking alert;
+:8. Send field SOS;
+:9. Report general incident + evidence;
+:10. Report missing student\n(+ tracker snapshot);
+|#FFF2CC|Tour Manager|
+:11. Acknowledge incident;
+:12. Escalate incident;
+:13. Resolve incident;
+:14. View incident statistics;
+|#E2EFDA|Parent|
+:15. Open current tour dashboard;
+:16. View approved media / livestream replay;
+|#F8CBAD|GPS Device / System|
+:17. Register notification device token;
+:18. List / mark notifications read;
+stop
+@enduml
+```
 
-**Table 2.6.5: Field Execution & Monitoring Workflow**
+| Step No | Step Name | Detailed Description | Role | Note |
+|---|---|---|---|---|
+| 1 | Register / provision GPS device | Admin/ops registers device credentials/QR identity. | GPS Device / System | UC-86 |
+| 2 | Ingest telemetry with HMAC | Device posts signed telemetry; invalid signatures rejected. | GPS Device / System | UC-54 |
+| 3 | Update location snapshot | Backend stores latest location/battery/signal metadata. | GPS Device / System | Tracking store |
+| 4 | Stream realtime tracking | Authorized clients subscribe to realtime stream. | GPS Device / System | UC-55 |
+| 5 | Provide trail / policy views | Show trail snapshot and enforce tracking policy/retention. | GPS Device / System | UC-112, UC-113 |
+| 6 | Replace tracker by QR scan | Field replaces failed tracker; assignment updated. | Guide / Teacher | UC-58 |
+| 7 | Acknowledge tracking alert | Ack battery/signal/geofence alerts. | Guide / Teacher | UC-79 |
+| 8 | Send field SOS | Trigger high-priority SOS for the operation. | Guide / Teacher | UC-80 |
+| 9 | Report general incident + evidence | Create incident and attach evidence photos/notes. | Guide / Teacher | UC-64 |
+| 10 | Report missing student | Create missing-student incident with latest tracker snapshot. | Guide / Teacher | UC-65 |
+| 11 | Acknowledge incident | TM/ops acknowledges incoming incident. | Tour Manager | Incident ack |
+| 12 | Escalate incident | Escalate by severity/SLA to higher roles. | Tour Manager | UC-66 |
+| 13 | Resolve incident | Resolve with outcome notes and close loop. | Tour Manager | UC-66 |
+| 14 | View incident statistics | Review incident stats for governance. | Tour Manager | Incident stats |
+| 15 | Open current tour dashboard | Parent views authorized trip status/contacts. | Parent | UC-83 |
+| 16 | View approved media / replay | Parent views moderated media and livestream replay. | Parent | UC-62, UC-102, UC-103 |
+| 17 | Register notification device token | Mobile registers FCM token for push. | GPS Device / System | UC-105 |
+| 18 | List / mark notifications read | Users consume in-app notification inbox. | GPS Device / System | UC-67, UC-68 |
 
- 
+---
 
-##### ***2.6.6. Media & Broadcasting Workflow***  {#2.6.6.-media-&-broadcasting-workflow}
+## WF5 — Tour Closing & Evaluation
 
-![][image21]  
+**Epics:** EP12.  
+**Scope (SDD):** Handover, device return, closing report generate/approve, feedback, complete tour, retention.
 
-**Figure 2.6.6: [Media & Broadcasting Workflow](https://drive.google.com/file/d/1L9A71MHyG5kAwBSgnvKjrdbKskNi0PLv/view?usp=sharing)** 
+```plantuml
+@startuml
+title WF5 - Tour Closing & Evaluation (Detailed)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#DDEBF7|Guide / Teacher|
+start
+:1. Confirm final attendance gate;
+:2. Confirm handover checklist;
+:3. Return GPS devices;
+:4. Inspect returned devices;
+|#C6EFCE|Tour Operator|
+:5. Refresh unresolved incidents check;
+:6. Generate closing report;
+:7. Export closing report package;
+|#FFF2CC|Tour Manager|
+if (8. Approve report?) then (no)
+  :9. Reject report with reason;
+  |#C6EFCE|Tour Operator|
+  :6. Generate closing report;
+  |#FFF2CC|Tour Manager|
+else (yes)
+  :10. Approve closing report;
+endif
+|#E2EFDA|School / Parent|
+:11. Submit tour feedback;
+|#F8CBAD|System|
+:12. Complete tour closing\n(OperationPlan COMPLETED);
+:13. Disable live monitoring access;
+:14. Run post-tour retention job;
+stop
+@enduml
+```
 
-| Step | Step Name | Detailed Description | Role | Note |
-| ----- | ----- | ----- | ----- | ----- |
-| 1 | Select Activity | **Input:** Daily activity schedule. **Activities:** Tour Guide selects a specific activity in the application (e.g., Gala,  Lunch, Team Building) to initiate media broadcasting/livestreaming. **Output:** Target activity is identified in the system. | Tour Guide | Start of workflow |
-| 2 | Request Livestream Start | **Input:** Selected activity. **Activities:** Tour Guide taps the **"Start Livestream"** action from the mobile application. **Output:** Request to initiate the live broadcast stream is sent to the server. | Tour Guide | Action request |
-| 3 | Validate Media Authorization | **Input:** Livestream request and the list of students participating in the activity. **Activities: The system verifies privacy permissions and checks whether parents have recorded Media / Livestream Authorization for participating students.** **Output: Authorization evaluation status for the group/activity.** | System | Automated policy check |
-| 4 | Authorization Valid? | **Input: Authorization evaluation result.** **Activities: The system determines whether image privacy and authorization requirements are satisfied to allow public or restricted-group livestream access.** **Output:** Decision (**Yes / No**). | System | Decision point |
-| 5 | Create Live Streaming Session | **Input:** Approved request (**Yes**). **Activities:** The system communicates with the streaming server to create a secure live video session. **Output:** Virtual livestream room is successfully created together with connection tokens. | System | API integration |
-| 6 | Upload Media Stream | **Input:** Session connection token and device camera. **Activities:** Tour Guide records video (or uploads media) and streams content directly into the authorized session. **Output:** Media stream starts transmitting to the system. | Tour Guide | Triggered if **Yes** |
-| 7 | Reject Livestream Request | **Input:** Invalid request due to policy restrictions (**No**). **Activities:** The system rejects livestream creation and returns an error message or privacy policy reminder to the Tour Guide. **Output:** Livestream request is canceled. (Workflow ends.) | System | Triggered if **No** |
-| 8 | Receive Livestream Notification | **Input:** Active livestream session (from Step 6). **Activities:** Parent receives a push notification from the application informing them that their child’s activity is being livestreamed. **Output:** Parent accesses the application through the notification. | Parent | Parent notification |
-| 9 | Watch Livestream | **Input:** Active livestream session. **Activities:** Parent joins the livestream session as a viewer to monitor tour activities in real time. **Output:** Parent can view the live video stream. | Parent | End of successful flow |
-
-**Table 2.6.4: Media & Broadcasting Workflow** 
-
-##### ***2.6.7. Post-Tour & Data Lifecycle Workflow***  {#2.6.7.-post-tour-&-data-lifecycle-workflow}
-
-![][image22] 
-
-**Figure 2.6.7: [Post-Tour & Data Lifecycle Workflow](https://drive.google.com/file/d/1Z0yg9VWUWhNfDs0DcxybOqYJjEkIue9Q/view?usp=sharing)**
-
-| Step | Step Name | Detailed Description | Role | Note |
-| ----- | ----- | ----- | ----- | ----- |
-| 1 | Initiate Tour Closure | **Input:** Final tour activity (e.g., returning students to school). **Activities:** Tour Guide selects the **"End Tour"** function in the application to close the trip operation. **Output:** Tour closure request is submitted to the system. | Tour Guide | Start of workflow |
-| 2 | Validate Completion | **Input:** Tour closure request submitted by the Tour Guide. **Activities:** The system verifies whether all required completion checklists (final attendance, student handover, destination completion confirmation, etc.) have been completed. **Output:** Tour completion validation result. | System | Automated check |
-| 3 | Ready for Closure? | **Input:** Completion validation result. **Activities:** The system determines whether all closure conditions are satisfied (e.g., 100% of students have been safely handed over). **Output:** Decision to proceed with the tour closure process (**Proceed / Stop**). | System | Decision point |
-| 4 | Freeze Attendance Data | **Input:** Valid tour closure request. **Activities:** The system freezes all attendance records and prevents further modifications to attendance status. **Output:** Final attendance report is locked. | System | Data consistency |
-| 5 | Finalize Incidents | **Input:** List of incidents recorded during the tour (if any). **Activities:** The system consolidates and finalizes incident records and moves unresolved incidents into **Post-processing** status for follow-up handling. **Output:** Tour incident log is finalized and consolidated. | System | Data management |
-| 6 | Confirm Tracker Return | **Input:** List of assigned tracking devices. **Activities:** The system (or warehouse staff) confirms retrieval and unpairs GPS trackers from monitored entities. **Output:** Tracking devices are released and marked as available for future assignment. | System | Asset management |
-| 7 | Archive Tour Data | **Input:** Completed tour data (attendance, incidents, media, and related records). **Activities:** The system packages and archives tour data for future reference while complying with the Data Retention policy. **Output:** Tour record status changes to **"Archived / Completed"**. | System | Data lifecycle |
-| 8 | View Historical Tour Data | **Input:** Archived tour data. **Activities:** Tour Manager accesses the archive repository to review historical trip information, export summary reports, and perform post-tour evaluation. **Output:** Analytical and summary reports are generated. | Tour Manager | Reporting & Analytics |
-| 9 | Disable Live Monitoring | **Input:** Tour reaches **Archived** status (from Step 7 or after Step 8). **Activities:** The system completely disables real-time monitoring features (GPS tracking, livestream) for this tour in the parent application and operation dashboard. **Output:** Access to real-time tour data is restricted. | System | End of workflow |
-
-**Table 2.6.4: Post-Tour & Data Lifecycle Workflow**  
+| Step No | Step Name | Detailed Description | Role | Note |
+|---|---|---|---|---|
+| 1 | Confirm final attendance gate | Ensure final attendance/closing attendance prerequisites are satisfied. | Guide / Teacher | Closing gate / UC-70 |
+| 2 | Confirm handover checklist | Confirm student/group handover items. | Guide / Teacher | UC-78 |
+| 3 | Return GPS devices | Return assigned GPS devices via checklist/QR flow. | Guide / Teacher | UC-97 |
+| 4 | Inspect returned devices | Inspect device condition/completeness on return. | Guide / Teacher | UC-97 |
+| 5 | Refresh unresolved incidents check | Block/warn complete if critical incidents remain open. | Tour Operator | Incident gate |
+| 6 | Generate closing report | Generate post-tour closing report content. | Tour Operator | UC-98 |
+| 7 | Export closing report package | Export report package for TM review/archive. | Tour Operator | UC-98 export |
+| 8 | Approve report? | TM decision gate for closing report. | Tour Manager | Branch |
+| 9 | Reject report with reason | Return report for rework if insufficient. | Tour Manager | Reject loop |
+| 10 | Approve closing report | Approve report to allow tour completion. | Tour Manager | Approval |
+| 11 | Submit tour feedback | School/parent submit evaluation/feedback. | School / Parent | UC-99 |
+| 12 | Complete tour closing | Mark OperationPlan COMPLETED (handoff end of WF5). | System | UC-70; BR-WF-04 |
+| 13 | Disable live monitoring access | Disable realtime location/live access after closure. | System | Post-tour policy |
+| 14 | Run post-tour retention job | Apply retention/anonymization windows. | System | UC-111 |
 
 ## **3\. Functional Requirements (기능 요구사항)** {#3.-functional-requirements-(기능-요구사항)}
 
@@ -4322,6 +4864,9 @@ This group contains 45 use case specifications.
 | 56 | RetentionJobLog | Stores scheduled retention/anonymization job execution results and processing status. |
 
 ### **3.2 Mobile Screen (모바일 화면)**
+
+> **Screen ↔ UC map (mobile):** see `02-Requirement/_generated/srs_screens_nfr_notes.md`. Placeholder web modules `/schedule`, `/documents`, `/teachers`, `/messages` are **not** in the SDS UC catalog.
+
 
 #### ***3.2.1 Login Screen***
 
@@ -5597,6 +6142,9 @@ This group contains 45 use case specifications.
 
 ### **3.3 Website Screen (웹 화면)** {#3.3-website-screen-(웹-화면)}
 
+> **Screen ↔ UC map (web):** see `02-Requirement/_generated/srs_screens_nfr_notes.md`. Deferred placeholders: `/schedule`, `/documents`, `/teachers`, `/messages`.
+
+
 #### ***3.3.1 Admin Dashboard***  {#3.3.1-admin-dashboard}
 
 ![][image81]
@@ -6707,21 +7255,25 @@ This group contains 45 use case specifications.
 
 ### **4.1 External Interfaces (외부 인터페이스)** {#4.1-external-interfaces-(외부-인터페이스)}
 
-| Interface | Requirement |
-| :---- | :---- |
-| Web Portal | Used by Admin, Sales Staff, School Representative, Teacher, Tour Manager, Tour Operator Staff and reporting users. Supported browsers: Chrome, Edge and Safari latest stable versions. |
-| Android/PWA Mobile Interface | Used by Parent, Teacher and Tour Guide for monitoring, document upload, face enrollment support, media upload, incident report and notifications. The current scope does not require native iOS. |
-| Biometric Authentication | If mobile biometric lock is implemented, Android-compatible biometric authentication such as BiometricPrompt must be used. iOS-specific FaceID is not a requirement in current scope. |
-| GPS/LBS Device Interface | Independent tracker devices send telemetry via secure API using device token. Devices can represent assigned vehicles or selected children requiring higher supervision. |
-| TrackAsia / Map Provider | Receives position data and returns map/route visualization support. |
-| CompreFace | Receives face images/samples and returns quality result, match result and confidence score. Authorization is required. |
-| Cloudinary/S3 | Stores parent documents, media, face samples, incident evidence and reports with restricted access. |
-| Google/Facebook OAuth | Supports optional third-party authentication. |
-| Gmail / Notification Service | Sends OTP, account, document, authorization, trip, incident and alert notifications. |
-| Elasticsearch | Indexes authorized search data such as tour packages, trips, students, documents and incidents. |
-| LiveKit | Supports optional live stream input/output if enabled for selected activities. |
-| Gemini | Supports optional controlled Q\&A about VentourKids and tour information. |
-| Offline local storage / Mobile sync | Teacher/Tour Guide mobile/PWA clients must persist manual headcount, incident reports and tracker replacement operations locally when offline and sync with backend when network returns. |
+Interfaces below reflect the **implemented** stack aligned with SDS UC-2.N (Report4).
+
+| Interface | Requirement / Use | Related UC |
+| :---- | :---- | :---- |
+| Web Portal (React) | Admin, Sales, School Rep, Tour Manager, Tour Operator, limited Parent/Teacher web flows. Chrome/Edge/Safari latest. | EP01–EP15 web UCs |
+| Mobile App (Flutter) | Parent, Teacher, Tour Guide field/parent flows. | EP06–EP13 mobile UCs |
+| Google OAuth | Third-party login. Facebook OAuth is out of SDS scope. | UC-2.3 |
+| GPS device + MQTT/HMAC | Telemetry ingest with signature validation; device identity/QR. | UC-2.54, UC-2.55, UC-2.86 |
+| Map4D | Place/route visualization support. | Tracking/parent map views |
+| InsightFace service | Face quality, enroll, match for attendance/media. | UC-2.48, UC-2.52 |
+| VietOCR | Contract amount extraction from signed PDF/images. | UC-2.22 |
+| Object storage (S3 / Supabase) | Contracts, media, evidence, insurance docs with restricted access. | UC-2.21, UC-2.59, UC-2.40 |
+| FCM device tokens | Best-effort push notifications for mobile. | UC-2.105 |
+| Elasticsearch / search API | Authorized search over students/media and related entities. | UC-2.104 |
+| LiveKit | Livestream start/stop/watch/replay. | UC-2.61–UC-2.63, UC-2.103 |
+| AI assistant (RAG / admin KB) | Role-isolated Q&A and knowledge management. | UC-2.71, UC-2.72 |
+| Offline local storage + `/offline/sync` | Field offline commands with idempotency (attendance, incident, checkpoint, tracker replace). | UC-2.77 |
+
+**Out of SDS / deferred interfaces:** payment gateway; document DMS; Facebook OAuth; email/SMS notification fallback as mandatory channel.
 
 ### **4.2 Quality Attributes (품질 속성)** {#4.2-quality-attributes-(품질-속성)}
 
@@ -6750,129 +7302,66 @@ This group contains 45 use case specifications.
 
 ### **5.1 Business Rules (비즈니스 규칙)** {#5.1-business-rules-(비즈니스-규칙)}
 
-| Rule ID | Rule Definition |
-| :---: | ----- |
-| **BR-01** | School Representative is the official actor who submits or confirms school-led tour bookings. |
-| **BR-02** | Parents cannot directly book individual tour seats in the current scope. |
-| **BR-03** | Sales Staff may create draft tour requests, but the School Representative must confirm official tour booking. |
-| **BR-04** | Each tour package must define minimum and maximum student capacity. A booking cannot be confirmed if expected student count is outside allowed capacity unless the Tour Manager approves an exception. |
-| **BR-05** | School Representatives must provide a student roster before operational preparation can be completed. |
-| **BR-06** | Student roster must include student full name, class/group and student personal identification/CCCD number where available. If CCCD/personal identification number is unavailable, the roster must include fallback linking fields such as school internal student code, date of birth and registered parent phone number. |
-| **BR-07** | Student personal identification/CCCD number is sensitive personal data and must be masked in UI after verification. |
-| **BR-08** | Parents can create accounts independently, but must enter the child's personal identification/CCCD number or approved fallback linking key to request parent-child linking. |
-| **BR-09** | Parent-child linking must verify the entered identification number or fallback key against the school-provided roster before showing any child data. |
-| **BR-10** | The system must rate-limit repeated failed parent-child linking attempts. |
-| **BR-11** | A parent can only view child data after successful parent-child linking and authorization. |
-| **BR-12** | A child can be linked to multiple guardians only if school policy allows it. |
-| **BR-13** | User accounts cannot be physically deleted during normal operation. When a valid erasure request is approved, the system must anonymize personal identifiers according to data ownership boundaries instead of breaking historical records. |
-| **BR-14** | User accounts can be locked, suspended, deactivated or reactivated according to permission. After anonymization, the account must remain inaccessible and must not expose original personal identifiers. |
-| **BR-15** | All account lock/unlock actions must include actor, reason and timestamp. |
-| **BR-16** | School Representative or an authorized school-side reviewer is responsible for reviewing and approving parent-submitted documents. |
-| **BR-17** | Tour Manager can view document completion status for operational readiness but cannot approve or reject parent documents. |
-| **BR-18** | Teachers can view document completion status for assigned students but cannot approve or reject parent documents. |
-| **BR-19** | Sales Staff cannot access parent-submitted documents by default. |
-| **BR-20** | The parent document deadline must be configured for each tour and communicated before departure. |
-| **BR-21** | If required documents are missing after the deadline, the student must be marked as not ready until the School Representative resolves the issue. |
-| **BR-22** | Rejected documents must include a rejection reason and re-upload instruction. |
-| **BR-23** | QR code attendance is removed from current scope and must not appear as a required workflow. |
-| **BR-24** | Attendance is supported by face attendance and manual headcount/manual confirmation. |
-| **BR-25** | Face attendance requires valid school-confirmed face attendance authorization before processing. Authorization may be recorded from school-managed paper evidence by authorized school-side users. |
-| **BR-26** | Teachers can perform face enrollment only for students assigned to their class/group/tour. |
-| **BR-27** | Teachers cannot perform face enrollment for a student without valid school-confirmed face attendance authorization. Delegated paper authorization confirmation must be audit-logged. |
-| **BR-28** | Face enrollment must collect only samples required for attendance/safety purposes. |
-| **BR-29** | Raw face images and biometric templates must not be downloadable by normal users. |
-| **BR-30** | Face recognition results must not be the only source of truth for critical child safety decisions. |
-| **BR-31** | If face recognition is unavailable or uncertain, the Teacher or Tour Guide must use manual confirmation. |
-| **BR-32** | Manual headcount confirmation must record confirmer, checkpoint/session, expected count, actual count and timestamp. |
-| **BR-33** | Missing student alerts can be generated from manual headcount mismatch, unconfirmed attendance, face recognition uncertainty or selected tracker exception. |
-| **BR-34** | Vehicle GPS/LBS tracking is the default real-time location layer for transportation visibility. Student groups are not GPS tracking targets in the MVP. |
-| **BR-35** | The system does not require every child to carry an individual GPS/LBS tracker. |
-| **BR-36** | Selected individual tracker can be assigned only to children who require higher supervision. |
-| **BR-37** | Selected tracker assignment must include reason, assigned device, assigned child, assigned by, assigned time and expected return status. |
-| **BR-38** | Valid selected tracker reasons include young age, health condition, special support need, behavior risk, lost history, parent request, school request, high-risk location or incident watchlist. |
-| **BR-39** | Selected individual tracker assignment must respect school-confirmed authorization, valid operational reason, device availability and Tour Manager policy where required. |
-| **BR-40** | Tour Manager is primarily responsible for planned device assignment and device return confirmation. Tour Guide can perform emergency tracker replacement in the field for assigned tours when safety requires immediate action. |
-| **BR-41** | A tracker can be assigned to only one active target at a time. |
-| **BR-42** | Tracker target type must be GROUP, VEHICLE, GUIDE or CHILD. |
-| **BR-43** | Device replacement during an active tour must include reason, previous device, replacement device, replaced target, actor, timestamp and audit log. If performed by Tour Guide, the system must automatically notify Tour Manager. |
-| **BR-44** | Location UI must display source as GPS, LBS or Last Known Location. |
-| **BR-45** | Location UI must display last updated time and accuracy/confidence when available. |
-| **BR-46** | LBS location must be treated as approximate location, not exact child location. |
-| **BR-47** | Parent can view assigned vehicle location for their linked child tour by default when authorized for that tour. |
-| **BR-48** | Parent can view individual child location only when their child is assigned a selected tracker and the parent is authorized. |
-| **BR-49** | Sales Staff cannot view individual child GPS/LBS location by default. |
-| **BR-50** | Transport providers, vehicles and drivers can be managed by Tour Manager because the system belongs to one tour company. |
-| **BR-51** | Destination partners, destination activities, venue rules and capacity can be managed by Tour Manager. |
-| **BR-52** | Transport and destination records should be deactivated instead of hard-deleted if used in historical tours. |
-| **BR-53** | Only active transport providers and vehicles can be assigned to new tours. |
-| **BR-54** | Only active destination partners can be used in new tour packages. |
-| **BR-55** | Tour Operator Staff prepares detailed operation plans, but Tour Manager approves key operational plans. |
-| **BR-56** | Tour Guide can report incidents and upload media for assigned tours only. |
-| **BR-57** | Teacher can create student status notes only for assigned students. |
-| **BR-58** | Incident records cannot be deleted by normal users after creation. |
-| **BR-59** | Critical incident reports must include reporter, time, severity, affected student(s) if any and latest available location snapshot. |
-| **BR-60** | Parent media visibility must be limited to approved media and authorized tours. |
-| **BR-61** | The system must comply with Vietnamese personal data protection principles such as authorization, purpose limitation, data minimization, security protection, auditability and handling of valid data-erasure/anonymization requests. |
-| **BR-62** | Children’s personal data, biometric data, health notes, documents and location data must be treated as sensitive data. |
-| **BR-63** | Authorization records must store authorization scope, student, tour, paper/evidence source, recorded-by actor, confirmed time, invalidated time where applicable, and processing purpose. |
-| **BR-64** | If a school-confirmed authorization scope is marked invalid before a tour starts, the system must stop processing for that scope. If the authorization becomes invalid during an active tour, safety-required processing may continue only until safe handover; after completion, future processing stops and related biometric data follows retention/deletion rules. |
-| **BR-65** | Sensitive data access must follow least-privilege access and be logged. |
-| **BR-66** | External service requests must only send the minimum data needed for the requested service. |
-| **BR-67** | Admin can audit sensitive actions but should not replace school-side business approvals by default. |
-| **BR-68** | All exports containing child data must be permission-controlled and audit-logged. |
-| **BR-69** | Application messages must refer to VentourKids entities such as tours, students, documents, attendance, trackers and incidents, not cafeteria meals or assets. |
-| **BR-70** | System configuration must allow changing deadlines, capacity limits, notification thresholds, tracking timeout and retention settings without code changes where feasible. |
-| **BR-71** | Account anonymization must remove or replace direct personal identifiers from the requester-owned account scope, such as full name, email, phone number and authentication identifiers, while retaining non-identifying audit references. Parent requests must not automatically remove school-owned student roster identifiers. |
-| **BR-72** | Fallback parent-child linking is allowed when CCCD/personal identification number is unavailable, but it must require at least school internal student code, student date of birth and registered parent phone number. |
-| **BR-73** | Fallback parent-child linking attempts must be rate-limited and logged because the fallback key still contains sensitive child data. |
-| **BR-74** | Live stream can only be started for approved activities and assigned tours by authorized Teacher, Accompanying Parent or Tour Manager when schedule, school-confirmed media/livestream authorization and visibility policy allow it. |
-| **BR-75** | Live stream viewers must be restricted to authorized linked Parents, School Representatives, Teachers, Observers, Tour Manager and Admin according to tour visibility policy. |
-| **BR-76** | All LiveKit stream sessions must store creator, start time, stop time, tour, activity/vehicle context and access log for traceability. |
-| **BR-77** | Gemini Q\&A personalized context must be assembled exclusively by the backend using the authenticated user identity, JWT/session and authorization checks. The client may send only the user question and request metadata, not trusted personalized context. Gemini may receive approved static tour information and requester-authorized basic assignment data such as linked child group, bus, assigned guide and itinerary. Gemini must not receive realtime GPS/LBS telemetry, health records, biometric data, parent documents, incident details or raw roster data outside the requester authorization scope. |
-| **BR-78** | Gemini answers are support information only and cannot override official tour plan, school policy, medical advice, incident instructions or emergency procedures. |
-| **BR-79** | Paper authorization import must store authorization scope, evidence reference, student, parent/guardian reference where available, tour, recorder, timestamp and approval source. |
-| **BR-80** | A student with imported paper authorization may be processed only within the recorded authorization scope and tour context. |
-| **BR-81** | Emergency tracker replacement by Tour Guide is allowed only for an assigned active tour and for a valid vehicle or selected-student tracker target. If online, the replacement is synced immediately and Tour Manager is notified. If offline, it is stored locally and synced later; Tour Manager review is required after sync. |
-| **BR-82** | When a selected individual tracker is replaced, parent-facing location display must clearly continue from the new device and preserve previous device history for audit. |
-| **BR-83** | Parent data-erasure/anonymization requests apply to the Parent account, authentication identifiers, contact information and ParentChildLink records under that parent account. They do not automatically anonymize the Student roster record imported by the school. |
-| **BR-84** | Student roster data, including CCCD/personal identification number or fallback linking keys, is managed by the School Representative as the school-side data controller and can be anonymized/deleted only by authorized school request, retention expiry, contract termination policy or valid legal basis. |
-| **BR-85** | Manual headcount confirmation, incident reporting and tracker replacement at the field site must not be blocked solely because of temporary network loss. These actions must be stored locally with actor, device time, tour, vehicle or selected-student target context. |
-| **BR-86** | Offline field operations must be synchronized automatically when connectivity returns. Any alert that could not be sent offline, including tracker replacement alert or incident alert, must be sent when backend synchronization succeeds. |
-| **BR-87** | If offline synchronization creates a conflict with the backend state, the system must preserve the field operation record, mark it as sync-conflict and require Tour Manager/Admin review. For tracker replacement conflicts, the system should temporarily prioritize the field-reported replacement tracker for parent-facing monitoring with a Pending Verification warning. The Tour Manager must be able to approve or reject the conflict. If rejected, the system must stop using the rejected tracker for that target, restore the valid assignment or request correction, remove the pending warning and notify the Tour Guide. |
-| **BR-88** | Starting a LiveKit live stream must trigger a real-time live stream alert to authorized linked Parents and relevant school/tour roles, subject to notification settings and tour visibility policy. |
-| **BR-89** | AI/Gemini prompts and responses must be audit-logged at metadata level, including requester, time, role and tour reference where applicable, but the logs must not store unnecessary sensitive child data. |
-| **BR-90** | Approved tour media, including photos/videos containing multiple students, is treated as tour-owned operational media. Parent anonymization or account erasure requests do not automatically delete already approved tour media unless the School Representative/Admin confirms a serious privacy violation, legal request or school removal request. |
-| **BR-91** | A parent request related to approved tour media must create a media review request. The system may hide, remove, blur/obscure the child, or keep the media unchanged depending on School Representative/Admin review result, authorization scope, legal basis and tour documentation needs. |
-| **BR-92** | An authorized live stream creator may start a LiveKit live stream only when the selected activity satisfies media/live stream authorization policy for visible participating students, or when students without media/live stream authorization are excluded from the camera frame. |
-| **BR-93** | The system must separate Face Attendance Authorization from Media/Live Stream Authorization. Face Attendance Authorization is a safety/attendance scope; Media Sharing and Live Stream Authorization are visibility/communication scopes. Parents can view these scopes in the app, while new or changed authorization status is recorded through school-managed paper procedures. |
-| **BR-94** | When tracker replacement is pending verification due to sync conflict, the UI must show a Pending Verification warning near the displayed location so Parents and Tour Manager understand that field-reported data is being used before final review. |
-| **BR-95** | AuthorizationRecord must store authorization\_scope as a mandatory value such as PARTICIPATION, FACE\_ATTENDANCE, MEDIA\_SHARING, LIVE\_STREAM, SELECTED\_TRACKER or PAPER\_AUTHORIZATION\_EVIDENCE. Each authorization scope must have independent status, source, actor, timestamp and invalidation history. |
-| **BR-96** | Tour Manager must be able to resolve sync-conflict records by approving or rejecting the offline operation. A rejected tracker replacement must generate a correction notification to the Tour Guide and must not leave Parent UI in a permanent Pending Verification state. |
-| **BR-97** | Parent may unlink a child from their own account. Unlinking removes or deactivates the ParentChildLink only and does not delete, anonymize or modify the school-owned Student roster, historical tour records, incident records or audit logs. |
-| **BR-98** | If a child unlink request occurs during an active tour, the system may keep critical safety and handover notifications available until the tour completes, then deactivate parent monitoring access for that child according to school policy and audit requirements. |
-| **BR-99** | The mobile client must never be the authority for LLM personalized context. Any user-supplied prompt, metadata or client-side context must be treated as untrusted input and validated or ignored by the backend before calling Gemini. |
-| **BR-100** | Operation Freeze Rule: At 24 hours before the scheduled tour start time, the system freezes critical operational data including student roster, bus/student-group assignment and tracker assignment. Changes after freeze require Tour Manager or authorized override, reason input and audit logging. |
-| **BR-101** | Emergency Missing Student Rule: If Teacher or Tour Guide marks a student as missing, or if a headcount mismatch remains unresolved, the system must create a MissingStudentEscalation record with last checkpoint, latest available vehicle location or selected tracker data if applicable, last attendance/headcount status, assigned guide, bus and student group. |
-| **BR-102** | Missing Student Severity Timer Rule: If a missing student escalation is not resolved within the configured timer, normally 5-10 minutes, the system must raise the severity level and trigger repeated/high-priority notifications to Tour Manager and relevant school/tour roles. |
-| **BR-103** | Notification Priority Rule: Notifications must be classified as Low, Medium, High or Critical. Critical events such as missing child escalation must use push notification and configured fallback channels such as email/SMS when push delivery fails or remains unacknowledged. |
-| **BR-104** | Live Stream Recording Retention Rule: Live stream is not recorded by default unless enabled by policy for a specific tour/activity. If recorded, recordings must have restricted access, audit logs and a limited retention period, normally 7-30 days unless extended by school/legal request. |
-| **BR-105** | Tour Closure Rule: A tour can be closed only after required handover, tracker return, incident finalization and operational report conditions are satisfied. Closing a tour stops active monitoring, disables live stream access, locks attendance/headcount records and archives operational data. |
-| **BR-106** | AI Source Disclaimer Rule: Gemini answers must clearly indicate that the response is based on approved VentourKids/tour information and authorized assignment context only. If the system is uncertain or outside the approved context, it must advise the user to contact the School Representative, Sales Staff, Tour Guide or Tour Manager as appropriate. |
-| **BR-107** | Post-Tour Parent Access Rule: After tour closure, Parents can view authorized tour history only within the configured retention period. Real-time location, tracker status, active live stream and active monitoring access must be disabled after closure. |
-| **BR-108** | Live Stream Scalability Assumption: LiveKit is used as SFU-based live streaming infrastructure. The target assumption is that one live stream group supports 300-500 concurrent authorized parent viewers using adaptive bitrate and optional relay/CDN support if required. |
-| **BR-109** | Project Naming Consistency Rule: All SRS references must use the single project name VentourKids \- Kids' Tour Booking and Monitoring System (KTBMS) to avoid ambiguity with earlier document names. |
-| **BR-110** | Invoice can only be created for a confirmed TourBooking or an approved revised commercial agreement. |
-| **BR-111** | A booking should have only one active invoice version at a time. Older invoice versions must be marked Superseded when a revised invoice is issued. |
-| **BR-112** | Invoice amount, due date, deposit amount and school/booking reference are mandatory before issuing an invoice. |
-| **BR-113** | Payment records must be linked to an existing invoice and TourBooking. |
-| **BR-114** | Payment amount must be greater than zero and cannot exceed remaining balance unless an overpayment/adjustment reason is recorded. |
-| **BR-115** | Payment status is derived from paid amount: Unpaid, Deposit Paid, Partially Paid, Fully Paid or Overdue |
-| **BR-116** | Tour Manager has full payment tracking permission. Authorized Sales Staff may create and update invoice, payment and refund records according to configuration. School Representative has view-only access to payment information for bookings belonging to their school unless otherwise configured. |
-| **BR-117** | School Representative may only view invoice/payment status for bookings belonging to their school. |
-| **BR-118** | Internal payment notes and sensitive evidence may be hidden from School Representative based on authorization policy. |
-| **BR-119** | Refund amount must not exceed the refundable amount calculated from recorded payments and previous refunds |
-| **BR-120** | Refund or adjustment requires a reason and must be audit-logged |
-| **BR-121** | The system records refund status for tracking only; actual bank transfer/payment execution is outside MVP scope. |
+# Business Rules (SRS §5.1) — rebuilt for SDS alignment
+
+| ID | Rule | Domain / Epic |
+|---|---|---|
+| BR-ID-01 | System recognizes exactly eight account roles: ADMIN, SALES_STAFF, SCHOOL_REPRESENTATIVE, TOUR_MANAGER, TOUR_OPERATOR_STAFF, TEACHER, TOUR_GUIDE, PARENT. No OBSERVER role. | EP02/EP15 |
+| BR-ID-02 | Authorization is permission-based; role defaults are seeded and admin may update role-permission mappings. | EP15 |
+| BR-ID-03 | JWT access token + refresh cookie/session; refresh rotation invalidates previous refresh token. | EP02 |
+| BR-ID-04 | Google OAuth login is supported; Facebook OAuth is out of current SDS scope. | EP02 |
+| BR-BK-01 | Booking channel may be ONLINE (school-created) or OFFLINE (sales-created). | EP03/WF1 |
+| BR-BK-02 | Sales must claim a booking before creating proposals for that booking. | EP03 |
+| BR-BK-03 | Only the latest booking version proposal can be accepted or rejected by the school. | EP03 |
+| BR-BK-04 | School rejection of a booking/proposal is recorded with reason and stops further proposal acceptance until a new version. | EP03 |
+| BR-CT-01 | Contract must be uploaded as signed file before amount extraction/finalization. | EP03 |
+| BR-CT-02 | OCR-extracted contract amounts require explicit confirmation before finalize. | EP03 |
+| BR-CT-03 | Finalizing a contract confirms the booking and seeds an OperationPlan in PENDING_PLANNING. | EP03/WF1→WF2 |
+| BR-CT-04 | Tour Manager review is required before finalize when contract review policy applies. | EP03 |
+| BR-RS-01 | Roster import uses approved spreadsheet template; invalid rows are rejected with row errors. | EP04 |
+| BR-RS-02 | Medical notes may be updated on roster students before roster lock. | EP04 |
+| BR-RS-03 | Operation plan roster confirmation/lock freezes participating student set for tour execution. | EP04/EP05 |
+| BR-CN-01 | Parent FACE/media/tracker consents are collected via dispatched consent package or trip consent APIs. | EP04 |
+| BR-CN-02 | Public consent token allows unauthenticated parent submission for a specific invitation package. | EP04 |
+| BR-CN-03 | Face consent auto-declines after configured deadline if unanswered. | EP04 |
+| BR-CN-04 | Parent invitations expire by scheduled job after TTL. | EP04 |
+| BR-CN-05 | Parent-child link requires verified identifiers and/or trip OTP per policy. | EP04/EP06 |
+| BR-CN-06 | Linked parents may enroll face samples for their linked student via MobileApp after an active trip link. | EP06 |
+| BR-OP-01 | Operation plan lifecycle: PENDING_PLANNING → (claim/assign) → submitted for review → approved → READY (lock) → IN_PROGRESS (start) → COMPLETED (closing). | EP05/WF2–WF5 |
+| BR-OP-02 | Vehicles, guides, trackers, prep tasks, and insurance docs must satisfy ready-check before lockToReady. | EP05 |
+| BR-OP-03 | Insurance documents can be uploaded and verified on the operation plan. | EP05 |
+| BR-OP-04 | Assigning students/guides to vehicles is required for multi-vehicle tours before READY. | EP05 |
+| BR-AT-01 | Attendance sessions are scoped to active operation plan / vehicle / checkpoint context. | EP07 |
+| BR-AT-02 | Face attendance uses enrolled vectors; override requires authorized field role and reason. | EP07 |
+| BR-AT-03 | Closed attendance sessions cannot accept new captures without reopen policy (not in default SDS). | EP07 |
+| BR-AT-04 | Pre-trip checklist and vehicle inspection confirmation gate field start where configured. | EP07 |
+| BR-OF-01 | Offline field commands sync via /offline/sync envelope with idempotency keys. | EP11 |
+| BR-OF-02 | Supported offline command types include attendance mark, incident create, checkpoint complete, tracker replacement. | EP11 |
+| BR-TK-01 | GPS telemetry must pass HMAC validation before ingest. | EP08 |
+| BR-TK-02 | Tracker assignment/replacement uses QR device identity; replacement updates active assignment. | EP08 |
+| BR-TK-03 | Tracking alerts require acknowledge/resolve by authorized ops/field roles. | EP08 |
+| BR-TK-04 | Field SOS creates a high-priority incident/alert for the operation. | EP08/EP09 |
+| BR-TK-05 | Tracking trail/policy visibility respects retention and role scope. | EP08 |
+| BR-IN-01 | Incidents support report, escalate, resolve with evidence attachments. | EP09 |
+| BR-IN-02 | Missing-student report attaches latest tracker snapshot when available. | EP09 |
+| BR-MD-01 | Uploaded tour media is not parent-visible until moderation approves. | EP10 |
+| BR-MD-02 | Livestream start/stop uses LiveKit sessions; watch requires tour authorization. | EP10 |
+| BR-MD-03 | Livestream replay is available according to retention policy. | EP10 |
+| BR-CL-01 | Tour closing requires final attendance / handover gates before complete. | EP12/WF5 |
+| BR-CL-02 | GPS devices must be returned/inspected during closing when assigned. | EP12 |
+| BR-CL-03 | Closing report generate → Tour Manager approve/reject before tour COMPLETED where configured. | EP12 |
+| BR-CL-04 | School/parent feedback may be submitted in closing/evaluation window. | EP12 |
+| BR-NT-01 | In-app notifications list/read are available to authenticated users. | EP13 |
+| BR-NT-02 | Mobile push uses registered FCM device tokens (best-effort). | EP13 |
+| BR-AI-01 | AI answers must respect role-isolated tools and show source boundary. | EP14 |
+| BR-AI-02 | Admin manages AI knowledge base chunks used for retrieval. | EP14 |
+| BR-AD-01 | Admin manages accounts, roles/permissions, schools, retention, analytics dashboards. | EP15 |
+| BR-AD-02 | Post-tour retention job anonymizes/purges data per retention policy. | EP15 |
+| BR-PR-01 | Account anonymization requires user request and admin approval workflow. | EP02/EP15 |
+| BR-WF-01 | WF1→WF2 handoff: Booking CONFIRMED after contract finalize seeds OperationPlan PENDING_PLANNING. | WF |
+| BR-WF-02 | WF2→WF3 handoff: OperationPlan lockToReady → READY. | WF |
+| BR-WF-03 | WF3→WF4: Tour IN_PROGRESS; telemetry/incidents concurrent with attendance. | WF |
+| BR-WF-04 | WF4→WF5: Closing checklist / completeTour → COMPLETED. | WF |
 
 ### **5.2 Legal and Privacy Alignment Notes (법적 및 개인정보 보호 준수 조항)**
 

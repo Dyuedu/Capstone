@@ -1,0 +1,38 @@
+@startuml
+title WF3 - Tour Operation & Attendance
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 12
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 13
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#FFF2CC|Tour Manager|
+start
+:1. Start operation plan (IN_PROGRESS);
+|#DDEBF7|Guide / Teacher|
+:2. Pre-trip checklist & vehicle inspection;
+:3. Start attendance session;
+:4. Capture / override attendance;
+:5. Complete checkpoint;
+:6. Close attendance session;
+:7. Upload media / start livestream;
+|#FCE4D6|System|
+:8. Offline sync when reconnected;
+|#DDEBF7|Guide / Teacher|
+:9. Record departure / arrival journey;
+stop
+@enduml

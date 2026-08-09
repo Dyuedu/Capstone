@@ -1,8 +1,16 @@
-# Screen Flow — Admin (Quản trị viên Hệ thống)
+# Screen Flow — Admin
 
 **Project:** VentourKids (KTBMS) | **Group:** SEP490-G70
-**Platform:** Web Portal
-**Last Updated:** 2026-06-30
+**Platform:** Web — ventourkid-web
+**Last Updated:** 2026-08-09
+
+**Sources**
+- Report4 SDS web/mobile packages (`03-Design/Report4_Software_Design_Specification.md`)
+- `05-Development/ventourkid-web/src/app/router.jsx`
+- `05-Development/ventourkid-mobile/lib/app/router.dart`
+- SRS actors EP01–EP15 / UC-01…UC-114
+
+**Diagram style:** PlantUML rectangles, **orthogonal** connectors (`linetype ortho`), colored by screen type.
 
 ---
 
@@ -10,113 +18,116 @@
 
 | Thuộc tính | Nội dung |
 |---|---|
-| Actor | Admin |
-| Platform | Web |
-| Authentication | Bắt buộc – quyền cao nhất |
-| Mục tiêu chính | Quản lý tài khoản, phân quyền, audit log, cấu hình hệ thống, chính sách lưu trữ |
+| Actor | Admin (`ADMIN`) |
+| Platform | Web — ventourkid-web |
+| Mục tiêu chính | RBAC, schools, policies, AI knowledge, CMS |
 
 ---
-
 ## Screen Inventory
 
-| ID | Tên màn hình | Mô tả | Use Cases |
-|---|---|---|---|
-| ADM-01 | System Dashboard | KPI toàn hệ thống, alerts | UC-ADM-04 |
-| ADM-02 | Account Management | CRUD tài khoản tất cả roles | UC-ADM-05 |
-| ADM-03 | Account Detail | Xem/sửa thông tin tài khoản | UC-ADM-05 |
-| ADM-04 | Role & Permission | Quản lý roles và permissions | UC-ADM-01 |
-| ADM-05 | Role Detail | Xem/sửa permission của một role | UC-ADM-01 |
-| ADM-06 | Audit Logs | Xem lịch sử thao tác toàn hệ thống | UC-ADM-02 |
-| ADM-07 | System Policies | Cấu hình chính sách: tracking, AI, media, notification | UC-ADM-03 |
-| ADM-08 | Data Retention Policies | Cấu hình thời gian lưu trữ dữ liệu | UC-ADM-06 |
-| ADM-09 | Erasure Requests | Xử lý yêu cầu xóa dữ liệu phụ huynh | UC-ACC-03, UC-ADM-06 |
-| ADM-10 | Notification Policies | Cấu hình ưu tiên và kênh thông báo | UC-NOT-04 |
-
----
-
+| ID | Screen | Route | Mô tả | Use Cases |
+|---|---|---|---|---|
+| AD-01 | Admin Dashboard | `/dashboard` | Home | UC-73 |
+| AD-02 | Schools | `/management/schools` | Managed schools | UC-90 |
+| AD-03 | Users | `/management/users` | Accounts | UC-81 |
+| AD-04 | Roles | `/management/roles` | RBAC | UC-82 |
+| AD-05 | Sessions | `/management/sessions` | Sessions | UC-04–UC-05 |
+| AD-06 | Audit Logs | `/management/audit-logs` | Audit | UC-81 |
+| AD-07 | System Policies | `/management/system-policies` | Policies | UC-111 |
+| AD-08 | Retention | `/management/retention-policies` | Retention | UC-111 |
+| AD-09 | Contact CMS | `/management/contact-site` | Contact config | UC-108 |
+| AD-10 | AI Assistant | `/management/ai-assistant` | AI config | UC-72 |
+| AD-11 | AI Knowledge | `/management/ai-knowledge-chunks` | KB | UC-72 |
+| AD-12 | Media | `/management/media` | Storage media | UC-59 |
+| AD-13 | Media Review | `/management/media-review` | Moderation | UC-60 |
+| AD-14 | GPS Devices | `/management/gps-devices` | Inventory | UC-86 |
+| AD-15 | Blog CMS | `/management/blog-posts` | Publish blog | UC-106 |
+| AD-16 | Catalogs/Resources | `destinations/…` | Platform CRUD | UC-74–UC-89 |
 ## Screen Flow Diagram
 
-```mermaid
-flowchart TD
-    LOGIN([Login]) --> ADM01[ADM-01: System Dashboard]
+![Screen Flow](png/screenflow_admin.png)
 
-    ADM01 --> ADM02[ADM-02: Account Management]
-    ADM01 --> ADM04[ADM-04: Role & Permission]
-    ADM01 --> ADM06[ADM-06: Audit Logs]
-    ADM01 --> ADM07[ADM-07: System Policies]
-    ADM01 --> ADM08[ADM-08: Data Retention Policies]
-    ADM01 --> ADM09[ADM-09: Erasure Requests]
-    ADM01 --> ADM10[ADM-10: Notification Policies]
+<details>
+<summary>PlantUML source</summary>
 
-    ADM02 --> ADM03[ADM-03: Account Detail]
-    ADM03 --> ADM02
+```plantuml
+@startuml
+title Admin
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 70
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BorderColor #333333
+  FontColor #111111
+  RoundCorner 8
+}
 
-    ADM04 --> ADM05[ADM-05: Role Detail]
-    ADM05 --> ADM04
+rectangle "Login" as LOGIN #FFF2CC
+rectangle "AD-01 Dashboard\n/dashboard" as AD01 #EAD1DC
+rectangle "AD-02 Schools\n/schools" as AD02 #EAD1DC
+rectangle "AD-03 Users\n/users" as AD03 #EAD1DC
+rectangle "AD-04 Roles\n/roles" as AD04 #EAD1DC
+rectangle "AD-05 Sessions\n/sessions" as AD05 #FFF2CC
+rectangle "AD-06 Audit\n/audit-logs" as AD06 #D0E0E3
+rectangle "AD-07 Policies\n/system-policies" as AD07 #D0E0E3
+rectangle "AD-08 Retention\n/retention-policies" as AD08 #D0E0E3
+rectangle "AD-09 Contact CMS\n/contact-site" as AD09 #CFE2F3
+rectangle "AD-10 AI Config\n/ai-assistant" as AD10 #CFE2F3
+rectangle "AD-11 Knowledge\n/ai-knowledge-chunks" as AD11 #CFE2F3
+rectangle "AD-12 Media\n/media" as AD12 #CFE2F3
+rectangle "AD-13 Media Review\n/media-review" as AD13 #CFE2F3
+rectangle "AD-14 GPS Devices\n/gps-devices" as AD14 #F8CBAD
+rectangle "AD-15 Blog CMS\n/blog-posts" as AD15 #CFE2F3
+rectangle "AD-16 Catalogs\n& Resources" as AD16 #CFE2F3
 
-    ADM08 --> ADM09
+LOGIN --> AD01
+AD01 --> AD02
+AD01 --> AD03
+AD03 --> AD04
+AD01 --> AD05
+AD01 --> AD06
+AD01 --> AD07
+AD01 --> AD08
+AD01 --> AD09
+AD01 --> AD10
+AD10 --> AD11
+AD01 --> AD12
+AD12 --> AD13
+AD01 --> AD14
+AD01 --> AD15
+AD01 --> AD16
+@enduml
 ```
 
----
+</details>
 
+### Color legend
+
+| Color | Meaning |
+|---|---|
+| Green | Start / end / success handoff |
+| Light blue | Public / school browse |
+| Yellow | Auth / review |
+| Teal / mint | Ops / guide field |
+| Purple | Parent |
+| Pink | Admin |
+| Orange | Cross-role handoff |
+| Gray | Placeholder / deferred |
+
+---
 ## Detailed Screen Flows
 
-### Luồng 1: Quản lý Tài khoản
-1. **ADM-02**: Danh sách tất cả accounts (filter theo role, status)
-2. **ADM-03**: Xem/sửa tài khoản:
-   - Kích hoạt/Khóa tài khoản
-   - Reset password
-   - Thay đổi role assignment
-   - Xem audit trail của tài khoản
-3. Mọi thay đổi → audit log (BR-65)
+### Platform admin
+1. Users + Roles quản lý RBAC; schools/policies/retention cho vận hành nền tảng.
+2. AI knowledge + blog/contact CMS phục vụ public site.
+## Navigation Rules
 
-### Luồng 2: Quản lý Phân quyền (BR-01, BR-03)
-1. **ADM-04**: Danh sách roles (`ADMIN`, `SALES_STAFF`, `SCHOOL_REP`, ...)
-2. **ADM-05**: Xem và chỉnh sửa permission của role:
-   - Feature code + action + scope
-   - Thêm/xóa permission
-3. Thay đổi có hiệu lực ngay lập tức (BR-71: chỉ Admin mới sửa được)
-
-### Luồng 3: Xem Audit Logs (BR-66: immutable)
-1. **ADM-06**: Filter theo:
-   - Actor (user)
-   - Action type (CREATE, UPDATE, DELETE, LOGIN, ...)
-   - Entity (BookingRequest, Contract, AttendanceRecord, ...)
-   - Khoảng thời gian
-2. Export CSV nếu cần
-3. Audit logs chỉ READ – không thể sửa/xóa (BR-66)
-
-### Luồng 4: Cấu hình Hệ thống
-1. **ADM-07**: System Policies:
-   - Tracking policy (vehicle-first, individual threshold)
-   - AI boundary (approved sources, redirect rules)
-   - Media policy (moderation required roles)
-   - Session timeout (BR-109)
-2. **ADM-10**: Notification Policies:
-   - Ưu tiên theo event type
-   - Kênh delivery (push/email/SMS)
-   - Retry limit, escalation timer
-   - (BR-53: CRITICAL dùng push + fallback)
-
-### Luồng 5: Chính sách Lưu trữ & Xóa dữ liệu
-1. **ADM-08**: Cấu hình retention days theo category (BR-68):
-   - Tour history, Location/Telemetry, Livestream, Media, Incidents, Audit logs, Face enrollment
-   - Chọn hành động khi hết hạn: HARD_DELETE / ANONYMIZE / ARCHIVE
-2. **ADM-09**: Xử lý erasure requests từ phụ huynh (BR-70):
-   - Xem danh sách yêu cầu
-   - Review: xóa parent account + parent-child link
-   - Student roster → governed by school/retention, không xóa theo yêu cầu phụ huynh đơn lẻ
-
----
-
-## Business Rules Applied
-
-| BR-ID | Màn hình | Mô tả |
+| Từ | Đến | Điều kiện / ghi chú |
 |---|---|---|
-| BR-01, BR-03 | ADM-04, ADM-05 | RBAC enforcement |
-| BR-65 | ADM-03 | Mọi thay đổi account được audit |
-| BR-66 | ADM-06 | Audit logs immutable |
-| BR-68 | ADM-08 | Retention configurable per category |
-| BR-70 | ADM-09 | Parent erasure chỉ xóa parent account + link |
-| BR-71 | ADM-07, ADM-08, ADM-10 | Chỉ Admin sửa được policies |
-| BR-109 | ADM-07 | Session timeout configurable |
+| AD-03 | AD-04 | Assign permissions |
+| AD-10 | AD-11 | Maintain knowledge |

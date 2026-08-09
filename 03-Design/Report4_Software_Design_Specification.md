@@ -113,7 +113,7 @@
   - [2.93 Record School Booking Rejection](#293-record-school-booking-rejection)
   - [2.94 Record Staff Authorization](#294-record-staff-authorization)
   - [2.95 Parent Submit Trip Consents](#295-parent-submit-trip-consents)
-  - [2.96 Link Child By Face](#296-link-child-by-face)
+  - [2.96 Parent Enroll Linked Student Face](#296-parent-enroll-linked-student-face)
   - [2.97 Tour Closing Return Devices](#297-tour-closing-return-devices)
   - [2.98 Tour Closing Generate Report](#298-tour-closing-generate-report)
   - [2.99 Tour Closing Submit Feedback](#299-tour-closing-submit-feedback)
@@ -1706,10 +1706,10 @@ This section provides class and sequence diagrams for each primary feature flow.
 
 ```plantuml
 @startuml
+title Login Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Login Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -1860,10 +1860,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Register Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Register Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -1996,10 +1996,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Google Login Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Google Login Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -2134,10 +2134,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Refresh Session Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Refresh Session Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -2268,10 +2268,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Logout Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Logout Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -2383,10 +2383,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Reset Password Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Reset Password Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -2515,10 +2515,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Update Profile Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Update Profile Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -2637,10 +2637,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Request Account Anonymization Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Request Account Anonymization Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -2764,10 +2764,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Approve Anonymization Request Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Approve Anonymization Request Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -2894,10 +2894,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Search Public Schools Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Search Public Schools Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -3003,10 +3003,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Submit School Representative Registration Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Submit School Representative Registration Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -3125,10 +3125,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Verify School Representative Phone Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Verify School Representative Phone Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -3229,10 +3229,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Create Booking Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Create Booking Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -3387,10 +3387,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Claim Booking Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Claim Booking Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -3530,10 +3530,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Decline Booking Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Decline Booking Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -3675,10 +3675,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Cancel Booking Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Cancel Booking Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -3818,10 +3818,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Create Booking Version Proposal Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Create Booking Version Proposal Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -3965,10 +3965,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Accept Booking Version Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Accept Booking Version Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -4101,10 +4101,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Reject Booking Version Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Reject Booking Version Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -4232,10 +4232,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Create Contract Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Create Contract Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -4379,10 +4379,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Upload Signed Contract Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Upload Signed Contract Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -4517,10 +4517,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Extract Contract Amounts Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Extract Contract Amounts Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -4656,10 +4656,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Finalize Contract Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Finalize Contract Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -4802,10 +4802,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Import Roster Spreadsheet Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Import Roster Spreadsheet Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -4946,10 +4946,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Add Roster Student Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Add Roster Student Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -5071,10 +5071,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Update Roster Student Medical Info Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Update Roster Student Medical Info Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -5193,10 +5193,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Manage Accompanying Staff Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Manage Accompanying Staff Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -5320,10 +5320,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Confirm Operation Plan Roster Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Confirm Operation Plan Roster Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -5476,10 +5476,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Dispatch Parent Consent Package Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Dispatch Parent Consent Package Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -5623,10 +5623,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Submit Public Parent Consent Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Submit Public Parent Consent Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -5756,10 +5756,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Face Consent Deadline Auto-Decline Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Face Consent Deadline Auto-Decline Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -5865,10 +5865,10 @@ deactivate Job
 
 ```plantuml
 @startuml
+title Claim Operation Plan Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Claim Operation Plan Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -6026,10 +6026,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Submit Operation Plan for Review Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Submit Operation Plan for Review Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -6178,10 +6178,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Review Operation Plan Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Review Operation Plan Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -6321,10 +6321,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Lock Operation Plan to READY Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Lock Operation Plan to READY Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -6487,10 +6487,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Start Operation Plan Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Start Operation Plan Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -6630,10 +6630,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Complete Operation Plan Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Complete Operation Plan Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -6778,10 +6778,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Assign Student to Vehicle Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Assign Student to Vehicle Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -6942,10 +6942,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Assign Tour Guide to Vehicle Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Assign Tour Guide to Vehicle Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -7077,10 +7077,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Upload Operation Plan Insurance Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Upload Operation Plan Insurance Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -7214,10 +7214,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Manage Operation Prep Tasks Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Manage Operation Prep Tasks Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -7346,10 +7346,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Dispatch Parent Invitations Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Dispatch Parent Invitations Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -7488,10 +7488,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Accept Parent Invitation Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Accept Parent Invitation Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -7609,10 +7609,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Link Parent to Child Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Link Parent to Child Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -7626,13 +7626,11 @@ class ParentChildController << (C,#C8E6C9) controller >> {
   +linkChildByStudentId
   +createParentTripLink
   +verifyTripLinkOtp
-  +linkChildByFace
   +getLinkedChildren
 }
 class ParentChildService << (C,#FFF9C4) service >> {
   +linkChild
   +linkChildByStudentId
-  +linkChildByFace
   +getLinkedChildren
 }
 class ParentLinkRepository << (C,#FFE0B2) repository >> {
@@ -7745,10 +7743,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Verify Parent Trip Link Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Verify Parent Trip Link Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -7870,10 +7868,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Dispatch Accompanying Field Invitations Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Dispatch Accompanying Field Invitations Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -8004,10 +8002,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Start Attendance Session Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Start Attendance Session Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -8135,10 +8133,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Capture Face Attendance Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Capture Face Attendance Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -8277,10 +8275,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Override Attendance Record Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Override Attendance Record Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -8402,10 +8400,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Close Attendance Session Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Close Attendance Session Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -8532,10 +8530,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Confirm Vehicle Inspection Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Confirm Vehicle Inspection Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -8658,10 +8656,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Enroll Student Face Vectors Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Enroll Student Face Vectors Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -8799,10 +8797,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Assign Tracking Device to Operation Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Assign Tracking Device to Operation Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -8945,10 +8943,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Ingest Telemetry Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Ingest Telemetry Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -9068,10 +9066,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Stream Realtime Tracking Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Stream Realtime Tracking Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -9198,10 +9196,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Record Vehicle Departure Journey Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Record Vehicle Departure Journey Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -9335,10 +9333,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Record Vehicle Arrival Journey Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Record Vehicle Arrival Journey Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -9466,10 +9464,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Replace Tracker by QR Scan Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Replace Tracker by QR Scan Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -9595,10 +9593,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Upload Tour Media Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Upload Tour Media Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -9728,10 +9726,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Moderate Tour Media Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Moderate Tour Media Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -9859,10 +9857,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Start Livestream Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Start Livestream Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -9996,10 +9994,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Watch Livestream Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Watch Livestream Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -10125,10 +10123,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Stop Livestream Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Stop Livestream Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -10253,10 +10251,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Report Incident Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Report Incident Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -10398,10 +10396,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Report Missing Student Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Report Missing Student Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -10534,10 +10532,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Escalate Resolve Incident Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Escalate Resolve Incident Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -10672,10 +10670,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title List Notifications Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title List Notifications Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -10809,10 +10807,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Mark Notification Read Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Mark Notification Read Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -10931,10 +10929,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Publish Blog Post Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Publish Blog Post Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -11081,10 +11079,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Tour Closing Complete Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Tour Closing Complete Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -11232,10 +11230,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title AI Chat Query Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title AI Chat Query Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -11368,10 +11366,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Manage AI Knowledge Base Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Manage AI Knowledge Base Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -11494,10 +11492,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title View Analytics Dashboard Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title View Analytics Dashboard Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -11622,10 +11620,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Publish Tour Package Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Publish Tour Package Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -11765,10 +11763,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Manage Destination Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Manage Destination Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -11893,10 +11891,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Manage Activity Template Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Manage Activity Template Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -12024,10 +12022,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Offline Field Sync Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Offline Field Sync Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -12158,10 +12156,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Tour Closing Confirm Handover Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Tour Closing Confirm Handover Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -12290,10 +12288,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Acknowledge Tracking Alert Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Acknowledge Tracking Alert Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -12415,10 +12413,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Send Field SOS Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Send Field SOS Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -12548,10 +12546,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Create Staff Account Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Create Staff Account Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -12687,10 +12685,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Update Role Permissions Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Update Role Permissions Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -12816,10 +12814,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Parent Current Tour Dashboard Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Parent Current Tour Dashboard Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -12830,7 +12828,8 @@ class ParentChildController << (C,#C8E6C9) controller >> {
   +getTourHistory
   +getApprovedMedia
   +submitTripConsents
-  +linkChildByFace
+  +submitFaceSample
+  +uploadFaceSample
   +authorizeFaceAttendance
 }
 class ParentTourDashboardService << (C,#FFF9C4) service >> {
@@ -12951,10 +12950,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Verify Operation Plan Insurance Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Verify Operation Plan Insurance Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -13079,10 +13078,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Lock Operation Plan Roster Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Lock Operation Plan Roster Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -13231,10 +13230,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Register GPS Tracking Device Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Register GPS Tracking Device Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -13368,10 +13367,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Manage Transport Provider Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Manage Transport Provider Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -13494,10 +13493,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Manage Vehicle Fleet Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Manage Vehicle Fleet Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -13625,10 +13624,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Register Tour Guide Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Register Tour Guide Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -13757,10 +13756,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Manage Managed School Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Manage Managed School Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -13878,10 +13877,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Confirm Contract Amounts Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Confirm Contract Amounts Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -14011,10 +14010,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Submit Contract for Review Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Submit Contract for Review Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -14146,10 +14145,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Record School Booking Rejection Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Record School Booking Rejection Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -14286,10 +14285,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Record Staff Authorization Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Record Staff Authorization Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -14409,10 +14408,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Parent Submit Trip Consents Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Parent Submit Trip Consents Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -14533,54 +14532,67 @@ deactivate UI
 ```
 
 
-### 2.96 Link Child By Face
+### 2.96 Parent Enroll Linked Student Face
 
 #### 2.96.1 Class Diagram
 
 ```plantuml
 @startuml
+title Parent Enroll Linked Student Face Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Link Child By Face Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
 class ParentChildController << (C,#C8E6C9) controller >> {
-  -parentChildLinkService: ParentChildLinkService
+  -parentChildService: ParentChildService
   --
-  +linkChildByFace
+  +submitFaceSample
+  +uploadFaceSample
 }
-class ParentChildLinkService << (C,#FFF9C4) service >> {
-  +linkChildByFace
+class ParentChildService << (C,#FFF9C4) service >> {
+  -faceVectorService: FaceVectorService
+  --
+  +submitFaceSample
+  +uploadFaceSample
+}
+class FaceVectorService << (C,#FFF9C4) service >> {
+  +enroll
+  +uploadEnrollmentImage
 }
 class InsightFaceClient << (C,#B2EBF2) integration >> {
-  +match
-}
-class ParentLinkRepository << (C,#FFE0B2) repository >> {
-  +save
+  +embed
 }
 class FaceEmbeddingRepository << (C,#FFE0B2) repository >> {
-  +findByStudent
+  +save
+  +findActiveByStudent
 }
-class ParentChildLinkRequest << (C,#E1BEE7) dto >> {
-  +payload fields...
+class ParentFaceSampleRequest << (C,#E1BEE7) dto >> {
+  +imageUrl
+  +capturedAt
 }
-class ParentChildLinkResponse << (C,#E1BEE7) dto >> {
-  +id: UUID
-  +status: String
+class ParentFaceSampleResponse << (C,#E1BEE7) dto >> {
+  +submissionId
+  +studentId
+  +rosterStudentId
+  +embeddingId
+  +status
 }
-class ParentLink << (C,#BBDEFB) entity >> {
-  +id: UUID
-  +status: String
+class FaceEmbedding << (C,#BBDEFB) entity >> {
+  +id
+  +studentId
+  +status
+  +provider
+  +model
 }
-ParentChildController --> ParentChildLinkService
-ParentChildLinkService --> ParentLinkRepository
-ParentChildLinkService --> FaceEmbeddingRepository
-ParentChildLinkService ..> ParentLink : persists
-ParentLinkRepository ..> ParentLink : maps
-ParentChildController ..> ParentChildLinkRequest : uses
-ParentChildLinkService ..> ParentChildLinkResponse : returns
+ParentChildController --> ParentChildService
+ParentChildService --> FaceVectorService
+FaceVectorService --> InsightFaceClient
+FaceVectorService --> FaceEmbeddingRepository
+FaceEmbeddingRepository ..> FaceEmbedding : maps
+ParentChildController ..> ParentFaceSampleRequest : uses
+ParentChildService ..> ParentFaceSampleResponse : returns
 @enduml
 ```
 
@@ -14588,62 +14600,73 @@ ParentChildLinkService ..> ParentChildLinkResponse : returns
 
 ```plantuml
 @startuml
-title Link Child By Face Sequence Diagram
+title Parent Enroll Linked Student Face Sequence Diagram
 skinparam shadowing false
 actor "Parent" as Actor
 participant "MobileApp" as UI
 participant "SecurityFilter" as Sec
 participant "ParentChildController" as Ctrl
-participant "ParentChildLinkService" as Svc
+participant "ParentChildService" as Svc
+participant "FaceVectorService" as FaceSvc
 participant "InsightFaceClient" as Face
-participant "ParentLinkRepository" as Repo
+participant "MediaStorageService" as S3
+participant "FaceEmbeddingRepository" as Repo
 participant "ApplicationEventPublisher" as Events
 database "PostgreSQL" as DB
 
-Actor -> UI: link child using face match
+Actor -> UI: open ParentFaceEnroll for linked child
 activate UI
-UI -> Ctrl: POST /api/v1/parent/children/link-by-face
+UI -> Ctrl: POST /api/v1/parents/children/{studentId}/face/samples/upload
 activate Ctrl
-Ctrl -> Sec: authenticate + authorize
+Ctrl -> Sec: authenticate Parent JWT
 activate Sec
-alt JWT valid and role permitted
+alt JWT valid and Parent role
   Sec --> Ctrl: Authentication principal
   deactivate Sec
-  Ctrl -> Ctrl: validate request DTO (@Valid)
-  Ctrl -> Svc: linkChildByFace(request, parent)
+  Ctrl -> Svc: uploadFaceSample(parentId, studentId, file)
   activate Svc
-  Svc -> Repo: find / load aggregate for Link Child By Face
-  activate Repo
-  Repo -> DB: SELECT ...
-  DB --> Repo: rowset
-  Repo --> Svc: entity / Optional
-  deactivate Repo
-  Svc -> Face: check preconditions / collaborate
-  activate Face
-  Face --> Svc: precondition result
-  deactivate Face
-  alt preconditions satisfied
-    Svc -> Svc: apply domain rules
-    Svc -> Repo: save(entity)
-    activate Repo
-    Repo -> DB: INSERT/UPDATE ...
-    DB --> Repo: ok
-    Repo --> Svc: persisted entity
-    deactivate Repo
-    opt side effects
-      Svc -> Events: publish(LinkChildByFaceEvent)
+  Svc -> Svc: assertActiveTripLink(parentId, studentId)
+  alt active ParentTripLink exists
+    Svc -> FaceSvc: uploadEnrollmentImage(studentId, file)
+    activate FaceSvc
+    FaceSvc -> S3: putObject(face sample)
+    activate S3
+    S3 --> FaceSvc: imageUrl + documentMetadataId
+    deactivate S3
+    FaceSvc --> Svc: FaceImageUploadResponse
+    deactivate FaceSvc
+    Svc -> FaceSvc: enroll(parentId, FaceEnrollmentRequest)
+    activate FaceSvc
+    FaceSvc -> Face: embed(image / on-device vector)
+    activate Face
+    alt embedding quality OK
+      Face --> FaceSvc: embedding
+      deactivate Face
+      FaceSvc -> Repo: save(FaceEmbedding ACTIVE)
+      activate Repo
+      Repo -> DB: INSERT face_embedding / face_enrollment_capture
+      DB --> Repo: ok
+      Repo --> FaceSvc: FaceEmbedding
+      deactivate Repo
+      FaceSvc --> Svc: FaceEnrollmentResponse
+      deactivate FaceSvc
+      Svc -> DB: INSERT face_sample_submissions(status=ENROLLING)
+      Svc -> Events: publish(FACE_ENROLLMENT_SAVED)
       activate Events
       Events --> Svc: published
       deactivate Events
+      Svc --> Ctrl: ParentFaceSampleResponse
+      Ctrl --> UI: 200 ApiResponse
+    else embedding quality too low
+      Face --> FaceSvc: FACE_QUALITY_LOW
+      deactivate Face
+      FaceSvc --> Svc: 422 FACE_QUALITY_LOW
+      deactivate FaceSvc
+      Svc --> Ctrl: 422 FACE_QUALITY_LOW
+      Ctrl --> UI: error status + ProblemDetail
     end
-    Svc -> Svc: map entity -> response DTO
-    Svc --> Ctrl: ParentLink created
-    Ctrl --> UI: 200 ApiResponse
-  else no face match
-    Svc --> Ctrl: 422 FACE_NO_MATCH
-    Ctrl --> UI: error status + ProblemDetail
-  else link exists
-    Svc --> Ctrl: 409 LINK_EXISTS
+  else no active trip link
+    Svc --> Ctrl: 403 PARENT_TRIP_LINK_REQUIRED
     Ctrl --> UI: error status + ProblemDetail
   end
   deactivate Svc
@@ -14653,7 +14676,7 @@ else authentication/authorization failed
   Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
 end
 deactivate Ctrl
-UI --> Actor: render success / error toast
+UI --> Actor: show enroll success / retry guidance
 deactivate UI
 @enduml
 ```
@@ -14665,10 +14688,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Tour Closing Return Devices Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Tour Closing Return Devices Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -14795,10 +14818,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Tour Closing Generate Report Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Tour Closing Generate Report Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -14928,10 +14951,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Tour Closing Submit Feedback Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Tour Closing Submit Feedback Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -15048,10 +15071,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Complete Attendance Checkpoint Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Complete Attendance Checkpoint Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -15169,10 +15192,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Update Pre Trip Checklist Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Update Pre Trip Checklist Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -15289,10 +15312,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Like Tour Media Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Like Tour Media Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -15408,10 +15431,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Get Livestream Replay Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Get Livestream Replay Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -15535,10 +15558,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Search Students And Media Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Search Students And Media Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -15656,10 +15679,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Register Notification Device Token Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Register Notification Device Token Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -15782,10 +15805,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title View Public Blog Post Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title View Public Blog Post Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -15898,10 +15921,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Configure Contact Site Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Configure Contact Site Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -16020,10 +16043,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Get App Distribution Config Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Get App Distribution Config Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -16124,10 +16147,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Parent Invitation Expiry Job Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Parent Invitation Expiry Job Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -16229,10 +16252,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Face Enrollment Reminder Job Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Face Enrollment Reminder Job Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -16346,10 +16369,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Post Tour Retention Job Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Post Tour Retention Job Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -16454,10 +16477,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Update Tracking Policy Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Update Tracking Policy Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -16571,10 +16594,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title View Tracking Trail Snapshot Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title View Tracking Trail Snapshot Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
@@ -16698,10 +16721,10 @@ deactivate UI
 
 ```plantuml
 @startuml
+title Assign Operation Plan Class Diagram
 skinparam linetype ortho
 skinparam nodesep 120
 skinparam ranksep 140
-title Assign Operation Plan Class Diagram
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold

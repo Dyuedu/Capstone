@@ -1,0 +1,26 @@
+@startuml
+title WF2 - Pre-tour Preparation (Swimlane)
+|Tour Operator Staff|
+start
+:Claim / assign operation plan\n(UC-2.32, UC-2.114);
+:Import roster / manage students\n(UC-2.24..2.27);
+:Confirm / lock roster (UC-2.28, UC-2.85);
+:Assign vehicles, guides, trackers\n(UC-2.38, UC-2.39, UC-2.53);
+:Upload / verify insurance (UC-2.40, UC-2.84);
+:Manage prep tasks (UC-2.41);
+:Dispatch parent consent & invitations\n(UC-2.29, UC-2.42, UC-2.46);
+|Parent|
+:Accept invitation / link child\n(UC-2.43, UC-2.44);
+:Submit public / trip consents\n(UC-2.30, UC-2.95);
+:Enroll face / link by face (UC-2.52, UC-2.96);
+|System|
+:Face consent deadline job (UC-2.31);
+:Invitation expiry / face reminder\n(UC-2.109, UC-2.110);
+|Tour Operator Staff|
+:Submit plan for review (UC-2.33);
+|Tour Manager|
+:Review operation plan (UC-2.34);
+|Tour Operator Staff|
+:Lock plan to READY (UC-2.35);
+stop
+@enduml

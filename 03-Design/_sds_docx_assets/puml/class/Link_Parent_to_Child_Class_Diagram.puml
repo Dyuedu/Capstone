@@ -16,13 +16,11 @@ class ParentChildController << (C,#C8E6C9) controller >> {
   +linkChildByStudentId
   +createParentTripLink
   +verifyTripLinkOtp
-  +linkChildByFace
   +getLinkedChildren
 }
 class ParentChildService << (C,#FFF9C4) service >> {
   +linkChild
   +linkChildByStudentId
-  +linkChildByFace
   +getLinkedChildren
 }
 class ParentLinkRepository << (C,#FFE0B2) repository >> {
