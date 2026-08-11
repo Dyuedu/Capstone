@@ -8,10 +8,11 @@ Login with email (or phone) + password.
 
 | Role | Full name | Email | Phone | Notes |
 |------|-----------|-------|-------|-------|
+| ADMIN | Quản Trị Demo | `admin.demo@seed.vn` | `+84931000010` | From `public_backup.sql` (not `admin.seed`) |
 | SALES_STAFF | Trần Sale Seed | `sale.seed@seed.vn` | `+84931000001` | Owns both bookings (sales_staff_profile) |
 | TOUR_MANAGER | Nguyễn Manager Seed | `tm.seed@seed.vn` | `+84931000002` | Tour Manager — lead operator of both plans |
 | TOUR_OPERATOR_STAFF | Lê Operator Seed | `ops.seed@seed.vn` | `+84931000003` | Tour Operator staff |
-| SCHOOL_REPRESENTATIVE | Phạm Hiệu Phó Seed | `schoolrep.seed@seed.vn` | `+84931000004` | School representative of Trường Tiểu học Nguyễn Seed |
+| SCHOOL_REPRESENTATIVE (RBAC) / `SCHOOL_REP` (profile) | Phạm Hiệu Phó Seed | `schoolrep.seed@seed.vn` | `+84931000004` | School representative of Trường Tiểu học Nguyễn Seed |
 | TOUR_GUIDE | Võ Hướng Dẫn 1 | `guide1.seed@seed.vn` | `+84931000005` | Guide of Tour A (ready to start) |
 | TOUR_GUIDE | Đỗ Hướng Dẫn 2 | `guide2.seed@seed.vn` | `+84931000006` | Guide of Tour B (near end) |
 | TEACHER | Hoàng Cô Chủ Nhiệm | `teacher.seed@seed.vn` | `+84931000007` | Homeroom teacher (GVCN), accompanying both tours |
@@ -38,6 +39,42 @@ Login with email (or phone) + password.
 
 - `operation_plans.status = IN_PROGRESS`; 6 students (all faces enrolled), guide **guide2**.
 - **PICKUP attendance session already CLOSED** (all present) — the tour is at the **final DROPOFF / closing** stage.
+
+## Tour L — IN_PROGRESS vừa bắt đầu (livestream HDV) — `seed_livestream_tour_guide.sql`
+
+Chạy sau khi đã có schema từ `scripts/public_backup.sql`:
+
+```bash
+psql <conn> -f 06-Testing/seed_data_example/seed_livestream_tour_guide.sql
+```
+
+| Key | Value |
+|-----|--------|
+| tourId (`operation_plans.id`) | `a11e5000-0000-4000-8000-000000000004` |
+| vehicleId | `a11e5000-0000-4000-8000-000000000005` |
+| LIVESTREAM item (Bảo tàng, đang mở) | `a11e5000-0000-4000-8000-000000000022` |
+| HDV login | `guide1.seed@seed.vn` / `123456` |
+| Parent watch | `parent.demo@seed.vn` / `123456` |
+
+- Status: booking `ONGOING`, plan `IN_PROGRESS`, journey `AT_CHECKPOINT` tại **Bảo tàng** (PICKUP attendance CLOSED).
+- Plan items: ATTENDANCE đón/trả + 2 LIVESTREAM (`audienceScope=VEHICLE` tại bảo tàng, `TOUR` tại ngoài trời).
+- 4 học sinh + parent links + trip_field_grant `LIVESTREAM_PUBLISH` cho guide1.
+
+## Tour U — SẮP TỚI (Guide không điểm danh được) — `seed_upcoming_tour_guide.sql`
+
+```bash
+psql <conn> -f 06-Testing/seed_data_example/seed_upcoming_tour_guide.sql
+```
+
+| Key | Value |
+|-----|--------|
+| tourId | `c11e7000-0000-4000-8000-000000000004` |
+| vehicleId | `c11e7000-0000-4000-8000-000000000005` |
+| Ngày đi | `CURRENT_DATE + 3` |
+| HDV | `guide1.seed@seed.vn` / `123456` |
+
+- booking `CONFIRMED`, plan `READY` — **không** `IN_PROGRESS`.
+- Kỳ vọng app Guide: thấy ở tab **Sắp tới**; mở điểm danh → bị chặn (chưa tới ngày đi).
 
 ## Notes / caveats
 - Schema follows the unified `user_profiles` table (old per-role `*_profiles` tables were dropped) — the previous `seed_test_accounts.sql` is outdated.

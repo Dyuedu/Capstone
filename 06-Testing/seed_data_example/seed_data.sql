@@ -34,11 +34,17 @@ INSERT INTO public.account_roles (account_id, role_id, assigned_at) SELECT '3ad1
 INSERT INTO public.account_roles (account_id, role_id, assigned_at) SELECT '77c6a4d3-f714-5411-93d0-c14e937f6837', r.id, '2026-08-05 01:00:00+00' FROM public.roles r WHERE r.code='PARENT' ON CONFLICT (account_id, role_id) DO NOTHING;
 
 -- 3) user_profiles (unified profile; FKs like tour_guide_profile_id/parent_profile_id point here)
+--    SCHOOL_REP = profile role_type (entity filter); RBAC code vẫn là SCHOOL_REPRESENTATIVE
+UPDATE public.user_profiles
+SET role_type = 'SCHOOL_REP', updated_at = NOW()
+WHERE id = '765cee19-d98b-5163-9aba-1e0365ee2b79'
+  AND role_type = 'SCHOOL_REPRESENTATIVE';
+
 INSERT INTO public.user_profiles (id, account_id, role_type, school_id, contact_email, contact_phone, full_name, position_title, guide_code, status, created_at, updated_at) VALUES
   ('779eb566-5b81-59d9-b0e1-6a725eb0b951','ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2','SALES_STAFF',NULL,'sale.seed@seed.vn','+84931000001','Trần Sale Seed',NULL,NULL,'ACTIVE','2026-08-05 01:00:00+00','2026-08-05 01:00:00+00'),
   ('6f07d4d6-0f8b-5744-9a10-a26f5943fca9','584580c1-c732-5c25-9b71-2811062d9916','TOUR_MANAGER',NULL,'tm.seed@seed.vn','+84931000002','Nguyễn Manager Seed',NULL,NULL,'ACTIVE','2026-08-05 01:00:00+00','2026-08-05 01:00:00+00'),
   ('86758cb2-c764-5b9a-a12f-8e116aa74002','14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2','TOUR_OPERATOR_STAFF',NULL,'ops.seed@seed.vn','+84931000003','Lê Operator Seed',NULL,NULL,'ACTIVE','2026-08-05 01:00:00+00','2026-08-05 01:00:00+00'),
-  ('765cee19-d98b-5163-9aba-1e0365ee2b79','32ab9e96-e2a1-5422-a997-ac42de8d87c0','SCHOOL_REPRESENTATIVE','57fa2c8a-be20-5ae9-85ec-e2203d87ef47','schoolrep.seed@seed.vn','+84931000004','Phạm Hiệu Phó Seed','Hiệu phó',NULL,'ACTIVE','2026-08-05 01:00:00+00','2026-08-05 01:00:00+00'),
+  ('765cee19-d98b-5163-9aba-1e0365ee2b79','32ab9e96-e2a1-5422-a997-ac42de8d87c0','SCHOOL_REP','57fa2c8a-be20-5ae9-85ec-e2203d87ef47','schoolrep.seed@seed.vn','+84931000004','Phạm Hiệu Phó Seed','Hiệu phó',NULL,'ACTIVE','2026-08-05 01:00:00+00','2026-08-05 01:00:00+00'),
   ('2b5748e5-9319-53f1-9b32-9fbc6f18f511','9f19b19f-9228-5c0c-8de8-e0d0a15e10c1','TOUR_GUIDE',NULL,'guide1.seed@seed.vn','+84931000005','Võ Hướng Dẫn 1',NULL,'HDV-GUIDE1','ACTIVE','2026-08-05 01:00:00+00','2026-08-05 01:00:00+00'),
   ('4662033a-c21f-5552-b789-080237580cef','5a23ed8e-2cc0-5bbb-be18-474479719fe0','TOUR_GUIDE',NULL,'guide2.seed@seed.vn','+84931000006','Đỗ Hướng Dẫn 2',NULL,'HDV-GUIDE2','ACTIVE','2026-08-05 01:00:00+00','2026-08-05 01:00:00+00'),
   ('9fe82bd0-3052-593b-bd1d-d1bfbd7c12c0','acf3b91f-c96a-5080-ac9c-e9c955421499','TEACHER',NULL,'teacher.seed@seed.vn','+84931000007','Hoàng Cô Chủ Nhiệm',NULL,NULL,'ACTIVE','2026-08-05 01:00:00+00','2026-08-05 01:00:00+00'),
