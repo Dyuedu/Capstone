@@ -2,20 +2,21 @@
 
 Tài liệu này mô tả chiến lược và hướng dẫn thực thi **Non-Functional Testing (NFT)** toàn diện cho hệ thống VentourKids, bao gồm:
 
-| Thư mục | Loại kiểm thử | Tool |
-|---------|--------------|------|
-| `k6/` | Performance & Load Testing | k6 |
-| `security/` | Security Testing | OWASP ZAP, curl |
-| `reliability/` | Reliability & Stress Testing | k6, Docker |
-| `scalability/` | Scalability Testing | k6, Prometheus |
-| `observability/` | Observability Verification | Prometheus, Grafana |
-| `usability/` | Usability Testing | Manual checklist |
+| Thư mục          | Loại kiểm thử             | Tool                |
+| ------------------ | ---------------------------- | ------------------- |
+| `k6/`            | Performance & Load Testing   | k6                  |
+| `security/`      | Security Testing             | OWASP ZAP, curl     |
+| `reliability/`   | Reliability & Stress Testing | k6, Docker          |
+| `scalability/`   | Scalability Testing          | k6, Prometheus      |
+| `observability/` | Observability Verification   | Prometheus, Grafana |
+| `usability/`     | Usability Testing            | Manual checklist    |
 
 ---
 
 ## 🚀 Yêu cầu cài đặt
 
 ### 1. k6 (Load Testing)
+
 ```powershell
 # Windows — winget
 winget install k6
@@ -28,9 +29,11 @@ k6 version
 ```
 
 ### 2. Docker (đã có sẵn)
+
 Stack VentourKids chạy hoàn toàn bằng Docker Compose.
 
 ### 3. OWASP ZAP (Security)
+
 ```bash
 # Pull image
 docker pull owasp/zap2docker-stable
@@ -41,17 +44,20 @@ docker pull owasp/zap2docker-stable
 ## 🐳 Khởi động môi trường test
 
 ### Stack cơ bản (bắt buộc)
+
 ```bash
 # Từ root của project
 docker compose up -d redis kafka elasticsearch mqtt ventourkid-api ventourkid-web nginx
 ```
 
 ### Thêm Monitoring (cho Observability tests)
+
 ```bash
 docker compose --profile monitoring up -d prometheus grafana
 ```
 
 ### Kiểm tra sức khoẻ
+
 ```bash
 # API health
 curl http://localhost:18080/actuator/health
@@ -64,13 +70,13 @@ curl http://localhost:18080/actuator/prometheus | head -50
 
 ## 🌐 URLs môi trường local
 
-| Service | URL | Ghi chú |
-|---------|-----|---------|
-| API (qua nginx) | http://localhost:18080/api | **Dùng cho tất cả tests** |
-| API (direct) | http://localhost:8080 | Không qua nginx |
-| Prometheus | http://localhost:9090 | Profile: monitoring |
-| Grafana | http://localhost:3000 | admin / ventourkids |
-| Swagger UI | http://localhost:18080/swagger-ui.html | Nếu SWAGGER_ENABLED=true |
+| Service         | URL                                    | Ghi chú                           |
+| --------------- | -------------------------------------- | ---------------------------------- |
+| API (qua nginx) | http://localhost:18080/api             | **Dùng cho tất cả tests** |
+| API (direct)    | http://localhost:8080                  | Không qua nginx                   |
+| Prometheus      | http://localhost:9090                  | Profile: monitoring                |
+| Grafana         | http://localhost:3000                  | admin / ventourkids                |
+| Swagger UI      | http://localhost:18080/swagger-ui.html | Nếu SWAGGER_ENABLED=true          |
 
 ---
 
@@ -91,6 +97,7 @@ curl -X POST http://localhost:18080/api/v1/auth/register \
 ```
 
 Hoặc set biến môi trường để scripts tự dùng:
+
 ```bash
 # .env hoặc set trong terminal
 set TEST_USER_EMAIL=loadtest@ventourkids.local
@@ -101,15 +108,15 @@ set TEST_USER_PASSWORD=LoadTest@123
 
 ## 📊 Ngưỡng chấp nhận (SLA)
 
-| Metric | Target | Ghi chú |
-|--------|--------|---------|
-| p95 response time | ≤ 500ms | Cho read endpoints |
-| p99 response time | ≤ 1500ms | Cho write endpoints |
-| HTTP error rate | ≤ 1% | 4xx/5xx tổng |
-| Throughput (login) | ≥ 100 req/s | Concurrent 50 VU |
-| Throughput (read) | ≥ 200 req/s | Concurrent 50 VU |
-| HikariCP pending | < 5 threads | Pool size mặc định = 5 |
-| JVM heap | < 85% | Cảnh báo memory leak |
+| Metric             | Target       | Ghi chú                  |
+| ------------------ | ------------ | ------------------------- |
+| p95 response time  | ≤ 500ms     | Cho read endpoints        |
+| p99 response time  | ≤ 1500ms    | Cho write endpoints       |
+| HTTP error rate    | ≤ 1%        | 4xx/5xx tổng             |
+| Throughput (login) | ≥ 100 req/s | Concurrent 50 VU          |
+| Throughput (read)  | ≥ 200 req/s | Concurrent 50 VU          |
+| HikariCP pending   | < 5 threads  | Pool size mặc định = 5 |
+| JVM heap           | < 85%        | Cảnh báo memory leak    |
 
 ---
 
