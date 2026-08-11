@@ -60,6 +60,24 @@ psql <conn> -f 06-Testing/seed_data_example/seed_livestream_tour_guide.sql
 - Plan items: ATTENDANCE đón/trả + 2 LIVESTREAM (`audienceScope=VEHICLE` tại bảo tàng, `TOUR` tại ngoài trời).
 - 4 học sinh + parent links + trip_field_grant `LIVESTREAM_PUBLISH` cho guide1.
 
+## Tour L — sự cố + GPS (guide1) — `seed_incident_gps_tour_guide.sql`
+
+Chạy **sau** `seed_livestream_tour_guide.sql` (cần Tour L). Dán file vào Supabase SQL Editor rồi Run.
+
+```bash
+psql <conn> -f 06-Testing/seed_data_example/seed_incident_gps_tour_guide.sql
+```
+
+| Key | Value |
+|-----|--------|
+| tourId | `a11e5000-0000-4000-8000-000000000004` |
+| GPS xe | `GPS-SEED-L-VEH` (Bảo tàng 21.0409, 105.7988) |
+| GPS HS | `GPS-SEED-L-STU` — Lê Minh An |
+| HDV | `guide1.seed@seed.vn` / `123456` |
+
+- 2 tracker assignment `active` (xe + 1 học sinh) — màn **Theo dõi** thấy marker.
+- 3 sự cố: `DELAY` OPEN, `MEDICAL` ACKNOWLEDGED (Lê Minh An), `OTHER` RESOLVED.
+
 ## Tour U — SẮP TỚI (Guide không điểm danh được) — `seed_upcoming_tour_guide.sql`
 
 ```bash
