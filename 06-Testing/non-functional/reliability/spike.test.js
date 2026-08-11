@@ -1,0 +1,28 @@
+import http from 'k6/http';
+import { group } from 'k6';
+import { API_BASE, STAGES, checkOk, jsonHeaders, login, thinkTime } from '../k6/config.js';
+
+export const options = {
+  stages: STAGES.spike,
+  thresholds: {
+    http_req_failed: ['rate<0.10'],
+    http_req_duration: ['p(95)<3000', 'p(99)<7000'],
+  },
+};
+
+export default function () {
+  group('tracking', () => {
+    const token = login();
+    if (!token) {
+      return;
+    }
+
+    const res = http.get(`${API_BASE}/tracking/operations?page=0&size=20`, {
+      headers: jsonHeaders(token),
+      tags: { name: 'tracking_operations_spike' },
+    });
+    checkOk(res, 'tracking operations spike');
+  });
+
+  thinkTime(0.05, 0.2);
+}

@@ -1,0 +1,189 @@
+[
+  {
+    "suite": "ai-load",
+    "requests": 126,
+    "reqRate": 3.116427930995512,
+    "failedRate": 0.5,
+    "p95": 386.726247,
+    "p99": null,
+    "checksPass": 126,
+    "checksFail": 0,
+    "iterations": 63
+  },
+  {
+    "suite": "attendance-load",
+    "requests": 194,
+    "reqRate": 4.805431380927744,
+    "failedRate": 0.7938144329896907,
+    "p95": 382.99745175,
+    "p99": null,
+    "checksPass": 80,
+    "checksFail": 308,
+    "iterations": 164
+  },
+  {
+    "suite": "auth-load",
+    "requests": 311,
+    "reqRate": 7.737671980284924,
+    "failedRate": 0.9678456591639871,
+    "p95": 61.59027,
+    "p99": null,
+    "checksPass": 20,
+    "checksFail": 602,
+    "iterations": 311
+  },
+  {
+    "suite": "auth-smoke",
+    "requests": 30,
+    "reqRate": 1.3939270579327405,
+    "failedRate": 0,
+    "p95": 2709.62895025,
+    "p99": null,
+    "checksPass": 50,
+    "checksFail": 0,
+    "iterations": 10
+  },
+  {
+    "suite": "auth-stress-quick",
+    "requests": 614,
+    "reqRate": 15.317964376551076,
+    "failedRate": 0.9837133550488599,
+    "p95": 53.42617795,
+    "p99": null,
+    "checksPass": 20,
+    "checksFail": 1208,
+    "iterations": 614
+  },
+  {
+    "suite": "booking-load",
+    "requests": 175,
+    "reqRate": 4.135972403912742,
+    "failedRate": 0.9428571428571428,
+    "p95": 331.0771617999977,
+    "p99": null,
+    "checksPass": 20,
+    "checksFail": 330,
+    "iterations": 170
+  },
+  {
+    "suite": "booking-smoke",
+    "requests": 34,
+    "reqRate": 1.688828014423031,
+    "failedRate": 1,
+    "p95": 134.57342644999997,
+    "p99": null,
+    "checksPass": 0,
+    "checksFail": 68,
+    "iterations": 34
+  },
+  {
+    "suite": "catalog-load",
+    "requests": 78,
+    "reqRate": 1.8052027251310252,
+    "failedRate": 0.3974358974358974,
+    "p95": 4197.096190849999,
+    "p99": null,
+    "checksPass": 52,
+    "checksFail": 62,
+    "iterations": 21
+  },
+  {
+    "suite": "db-pool-stress-quick",
+    "requests": 1388,
+    "reqRate": 34.69488113805382,
+    "failedRate": 0.5,
+    "p95": 82.70252964999996,
+    "p99": null,
+    "checksPass": 0,
+    "checksFail": 1388,
+    "iterations": 694
+  },
+  {
+    "suite": "full-app-load",
+    "requests": 124,
+    "reqRate": 2.454316776712457,
+    "failedRate": 0.1693548387096774,
+    "p95": 4318.8741405,
+    "p99": null,
+    "checksPass": 173,
+    "checksFail": 42,
+    "iterations": 11
+  },
+  {
+    "suite": "kafka-burst-quick",
+    "requests": 2240,
+    "reqRate": 55.9871367775662,
+    "failedRate": 1,
+    "p95": 35.70408169999995,
+    "p99": null,
+    "checksPass": 2240,
+    "checksFail": 0,
+    "iterations": 2240
+  },
+  {
+    "suite": "media-load",
+    "requests": 169,
+    "reqRate": 4.15089901958923,
+    "failedRate": 0.8816568047337278,
+    "p95": 363.1701774,
+    "p99": null,
+    "checksPass": 40,
+    "checksFail": 298,
+    "iterations": 139
+  },
+  {
+    "suite": "notification-load",
+    "requests": 191,
+    "reqRate": 4.694627587918595,
+    "failedRate": 0.8429319371727748,
+    "p95": 356.81455900000003,
+    "p99": null,
+    "checksPass": 60,
+    "checksFail": 322,
+    "iterations": 171
+  },
+  {
+    "suite": "operations-load",
+    "requests": 168,
+    "reqRate": 4.138578277544739,
+    "failedRate": 0.8809523809523809,
+    "p95": 358.45008875,
+    "p99": null,
+    "checksPass": 40,
+    "checksFail": 296,
+    "iterations": 148
+  },
+  {
+    "suite": "soak-quick",
+    "requests": 104,
+    "reqRate": 2.590505052915609,
+    "failedRate": 0.25961538461538464,
+    "p95": 4080.41736185,
+    "p99": null,
+    "checksPass": 154,
+    "checksFail": 54,
+    "iterations": 37
+  },
+  {
+    "suite": "spike-quick",
+    "requests": 678,
+    "reqRate": 16.916488221992832,
+    "failedRate": 0.9705014749262537,
+    "p95": 58.6527342,
+    "p99": null,
+    "checksPass": 40,
+    "checksFail": 1316,
+    "iterations": 668
+  },
+  {
+    "suite": "tracking-load",
+    "requests": 263,
+    "reqRate": 6.499141068289919,
+    "failedRate": 0.9239543726235742,
+    "p95": 289.60899709999995,
+    "p99": null,
+    "checksPass": 40,
+    "checksFail": 486,
+    "iterations": 253
+  }
+]

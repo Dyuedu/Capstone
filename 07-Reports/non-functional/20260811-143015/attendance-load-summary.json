@@ -1,0 +1,232 @@
+{
+    "metrics": {
+        "vus_max": {
+            "value": 5,
+            "min": 5,
+            "max": 5
+        },
+        "data_sent": {
+            "count": 93390,
+            "rate": 2313.295034354856
+        },
+        "http_req_duration{group:::tracking}": {
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "thresholds": {
+                "p(95)<300": false
+            }
+        },
+        "http_reqs": {
+            "count": 194,
+            "rate": 4.805431380927744
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 431.7872822499999,
+            "avg": 347.976462975,
+            "min": 279.222258,
+            "med": 330.55657199999996,
+            "max": 489.098346,
+            "p(90)": 421.98490860000004
+        },
+        "http_req_blocked": {
+            "med": 0.006901,
+            "max": 2.582253,
+            "p(90)": 0.013972000000000002,
+            "p(95)": 0.024437,
+            "avg": 0.035900974226804105,
+            "min": 0.0032
+        },
+        "data_received": {
+            "count": 133754,
+            "rate": 3313.1220047660286
+        },
+        "http_req_receiving": {
+            "avg": 0.42971682474226813,
+            "min": 0.051106,
+            "med": 0.34643599999999997,
+            "max": 8.149394,
+            "p(90)": 0.6992451000000004,
+            "p(95)": 0.8461218499999993
+        },
+        "http_req_duration{group:::auth}": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "thresholds": {
+                "p(95)<400": false
+            }
+        },
+        "http_req_sending": {
+            "med": 0.0475045,
+            "max": 0.409939,
+            "p(90)": 0.10377230000000001,
+            "p(95)": 0.1612514,
+            "avg": 0.060764927835051524,
+            "min": 0.010901
+        },
+        "checks": {
+            "passes": 80,
+            "fails": 308,
+            "value": 0.20618556701030927
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "max": 1.001301,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.011698618556701033,
+            "min": 0
+        },
+        "http_req_tls_handshaking": {
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0
+        },
+        "iteration_duration": {
+            "med": 565.1191405,
+            "max": 2304.291312,
+            "p(90)": 797.3879181000001,
+            "p(95)": 1496.2081856999998,
+            "avg": 617.2866223780487,
+            "min": 205.296889
+        },
+        "iterations": {
+            "rate": 4.062323435423454,
+            "count": 164
+        },
+        "group_duration": {
+            "p(90)": 60.285762000000005,
+            "p(95)": 1219.9343186999997,
+            "avg": 108.87993946341466,
+            "min": 2.606548,
+            "med": 6.811349,
+            "max": 1720.624233
+        },
+        "http_req_duration": {
+            "med": 51.4262065,
+            "max": 489.098346,
+            "p(90)": 331.0036504,
+            "p(95)": 382.99745175,
+            "avg": 91.63966550000008,
+            "min": 2.42143,
+            "thresholds": {
+                "p(95)<500": false,
+                "p(99)<1500": false
+            }
+        },
+        "http_req_failed": {
+            "passes": 154,
+            "fails": 40,
+            "thresholds": {
+                "rate<0.01": true
+            },
+            "value": 0.7938144329896907
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 5
+        },
+        "http_req_duration{group:::booking}": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "thresholds": {
+                "p(95)<700": false
+            }
+        },
+        "http_req_waiting": {
+            "p(90)": 330.61004440000005,
+            "p(95)": 378.32605699999993,
+            "avg": 91.1491837474228,
+            "min": 2.214022,
+            "med": 51.120348500000006,
+            "max": 488.436966
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "attendance": {
+                "checks": {
+                    "login status 200": {
+                        "name": "login status 200",
+                        "path": "::attendance::login status 200",
+                        "id": "928022b304e77cb985f46bf965d1e2d9",
+                        "passes": 10,
+                        "fails": 154
+                    },
+                    "login has accessToken": {
+                        "path": "::attendance::login has accessToken",
+                        "id": "a80f36edf856b0705840643391613fc7",
+                        "passes": 10,
+                        "fails": 154,
+                        "name": "login has accessToken"
+                    },
+                    "/attendance/active-tours status 200": {
+                        "passes": 10,
+                        "fails": 0,
+                        "name": "/attendance/active-tours status 200",
+                        "path": "::attendance::/attendance/active-tours status 200",
+                        "id": "a2f6541ef002b7f82f43185d411d3d45"
+                    },
+                    "/attendance/active-tours has data": {
+                        "name": "/attendance/active-tours has data",
+                        "path": "::attendance::/attendance/active-tours has data",
+                        "id": "8bcb35dcdeaec704111273ab59037efd",
+                        "passes": 10,
+                        "fails": 0
+                    },
+                    "/attendance/upcoming-tours status 200": {
+                        "path": "::attendance::/attendance/upcoming-tours status 200",
+                        "id": "8578b7f053d10dd747dffaef95311fd1",
+                        "passes": 10,
+                        "fails": 0,
+                        "name": "/attendance/upcoming-tours status 200"
+                    },
+                    "/attendance/upcoming-tours has data": {
+                        "path": "::attendance::/attendance/upcoming-tours has data",
+                        "id": "19903411a61f8e9fced591a89467bb10",
+                        "passes": 10,
+                        "fails": 0,
+                        "name": "/attendance/upcoming-tours has data"
+                    },
+                    "/attendance/tour-history status 200": {
+                        "id": "aebec547d6cf26275f52a665609a464f",
+                        "passes": 10,
+                        "fails": 0,
+                        "name": "/attendance/tour-history status 200",
+                        "path": "::attendance::/attendance/tour-history status 200"
+                    },
+                    "/attendance/tour-history has data": {
+                        "fails": 0,
+                        "name": "/attendance/tour-history has data",
+                        "path": "::attendance::/attendance/tour-history has data",
+                        "id": "d1b69b5676824f4a009f1fc232d6346c",
+                        "passes": 10
+                    }
+                },
+                "name": "attendance",
+                "path": "::attendance",
+                "id": "ea2918c8a5d07f2bb41582416287a192",
+                "groups": {}
+            }
+        },
+        "checks": {}
+    }
+}
