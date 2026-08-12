@@ -55,7 +55,7 @@ services:
         redis-server --appendonly yes;
       fi'
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
     expose:
       - "6379"
     volumes:
@@ -120,10 +120,8 @@ services:
       start_period: 60s
 
   insightface:
-    image: ${CI_REGISTRY_IMAGE}/ventourkid-insightface:latest
+    image: ${CI_REGISTRY_IMAGE:?Set CI_REGISTRY_IMAGE}/ventourkid-insightface:${IMAGE_TAG:-latest}
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
       INSIGHTFACE_MODEL_NAME: ${INSIGHTFACE_MODEL_NAME:-buffalo_l}
@@ -148,8 +146,27 @@ services:
       retries: 20
       start_period: 45s
 
+  vietocr:
+    image: ${CI_REGISTRY_IMAGE:?Set CI_REGISTRY_IMAGE}/ventourkid-vietocr:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      VIETOCR_API_KEY: ${VIETOCR_API_KEY:-}
+      VIETOCR_CONFIG: ${VIETOCR_CONFIG:-vgg_transformer}
+      VIETOCR_DEVICE: ${VIETOCR_DEVICE:-cpu}
+      VIETOCR_MIN_TEXT_CHARS: ${VIETOCR_MIN_TEXT_CHARS:-80}
+    expose:
+      - "8089"
+    volumes:
+      - ventourkid_vietocr_models:/home/app/.vietocr
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8089/health', timeout=3).read()\"" ]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
   ventourkid-api:
-    image: ${CI_REGISTRY_IMAGE}/ventourkid-api:latest
+    image: ${CI_REGISTRY_IMAGE:?Set CI_REGISTRY_IMAGE}/ventourkid-api:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file:
       - .env
@@ -160,7 +177,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET}
       JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:-900}
@@ -175,6 +192,8 @@ services:
       OTP_RESEND_COOLDOWN_SECONDS: ${OTP_RESEND_COOLDOWN_SECONDS:-60}
       OTP_MAX_ATTEMPTS: ${OTP_MAX_ATTEMPTS:-5}
       OTP_LENGTH: ${OTP_LENGTH:-6}
+      NOTIFICATION_FCM_ENABLED: ${NOTIFICATION_FCM_ENABLED:-false}
+      FIREBASE_CREDENTIALS_PATH: ${FIREBASE_CREDENTIALS_PATH:-}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
       EMAIL_SENDGRID_API_KEY: ${EMAIL_SENDGRID_API_KEY:-${SENDGRID_API_KEY:-}}
       EMAIL_SENDGRID_DATA_RESIDENCY: ${EMAIL_SENDGRID_DATA_RESIDENCY:-}
@@ -189,8 +208,8 @@ services:
       AWS_SECRET_KEY: ${AWS_SECRET_KEY:?Set AWS_SECRET_KEY}
       AWS_REGION: ${AWS_REGION:-ap-southeast-1}
       AWS_BUCKET_NAME: ${AWS_BUCKET_NAME:?Set AWS_BUCKET_NAME}
-      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-}
-      VENTOURKIDS_ROSTER_ENCRYPTION_KEY: ${VENTOURKIDS_ROSTER_ENCRYPTION_KEY:-${APP_ENCRYPTION_KEY:-}}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?Set APP_ENCRYPTION_KEY}
+      VENTOURKIDS_ROSTER_ENCRYPTION_KEY: ${VENTOURKIDS_ROSTER_ENCRYPTION_KEY:?Set VENTOURKIDS_ROSTER_ENCRYPTION_KEY}
       MAP4D_API_KEY: ${MAP4D_API_KEY:-}
       MAP4D_WEB_API_KEY: ${MAP4D_WEB_API_KEY:-}
       MAP4D_BASE_URL: ${MAP4D_BASE_URL:-https://api.map4d.vn/sdk}
@@ -219,8 +238,16 @@ services:
       AI_CACHE_FILE_PATH: ${AI_CACHE_FILE_PATH:-./data/ai-knowledge-vectors.json}
       INSIGHTFACE_ENABLED: ${INSIGHTFACE_ENABLED:-true}
       INSIGHTFACE_BASE_URL: ${INSIGHTFACE_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_DOCKER_BASE_URL: ${INSIGHTFACE_DOCKER_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_FALLBACK_BASE_URLS: ${INSIGHTFACE_FALLBACK_BASE_URLS:-http://host.docker.internal:8088,http://localhost:8088}
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
       INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.63}
+      CONTRACT_OCR_ENGINE: ${CONTRACT_OCR_ENGINE:-vietocr}
+      VIETOCR_BASE_URL: ${VIETOCR_BASE_URL:-http://vietocr:8089}
+      VIETOCR_DOCKER_BASE_URL: ${VIETOCR_DOCKER_BASE_URL:-http://vietocr:8089}
+      VIETOCR_FALLBACK_BASE_URLS: ${VIETOCR_FALLBACK_BASE_URLS:-}
+      VIETOCR_API_KEY: ${VIETOCR_API_KEY:-}
+      VIETOCR_TIMEOUT_SECONDS: ${VIETOCR_TIMEOUT_SECONDS:-120}
       ELASTICSEARCH_HOST: elasticsearch
       ELASTICSEARCH_PORT: 9200
       ELASTICSEARCH_ENABLED: ${ELASTICSEARCH_ENABLED:-true}
@@ -235,6 +262,7 @@ services:
       TRACKING_MQTT_PASSWORD: ${TRACKING_MQTT_PASSWORD:-${MQTT_DYNSEC_ADMIN_PASSWORD:?Set MQTT_DYNSEC_ADMIN_PASSWORD}}
       TRACKING_MQTT_QOS: ${TRACKING_MQTT_QOS:-1}
       TRACKING_MQTT_COMPLETION_TIMEOUT_MILLIS: ${TRACKING_MQTT_COMPLETION_TIMEOUT_MILLIS:-5000}
+      TRACKING_GEOFENCE_CHECKPOINT_EVENTS: ${TRACKING_GEOFENCE_CHECKPOINT_EVENTS:-false}
       TRACKING_MQTT_REQUIRE_TLS: "true"
       TRACKING_MQTT_TRUST_STORE: /run/mqtt-certs/truststore.p12
       TRACKING_MQTT_TRUST_STORE_PASSWORD: ${TRACKING_MQTT_TRUST_STORE_PASSWORD:-${MQTT_TLS_TRUSTSTORE_PASSWORD:?Set MQTT_TLS_TRUSTSTORE_PASSWORD}}
@@ -247,6 +275,9 @@ services:
     volumes:
       - ventourkid_api_data:/app/data
       - ventourkid_mqtt_certs:/run/mqtt-certs:ro
+      - ${FIREBASE_CREDENTIALS_FILE:?Set FIREBASE_CREDENTIALS_FILE}:/run/secrets/firebase-service-account.json:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       redis:
         condition: service_healthy
@@ -264,7 +295,7 @@ services:
       start_period: 30s
 
   ventourkid-web:
-    image: ${CI_REGISTRY_IMAGE}/ventourkid-web:latest
+    image: ${CI_REGISTRY_IMAGE:?Set CI_REGISTRY_IMAGE}/ventourkid-web:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       APP_ENV: ${APP_ENV:-prod}
@@ -274,8 +305,6 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-${VITE_GOOGLE_CLIENT_ID:-}}
       VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
       MAP4D_WEB_API_KEY: ${MAP4D_WEB_API_KEY:-}
-      APK_DOWNLOAD_URL: ${APK_DOWNLOAD_URL:-}
-      VITE_APK_DOWNLOAD_URL: ${VITE_APK_DOWNLOAD_URL:-${APK_DOWNLOAD_URL:-}}
     expose:
       - "80"
     healthcheck:
@@ -285,12 +314,13 @@ services:
       retries: 10
 
   nginx-proxy-manager:
-    image: jc21/nginx-proxy-manager:latest
+    image: jc21/nginx-proxy-manager:${NPM_IMAGE_TAG:-latest}
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
-      - "81:81"
+      # Admin UI stays on loopback. Reach it over SSH tunneling, never directly from the Internet.
+      - "${NPM_ADMIN_BIND_ADDRESS:-127.0.0.1}:81:81"
     volumes:
       - ./data/npm:/data
       - ./data/letsencrypt:/etc/letsencrypt
@@ -427,6 +457,7 @@ volumes:
   ventourkid_redis_data:
   ventourkid_kafka_data:
   ventourkid_insightface_models:
+  ventourkid_vietocr_models:
   ventourkid_es_data:
   ventourkid_api_data:
   ventourkid_mqtt_certs:

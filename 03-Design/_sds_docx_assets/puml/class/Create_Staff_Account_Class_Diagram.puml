@@ -1,0 +1,47 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Create Staff Account Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class AccountAdminController << (C,#C8E6C9) controller >> {
+  -accountAdminService: AccountAdminService
+  --
+  +createStaffAccount
+  +lockAccount
+  +unlockAccount
+  +changeRole
+}
+class AccountAdminService << (C,#FFF9C4) service >> {
+  +createStaff
+  +lock
+  +changeRole
+}
+class AccountRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findByEmail
+}
+class RoleRepository << (C,#FFE0B2) repository >> {
+  +findByCode
+}
+class AccountAdminRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class AccountAdminResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class Account << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+AccountAdminController --> AccountAdminService
+AccountAdminService --> AccountRepository
+AccountAdminService --> RoleRepository
+AccountAdminService ..> Account : persists
+AccountRepository ..> Account : maps
+AccountAdminController ..> AccountAdminRequest : uses
+AccountAdminService ..> AccountAdminResponse : returns
+@enduml

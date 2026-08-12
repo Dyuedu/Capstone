@@ -1,0 +1,80 @@
+@startuml
+!pragma layout smetana
+title Create Booking Version Proposal Sequence Diagram
+skinparam shadowing false
+actor "Sales Staff" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "BookingVersionController" as Ctrl
+participant "BookingVersionService" as Svc
+participant "BookingStateMachine" as SM
+participant "BookingVersionService" as Ver
+participant "BookingVersionRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: create version proposal
+activate UI
+UI -> Ctrl: POST /api/v1/bookings/{id}/versions
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: createProposal(bookingId, request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Create Booking Version Proposal
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> SM: check preconditions / collaborate
+  activate SM
+  SM --> Svc: precondition result
+  deactivate SM
+  Svc -> Ver: support step
+  activate Ver
+  Ver --> Svc: OK / data
+  deactivate Ver
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(CreateBookingVersionProposalEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: BookingVersionResponse PROPOSED
+    Ctrl --> UI: 200 ApiResponse
+  else booking not negotiable
+    Svc --> Ctrl: 409 BOOKING_VERSION_INVALID_STATE
+    Ctrl --> UI: error status + ProblemDetail
+  else price/date validation fail
+    Svc --> Ctrl: 400 VERSION_VALIDATION_FAILED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

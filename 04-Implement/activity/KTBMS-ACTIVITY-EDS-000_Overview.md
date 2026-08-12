@@ -5,13 +5,15 @@
 | Field                    | Value                                   |
 | ------------------------ | --------------------------------------- |
 | **Document ID**    | `KTBMS-ACTIVITY-EDS-000`              |
-| **Version**        | `1.0`                                 |
-| **Date**           | `2026-07-02`                          |
-| **Status**         | Approved                                |
+| **Version**        | `1.1`                                 |
+| **Date**           | `2026-07-29`                          |
+| **Status**         | Approved — verified against code        |
 | **Document Owner** | `[Tour Catalog Domain Lead — TBD]`   |
 | **Author**         | `Claude (AI-assisted)`                |
 | **Reviewed by**    | GiapPQ                                  |
 | **DPO Sign-off**   | `N/A`                                 |
+
+> **✅ Đối chiếu code (2026-07-29):** KHỚP `ActivityController`: `POST/GET/PATCH /api/v1/activities` + `/{id}/activate`·`/deactivate` + `GET /api/v1/destinations/{destinationId}/activities`, **KHÔNG DELETE**. Permission `hasAuthority('ACTIVITY_MANAGE'/'ACTIVITY_VIEW')`. `ActivityStatus{ACTIVE, INACTIVE}`; **`ActivityKind{NORMAL, PICKUP, DROPOFF}`** (dùng cho slot đón/trả trong booking/operation-plan). Error prefix `ACT_` (`ACT_ACTIVITY_NOT_FOUND`, `ACT_ALREADY_ACTIVE/INACTIVE`, `ACT_DESTINATION_NOT_FOUND`, `ACT_DESTINATION_NOT_ACTIVE`). Gán activity vào destination phải destination ACTIVE. FE: `src/features/activity/{api,pages,schemas}` (có test). `ddl-auto: none`.
 | **Approved by**    | GiapPQ                                  |
 | **Last Review**    | `2026-07-02`                          |
 | **Based on EDS**   | `v2.0` (`00-Policy/PHASE-3_EDS.md`) |

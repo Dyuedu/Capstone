@@ -1,7 +1,7 @@
 # KTBMS-OPPLAN-TDD-001 — Backend Test Cases
 # Operation Plan Creation and Roster Sync Flow
 
-> ⚠ **LỖI THỜI MỘT PHẦN (2026-07-19).** `TC-006/007/008` test đồng bộ sang bảng **`operation_plan_students`** — bảng này **đã bị DROP (V37)** và code hiện KHÔNG còn tham chiếu (roster gắn thẳng `operation_plan_id`; import nhận `operationPlanId` trực tiếp). 3 TC đó mô tả hành vi không còn tồn tại → **refactor sang F2** (`booking_roster_students.operation_plan_id`) hoặc bỏ khi implement plan core. TC-001..005 (tạo stub + gate CONFIRMED) vẫn đúng. Xem `TDD-000 §3` + `EDS-000 §7`.
+> ⚠ **LỖI THỜI MỘT PHẦN (cập nhật 2026-07-29).** `TC-006/007/008` test đồng bộ sang bảng **`operation_plan_students`** — bảng này **đã bị DROP (V37)**, code KHÔNG còn tham chiếu (roster gắn thẳng `operation_plan_id`; xếp học sinh vào xe qua `operation_vehicle_rosters`). 3 TC đó mô tả hành vi không còn tồn tại → **refactor sang F2** hoặc bỏ. TC-001..005 (tạo stub + gate CONFIRMED) vẫn đúng. Plan core đã code đầy đủ — test hành vi lifecycle/seed/ready xem `TDD-002` (`EDS-002` v2.0). Xem `TDD-000 §3` + `EDS-000 §7`.
 
 **Document ID:** `KTBMS-OPPLAN-TDD-001`
 **Version:** `1.0`

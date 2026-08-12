@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Get Livestream Replay Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "LivestreamController" as Ctrl
+participant "LivestreamService" as Svc
+participant "S3StorageClient" as S3
+participant "LivestreamSessionRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: open livestream replay URL
+activate UI
+UI -> Ctrl: GET /api/v1/livestreams/{id}/replay-url
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: presignReplay(sessionId, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Get Livestream Replay
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> S3: check preconditions / collaborate
+  activate S3
+  S3 --> Svc: precondition result
+  deactivate S3
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(GetLivestreamReplayEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: presigned replay URL
+    Ctrl --> UI: 200 ApiResponse
+  else recording not ready
+    Svc --> Ctrl: 409 REPLAY_NOT_READY
+    Ctrl --> UI: error status + ProblemDetail
+  else retention expired
+    Svc --> Ctrl: 410 REPLAY_EXPIRED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

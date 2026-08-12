@@ -2,10 +2,12 @@
 # LOCAL development stack only
 #   cp .env.example .env && docker compose up -d
 #   Face: docker compose --profile face up -d
+#   OCR:  docker compose --profile ocr up -d
 #   LiveKit self-host: docker compose --profile livekit up -d
 #
 # Production / VPS uses a separate file — do not overlay this:
 #   docker compose -f docker-compose.prod.yml up -d
+#   VietOCR image: CI_REGISTRY_IMAGE/ventourkid-vietocr:latest
 ###############################################################################
 services:
   mqtt-init:
@@ -76,8 +78,8 @@ services:
       fi'
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-    expose:
-      - "6379"
+    ports:
+      - "6379:6379"
     volumes:
       - ventourkid_redis_data:/data
     healthcheck:
@@ -119,8 +121,8 @@ services:
       INSIGHTFACE_PROVIDERS: ${INSIGHTFACE_PROVIDERS:-CPUExecutionProvider}
       INSIGHTFACE_DET_WIDTH: ${INSIGHTFACE_DET_WIDTH:-960}
       INSIGHTFACE_DET_HEIGHT: ${INSIGHTFACE_DET_HEIGHT:-960}
-      INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.63}
-      INSIGHTFACE_CANDIDATE_THRESHOLD: ${INSIGHTFACE_CANDIDATE_THRESHOLD:-0.50}
+      INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.55}
+      INSIGHTFACE_CANDIDATE_THRESHOLD: ${INSIGHTFACE_CANDIDATE_THRESHOLD:-0.45}
       INSIGHTFACE_TOP_K: ${INSIGHTFACE_TOP_K:-1}
       INSIGHTFACE_DB_SEARCH_ENABLED: ${INSIGHTFACE_DB_SEARCH_ENABLED:-true}
       POSTGRES_URL: ${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}
@@ -138,6 +140,33 @@ services:
       timeout: 5s
       retries: 20
       start_period: 45s
+
+  vietocr:
+    image: ventourkid-vietocr:local
+    build:
+      context: ./05-Development/vietocr-service
+      dockerfile: Dockerfile
+    profiles:
+      - ocr
+    restart: unless-stopped
+    environment:
+      VIETOCR_API_KEY: ${VIETOCR_API_KEY:-}
+      VIETOCR_CONFIG: ${VIETOCR_CONFIG:-vgg_transformer}
+      VIETOCR_DEVICE: ${VIETOCR_DEVICE:-cpu}
+      VIETOCR_MIN_TEXT_CHARS: ${VIETOCR_MIN_TEXT_CHARS:-80}
+    expose:
+      - "8089"
+    ports:
+      - "${VIETOCR_PORT:-8089}:8089"
+    volumes:
+      - ventourkid_vietocr_models:/home/app/.vietocr
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8089/health', timeout=3).read()\"" ]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
   ventourkid-api:
     image: ventourkid-api:local
     build:
@@ -214,9 +243,17 @@ services:
       AI_CACHE_ENABLED: ${AI_CACHE_ENABLED:-true}
       AI_CACHE_FILE_PATH: ${AI_CACHE_FILE_PATH:-./data/ai-knowledge-vectors.json}
       INSIGHTFACE_ENABLED: ${INSIGHTFACE_ENABLED:-true}
-      INSIGHTFACE_BASE_URL: ${INSIGHTFACE_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_BASE_URL: ${INSIGHTFACE_DOCKER_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_DOCKER_BASE_URL: ${INSIGHTFACE_DOCKER_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_FALLBACK_BASE_URLS: ${INSIGHTFACE_FALLBACK_BASE_URLS:-http://host.docker.internal:${INSIGHTFACE_PORT:-8088},http://localhost:${INSIGHTFACE_PORT:-8088}}
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
       INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.63}
+      CONTRACT_OCR_ENGINE: ${CONTRACT_OCR_ENGINE:-vietocr}
+      VIETOCR_BASE_URL: ${VIETOCR_DOCKER_BASE_URL:-http://vietocr:8089}
+      VIETOCR_DOCKER_BASE_URL: ${VIETOCR_DOCKER_BASE_URL:-http://vietocr:8089}
+      VIETOCR_FALLBACK_BASE_URLS: ${VIETOCR_FALLBACK_BASE_URLS:-http://host.docker.internal:${VIETOCR_PORT:-8089},http://localhost:${VIETOCR_PORT:-8089}}
+      VIETOCR_API_KEY: ${VIETOCR_API_KEY:-}
+      VIETOCR_TIMEOUT_SECONDS: ${VIETOCR_TIMEOUT_SECONDS:-120}
       ELASTICSEARCH_HOST: elasticsearch
       ELASTICSEARCH_PORT: 9200
       ELASTICSEARCH_ENABLED: ${ELASTICSEARCH_ENABLED:-true}
@@ -249,6 +286,8 @@ services:
     volumes:
       - ventourkid_api_data:/app/data
       - ventourkid_mqtt_certs:/run/mqtt-certs:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       redis:
         condition: service_healthy
@@ -359,8 +398,6 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-${VITE_GOOGLE_CLIENT_ID:-}}
       VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
       MAP4D_WEB_API_KEY: ${MAP4D_WEB_API_KEY:-${WEB_MAP4D_API_KEY:-}}
-      APK_DOWNLOAD_URL: ${APK_DOWNLOAD_URL:-}
-      VITE_APK_DOWNLOAD_URL: ${VITE_APK_DOWNLOAD_URL:-${APK_DOWNLOAD_URL:-}}
     expose:
       - "80"
     healthcheck:
@@ -501,6 +538,20 @@ services:
         condition: service_healthy
       ventourkid-web:
         condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ventourkid-ngrok
+    restart: unless-stopped
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    command:
+      - "http"
+      - "host.docker.internal:8080" # Trỏ tới app đang chạy trên máy thật/IDE (thay 8080 bằng port của bạn nếu khác)
+    ports:
+      - "4040:4040" # Dashboard của ngrok
 
 volumes:
   ventourkid_redis_data:
@@ -508,6 +559,7 @@ volumes:
   ventourkid_prometheus_data:
   ventourkid_grafana_data:
   ventourkid_insightface_models:
+  ventourkid_vietocr_models:
   ventourkid_es_data:
   ventourkid_api_data:
   ventourkid_mqtt_certs:

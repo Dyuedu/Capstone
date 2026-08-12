@@ -1,0 +1,38 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Parent Invitation Expiry Job Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class InvitationExpiryJob << (C,#F5F5F5) scheduler >> {
+  -parentInvitationService: ParentInvitationService
+  --
+  +run()
+}
+class ParentInvitationService << (C,#FFF9C4) service >> {
+  +expireOverdue()
+}
+class ParentInvitationRepository << (C,#FFE0B2) repository >> {
+  +findExpiredPending
+  +saveAll
+}
+class ParentInvitationRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ParentInvitationResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class ParentInvitation << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+InvitationExpiryJob --> ParentInvitationService
+ParentInvitationService --> ParentInvitationRepository
+ParentInvitationService ..> ParentInvitation : persists
+ParentInvitationRepository ..> ParentInvitation : maps
+InvitationExpiryJob ..> ParentInvitationRequest : uses
+ParentInvitationService ..> ParentInvitationResponse : returns
+@enduml

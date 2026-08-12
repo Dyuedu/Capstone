@@ -1,0 +1,64 @@
+@startuml
+title WF2 - Pre-tour Preparation (Detailed)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#C6EFCE|Tour Operator|
+start
+:1. Claim / assign operation plan;
+:2. Import roster spreadsheet;
+:3. Add/update students & medical notes;
+:4. Manage accompanying staff;
+:5. Confirm / lock roster;
+:6. Assign students to vehicles;
+:7. Assign tour guides to vehicles;
+:8. Assign tracking devices;
+:9. Upload insurance documents;
+:10. Verify insurance;
+:11. Manage prep tasks;
+:12. Dispatch parent consent package;
+:13. Dispatch parent invitations;
+:14. Dispatch accompanying field invitations;
+|#DDEBF7|Parent|
+:15. Accept parent invitation;
+:16. Link parent to child;
+:17. Verify parent trip link (OTP);
+:18. Submit public / trip consents;
+:19. Enroll face / link child by face;
+|#F8CBAD|System|
+:20. Face consent deadline auto-decline;
+:21. Invitation expiry job;
+:22. Face enrollment reminder job;
+|#C6EFCE|Tour Operator|
+:23. Submit operation plan for review;
+|#FFF2CC|Tour Manager|
+:24. Review operation plan;
+if (Approved?) then (no)
+  :25. Return plan for rework;
+  |#C6EFCE|Tour Operator|
+  :23. Submit operation plan for review;
+  |#FFF2CC|Tour Manager|
+else (yes)
+endif
+|#C6EFCE|Tour Operator|
+:26. Run ready-check;
+:27. Lock plan to READY;
+stop
+@enduml

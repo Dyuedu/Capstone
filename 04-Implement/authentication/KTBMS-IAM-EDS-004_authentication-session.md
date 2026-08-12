@@ -4,9 +4,9 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `KTBMS-IAM-EDS-004` |
-| **Version** | `1.0` |
-| **Date** | `2026-07-16` |
-| **Status** | `Draft` |
+| **Version** | `1.1` |
+| **Date** | `2026-07-29` |
+| **Status** | `Reconciled to code` |
 | **Document Owner** | `Hoang Van Duy — Backend / Requirements Owner` |
 | **Author** | `Codex — Technical Documentation Assistant` |
 | **Reviewed by** | `[ ] Tech Lead — Pending` |
@@ -23,6 +23,7 @@
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
 | 2026-07-16 | Codex — Technical Documentation Assistant | Tạo tài liệu lần đầu từ implementation authentication hiện tại. |
+| 2026-07-29 | Claude (AI-assisted) | Đồng bộ với code: **forgot/reset password NAY đã implement** (chuyển vào phạm vi); bổ sung endpoint `/password-reset/otp/send` + `/password-reset`, error code mới (`AUTH_PASSWORD_RESET_INVALID`, `AUTH_PASSWORD_CONFIRM_MISMATCH`, `AUTH_ACCOUNT_NOT_FOUND`, `AUTH_MUST_ACTIVATE_INVITATION`); ghi nhận `AccountStatus` có nhiều giá trị (không chỉ ACTIVE); JWT/Google class ở package `com.ventourkids.security.jwt`. |
 
 ---
 
@@ -58,11 +59,12 @@ Module cung cấp lifecycle xác thực chung cho Web và Mobile:
 - Public registration cho Parent; bắt buộc chấp nhận điều khoản và không cho client chọn role.
 - Đăng nhập local bằng email/số điện thoại + password.
 - Đăng nhập Google bằng token do client nhận từ Google Sign-In.
+- **Quên/đặt lại mật khẩu bằng OTP** (`/password-reset/otp/send` → `/password-reset`) — ĐÃ implement (chuyển vào phạm vi 2026-07-29).
 - Issue JWT access token và opaque refresh token.
 - Xác minh session server-side, refresh có rotation/replay detection và logout có revoke.
 - Chuyển JWT claims thành Spring Security authorities cho protected APIs.
 
-Ngoài phạm vi: forgot/reset password, MFA sau login, account linking giữa LOCAL/GOOGLE, quản trị role/permission, đăng ký School Representative và quản lý profile.
+Ngoài phạm vi: MFA sau login, account linking giữa LOCAL/GOOGLE, quản trị role/permission, đăng ký School Representative (feature `schoolregistration` — xem `KTBMS-IAM-EDS-001`) và quản lý profile.
 
 ### 1.2 Module Metadata
 
@@ -97,7 +99,8 @@ Ngoài phạm vi: forgot/reset password, MFA sau login, account linking giữa L
 | `BR-AUTH-002` | OTP có 6 chữ số mặc định, TTL 300s, cooldown 60s, tối đa 5 lần sai. |
 | `BR-AUTH-003` | Public registration không nhận role và luôn gán `PARENT`. |
 | `BR-AUTH-004` | Local password phải đạt policy và chỉ lưu BCrypt hash. |
-| `BR-AUTH-005` | Account chỉ login/refresh/session khi status là `ACTIVE`. |
+| `BR-AUTH-005` | Account chỉ login/refresh/session khi status là `ACTIVE`. (`AccountStatus` có nhiều giá trị: `ACTIVE, LOCKED, SUSPENDED, DEACTIVATED, ANONYMIZED, PENDING_SCHOOL_REVIEW, PHONE_VERIFICATION_PENDING, ADMIN_APPROVAL_PENDING, REVISION_REQUIRED, FINAL_REJECTED` — mọi giá trị ≠ ACTIVE bị chặn login.) |
+| `BR-AUTH-013` | Reset password: gửi OTP tới email/phone đã tồn tại (`/password-reset/otp/send`), verify OTP + `newPassword`/`confirmPassword` khớp policy (`/password-reset`); sau reset thu hồi refresh sessions. Account tạo qua invitation phải activate trước (`AUTH_MUST_ACTIVATE_INVITATION`). |
 | `BR-AUTH-006` | Access JWT chứa subject account ID, unique JTI, roles, permissions, issued/expiry time. |
 | `BR-AUTH-007` | Refresh token là opaque single-use token, lưu hash trong Redis và rotate mỗi lần dùng. |
 | `BR-AUTH-008` | Reuse refresh token đã revoke làm revoke toàn bộ refresh sessions của account. |
@@ -360,6 +363,8 @@ Implementation auth core hiện **không publish/consume domain event**. Side ef
 public interface AuthenticationUseCases {
     void sendRegisterOtp(RegisterOtpSendRequest request, AuthRequestContext context);
     AccountResponse register(RegisterRequest request);
+    void sendPasswordResetOtp(PasswordResetOtpSendRequest request, AuthRequestContext context);
+    void resetPassword(ResetPasswordRequest request);
     AuthTokensResponse login(LoginRequest request, AuthRequestContext context);
     AuthTokensResponse googleLogin(String googleToken, String deviceId, AuthRequestContext context);
     AuthTokensResponse refresh(String refreshToken, String oldAccessToken, AuthRequestContext context);
@@ -391,7 +396,9 @@ Interface trên mô tả public behavior của `AuthService`; code hiện dùng 
 | Method | Path | Auth | Rate limit default | Idempotent |
 |--------|------|------|--------------------|------------|
 | POST | `/api/v1/auth/register/otp/send` | Public | 5/60s per IP+identifier; cooldown 60s | No |
-| POST | `/api/v1/auth/register` | Public | OTP controls | No |
+| POST | `/api/v1/auth/register` | Public (201) | OTP controls | No |
+| POST | `/api/v1/auth/password-reset/otp/send` | Public | OTP controls (cooldown/attempts) | No |
+| POST | `/api/v1/auth/password-reset` | Public | OTP controls | No |
 | POST | `/api/v1/auth/login` | Public | 10/60s per IP+identifier | No |
 | POST | `/api/v1/auth/google-login` | Public | Not separately enforced in current code | No |
 | GET | `/api/v1/auth/session` | Authenticated | Global infrastructure only | Yes |
@@ -416,6 +423,12 @@ Interface trên mô tả public behavior của `AuthService`; code hiện dùng 
   "otpCode": "123456",
   "termsAccepted": true
 }
+```
+
+**Password reset** (`/password-reset/otp/send` nhận `{ "identifier": "..." }`; rồi `/password-reset`)
+
+```json
+{ "identifier": "parent@example.com", "otpCode": "123456", "newPassword": "P@ssw0rd123", "confirmPassword": "P@ssw0rd123" }
 ```
 
 **Login / Google login**
@@ -472,6 +485,10 @@ Refresh token được lấy theo thứ tự body rồi cookie. Old access token
 | `AUTH_OTP_RESEND_TOO_SOON` | 429 | Cooldown còn hiệu lực |
 | `AUTH_RATE_LIMITED` | 429 | Vượt operation rate limit |
 | `AUTH_BAD_CREDENTIALS` | 401 | Identifier/password/provider không khớp |
+| `AUTH_ACCOUNT_NOT_FOUND` | 404 | Không có account cho identifier (vd password-reset OTP) |
+| `AUTH_MUST_ACTIVATE_INVITATION` | 403 | Account tạo qua invitation chưa activate (không login/reset thường) |
+| `AUTH_PASSWORD_RESET_INVALID` | 400 | Reset password thiếu/hết OTP hoặc token reset không hợp lệ |
+| `AUTH_PASSWORD_CONFIRM_MISMATCH` | 400 | `newPassword` ≠ `confirmPassword` |
 | `AUTH_ACCOUNT_INACTIVE` | 403 | Account không ACTIVE |
 | `AUTH_PROVIDER_MISMATCH` | 409 | Email thuộc provider khác |
 | `AUTH_INVALID_TOKEN` | 400 | Google payload thiếu email hợp lệ |
@@ -619,8 +636,9 @@ Không paste token thật vào issue, chat, screenshot hoặc tài liệu eviden
 
 | Endpoint | Guest | Active authenticated account | Inactive account | Required role |
 |----------|-------|------------------------------|------------------|---------------|
-| Send OTP | ✅ | ✅ | ✅ | None |
+| Send OTP (register) | ✅ | ✅ | ✅ | None |
 | Register Parent | ✅ | ✅ (new identifier only) | ✅ | None |
+| Send password-reset OTP / Reset password | ✅ (identifier phải tồn tại) | ✅ | ✅ | None |
 | Login / Google login | ✅ | N/A | ❌ 403 after credential/provider validation | None |
 | Refresh | ✅ với valid refresh | ✅ | ❌ 403 + revoke all | None |
 | Logout | ✅ idempotent | ✅ | ✅ cleanup | None |

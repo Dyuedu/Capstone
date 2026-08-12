@@ -1,0 +1,44 @@
+@startuml
+title Sales Staff
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 70
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BorderColor #333333
+  FontColor #111111
+  RoundCorner 8
+}
+
+rectangle "Login" as LOGIN #FFF2CC
+rectangle "SS-01 Dashboard\n/dashboard" as SS01 #FFE699
+rectangle "SS-02 Booking Queue\n/sales/bookings" as SS02 #FFE699
+rectangle "SS-03 Offline Booking\n/bookings/new" as SS03 #FFE699
+rectangle "SS-04 Booking Detail\n/bookings/:id" as SS04 #FFE699
+rectangle "SS-05 Proposal\n/proposal/new" as SS05 #FFF2CC
+rectangle "SS-06 Upload Contract\n/contract/upload" as SS06 #D0E0E3
+rectangle "SS-07 Submit Approval\n/contracts/:id/submit" as SS07 #FFF2CC
+rectangle "SS-08 Revenue\n/contract-revenue" as SS08 #FFE699
+rectangle "SS-09 Analytics\n/sales/analytics" as SS09 #FFE699
+rectangle "SS-10 Catalogs\ndestinations/packages" as SS10 #CFE2F3
+rectangle "Tour Manager\nContract review" as TM #FCE5CD
+rectangle "CONFIRMED\nSeed OperationPlan" as WF2 #C6EFCE
+
+LOGIN --> SS01
+SS01 --> SS02
+SS01 --> SS09
+SS01 --> SS08
+SS01 --> SS10
+SS02 --> SS03
+SS02 --> SS04 : Claim
+SS03 --> SS04
+SS04 --> SS05
+SS05 --> SS06 : School accept
+SS06 --> SS07 : OCR confirm
+SS07 --> TM
+SS07 --> WF2 : Finalized
+@enduml

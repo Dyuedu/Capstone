@@ -3,9 +3,11 @@
 # Đặc tả Kiểm thử — Epic 17
 
 **Document ID:** `KTBMS-INCIDENT-TEST-001`
-**Version:** `1.0`
-**Date:** `2026-07-16`
-**Status:** `Draft`
+**Version:** `1.1`
+**Date:** `2026-07-29`
+**Status:** `Reconciled to code`
+
+> **✅ Đối chiếu code (2026-07-29):** khớp `features.incident` + `management.incidentreview`. Test cần phủ: field-side (`/api/v1/incidents` create/evidence/evidence-files/missing-student/get/list/my/by-student) + management-side (`/api/v1/management/incidents/{id}/acknowledge|escalate|resolve`, `/statistics`); **auto-escalation** `@Scheduled autoEscalateStaleIncidents()` (BR-102); **missing-student → notification listener** (`IncidentNotificationListener`, BR-103). Permission `INCIDENT_REPORT/VIEW/MANAGE`, `TRACKING_INCIDENT_MANAGE`, `INCIDENT_VIEW_CHILD`; error `INC_*`. Xem `EDS-INCIDENT-001` v1.1.
 **Standard:** ISO/IEC/IEEE 29119-3:2021
 **Author:** `Chien`
 **Reviewed by:** `Chien`

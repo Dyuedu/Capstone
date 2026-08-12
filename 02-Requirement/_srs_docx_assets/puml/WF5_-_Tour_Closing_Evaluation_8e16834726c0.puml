@@ -1,0 +1,37 @@
+@startuml
+title WF5 - Tour Closing & Evaluation
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 12
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 13
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#DDEBF7|Guide / Teacher|
+start
+:1. Confirm handover;
+:2. Return GPS devices;
+|#C6EFCE|Tour Operator|
+:3. Generate closing report;
+|#FFF2CC|Tour Manager|
+:4. Approve / reject report;
+|#E2EFDA|School / Parent|
+:5. Submit feedback;
+|#FCE4D6|System|
+:6. Complete tour (COMPLETED);
+:7. Post-tour retention job;
+stop
+@enduml

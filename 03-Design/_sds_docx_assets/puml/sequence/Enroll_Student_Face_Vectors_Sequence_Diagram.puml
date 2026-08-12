@@ -1,0 +1,77 @@
+@startuml
+!pragma layout smetana
+title Enroll Student Face Vectors Sequence Diagram
+skinparam shadowing false
+actor "Teacher" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "FaceVectorController" as Ctrl
+participant "FaceVectorService" as Svc
+participant "ConsentGateService" as Gate
+participant "InsightFaceClient" as Face
+participant "MediaStorageService" as S3
+participant "FaceEmbeddingRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: enroll student face images
+activate UI
+UI -> Ctrl: POST /api/v1/face-vectors/enroll
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt authorized
+  Sec --> Ctrl: principal
+  deactivate Sec
+  Ctrl -> Svc: enroll(request, actor)
+  activate Svc
+  Svc -> Gate: assertFaceGranted(studentId)
+  activate Gate
+  alt FACE GRANTED
+    Gate --> Svc: OK
+    deactivate Gate
+    Svc -> Face: embed(images)
+    activate Face
+    alt quality OK
+      Face --> Svc: vectors
+      deactivate Face
+      opt store source images
+        Svc -> S3: putObject(enrollImages)
+        activate S3
+        S3 --> Svc: keys
+        deactivate S3
+      end
+      Svc -> Repo: save(FaceVector set)
+      activate Repo
+      Repo -> DB: INSERT face_vectors
+      DB --> Repo: ok
+      Repo --> Svc: stored
+      deactivate Repo
+      Svc -> Events: publish(FaceVectorsEnrolledEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc --> Ctrl: vectors stored
+      Ctrl --> UI: 200
+    else embedding quality too low
+      Face --> Svc: FACE_QUALITY_LOW
+      deactivate Face
+      Svc --> Ctrl: 422 FACE_QUALITY_LOW
+      Ctrl --> UI: 422
+    end
+  else consent denied
+    Gate --> Svc: CONSENT_DENIED
+    deactivate Gate
+    Svc --> Ctrl: 403 CONSENT_DENIED
+    Ctrl --> UI: 403
+  end
+  deactivate Svc
+else auth failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401/403
+end
+deactivate Ctrl
+UI --> Actor: enroll result
+deactivate UI
+@enduml

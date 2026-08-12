@@ -5,13 +5,15 @@
 | Field                    | Value                                                                                                                  |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | **Document ID**    | `KTBMS-DESTINATION-EDS-000`                                                                                          |
-| **Version**        | `1.0`                                                                                                                |
-| **Date**           | `2026-07-02`                                                                                                         |
-| **Status**         | Approved                                                                                                               |
+| **Version**        | `1.1`                                                                                                                |
+| **Date**           | `2026-07-29`                                                                                                         |
+| **Status**         | Approved — verified against code                                                                                       |
 | **Document Owner** | `[Tour Catalog Domain Lead — TBD]`                                                                                  |
 | **Author**         | `Claude (AI-assisted) — theo yêu cầu tổng hợp tài liệu từ 00-Policy/PHASE-2/3/4, tham khảo booking feature` |
 | **Reviewed by**    | GiapPQ                                                                                                                 |
 | **DPO Sign-off**   | `N/A` — dữ liệu đối tác điểm đến không thuộc phân loại Sensitive-PII                                   |
+
+> **✅ Đối chiếu code (2026-07-29):** KHỚP `DestinationController` (`/api/v1/destinations`): CRUD + `activate`/`deactivate`, **KHÔNG DELETE** (soft state). Permission `hasAuthority('DESTINATION_MANAGE'/'DESTINATION_VIEW')`. Status enum `DestinationStatus{ACTIVE, INACTIVE}`. Error prefix `DST_` (`DST_DESTINATION_NOT_FOUND`, `DST_ALREADY_ACTIVE`, `DST_ALREADY_INACTIVE`). Entity có `address`/`latitude`/`longitude` (fill từ **Map4D** autocomplete phía FE — KHÔNG phải TrackAsia, xem EDS-003 v2.0; backend không geocode). FE: `src/features/destination/{api,pages,schemas}` (có test). `ddl-auto: none`.
 | **Approved by**    | GiapPQ                                                                                                                 |
 | **Last Review**    | `2026-07-02`                                                                                                         |
 | **Based on EDS**   | `v2.0` (`00-Policy/PHASE-3_EDS.md`)                                                                                |

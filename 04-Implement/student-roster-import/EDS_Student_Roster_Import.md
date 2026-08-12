@@ -1,6 +1,26 @@
 # ENGINEERING DESIGN SPECIFICATION
 # Student Roster Import - Booking-Scoped Privacy Model
 
+| Field | Value |
+|-------|-------|
+| **Version** | `2.0` |
+| **Date** | `2026-07-29` |
+| **Status** | `Reconciled to code` |
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29) — module đã MỞ RỘNG nhiều so với tài liệu
+> Tài liệu này (mô hình students-import) vẫn ĐÚNG cho phần import học sinh, nhưng `features.roster` NAY là hệ thống roster-chuyến đầy đủ. Các phần **đã có trong code nhưng CHƯA có trong tài liệu này** (`RosterController` @ `/api/v1/bookings/{bookingId}/rosters`):
+> - **`operation_plan_id NOT NULL` trên `booking_roster_students`** (F2 — gắn roster vào Operation Plan; xem KTBMS-OPPLAN). Bổ sung vào Required fields §2.3.
+> - **Re-import mode + scope:** `POST /import` nhận `reImportMode` (`REPLACE | SKIP_EXISTING(default) | UPDATE_EXISTING`) và `importScope` (`STUDENTS(default) | ACCOMPANYING | VEHICLE_ASSIGNMENT`).
+> - **Người lớn đi kèm (accompanying):** bảng `booking_roster_accompanying` + endpoint `GET/POST /accompanying`, `POST /accompanying/guide`, `DELETE /accompanying/{id}`. Role `AccompanyingParticipantRole = TEACHER | ACCOMPANYING_PARENT | TOUR_GUIDE | MEDICAL_STAFF`; status `AccompanyingRosterStatus = ACTIVE | WITHDRAWN | ANONYMIZED | DELETED`; provision status; xếp xe qua `operation_vehicle_id`.
+> - **Y tế học sinh:** `roster_student_medical` + `GET /students/medical`, `GET/PUT /students/{id}/medical`. `MedicalSeverity = NONE | LOW | MEDIUM | CRITICAL` (nuôi gate G17 dị ứng bữa ăn ở Operation Plan).
+> - **Parent-child links** (`parent_child_links` / `parent_links`) — liên kết phụ huynh↔học sinh (nuôi tracking/livestream/attendance của phụ huynh).
+> - **Query endpoints:** `GET /students` (paged), `/students/notes`, `/students/{id}`, `GET /imports/{batchId}` (batch status), `GET /operation-plan` (ref OperationPlan của booking).
+> - **Mã hoá PII:** `AesStringConverter` (AES) cho các cột `*_encrypted`; `RosterRetentionService` (anonymize theo hạn); `RosterAuthorizationService` (scope quyền); `FileUploadSecurityValidator`.
+> - **`RosterImportStatus` đầy đủ:** `STARTED, SUCCESS, PARTIAL_SUCCESS, FAILED, REJECTED, ANONYMIZED` (§5 chỉ nêu SUCCESS/PARTIAL_SUCCESS).
+> - **Gate import:** `ROSTER_BOOKING_NOT_CONFIRMED` (chỉ import khi booking CONFIRMED), `ROSTER_LOCKED` (sau khi Ops chốt danh sách — `roster_locked_at`).
+> - **Error codes bổ sung** (§7): `ROSTER_CLASS_AUTO_CREATE_FAILED`, `ROSTER_DUPLICATE_ACCOMPANYING`, `ROSTER_INVALID_PARTICIPANT_ROLE`, `ROSTER_INVALID_ACCOMPANYING_PHONE`, `ROSTER_BOOKING_NOT_CONFIRMED`, `ROSTER_LOCKED`. *(`ROSTER_IMPORT_ALREADY_EXISTS` trong §7 không có trong `RosterErrorCode` enum — dedupe file trả lỗi khác.)*
+> `ddl-auto: none` — schema qua SQL tay.
+
 ## 1. Module Overview
 
 Student Roster Import cho phep dai dien truong upload file Excel/CSV danh sach hoc sinh cho mot booking/tour cu the. He thong khong luu hoc sinh nhu master data dai han. Moi dong hoc sinh duoc luu trong `booking_roster_students`, scoped theo `booking_id`, co ma hoa PII, hash phuc vu dedupe trong booking, va co retention/anonymization.

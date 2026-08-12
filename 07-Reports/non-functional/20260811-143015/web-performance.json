@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-08-11T08:09:43.479Z",
+  "baseUrl": "http://localhost:18080",
+  "browserChannel": "chrome",
+  "thresholds": {
+    "firstContentfulPaintMs": 2500,
+    "loadEventMs": 5000,
+    "transferSizeBytes": 5000000
+  },
+  "results": [
+    {
+      "route": "/",
+      "url": "http://localhost:18080/",
+      "status": 200,
+      "error": null,
+      "title": "ventourkid-web",
+      "nonEmptyBody": true,
+      "totalWallTimeMs": 8485,
+      "domContentLoadedMs": 1755.699999988079,
+      "loadEventMs": 1758.8999999761581,
+      "firstPaintMs": 456,
+      "firstContentfulPaintMs": 1936,
+      "transferSizeBytes": 5073773,
+      "resourceCount": 8,
+      "screenshot": "D:\\Ky9\\su26-sep490_g70\\07-Reports\\non-functional\\20260811-143015\\web-performance--.png"
+    },
+    {
+      "route": "/login",
+      "url": "http://localhost:18080/login",
+      "status": 200,
+      "error": null,
+      "title": "ventourkid-web",
+      "nonEmptyBody": true,
+      "totalWallTimeMs": 6279,
+      "domContentLoadedMs": 4641.899999976158,
+      "loadEventMs": 4645.199999988079,
+      "firstPaintMs": 1840,
+      "firstContentfulPaintMs": 0,
+      "transferSizeBytes": 5063951,
+      "resourceCount": 6,
+      "screenshot": "D:\\Ky9\\su26-sep490_g70\\07-Reports\\non-functional\\20260811-143015\\web-performance--login.png"
+    },
+    {
+      "route": "/tour-packages",
+      "url": "http://localhost:18080/tour-packages",
+      "status": 200,
+      "error": null,
+      "title": "ventourkid-web",
+      "nonEmptyBody": true,
+      "totalWallTimeMs": 4770,
+      "domContentLoadedMs": 2998.199999988079,
+      "loadEventMs": 3001.5,
+      "firstPaintMs": 1244,
+      "firstContentfulPaintMs": 0,
+      "transferSizeBytes": 5063951,
+      "resourceCount": 6,
+      "screenshot": "D:\\Ky9\\su26-sep490_g70\\07-Reports\\non-functional\\20260811-143015\\web-performance--tour-packages.png"
+    },
+    {
+      "route": "/blog",
+      "url": "http://localhost:18080/blog",
+      "status": 0,
+      "error": "page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:18080/blog\nCall log:\n\u001b[2m  - navigating to \"http://localhost:18080/blog\", waiting until \"networkidle\"\u001b[22m\n",
+      "title": "localhost",
+      "nonEmptyBody": true,
+      "totalWallTimeMs": 3054,
+      "domContentLoadedMs": 0,
+      "loadEventMs": 0,
+      "firstPaintMs": 0,
+      "firstContentfulPaintMs": 0,
+      "transferSizeBytes": 0,
+      "resourceCount": 0,
+      "screenshot": "D:\\Ky9\\su26-sep490_g70\\07-Reports\\non-functional\\20260811-143015\\web-performance--blog.png"
+    },
+    {
+      "route": "/ai",
+      "url": "http://localhost:18080/ai",
+      "status": 200,
+      "error": null,
+      "title": "ventourkid-web",
+      "nonEmptyBody": false,
+      "totalWallTimeMs": 3547,
+      "domContentLoadedMs": 2803,
+      "loadEventMs": 2806.699999988079,
+      "firstPaintMs": 960,
+      "firstContentfulPaintMs": 0,
+      "transferSizeBytes": 5063951,
+      "resourceCount": 6,
+      "screenshot": "D:\\Ky9\\su26-sep490_g70\\07-Reports\\non-functional\\20260811-143015\\web-performance--ai.png"
+    }
+  ],
+  "failures": [
+    {
+      "route": "/",
+      "issue": "transfer threshold"
+    },
+    {
+      "route": "/login",
+      "issue": "transfer threshold"
+    },
+    {
+      "route": "/tour-packages",
+      "issue": "transfer threshold"
+    },
+    {
+      "route": "/blog",
+      "issue": "HTTP 0"
+    },
+    {
+      "route": "/ai",
+      "issue": "blank body"
+    },
+    {
+      "route": "/ai",
+      "issue": "transfer threshold"
+    }
+  ]
+}

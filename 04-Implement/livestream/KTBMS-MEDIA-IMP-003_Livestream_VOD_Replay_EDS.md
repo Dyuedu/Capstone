@@ -2,19 +2,21 @@
 
 # Quy chuẩn Tài liệu Kỹ thuật và Đặc tả Hiện thực hóa
 
-| Field                    | Value                                |
-| ------------------------ | ------------------------------------ |
-| **Document ID**    | `KTBMS-MEDIA-IMP-003`              |
-| **Version**        | `1.0`                              |
-| **Date**           | `2026-07-20`                       |
-| **Status**         | `Draft`                            |
-| **Document Owner** | `Backend Team`                     |
-| **Author**         | `Antigravity — AI Engineer`       |
-| **Reviewed by**    | `[Tech Lead] — Pending`           |
-| **DPO Sign-off**   | `[ ] Pending`                      |
-| **Approved by**    | `[Principal Architect] — Pending` |
-| **Last Review**    | `2026-07-20`                       |
-| **Based on EDS**   | `v2.0`                             |
+| Field                 | Value                   |
+| --------------------- | ----------------------- |
+| **Document ID** | `KTBMS-MEDIA-IMP-003` |
+| **Version**     | `1.5`                 |
+| **Date**        | `2026-08-05`          |
+| **Status**      | `Reconciled to code`  |
+
+> **✅ Đối chiếu code (2026-07-29):** VOD replay đã implement trong `LivestreamController` + `LivestreamService`: `GET /{tourId}/replays` (session ENDED có `s3Url`), `GET /replays/recent?limit=` (toàn platform, max 50), `GET /sessions/{sessionId}/replay-url` (presigned S3 **2 giờ**). Egress → S3 qua `LivestreamWebhookController` (LiveKit webhook). Error: `LIV-007` (replay session not found), `LIV-008` (recording chưa sẵn sàng / no vehicles). **Lưu ý:** consent gate `LIVESTREAM_ACCESS` cho phụ huynh đã BỎ (commit f99f132) — `LIV-002` không còn nghĩa "thiếu consent" (xem `KTBMS-MEDIA-IMP-001` banner).
+> | **Document Owner** | `Backend Team`                     |
+> | **Author**         | `Antigravity — AI Engineer`       |
+> | **Reviewed by**    | `[Tech Lead] — Pending`           |
+> | **DPO Sign-off**   | `[ ] Pending`                      |
+> | **Approved by**    | `[Principal Architect] — Pending` |
+> | **Last Review**    | `2026-08-05`                       |
+> | **Based on EDS**   | `v2.0`                             |
 
 ---
 
@@ -22,9 +24,13 @@
 
 > **Policy 4.4 — Immutable History:** Không bao giờ xóa thông tin cũ. Mọi thay đổi phải ghi vào bảng này.
 
-| Ngày      | Người thực hiện | Nội dung thay đổi                                                              |
-| ---------- | ------------------- | --------------------------------------------------------------------------------- |
-| 2026-07-20 | Chien               | Tạo tài liệu — EDS cho tính năng VOD Replay (xem lại video sau livestream) |
+| Ngày      | Người thực hiện | Nội dung thay đổi                                                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 2026-07-20 | Chien               | Tạo tài liệu — EDS cho tính năng VOD Replay (xem lại video sau livestream)                                  |
+| 2026-08-05 | Chien               | Rewrite §6 sequence diagrams in English to match code (ACL filter, accountId, egress webhook/poll, presigned URL) |
+| 2026-08-05 | Chien               | Align §5 class diagram with canonical livestream package in IMP-001 (same English Mermaid diagram + SQL)          |
+| 2026-08-05 | Chien               | Replace fat class diagram with VOD PlantUML + pointer to IMP-001 Domain/Live diagrams                              |
+| 2026-08-05 | Chien               | Convert §6 VOD sequence diagrams + state machine to PlantUML (English)                                            |
 
 ---
 
@@ -191,284 +197,311 @@ Video ghi hình chứa hình ảnh trẻ em (Sensitive-PII). Cần cơ chế ki�
 
 ## 5. Static Modeling (Mô hình Tĩnh)
 
-### 5.1. Class Diagram (PlantUML)
+### 5.1. Class Diagrams (PlantUML) — shared with IMP-001
+
+> Full set (Domain / Live / VOD): `KTBMS-MEDIA-IMP-001` §5.1.
+> Below is the **VOD-focused** diagram only (English PlantUML).
 
 ```plantuml
-@startuml VODReplay_ClassDiagram
+@startuml Livestream_Class_VOD
 skinparam classAttributeIconSize 0
-skinparam classFontStyle bold
 skinparam backgroundColor #FAFAFA
-skinparam ArrowColor #555555
 skinparam ClassBorderColor #2E75B6
 skinparam ClassHeaderBackgroundColor #D5E8F0
 
-' === ENTITY ===
+class LivestreamController {
+  + getReplaySessions(...)
+  + getRecentReplays(...)
+  + getReplayPresignedUrl(...)
+}
+
+class LivestreamWebhookController {
+  + handleLiveKitWebhook(...)
+}
+
+class LivestreamService {
+  + getReplaySessions(...)
+  + getRecentReplays(...)
+  + getReplayPresignedUrl(...)
+  + handleEgressEndedWebhook(...)
+}
+
+class LivestreamAccessService {
+  + canWatchSession(...)
+  + assertCanWatch(...)
+}
+
+interface LivestreamSessionRepository <<JpaRepository>> {
+  + findAllByTourIdAndStatusOrderByEndedAtDesc(...)
+  + findByEgressId(...)
+  + findRecentEndedWithRecording(...)
+}
+
 class LivestreamSession {
-  + id: UUID
-  + tourId: UUID
-  + guideId: UUID
-  + livekitRoomId: String
-  + title: String
-  + description: String
-  + egressId: String
-  + thumbnailUrl: String
-  + s3Url: String           ' S3 key — được set bởi Webhook
-  + status: LivestreamStatus
-  + viewerCount: int
-  + startedAt: Instant
-  + endedAt: Instant
-  + createdAt: Instant
-  + updatedAt: Instant
+  + status : ENDED
+  + s3Url : String
+  + recordingReadyAt : Instant
+  + recordingRetentionExpiresAt : Instant
 }
 
-enum LivestreamStatus {
-  PENDING
-  LIVE
-  ENDED
-  ERROR
-}
-
-' === DTOs ===
 class ReplaySessionResponse <<record>> {
-  + id: UUID
-  + tourId: UUID
-  + guideId: UUID
-  + title: String
-  + description: String
-  + thumbnailUrl: String
-  + startedAt: Instant
-  + endedAt: Instant
-  + durationSeconds: long
-  + hasRecording: boolean
+  + id : UUID
+  + hasRecording : boolean
+  + durationSeconds : long
 }
 
 class ReplayUrlResponse <<record>> {
-  + sessionId: UUID
-  + presignedUrl: String
-  + expiresAt: Instant
-  + title: String
-  + startedAt: Instant
-  + endedAt: Instant
-  + durationSeconds: long
+  + sessionId : UUID
+  + presignedUrl : String
+  + expiresAt : Instant
 }
 
-' === REPOSITORY ===
-interface LivestreamSessionRepository <<JpaRepository>> {
-  + findAllByTourIdAndStatusOrderByEndedAtDesc(tourId: UUID, status: LivestreamStatus): List<LivestreamSession>
-  + findById(id: UUID): Optional<LivestreamSession>
-}
-
-' === SERVICE ===
-class LivestreamService {
-  - sessionRepository: LivestreamSessionRepository
-  - awsAccessKey: String
-  - awsSecretKey: String
-  - awsRegion: String
-  - awsBucketName: String
-  + getReplaySessions(tourId: UUID): List<ReplaySessionResponse>
-  + getReplayPresignedUrl(sessionId: UUID): ReplayUrlResponse
-  - mapReplaySession(session: LivestreamSession): ReplaySessionResponse
-}
-
-' === CONTROLLER ===
-class LivestreamController {
-  + getReplaySessions(tourId: UUID, principal: Principal): ApiResponse
-  + getReplayPresignedUrl(sessionId: UUID, principal: Principal): ApiResponse
-}
-
-' === AWS ===
 class S3Presigner <<AWS SDK v2>> {
-  + presignGetObject(request: GetObjectPresignRequest): PresignedGetObjectRequest
+  + presignGetObject(...)
 }
 
-' === RELATIONSHIPS ===
-LivestreamService --> LivestreamSessionRepository : uses
-LivestreamService --> S3Presigner : creates per request
-LivestreamController --> LivestreamService : delegates
-LivestreamSession --> LivestreamStatus : status
+LivestreamController --> LivestreamService
+LivestreamWebhookController --> LivestreamService : egress_ended
+LivestreamService --> LivestreamAccessService : ACL filter
+LivestreamService --> LivestreamSessionRepository
+LivestreamService ..> S3Presigner : per replay-url
 LivestreamService ..> ReplaySessionResponse : produces
 LivestreamService ..> ReplayUrlResponse : produces
+LivestreamSessionRepository ..> LivestreamSession
+
+note bottom of LivestreamSession
+  Playable when status=ENDED
+  AND s3Url is set
+end note
 
 @enduml
 ```
 
-### 5.2. Data Structure — Entity `LivestreamSession`
+> **VOD focus:** list/filter via `canWatchSession` → play via `getReplayPresignedUrl` + `S3Presigner` → `s3Url` set by webhook/poll `handleEgressEndedWebhook`.
 
-> Tính năng replay **không thêm bảng mới**. Tái sử dụng bảng `livestream_sessions` hiện có. Trường `s3_url` (đã có) là trung tâm của tính năng này.
+### 5.2. Data Structure — Entity `LivestreamSession` (+ audience)
 
 ```sql
--- Bảng hiện có (không thay đổi schema)
 CREATE TABLE livestream_sessions (
-    id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-    tour_id       UUID        NOT NULL,
-    guide_id      UUID        NOT NULL,
-    livekit_room_id VARCHAR(255) NOT NULL UNIQUE,
-    title         VARCHAR(255),
-    description   TEXT,
-    egress_id     VARCHAR(255),
-    thumbnail_url TEXT,
-    s3_url        TEXT,           -- S3 key của file MP4 (set bởi Webhook khi Egress hoàn thành)
-    status        VARCHAR(32)  NOT NULL DEFAULT 'PENDING',
-    viewer_count  INTEGER      NOT NULL DEFAULT 0,
-    started_at    TIMESTAMPTZ,
-    ended_at      TIMESTAMPTZ,
-    created_at    TIMESTAMPTZ  NOT NULL,
-    updated_at    TIMESTAMPTZ  NOT NULL
+    id                              UUID PRIMARY KEY,
+    tour_id                         UUID NOT NULL,
+    operation_vehicle_id            UUID,
+    checkpoint_id                   UUID,
+    operation_plan_item_id          UUID,
+    audience_scope                  VARCHAR(32) NOT NULL DEFAULT 'VEHICLE',
+    guide_id                        UUID NOT NULL,
+    livekit_room_id                 VARCHAR(255) NOT NULL UNIQUE,
+    title                           VARCHAR(255),
+    description                     TEXT,
+    egress_id                       VARCHAR(255),
+    thumbnail_url                   TEXT,
+    status                          VARCHAR(32) NOT NULL DEFAULT 'PENDING',
+    s3_url                          TEXT,              -- set when egress completes
+    recording_ready_at              TIMESTAMPTZ,
+    recording_retention_expires_at  TIMESTAMPTZ,
+    recording_retention_days        INTEGER,
+    recording_retention_policy      VARCHAR(64),
+    viewer_count                    INTEGER NOT NULL DEFAULT 0,
+    interactions                    JSONB NOT NULL DEFAULT '[]',
+    started_at                      TIMESTAMPTZ,
+    ended_at                        TIMESTAMPTZ,
+    created_at                      TIMESTAMPTZ NOT NULL,
+    updated_at                      TIMESTAMPTZ NOT NULL
 );
 
--- Index bổ sung cho query replay (nếu chưa có)
 CREATE INDEX IF NOT EXISTS idx_livestream_sessions_tour_status
     ON livestream_sessions (tour_id, status, ended_at DESC);
+
+CREATE TABLE livestream_session_audiences (
+    id                   UUID PRIMARY KEY,
+    session_id           UUID NOT NULL,
+    operation_vehicle_id UUID NOT NULL,
+    created_at           TIMESTAMPTZ NOT NULL
+);
 ```
 
 ---
 
 ## 6. Dynamic Modeling (Mô hình Động)
 
-### 6.1. Sequence Diagram — Xem danh sách Replay (Happy Path)
+> Sequences below are reconciled to `LivestreamController` / `LivestreamService` / `LivestreamAccessService` / `LivestreamWebhookController` (2026-08-05).
+> Labels are in **English**. Format: **PlantUML**.
+
+### 6.1. Sequence Diagram — List Replay Sessions (Happy Path)
 
 ```plantuml
-@startuml VODReplay_GetList_HappyPath
+@startuml VOD_List_Replays
 skinparam sequenceArrowThickness 2
 skinparam roundcorner 10
 skinparam backgroundColor #FAFAFA
+autonumber
 
-actor       "Viewer (Parent/Admin)"   as Client
-participant "LivestreamController"    as Controller
-participant "LivestreamService"       as Service
-participant "LivestreamSessionRepo"   as Repository
+actor       "Viewer (Parent / Staff)" as Viewer
+participant "LivestreamController"    as API
+participant "LivestreamService"       as Svc
+participant "LivestreamAccessService" as Access
 database    "PostgreSQL"              as DB
 
-Client -> Controller : GET /api/v1/livestreams/{tourId}/replays\nAuthorization: Bearer {JWT}
-activate Controller
+Viewer -> API : GET /api/v1/livestreams/{tourId}/replays\nAuthorization: Bearer {JWT}
+API -> Svc : getReplaySessions(tourId, accountId)
+Svc -> DB : findAllByTourIdAndStatusOrderByEndedAtDesc(tourId, ENDED)
+DB --> Svc : List LivestreamSession
 
-Controller -> Service : getReplaySessions(tourId)
-activate Service
+loop Each session
+  Svc -> Access : canWatchSession(accountId, session)
+  alt Allowed
+    Svc -> Svc : map → ReplaySessionResponse\n(durationSeconds, hasRecording = s3Url != null)
+  else Denied
+    Svc -> Svc : skip session
+  end
+end
 
-Service -> Repository : findAllByTourIdAndStatusOrderByEndedAtDesc(\n  tourId, LivestreamStatus.ENDED)
-activate Repository
-
-Repository -> DB : SELECT * FROM livestream_sessions\nWHERE tour_id = ? AND status = 'ENDED'\nORDER BY ended_at DESC
-DB --> Repository : List<LivestreamSession>
-deactivate Repository
-
-Service -> Service : map each session → ReplaySessionResponse\n(durationSeconds = endedAt - startedAt,\n hasRecording = s3Url != null)
-Service --> Controller : List<ReplaySessionResponse>
-deactivate Service
-
-Controller --> Client : HTTP 200 OK\n{"data": [...sessions...]}
-deactivate Controller
+Svc --> API : List ReplaySessionResponse (ACL-filtered)
+API --> Viewer : 200 OK {"data": [...]}
 
 @enduml
 ```
 
-### 6.2. Sequence Diagram — Lấy Presigned URL (Happy Path)
+### 6.2. Sequence Diagram — Get Presigned Replay URL (Happy Path)
 
 ```plantuml
-@startuml VODReplay_GetPresignedUrl_HappyPath
+@startuml VOD_Get_Presigned_URL
 skinparam sequenceArrowThickness 2
 skinparam roundcorner 10
 skinparam backgroundColor #FAFAFA
+autonumber
 
-actor       "Viewer"                  as Client
-participant "LivestreamController"    as Controller
-participant "LivestreamService"       as Service
-participant "LivestreamSessionRepo"   as Repository
+actor       "Viewer"                  as Viewer
+participant "LivestreamController"    as API
+participant "LivestreamService"       as Svc
+participant "LivestreamAccessService" as Access
 database    "PostgreSQL"              as DB
 participant "S3Presigner (AWS SDK)"   as S3
 
-Client -> Controller : GET /api/v1/livestreams/sessions/{sessionId}/replay-url\nAuthorization: Bearer {JWT}
-activate Controller
+Viewer -> API : GET /api/v1/livestreams/sessions/{sessionId}/replay-url\nAuthorization: Bearer {JWT}
+API -> Svc : getReplayPresignedUrl(sessionId, accountId)
+Svc -> DB : findById(sessionId)
+DB --> Svc : LivestreamSession
+Svc -> Access : assertCanWatch(accountId, session)
 
-Controller -> Service : getReplayPresignedUrl(sessionId)
-activate Service
-
-Service -> Repository : findById(sessionId)
-activate Repository
-Repository -> DB : SELECT * FROM livestream_sessions WHERE id = ?
-DB --> Repository : LivestreamSession
-deactivate Repository
-
-Service -> Service : check s3Key != null\n(LIV-008 nếu null)
-
-Service -> S3 : S3Presigner.builder()\n  .region(awsRegion)\n  .credentials(awsAccessKey, awsSecretKey)\n  .build()\n  .presignGetObject(GetObjectPresignRequest\n    .signatureDuration(2h)\n    .key(s3Key)\n    .bucket(awsBucketName))
-activate S3
-S3 --> Service : presignedUrl (HTTPS + Sig V4)
-deactivate S3
-
-Service -> Service : build ReplayUrlResponse\n(presignedUrl, expiresAt = now+2h, ...)
-Service --> Controller : ReplayUrlResponse
-deactivate Service
-
-Controller --> Client : HTTP 200 OK\n{"data": {presignedUrl, expiresAt, ...}}
-deactivate Controller
+alt s3Url is null
+  Svc --> API : AppException LIV-008
+  API --> Viewer : 404 Recording is not ready yet
+else Recording ready
+  Svc -> S3 : presignGetObject(bucket, key from s3Url, TTL ≈ 2h)
+  S3 --> Svc : HTTPS presigned URL (SigV4)
+  Svc -> DB : audit REPLAY_URL_ISSUED
+  Svc --> API : ReplayUrlResponse { url, expiresAt, ... }
+  API --> Viewer : 200 OK
+  Viewer -> S3 : GET MP4 via presigned URL (player)
+end
 
 @enduml
 ```
 
-### 6.3. Sequence Diagram — Error Path: Recording chưa sẵn sàng
+### 6.3. Sequence Diagram — Error Path: Recording Not Ready
 
 ```plantuml
-@startuml VODReplay_GetPresignedUrl_ErrorPath
+@startuml VOD_Error_Recording_Not_Ready
 skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
 skinparam backgroundColor #FAFAFA
+autonumber
 
-actor       "Viewer"               as Client
-participant "LivestreamController" as Controller
-participant "LivestreamService"    as Service
+actor       "Viewer"               as Viewer
+participant "LivestreamController" as API
+participant "LivestreamService"    as Svc
 database    "PostgreSQL"           as DB
 
-Client -> Controller : GET /api/v1/livestreams/sessions/{sessionId}/replay-url
-activate Controller
-Controller -> Service : getReplayPresignedUrl(sessionId)
-activate Service
-Service -> DB : findById(sessionId) → session.s3Url = null
-Service -> Service : throw AppException("LIV-008", 404)
-Service --> Controller : AppException
-deactivate Service
-Controller --> Client : HTTP 404 Not Found\n{"error":{"code":"LIV-008",\n"message":"Recording is not ready yet."}}
-deactivate Controller
+Viewer -> API : GET /api/v1/livestreams/sessions/{sessionId}/replay-url
+API -> Svc : getReplayPresignedUrl(sessionId, accountId)
+Svc -> DB : findById(sessionId) → session.s3Url = null
+Svc --> API : AppException("LIV-008", 404)
+API --> Viewer : 404 {"error":{"code":"LIV-008",\n"message":"Recording is not ready yet."}}
 
 @enduml
 ```
 
-### 6.4. State Machine — Trạng thái Session và VOD Availability
+### 6.4. Sequence Diagram — Egress Ended → Recording Ready (Webhook + Poll Fallback)
 
 ```plantuml
-@startuml VODReplay_StateMachine
+@startuml VOD_Egress_Ended_Recording_Ready
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam backgroundColor #FAFAFA
+autonumber
+
+participant "LiveKit Egress"              as LiveKit
+participant "Amazon S3"                   as S3
+participant "LivestreamWebhookController" as WH
+participant "LivestreamService"           as Svc
+participant "LiveKitAdminClient"          as LK
+database    "PostgreSQL"                  as DB
+
+note over LiveKit, DB
+  After stopLivestream: stopEgress + status=ENDED
+end note
+
+LiveKit -> S3 : Upload composite MP4
+
+par Preferred — LiveKit webhook
+  LiveKit -> WH : POST /api/v1/webhooks/livekit\nevent=egress_ended + signature
+  WH -> WH : WebhookReceiver.verify(signature)
+  WH -> Svc : handleEgressEndedWebhook(egressId, s3Key/url)
+  Svc -> DB : UPDATE s3Url, recordingReadyAt, retentionExpiresAt
+else Fallback — async poll after stop
+  loop Until COMPLETE or timeout
+    Svc -> LK : fetchCompletedEgressS3Key(egressId)
+    LK -> LiveKit : listEgress
+    alt COMPLETE with file
+      Svc -> Svc : handleEgressEndedWebhook(egressId, filename)
+      Svc -> DB : UPDATE s3Url + retention metadata
+    end
+  end
+end
+
+note over DB
+  hasRecording becomes true
+  → replay-url can be issued
+end note
+
+@enduml
+```
+
+### 6.5. State Machine — Session Status and VOD Availability
+
+```plantuml
+@startuml VOD_Session_StateMachine
 skinparam backgroundColor #FAFAFA
 skinparam StateBackgroundColor #D5E8F0
 skinparam StateBorderColor #2E75B6
 
-[*] --> PENDING : Guide tạo phiên
+[*] --> PENDING : Guide creates / plans session
+PENDING --> LIVE : Guide starts publish
+LIVE --> ENDED : stopLivestream()\nstopEgress + deleteRoom\n[endedAt set]
+ENDED --> ENDED_WITH_RECORDING : egress_ended webhook or poll\n[s3Url set → hasRecording=true]
+LIVE --> ERROR : LiveKit / egress failure
 
-PENDING --> LIVE : Guide bắt đầu publish media
-
-LIVE --> ENDED : stopLivestream() / deleteLiveKitRoom()\n[endedAt được set]
-
-ENDED --> ENDED_WITH_RECORDING : egress_ended webhook\n[s3Url được set → hasRecording = true]
+state ENDED_WITH_RECORDING : Logical UI state only\n(status=ENDED AND s3Url IS NOT NULL)
 
 note right of ENDED
-  Replay list hiển thị phiên này
-  nhưng hasRecording = false
-  → "Đang xử lý..."
+  Replay list may show session
+  with hasRecording=false
+  → UI: "Processing..."
 end note
 
 note right of ENDED_WITH_RECORDING
-  Presigned URL sẵn sàng
-  → Viewer có thể xem video
+  Presigned URL can be issued
 end note
-
-LIVE --> ERROR : LiveKit Server lỗi
 
 @enduml
 ```
 
-> **⚠️ Invariant bất biến:**
+> **Invariant:**
 >
-> - `s3Url` chỉ được set qua `handleEgressEndedWebhook()` — không được set từ API khác
-> - Không có transition nào xóa record phiên (append-only)
-> - `ENDED_WITH_RECORDING` không phải enum DB — là trạng thái logic UI (`status=ENDED AND s3Url IS NOT NULL`)
+> - `s3Url` is set only via `handleEgressEndedWebhook()` (webhook or poll) — not from other public APIs
+> - Session rows are append-only (no hard delete of replay history)
+> - `ENDED_WITH_RECORDING` is **not** a DB enum — it is a UI/logical state (`status=ENDED AND s3Url IS NOT NULL`)
 
 ---
 
@@ -685,12 +718,12 @@ function useReplayPlayer(sessionId: string): UseQueryResult<ReplayUrlResponse>
 
 ## 10. Bảng mã lỗi (Error Codes)
 
-| Code        | HTTP Status | Message (EN)               | Message (VI)                          | Trigger Condition                                                    |
-| ----------- | ----------- | -------------------------- | ------------------------------------- | -------------------------------------------------------------------- |
-| `LIV-007` | 404         | Replay session not found   | Không tìm thấy phiên xem lại     | `sessionId` không tồn tại trong DB                              |
-| `LIV-008` | 404         | Recording is not ready yet | Video chưa sẵn sàng, thử lại sau | Session tồn tại nhưng`s3Url = null` (Egress chưa hoàn thành) |
-| `LIV-001` | 401         | Unauthorized               | Chưa đăng nhập                    | Không có JWT hoặc JWT hết hạn                                   |
-| `LIV-002` | 403         | Insufficient permissions   | Không đủ quyền                    | Parent không có consent cho tour (xử lý bởi backend)            |
+| Code        | HTTP Status | Message (EN)               | Message (VI)                          | Trigger Condition                                                                                                                          |
+| ----------- | ----------- | -------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LIV-007` | 404         | Replay session not found   | Không tìm thấy phiên xem lại     | `sessionId` không tồn tại trong DB                                                                                                    |
+| `LIV-008` | 404         | Recording is not ready yet | Video chưa sẵn sàng, thử lại sau | Session tồn tại nhưng`s3Url = null` (Egress chưa hoàn thành)                                                                       |
+| `LIV-001` | 401         | Unauthorized               | Chưa đăng nhập                    | Không có JWT hoặc JWT hết hạn                                                                                                         |
+| `LIV-002` | 403         | Insufficient permissions   | Không đủ quyền                    | Viewer không thoả parent-link ACTIVE + audience scope (không phải staff).*(Consent gate `LIVESTREAM_ACCESS` đã BỎ 2026-07-29.)* |
 
 > **Lưu ý:** Các mã `LIV-001` đến `LIV-006` đã được định nghĩa trong `KTBMS-MEDIA-IMP-001`. Tính năng VOD Replay thêm `LIV-007` và `LIV-008`.
 

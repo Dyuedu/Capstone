@@ -3,9 +3,11 @@
 | Field                    | Value                                                                 |
 | ------------------------ | --------------------------------------------------------------------- |
 | **Document ID**    | `KTBMS-MEDIA-OPPLAN-001`                                            |
-| **Version**        | `1.0`                                                               |
-| **Date**           | `2026-07-22`                                                        |
-| **Status**         | `Draft`                                                             |
+| **Version**        | `1.1`                                                               |
+| **Date**           | `2026-07-29`                                                        |
+| **Status**         | `Reconciled to code`                                                |
+
+> **✅ Đối chiếu code (2026-07-29):** KHỚP `LivestreamAudienceScope = VEHICLE | SELECTED_VEHICLES | TOUR` + `LivestreamAccessService` (canWatchSession theo scope) + bảng `livestream_session_audience` (V54). `LivestreamSession.operationVehicleId` gắn xe (F1 `tour_id = operation_plans.id`, `operation_vehicles`). **Cập nhật:** commit `f99f132` BỎ consent gate `LIVESTREAM_ACCESS` cho phụ huynh — quyền xem nay = parent-link ACTIVE + audience scope (đúng như O2 "dùng gate parent link trước"); không còn tầng consent riêng. Error `LIV-010` khi `SELECTED_VEHICLES` thiếu `audienceVehicleIds`. **Cập nhật 2026-07-30 (`358e091`):** `livestream_sessions` nay gắn **`operation_plan_item_id`** (plan-item kind LIVESTREAM); `StartLivestreamRequest` nhận `planItemId` → planned↔actual (xem `KTBMS-OPPLAN-EDS-002` §2.5).
 | **Document Owner** | `Backend Team`                                                      |
 | **Applies to**     | `ventourkid-api`, `ventourkid-web`, `ventourkid-mobile`              |
 | **Parent docs**    | `KTBMS-MEDIA-IMP-001`, `KTBMS-MEDIA-IMP-003`, `KTBMS-OPPLAN-EDS-000` (F1) |

@@ -5,13 +5,20 @@
 | Field                 | Value                                                                                                                                                                                          |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Document ID** | `KTBMS-BOOKING-TDD-000`                                                                                                                                                                      |
-| **Version**     | `1.0`                                                                                                                                                                                        |
-| **Date**        | `2026-07-02`                                                                                                                                                                                 |
-| **Status**      | Approved                                                                                                                                                                                       |
+| **Version**     | `2.0`                                                                                                                                                                                        |
+| **Date**        | `2026-07-29`                                                                                                                                                                                 |
+| **Status**      | Approved — reconciled to code                                                                                                                                                                 |
 | **Standard**    | ISO/IEC/IEEE 29119-3:2021                                                                                                                                                                      |
 | **Author**      | `Claude (AI-assisted)`                                                                                                                                                                       |
 | **Reviewed by** | GiapPQ                                                                                                                                                                                         |
-| **Supersedes**  | `KTBMS-BOOKING-TDD-001_Booking_Workflow_Test_Plan.md` — **đã xoá**, test cases dựa trên mô hình `TourRequest`/5-trạng thái sai lệch, xem `KTBMS-BOOKING-EDS-000` header |
+| **Supersedes**  | `KTBMS-BOOKING-TDD-001_Booking_Workflow_Test_Plan.md` — **đã xoá**, test cases dựa trên mô hình `TourRequest`/5-trạng thái sai lệch |
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29)
+> Test case ở bộ TDD này bám thiết kế 2026-07-02. Cần cập nhật theo code hiện tại (xem `KTBMS-BOOKING-EDS-000` banner):
+> - **Vòng đời hợp đồng ADR-ALT-02** (duyệt nội dung trước ký): test `submit/approve/confirm` cũ → thay bằng `submit-review` → `approve`(→APPROVED_FOR_SIGNING) → `signed-file`(→SIGNED) → `finalize`(→booking CONFIRMED, do Sales). Xem thêm bộ test `booking-alternative/KTBMS-BOOKING-ALT-TDD-001` (đã là luồng CHÍNH).
+> - **`BookingStatus`** 9 giá trị (bỏ `CONTRACT_UPLOADED/CONTRACT_APPROVED`, thêm `ONGOING`); **`ContractStatus`** = DRAFT/PENDING_REVIEW/APPROVED_FOR_SIGNING/SIGNED/REJECTED.
+> - Lịch sử transition assert trên **`AuditLog`** (domain=BOOKING), không phải bảng `booking_status_history`.
+> - Trạng thái test backend thực tế: `BookingStateMachineImplTest`, `BookingServiceImplTest`, `BookingVersionServiceImplTest`, `ContractServiceImplTest` (+ template/export/managed-school) GREEN.
 
 **References:**
 

@@ -1,6 +1,6 @@
 # WF2 – Pre-tour Preparation
 
-> Packages: `features.roster`, `features.parent`, `features.facevector`, `management.operationplan`  
+> Packages: `features.roster`, `features.parent`, `features.facevector`, `management.operationplan`
 > Branch focus: unified roster, lock-roster, insurance, meal gate, plan guides
 
 ```plantuml
@@ -30,9 +30,10 @@ endlegend
 ---
 
 <a id="sf21"></a>
+
 # SF2.1 – Student Roster Import
 
-**Status:** ✅ Implemented  
+**Status:** ✅ Implemented
 **API:** `POST /api/v1/bookings/{bookingId}/rosters/import` (async 202)
 
 ## Class Diagram
@@ -168,9 +169,10 @@ end
 ---
 
 <a id="sf22"></a>
+
 # SF2.2 – Parent Invite & Account Linking
 
-**Status:** ✅ Implemented  
+**Status:** ✅ Implemented
 **API:** parent-invitations, invitation accept/set-password, link-child / trip-link OTP
 
 ## Class Diagram
@@ -283,9 +285,10 @@ end
 ---
 
 <a id="sf23"></a>
+
 # SF2.3 – Facial Data Enrollment
 
-**Status:** ✅ Implemented  
+**Status:** ✅ Implemented
 **API:** `POST /api/v1/face/enrollments/multi-angle`, `GET /api/v1/face/students/{id}/status`
 
 ## Class Diagram
@@ -378,28 +381,131 @@ end
 ---
 
 <a id="sf24"></a>
+
 # SF2.4 – Media / Consent Authorization (4 scopes)
 
-**Status:** ❌ Chưa hoàn thành
+**Status:** ✅ Documented
+**API:** authorization records by operation plan, parent read-only status, shared consent gate
 
 ## Class Diagram
 
-*(bỏ trống)*
+```plantuml
+@startuml SF24_Class
+skinparam classAttributeIconSize 0
+
+class OperationPlan {
+  + id: UUID
+  + status: OperationPlanStatus
+}
+
+class BookingRosterStudent {
+  + id: UUID
+  + operationPlanId: UUID
+  + rosterStatus: String
+}
+
+class ParentLink {
+  + id: UUID
+  + status: String
+}
+
+class AuthorizationRecord {
+  + id: UUID
+  + operationPlanId: UUID
+  + rosterStudentId: UUID
+  + scope: AuthorizationScope
+  + authorized: Boolean
+  + confirmationChannel: String
+  + evidenceDocumentId: UUID?
+  + confirmedBy: UUID
+  + confirmedAt: Instant
+  + supersededAt: Instant?
+}
+
+enum AuthorizationScope {
+  FACE_ATTENDANCE
+  MEDIA_VISIBILITY
+  LIVESTREAM_ACCESS
+  INDIVIDUAL_TRACKER
+}
+
+class DocumentMetadata
+class AuthorizationRecordController
+class AuthorizationRecordService
+class AuthorizationRecordRepository
+class ConsentGateService
+
+OperationPlan "1" *-- "*" BookingRosterStudent
+ParentLink "*" --> "1" BookingRosterStudent
+AuthorizationRecord "*" --> "1" OperationPlan
+AuthorizationRecord "*" --> "1" BookingRosterStudent
+AuthorizationRecord "*" --> "1" AuthorizationScope
+AuthorizationRecord "*" --> "0..1" DocumentMetadata : evidence
+AuthorizationRecordController --> AuthorizationRecordService
+AuthorizationRecordService --> AuthorizationRecordRepository
+ConsentGateService --> AuthorizationRecordRepository
+@enduml
+```
 
 ## State Chart
 
-*(bỏ trống)*
+```plantuml
+@startuml SF24_State
+[*] --> NOT_RECORDED
+NOT_RECORDED --> AUTHORIZED : record authorized=true
+NOT_RECORDED --> DENIED : record authorized=false
+AUTHORIZED --> SUPERSEDED : new decision
+DENIED --> SUPERSEDED : new decision
+SUPERSEDED --> AUTHORIZED : latest authorized=true
+SUPERSEDED --> DENIED : latest authorized=false
+@enduml
+```
 
 ## Sequence Diagram
 
-*(bỏ trống)*
+```plantuml
+@startuml SF24_Seq
+actor "School Representative / Teacher" as Actor
+boundary "VentourKids Web Portal" as Portal
+control "AuthorizationRecordController" as Controller
+control "AuthorizationRecordService" as Service
+control "ConsentGateService" as Gate
+database "AuthorizationRecordRepository" as Repo
+database "Database" as DB
+
+Actor -> Portal : 1. selectStudentAndScopes(planId, studentId)
+Portal -> Controller : 2. recordAuthorizations(planId, request)
+Controller -> Service : 3. validatePlanAndStudent(planId, studentId)
+
+loop each scope
+  Service -> Repo : 4. supersedeActive(planId, studentId, scope)
+  Repo -> DB : 5. update superseded_at
+  DB --> Repo : 6. updated
+  Service -> Repo : 7. save(AuthorizationRecord)
+  Repo -> DB : 8. insert authorization_record
+  DB --> Repo : 9. saved
+end
+
+Service --> Controller : 10. AuthorizationRecordResponse[]
+Controller --> Portal : 11. saved
+Portal --> Actor : 12. displayAuthorizationStatus()
+
+group Later feature gate
+  Portal -> Gate : 13. isAuthorized(planId, studentId, scope)
+  Gate -> Repo : 14. isAuthorized(planId, studentId, scope)
+  Repo --> Gate : 15. true / false
+  Gate --> Portal : 16. allow / deny
+end
+@enduml
+```
 
 ---
 
 <a id="sf25"></a>
+
 # SF2.5 – Operation Plan Resource Assignment
 
-**Status:** ✅ Implemented  
+**Status:** ✅ Implemented
 **API:** claim/assign, vehicles, guide, tracker, student/adult→vehicle, checkpoints, prep-tasks, insurance docs, plan guides
 
 ## Class Diagram
@@ -565,10 +671,11 @@ end
 ---
 
 <a id="sf26"></a>
+
 # SF2.6 – Lock Roster, Ready Check & Lock READY
 
-**Status:** ✅ Implemented  
-**API:** `PATCH .../lock-roster`, `GET .../ready-check`, `PATCH .../lock`  
+**Status:** ✅ Implemented
+**API:** `PATCH .../lock-roster`, `GET .../ready-check`, `PATCH .../lock`
 (+ insurance upload, meal-allergy checkpoint confirm)
 
 ## Class Diagram
@@ -702,6 +809,7 @@ end
 ---
 
 <a id="sf27"></a>
+
 # SF2.7 – Assign Teachers to Groups
 
 **Status:** ❌ Chưa hoàn thành

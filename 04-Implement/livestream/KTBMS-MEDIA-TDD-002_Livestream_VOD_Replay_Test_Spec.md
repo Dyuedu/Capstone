@@ -2,9 +2,11 @@
 # Mẫu Đặc tả Kiểm thử Hướng Phát triển
 
 **Document ID:** `KTBMS-MEDIA-TDD-002`
-**Version:** `1.0`
-**Date:** `2026-07-20`
-**Status:** `Draft`
+**Version:** `1.1`
+**Date:** `2026-07-29`
+**Status:** `Reconciled to code`
+
+> **✅ Đối chiếu code (2026-07-29):** VOD replay khớp `LivestreamController` (`/{tourId}/replays`, `/replays/recent`, `/sessions/{id}/replay-url` presigned 2h) + Egress webhook → S3. Error `LIV-007`/`LIV-008`. Consent gate `LIVESTREAM_ACCESS` cho phụ huynh đã BỎ (f99f132) — quyền xem replay theo parent-link + audience scope. Xem `KTBMS-MEDIA-IMP-003` v1.1.
 **Standard:** ISO/IEC/IEEE 29119-3:2021 — Software Testing Part 3: Test Documentation
 **Author:** `Antigravity — AI Engineer`
 **Reviewed by:** `[ ] [Tech Lead] — Pending`

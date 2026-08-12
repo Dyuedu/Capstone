@@ -1,5 +1,7 @@
 # KTBMS-FACE-IMP-003 — Luồng Điểm Danh Khuôn Mặt (Face Attendance Flow)
 
+> **✅ Đối chiếu code (2026-07-29):** khớp `FaceVectorController` (`/attendance/captures[/image]`, `/offline/active-tours/{tourId}/embeddings`, `/search`) + pgvector matching + `face_attendance_match_log`. Bổ sung: gác quyền `AttendanceSecurityExpressions.CAN_OPERATE_ATTENDANCE`; parent face attendance authorization gắn Operation Plan (commit gần đây). Bảng/threshold canonical: xem `KTBMS-FACE-MEDIA-SHARED-CORE`. **Cập nhật 2026-07-30 (`358e091`):** `attendance_sessions` nay gắn **`operation_plan_item_id`**; `StartAttendanceSessionRequest` **bắt buộc `planItemId`** (validate `tourId`/`checkpointId` khớp plan-item) → planned↔actual (`PlanItemExecutionSummary`, xem `KTBMS-OPPLAN-EDS-002` §2.5).
+
 > Current schema note (2026-07-15): attendance face matching should use
 > `booking_roster_students` and `face_embedding.roster_student_id`. References
 > below to `face_vector.student_face_profile`/`face_sample` are legacy design
@@ -468,3 +470,26 @@ System:
 | AC-ATT-08 | Override sau khi session CLOSED | HTTP 409 Conflict |
 | AC-ATT-09 | InsightFace offline | result = MANUAL_REQUIRED, không crash |
 | AC-ATT-10 | Offline sync | Records được sync khi online, conflict được xử lý |
+
+---
+
+## 🔗 NOTE THÊM MỚI (2026-07-30) — INTEGRATION: Attendance trong tay Tour Guide, đúng phạm vi
+
+> **Mục đích:** để HDV điểm danh trơn tru trong lúc vận hành — theo lớp/xe, phiên bắt buộc + phát sinh — và **chỉ điểm danh cho chuyến/xe mình phụ trách**. Hub: Operation Plan (`KTBMS-OPPLAN-EDS-002` §NOTE).
+
+### Việc phải làm Ở PHÍA ATTENDANCE / FACE (module này)
+1. **Siết SCOPE theo HDV (khoảng trống C — mục tiêu 7):** hiện `CAN_OPERATE_ATTENDANCE` chỉ kiểm **role** (`ATTENDANCE_OPERATE` hoặc HDV/TEACHER/...) → một HDV có thể điểm danh cho **tour bất kỳ**. Cần thêm kiểm tra **"HDV được gán vào tour/xe này"** (mẫu chuẩn: `LivestreamAccessService.assertCanStartGuide` — so `guideProfile.id == vehicle.tourGuideProfileId`). Áp cho: `sessions/start`, `captures`, `results`, `close`, `offline/sync`.
+2. **Phiên bắt buộc vs phát sinh (mục tiêu 4):**
+   - **Bắt buộc** = `operation_plan_item` kind ATTENDANCE `required=true` (tự seed mỗi chặng). `StartAttendanceSessionRequest.planItemId` đã bắt buộc ✅.
+   - **Phát sinh thêm** = tạo plan-item ad-hoc (`POST /operation-plans/{planId}/plan-items` kind ATTENDANCE, `required=false`) rồi start session. Cần đảm bảo HDV được phép tạo plan-item ad-hoc **trong phạm vi plan mình phụ trách** (phối hợp quyền với OPPLAN).
+3. **Theo lớp / theo xe (mục tiêu 4):** `active-tours/{tourId}/students` cần hỗ trợ lọc **theo xe** (`operation_vehicle`) và **theo lớp** (`normalized_class_name`) để HDV chọn nhanh phạm vi điểm danh. ⚠ xác nhận API list đã có filter theo lớp chưa.
+4. **Auto-close khi plan COMPLETE:** nghe `OperationPlanCompletedEvent` → chốt/khoá các session còn mở của plan (không cho điểm danh sau khi kết thúc tour).
+5. **Cấp dữ liệu cho Incident (P0) + đối soát (P1):**
+   - API "attendance gần nhất theo `rosterStudentId`" cho Incident điền `ATTENDANCE_SNAPSHOT`.
+   - Khi `closeSession` mà **lệch sĩ số** (PRESENT face vs roster ACTIVE của phạm vi) → phát `AttendanceMismatchEvent(tourId, checkpointId, missingStudentIds)` để Incident tự tạo `LOST_STUDENT` (xem `EDS-INCIDENT-001` §NOTE).
+6. **G-FACE (readiness):** cấp API "tỷ lệ roster đã có `face_embedding` ACTIVE theo tour" để OPPLAN thêm gate `G-FACE` (đủ độ phủ enroll mới cho READY).
+
+### ⚠️ 3 BƯỚC BẮT BUỘC trước khi code phần integration này
+1. **Đọc lại code attendance/face hiện tại của bạn trên nhánh** và **so sánh với note này** — liệt kê: scope hiện chỉ theo role hay đã theo assignment, filter theo lớp/xe có chưa, đối soát sĩ số có chưa, listener plan-complete có chưa.
+2. **So sánh với kế hoạch develop của bạn** — phần scope + đối soát + snapshot này khớp/xung đột/bổ sung gì với backlog?
+3. **Phân tích kỹ note integration** và **cho ý kiến đánh giá**: rủi ro bảo mật khi chưa scope theo HDV, độ khó đối soát face-count vs roster, thứ tự làm, phối hợp OPPLAN/Incident, ước lượng công sức. Gửi đánh giá rồi mới code.

@@ -1,0 +1,45 @@
+@startuml
+title WF1 - Booking, Proposal & Contract Upload
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 12
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 13
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#BDD7EE|School Rep|
+start
+:1. Submit tour request;
+|#FFE699|Sales Staff|
+label revision_loop
+:2. Build / revise proposal;
+:3. Send proposal;
+|#BDD7EE|School Rep|
+:4. Review proposal;
+if (Accepted?) then (no)
+  :5. Request changes;
+  |#FFE699|Sales Staff|
+  goto revision_loop
+else (yes)
+  |#FFE699|Sales Staff|
+  :6. Attach signed & sealed contract;
+  :7. Finalize;
+  |#F8CBAD|System|
+  :8. Confirm booking;
+  :9. Create operation plan;
+  stop
+endif
+@enduml

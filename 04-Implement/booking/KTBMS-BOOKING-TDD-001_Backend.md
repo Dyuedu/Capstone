@@ -4,11 +4,17 @@
 |---|---|
 | **Document ID** | `KTBMS-BOOKING-TDD-001` |
 | **Parent** | `KTBMS-BOOKING-TDD-000_Overview.md` |
-| **Version** | `1.0` |
-| **Date** | `2026-07-02` |
-| **Spec gốc** | `KTBMS-BOOKING-EDS-001_Backend.md` |
+| **Version** | `2.0` |
+| **Date** | `2026-07-29` |
+| **Spec gốc** | `KTBMS-BOOKING-EDS-001_Backend.md` (v2.0, reconciled) |
 
 ---
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29) — cập nhật test theo code
+> - **Hợp đồng (ADR-ALT-02):** test cho `ContractServiceImpl` phủ `createDraft`/`updateClauses`/`submitReview`(routing auto-approve/PENDING_REVIEW)/`approve`(→APPROVED_FOR_SIGNING)/`reject`(→DRAFT)/`attachSignedFile`(→SIGNED)/`finalizeSignedContract`(→booking CONFIRMED + seed Operation Plan). **Bỏ** test `submit()`/`approve→CONTRACT_APPROVED`/`BookingService.confirm()` (không còn trong code).
+> - **State machine:** `BookingStateMachineImplTest` phủ đúng 10 event thật (SUBMIT/CLAIM/PROPOSAL_CREATED/ACCEPTED/REJECTED/EXPIRED/TOUR_CONFIRMED/TOUR_STARTED/TOUR_COMPLETED/CANCEL); assert ghi `AuditLog`, không phải `BookingStatusHistory`.
+> - Thêm class test theo code mới: `ContractTemplateServiceTest`, `ContractExportServiceTest`, `ManagedSchoolServiceTest`. Chi tiết luồng alternative: `booking-alternative/KTBMS-BOOKING-ALT-TDD-001` (đã là luồng CHÍNH).
+> - Các fixture/test dùng `CONTRACT_UPLOADED`/`CONTRACT_APPROVED`/`ContractStatus.SUBMITTED/APPROVED` là mô hình CŨ — cập nhật khi refactor.
 
 ## Test Fixtures (Java)
 

@@ -1,0 +1,49 @@
+@startuml
+title WF5 - Tour Closing & Evaluation (Detailed)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#DDEBF7|Guide / Teacher|
+start
+:1. Confirm final attendance gate;
+:2. Confirm handover checklist;
+:3. Return GPS devices;
+:4. Inspect returned devices;
+|#C6EFCE|Tour Operator|
+:5. Refresh unresolved incidents check;
+:6. Generate closing report;
+:7. Export closing report package;
+|#FFF2CC|Tour Manager|
+if (8. Approve report?) then (no)
+  :9. Reject report with reason;
+  |#C6EFCE|Tour Operator|
+  :6. Generate closing report;
+  |#FFF2CC|Tour Manager|
+else (yes)
+  :10. Approve closing report;
+endif
+|#E2EFDA|School / Parent|
+:11. Submit tour feedback;
+|#F8CBAD|System|
+:12. Complete tour closing\n(OperationPlan COMPLETED);
+:13. Disable live monitoring access;
+:14. Run post-tour retention job;
+stop
+@enduml

@@ -1,0 +1,73 @@
+@startuml
+!pragma layout smetana
+title Capture Face Attendance Sequence Diagram
+skinparam shadowing false
+actor "Tour Guide" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "FaceVectorController" as Ctrl
+participant "FaceVectorService" as Svc
+participant "ConsentGateService" as Gate
+participant "InsightFaceClient" as Face
+participant "AttendanceSessionGuard" as Sess
+participant "AttendanceRecordRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: capture attendance face frame
+activate UI
+UI -> Ctrl: POST /api/v1/attendance-sessions/{id}/capture-face
+activate Ctrl
+Ctrl -> Sec: authenticate field staff
+activate Sec
+alt authorized
+  Sec --> Ctrl: principal
+  deactivate Sec
+  Ctrl -> Svc: captureFace(sessionId, request, actor)
+  activate Svc
+  Svc -> Sess: assertSessionOpen(sessionId)
+  activate Sess
+  Sess --> Svc: AttendanceSession OPEN
+  deactivate Sess
+  Svc -> Gate: assertFaceGranted(studentId)
+  activate Gate
+  alt FACE consent GRANTED
+    Gate --> Svc: OK
+    deactivate Gate
+    Svc -> Face: match(embedding, rosterGallery)
+    activate Face
+    Face --> Svc: matchScore + studentCandidate
+    deactivate Face
+    alt matchScore >= threshold
+      Svc -> Repo: mark PRESENT (AttendanceRecord)
+      activate Repo
+      Repo -> DB: UPSERT attendance_record
+      DB --> Repo: ok
+      Repo --> Svc: AttendanceRecord
+      deactivate Repo
+      Svc -> Events: publish(AttendanceMarkedEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc --> Ctrl: capture success DTO
+      Ctrl --> UI: 200
+    else low score / no match
+      Svc --> Ctrl: 422 FACE_NO_MATCH
+      Ctrl --> UI: 422
+    end
+  else consent missing or DENIED
+    Gate --> Svc: CONSENT_DENIED
+    deactivate Gate
+    Svc --> Ctrl: 403 CONSENT_DENIED
+    Ctrl --> UI: 403
+  end
+  deactivate Svc
+else auth failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401/403
+end
+deactivate Ctrl
+UI --> Actor: show mark / error
+deactivate UI
+@enduml

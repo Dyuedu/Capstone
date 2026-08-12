@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Search Students And Media Sequence Diagram
+skinparam shadowing false
+actor "Ops Lead" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "SearchController" as Ctrl
+participant "SearchService" as Svc
+participant "ElasticsearchClient" as ES
+participant "ElasticsearchClient" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: search students or tour media
+activate UI
+UI -> Ctrl: GET /api/v1/search/students?q=
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: searchStudents(q)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Search Students And Media
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> ES: check preconditions / collaborate
+  activate ES
+  ES --> Svc: precondition result
+  deactivate ES
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(SearchStudentsAndMediaEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: paged search hits
+    Ctrl --> UI: 200 ApiResponse
+  else query too short
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  else search backend down
+    Svc --> Ctrl: 502 SEARCH_UNAVAILABLE
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

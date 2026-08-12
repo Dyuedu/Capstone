@@ -4,13 +4,15 @@
 | --------------------- | ---------------------------------------------------------------------- |
 | **Document ID** | `KTBMS-TOURPACKAGE-EDS-001`                                          |
 | **Parent**      | `KTBMS-TOURPACKAGE-EDS-000_Overview.md`                              |
-| **Version**     | `1.0`                                                                |
-| **Date**        | `2026-07-02`                                                         |
-| **Status**      | Approved                                                               |
+| **Version**     | `1.1`                                                                |
+| **Date**        | `2026-07-29`                                                         |
+| **Status**      | Approved — reconciled to code                                          |
 | **Applies to**  | `05-Development/ventourkid-api`                                      |
-| **Package**     | `com.ventourkids.management.tourcatalog` (scaffold hiện có, rỗng) |
+| **Package**     | `com.ventourkids.management.tourcatalog` (đã implement)            |
 
 > Hiện thực hoá ADR-09. Xem `KTBMS-TOURPACKAGE-EDS-000_Overview.md` cho Traceability Matrix, Error Codes, Authorization Matrix dùng chung.
+
+> **✅/⚠ Đối chiếu code (2026-07-29):** `TourPackageController` + `PublicTourPackageController`. Đã sửa §9.1: bổ sung nhóm ẢNH (`with-images`/`/images`/reorder/cover/delete + `PKG_IMAGE_*`) và PATCH itinerary-item; **tag là chuỗi** (`/tags/{tag}`, `PKG_TAG_INVALID`) không phải tagId; `GET /api/v1/tags`. Status `DRAFT/PUBLISHED/ARCHIVED/DEACTIVATED`. Itinerary-item có `title`/`description`/`sortOrder` (align booking — xem BOOKING-EDS-001 §5.4). `PKG_ACTIVITY_NOT_USABLE` khi activity thuộc destination INACTIVE. `ddl-auto: none`.
 
 ---
 
@@ -379,7 +381,7 @@ public interface TourPackageService {
     void removeItineraryItem(UUID packageId, UUID itemId, UUID actorAccountId);
     List<TourPackageItineraryItemResponse> findItineraryItems(UUID packageId);
 
-    void attachTag(UUID packageId, UUID tagId, UUID actorAccountId); // PKG_TAG_NOT_FOUND
+    void attachTag(UUID packageId, String tag, UUID actorAccountId); // tag là chuỗi (validate PKG_TAG_INVALID), không phải tagId
     void detachTag(UUID packageId, UUID tagId, UUID actorAccountId);
 }
 
@@ -477,19 +479,30 @@ public interface TourPackageTagRepository extends JpaRepository<TourPackageTag, 
 
 | Method     | Path                                                  | Permission (ADR-05)                                                                                                                                                         |
 | ---------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+> **Cập nhật 2026-07-29:** thêm nhóm endpoint ẢNH (thiếu ở bản gốc); sửa tag `:tagId` → `{tag}` (chuỗi); thêm PATCH itinerary-item + GET /tags.
+
+| Method     | Path                                                  | Permission (ADR-05)                                                                                                                                                         |
+| ---------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST`   | `/api/v1/tour-packages`                             | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
+| `POST`   | `/api/v1/tour-packages/with-images` (multipart: `package`, `images[]`, `coverIndex`, `captions`) | `TOURPACKAGE_MANAGE` — tạo kèm ảnh |
 | `GET`    | `/api/v1/tour-packages?status=&keyword=`            | `TOURPACKAGE_VIEW`                                                                                                                                                        |
 | `GET`    | `/api/v1/tour-packages/:id`                         | `TOURPACKAGE_VIEW`                                                                                                                                                        |
 | `PATCH`  | `/api/v1/tour-packages/:id`                         | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
-| `PATCH`  | `/api/v1/tour-packages/:id/publish`                 | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
-| `PATCH`  | `/api/v1/tour-packages/:id/deactivate`              | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
-| `PATCH`  | `/api/v1/tour-packages/:id/reactivate`              | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
-| `PATCH`  | `/api/v1/tour-packages/:id/archive`                 | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
+| `PATCH`  | `/api/v1/tour-packages/:id/publish` · `/deactivate` · `/reactivate` · `/archive` | `TOURPACKAGE_MANAGE` (state machine `PKG_INVALID_STATUS_TRANSITION`) |
 | `POST`   | `/api/v1/tour-packages/:id/itinerary-items`         | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
-| `DELETE` | `/api/v1/tour-packages/:id/itinerary-items/:itemId` | `TOURPACKAGE_MANAGE` (ngoại lệ duy nhất có DELETE — xoá 1 dòng itinerary KHÔNG phải xoá TourPackage, không vi phạm nguyên tắc soft-delete ở tầng package) |
+| `PATCH`  | `/api/v1/tour-packages/:id/itinerary-items/:itemId` | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
+| `DELETE` | `/api/v1/tour-packages/:id/itinerary-items/:itemId` | `TOURPACKAGE_MANAGE` (DELETE hợp lệ — xoá 1 dòng itinerary, không phải xoá package)                                                                            |
 | `GET`    | `/api/v1/tour-packages/:id/itinerary-items`         | `TOURPACKAGE_VIEW`                                                                                                                                                        |
-| `POST`   | `/api/v1/tour-packages/:id/tags/:tagId`             | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
-| `DELETE` | `/api/v1/tour-packages/:id/tags/:tagId`             | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
+| `GET`    | `/api/v1/tour-packages/:id/images`                  | `TOURPACKAGE_VIEW`                                                                                                                                                        |
+| `POST`   | `/api/v1/tour-packages/:id/images` (multipart)      | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
+| `PATCH`  | `/api/v1/tour-packages/:id/images/reorder`          | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
+| `PATCH`  | `/api/v1/tour-packages/:id/images/:imageId/cover`   | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
+| `DELETE` | `/api/v1/tour-packages/:id/images/:imageId`         | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
+| `POST`   | `/api/v1/tour-packages/:id/tags/{tag}`              | `TOURPACKAGE_MANAGE` — tag là **chuỗi** (không phải tagId)                                                                                                     |
+| `DELETE` | `/api/v1/tour-packages/:id/tags/{tag}`              | `TOURPACKAGE_MANAGE`                                                                                                                                                      |
+| `GET`    | `/api/v1/tags`                                      | `TOURPACKAGE_VIEW` — liệt kê tag                                                                                                                                     |
+
+> **Ảnh (`PKG_IMAGE_*`):** giới hạn số lượng/kích thước/định dạng (`PKG_IMAGE_LIMIT_EXCEEDED`, `PKG_IMAGE_TOO_LARGE`, `PKG_IMAGE_UNSUPPORTED_TYPE`), `coverIndex`/`captions` (JSON array — `PKG_IMAGE_CAPTIONS_INVALID`/`PKG_IMAGE_COVER_INDEX_INVALID`), reorder khớp tập id (`PKG_IMAGE_REORDER_MISMATCH`), upload S3 (`PKG_IMAGE_UPLOAD_FAILED`). Ảnh lưu S3 (`documentId` → presigned URL).
 
 ### 9.2. Endpoints Table — Public (Guest, không auth)
 

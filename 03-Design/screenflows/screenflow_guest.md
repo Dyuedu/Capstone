@@ -1,8 +1,16 @@
-# Screen Flow — Guest (Unauthenticated User)
+# Screen Flow — Guest (Public)
 
 **Project:** VentourKids (KTBMS) | **Group:** SEP490-G70
-**Platform:** Web (Public Website)
-**Last Updated:** 2026-06-30
+**Platform:** Web — ventourkid-web
+**Last Updated:** 2026-08-09
+
+**Sources**
+- Report4 SDS web/mobile packages (`03-Design/Report4_Software_Design_Specification.md`)
+- `05-Development/ventourkid-web/src/app/router.jsx`
+- `05-Development/ventourkid-mobile/lib/app/router.dart`
+- SRS actors EP01–EP15 / UC-01…UC-114
+
+**Diagram style:** PlantUML rectangles, **orthogonal** connectors (`linetype ortho`), colored by screen type.
 
 ---
 
@@ -10,97 +18,118 @@
 
 | Thuộc tính | Nội dung |
 |---|---|
-| Actor | Guest / Public Visitor |
-| Platform | Web |
-| Authentication | Không bắt buộc (BR-69) |
-| Mục tiêu chính | Khám phá tour, tìm kiếm thông tin, liên hệ, đăng ký tài khoản |
+| Actor | Guest |
+| Platform | Web — ventourkid-web |
+| Mục tiêu chính | Khám phá catalog, blog, liên hệ, đăng ký/đăng nhập |
 
 ---
-
 ## Screen Inventory
 
-| ID | Tên màn hình | Mô tả | Use Cases |
-|---|---|---|---|
-| G-01 | Homepage | Trang chủ công khai với banner, tour nổi bật, news | UC-PUB-01 |
-| G-02 | Tour Package List | Danh sách tour đã publish với filter/sort | UC-PUB-02, UC-PUB-03 |
-| G-03 | Tour Package Detail | Chi tiết tour: lịch trình, giá, điểm đến | UC-PUB-04 |
-| G-04 | Search Results | Kết quả tìm kiếm tour theo từ khóa/bộ lọc | UC-PUB-03 |
-| G-05 | News & Announcements | Trang tin tức và thông báo | UC-PUB-05 |
-| G-06 | Contact Page | Thông tin liên hệ, form gửi yêu cầu | UC-PUB-06 |
-| G-07 | AI Chatbot Widget | Hỏi đáp tự động về tour và chính sách | UC-AI-01, UC-AI-03 |
-| G-08 | Login Page | Đăng nhập theo role | UC-AUTH-02 |
-| G-09 | Register Page | Đăng ký tài khoản (Parent tự đăng ký) | UC-AUTH-01 |
-| G-10 | Forgot Password | Reset mật khẩu qua OTP | UC-AUTH-03 |
-
----
-
+| ID | Screen | Route | Mô tả | Use Cases |
+|---|---|---|---|---|
+| G-01 | Homepage | `/home` | Landing marketing | UC-74, UC-108 |
+| G-02 | Tour Package List | `/tour-packages` | Catalog PUBLISHED | UC-74, UC-75 |
+| G-03 | Tour Package Detail | `/tour-packages/:id` | Chi tiết package | UC-76 |
+| G-04 | Blog List | `/blog` | Tin tức công khai | UC-106, UC-107 |
+| G-05 | Blog Detail | `/blog/:slug` | Bài viết | UC-107 |
+| G-06 | Contact | `/contact` | Form liên hệ | UC-108 |
+| G-07 | AI Assistant | `/ai-assistant` | Public AI entry | UC-71 |
+| G-08 | Login | `/login` | Đăng nhập | UC-01, UC-03 |
+| G-09 | Register | `/register` | Đăng ký chung | UC-02 |
+| G-10 | School Registration | `/register/school` | Đăng ký School Rep | UC-12 |
+| G-11 | Forgot / Reset Password | `/forgot-password` | OTP reset | UC-06 |
+| G-12 | Invite Landing | `/invite/:token` | Chấp nhận lời mời | UC-43 |
+| G-13 | Public Consent | `/consent/:token` | Consent không login | UC-30 |
+| G-14 | Legal | `/privacy-policy` | Chính sách | UC-09–UC-11 |
 ## Screen Flow Diagram
 
-```mermaid
-flowchart TD
-    START([Truy cập Website]) --> G01[G-01: Homepage]
+![Screen Flow](png/screenflow_guest.png)
 
-    G01 --> G02[G-02: Tour Package List]
-    G01 --> G05[G-05: News & Announcements]
-    G01 --> G06[G-06: Contact Page]
-    G01 --> G08[G-08: Login]
-    G01 --> G07[G-07: AI Chatbot Widget]
+<details>
+<summary>PlantUML source</summary>
 
-    G02 --> G03[G-03: Tour Package Detail]
-    G02 --> G04[G-04: Search Results]
-    G04 --> G03
+```plantuml
+@startuml
+title Guest (Public)
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 70
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BorderColor #333333
+  FontColor #111111
+  RoundCorner 8
+}
 
-    G03 --> G08
-    G03 --> G07
+rectangle "START\nTruy cập website" as START #D9EAD3
+rectangle "G-01 Homepage\n/home" as G01 #CFE2F3
+rectangle "G-02 Tour Packages\n/tour-packages" as G02 #CFE2F3
+rectangle "G-03 Package Detail\n/tour-packages/:id" as G03 #CFE2F3
+rectangle "G-04 Blog\n/blog" as G04 #CFE2F3
+rectangle "G-05 Blog Detail\n/blog/:slug" as G05 #CFE2F3
+rectangle "G-06 Contact\n/contact" as G06 #CFE2F3
+rectangle "G-07 AI Assistant\n/ai-assistant" as G07 #CFE2F3
+rectangle "G-08 Login\n/login" as G08 #FFF2CC
+rectangle "G-09 Register\n/register" as G09 #FFF2CC
+rectangle "G-10 School Register\n/register/school" as G10 #FFF2CC
+rectangle "G-11 Forgot/Reset\n/forgot-password" as G11 #FFF2CC
+rectangle "G-12 Invite\n/invite/:token" as G12 #FFF2CC
+rectangle "G-13 Public Consent\n/consent/:token" as G13 #D9D2E9
+rectangle "Dashboard\n(theo role)" as ROLE #C6EFCE
+rectangle "Parent Mobile\nDashboard" as PARENT #FCE5CD
 
-    G07 -->|Cần đăng nhập?| G08
-    G07 -->|Redirect human| G06
-
-    G08 --> G09[G-09: Register]
-    G08 --> G10[G-10: Forgot Password]
-    G08 -->|Login thành công| DASHBOARD([Dashboard theo Role])
-
-    G09 -->|Đăng ký xong| G08
-    G10 -->|Reset xong| G08
+START --> G01
+G01 --> G02
+G01 --> G04
+G01 --> G06
+G01 --> G07
+G01 --> G08
+G02 --> G03
+G04 --> G05
+G03 --> G08 : Book tour
+G03 --> G10 : School Rep
+G08 --> G09
+G08 --> G10
+G08 --> G11
+G08 --> ROLE : Auth OK
+G12 --> G08
+G13 --> PARENT
+@enduml
 ```
 
----
+</details>
 
+### Color legend
+
+| Color | Meaning |
+|---|---|
+| Green | Start / end / success handoff |
+| Light blue | Public / school browse |
+| Yellow | Auth / review |
+| Teal / mint | Ops / guide field |
+| Purple | Parent |
+| Pink | Admin |
+| Orange | Cross-role handoff |
+| Gray | Placeholder / deferred |
+
+---
 ## Detailed Screen Flows
 
-### G-01 → G-02: Browse Tour Packages
-1. Guest vào Homepage → click "Xem tất cả tour" hoặc menu Tour
-2. Hệ thống hiển thị danh sách TourPackage có `status = PUBLISHED` (BR-04, BR-54)
-3. Guest có thể sort (giá, thời gian) và filter (khối lớp, số ngày, điểm đến)
-4. Click vào card tour → G-03
+### Browse catalog
+1. Guest mở `/home` → Tour Packages → `/tour-packages` → detail.
+2. CTA đặt tour → `/login` hoặc `/register/school`.
 
-### G-02 → G-03: Tour Detail
-1. Xem thông tin đầy đủ: tên, mô tả, lịch trình, điểm đến, giá cơ bản, sức chứa
-2. Xem gallery ảnh điểm đến
-3. CTA "Liên hệ đặt tour" → redirect G-08 (phải đăng nhập là SchoolRep để tạo booking)
-4. AI Chatbot luôn available ở góc phải màn hình
-
-### G-07: AI Chatbot
-1. Guest gõ câu hỏi về tour, chính sách, giá
-2. AI chỉ trả lời từ public content + FAQ (BR-63)
-3. Nếu không đủ tin cậy → hiển thị gợi ý "Liên hệ nhân viên kinh doanh" (BR-64)
-4. AI không yêu cầu đăng nhập
-
-### G-08 → G-09: Register (Parent)
-1. Chọn role "Phụ huynh" → điền thông tin
-2. Xác thực email/phone → tài khoản active
-3. Redirect về Login → đăng nhập → Parent Dashboard
-
----
-
+### Auth & deep links
+1. `/invite/:token` và `/consent/:token` là entry công khai.
+2. Login thành công → dashboard theo role.
 ## Navigation Rules
 
-| Từ | Đến | Điều kiện |
+| Từ | Đến | Điều kiện / ghi chú |
 |---|---|---|
-| G-01 | G-02 | Không điều kiện |
-| G-02 | G-03 | Click vào tour |
-| G-03 | G-08 | Click "Đặt tour" |
-| G-08 | Dashboard | Đăng nhập thành công |
-| G-08 | G-09 | Click "Đăng ký" |
-| Mọi màn hình | G-07 | AI Chatbot widget persistent |
-| Mọi màn hình | G-08 | Click Login button |
+| G-01 | G-02 | Menu Tour Packages |
+| G-03 | G-08 / G-10 | CTA đặt tour |
+| G-08 | Role dashboard | Login OK |

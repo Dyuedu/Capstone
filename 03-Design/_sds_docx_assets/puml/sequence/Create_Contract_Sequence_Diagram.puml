@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+title Create Contract Sequence Diagram
+skinparam shadowing false
+actor "Sales Staff" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "ContractController" as Ctrl
+participant "ContractService" as Svc
+participant "BookingService" as Bkg
+participant "ContractStateMachine" as SM
+participant "ContractRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: create contract draft
+activate UI
+UI -> Ctrl: POST /api/v1/contracts
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: create(request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Create Contract
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Bkg: check preconditions / collaborate
+  activate Bkg
+  Bkg --> Svc: precondition result
+  deactivate Bkg
+  Svc -> SM: support step
+  activate SM
+  SM --> Svc: OK / data
+  deactivate SM
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(CreateContractEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: ContractResponse DRAFT
+    Ctrl --> UI: 200 ApiResponse
+  else booking not accepted
+    Svc --> Ctrl: 409 CONTRACT_PRECONDITION_FAILED
+    Ctrl --> UI: error status + ProblemDetail
+  else contract already exists
+    Svc --> Ctrl: 409 CONTRACT_EXISTS
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

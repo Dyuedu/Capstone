@@ -1,0 +1,42 @@
+@startuml
+title WF2 - Pre-tour Preparation
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 12
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 13
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#C6EFCE|Tour Operator|
+start
+:1. Claim / assign operation plan;
+:2. Import & confirm roster;
+:3. Assign vehicles, guides, trackers;
+:4. Upload / verify insurance & prep;
+:5. Dispatch consents & invitations;
+|#DDEBF7|Parent|
+:6. Accept invite / link child;
+:7. Submit consents / face enroll;
+|#FCE4D6|System|
+:8. Run consent / invitation jobs;
+|#C6EFCE|Tour Operator|
+:9. Submit plan for review;
+|#FFF2CC|Tour Manager|
+:10. Review operation plan;
+|#C6EFCE|Tour Operator|
+:11. Lock plan to READY;
+stop
+@enduml

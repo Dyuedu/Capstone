@@ -5,9 +5,9 @@
 | Field                    | Value                                                                                                                                                                                              |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Document ID**    | `KTBMS-BOOKING-EDS-000`                                                                                                                                                                          |
-| **Version**        | `1.0`                                                                                                                                                                                            |
-| **Date**           | `2026-07-02`                                                                                                                                                                                     |
-| **Status**         | Approved                                                                                                                                                                                           |
+| **Version**        | `2.0`                                                                                                                                                                                            |
+| **Date**           | `2026-07-29`                                                                                                                                                                                     |
+| **Status**         | Approved — reconciled to code (`feature/tourprep_management`)                                                                                                                                   |
 | **Document Owner** | `[Sales & Booking Domain Lead — TBD]`                                                                                                                                                           |
 | **Author**         | `Claude (AI-assisted) — theo yêu cầu tổng hợp tài liệu từ 00-Policy/PHASE-2/3/4`                                                                                                         |
 | **Reviewed by**    | GiapPQ                                                                                                                                                                                             |
@@ -22,8 +22,24 @@
 ## CHANGELOG
 
 | Ngày      | Người thực hiện  | Nội dung thay đổi                                                                                                                                                                                                                                                                              |
-| ---------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-07-02 | Claude (AI-assisted) | Tạo bộ tài liệu Booking mới, thay thế hoàn toàn`KTBMS-BOOKING-IMP-001`/`TDD-001` sau khi phát hiện mô hình dữ liệu không khớp ERD (`erd_v0.drawio.html`), `business_rule.md`, `workflow_booking.md`, `traceability_matrix.md`. Xem ADR-02/03/04 (`03-Design/ADR/`). |
+| ---------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-07-02 | Claude (AI-assisted) | Tạo bộ tài liệu Booking mới, thay thế hoàn toàn`KTBMS-BOOKING-IMP-001`/`TDD-001` sau khi phát hiện mô hình dữ liệu không khớp ERD. Xem ADR-02/03/04. |
+| 2026-07-29 | Claude (AI-assisted) | **Đồng bộ với code base thực tế (code = nguồn sự thật).** Xem banner "HIỆN TRẠNG" ngay dưới. |
+
+---
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29) — đọc trước khi dùng bộ tài liệu này
+>
+> Code đã dịch chuyển đáng kể so với thiết kế v1.0 (2026-07-02). Những khác biệt LỚN (đã sửa trong EDS-000/001; các mục cũ còn sót là lịch sử):
+>
+> 1. **Vòng đời hợp đồng đã đổi hẳn sang mô hình `booking-alternative` (ADR-ALT-02): DUYỆT NỘI DUNG TRƯỚC KHI KÝ.** `ContractStatus` = `DRAFT → PENDING_REVIEW → APPROVED_FOR_SIGNING → SIGNED` (+`REJECTED`); `SUBMITTED`/`APPROVED` cũ **@Deprecated** (V21 map dữ liệu cũ). Endpoint: `submit-review`, `approve`/`reject` (TM duyệt nội dung), `signed-file` (đính scan), `finalize` (hoàn tất → confirm booking), `clauses` (sửa câu chữ), `export` (xuất .doc). **KHÔNG còn** `/contracts/:id/submit`. → Thư mục `booking-alternative/` nay là hiện thực CHÍNH, không phải "phương án thay thế".
+> 2. **`BookingStatus`** = `DRAFT, PENDING, IN_CONSULTATION, PROPOSAL_SENT, ACCEPTED, CONFIRMED, ONGOING, CANCELLED, COMPLETED` (9). **KHÔNG có** `CONTRACT_UPLOADED`/`CONTRACT_APPROVED`. `ONGOING`/`COMPLETED` do module Operation Plan set (SYSTEM). ⚠️ **`ONGOING`/`COMPLETED` là mirror một chiều CHƯA đầy đủ (không sync Op Plan CANCEL → booking stale)** — xem 💡 ĐỀ XUẤT trong `EDS-001 §Đối chiếu code` (khuyến nghị Booking terminal ở CONFIRMED).
+> 3. **Xác nhận tour (CONFIRMED) do SALES_STAFF thực hiện qua `PATCH /contracts/:id/finalize`** (không phải TM qua `/bookings/:id/confirm` — endpoint đó KHÔNG tồn tại).
+> 4. **Phân quyền là PERMISSION-based** (`@PreAuthorize hasAuthority(...)`): `BOOKING_MANAGE`, `TOUR_REQUEST_CREATE`, `CONTRACT_MANAGE`, `CONTRACT_APPROVE`, `CONTRACT_VIEW` + `hasRole('SCHOOL_REPRESENTATIVE')` cho accept/reject. Ghi chú cũ "không seed permission, chỉ dùng hasRole" đã LỖI THỜI.
+> 5. **Lịch sử transition ghi vào `AuditLog` chung** (`domain=BOOKING, action=STATUS_CHANGE`), KHÔNG phải bảng `booking_status_history`. `/bookings/:id/history` đọc từ AuditLog. Entity `BookingStatusHistory` là legacy.
+> 6. **`ddl-auto: none`** (SQL tay `database/sql-reference/V*`), KHÔNG phải `update`. Contract có cột jsonb (`clauses`, `variables`) → bắt buộc SQL tay.
+> 7. **Endpoint mới:** `PATCH /bookings/:id/decline` (từ chối + reassign), `PATCH /bookings/:id/record-rejection` (sale ghi nhận hộ trường từ chối — kênh offline), `GET /bookings/:id/proposal-template`, `GET /booking-versions/:id/contract`, `GET /contracts/:id/export`. **`GET /bookings/performance` CHƯA implement** (backlog).
+> 8. **Contract nay dựa trên template + clause snapshot** (`contract_templates`/`contract_template_clauses`, cột `clauses`/`variables`/`template_version` jsonb) để render + diff (ADR-ALT-03).
 
 ---
 
@@ -58,11 +74,11 @@ Bộ tài liệu này được chia thành các file theo quy ước: **file `-0
 | **Bounded Context**       | `Sales & Booking` (theo ADR-01 §4)                                                                                                                                                                                                                                                                                                                                                              |
 | **Data Classification**   | `Confidential` / `Internal` — thông tin trường học, giá cả, hợp đồng. KHÔNG phải Sensitive-PII (không có dữ liệu học sinh trực tiếp trong scope này — roster học sinh thuộc module riêng, xem §Phạm vi bên dưới)                                                                                                                                                  |
 | **Compliance Scope**      | `N/A` (không áp dụng GDPR/PDPA trực tiếp — dữ liệu B2B trường học)                                                                                                                                                                                                                                                                                                                    |
-| **Backend Stack**         | Spring Boot 3.5.15, Java 17, Spring Data JPA (`ddl-auto: update` — **không có công cụ migration tự động**, xác nhận qua `application.yml:27` và không có dependency quản lý migration trong `pom.xml`)                                                                                                                                                                                                     |
+| **Backend Stack**         | Spring Boot 3, Java 17, Spring Data JPA (`ddl-auto: none` — `application.yml:30`; schema đổi bằng **SQL tay** `database/sql-reference/V*.sql` + RESTART BE, không Flyway). Contract dùng cột jsonb (`clauses`/`variables`) nên bắt buộc SQL tay.                                                                                                                                                          |
 | **Frontend Stack**        | React 19.2.6, MUI v9.1.1, Zustand v5 (state), react-hook-form v7 + zod v4 (form), react-router-dom v7, Vite v8, plain JS/JSX (KHÔNG phải TypeScript trong`ventourkid-web` — chỉ `ui_prototype` dùng TSX)                                                                                                                                                                                  |
 | **Upstream Dependencies** | `Identity (IAM)` — xác thực + role (SchoolRepresentativeProfile, SalesStaffProfile, TourManagerProfile), `Tour Package Management` (`tour_packages`, `activity_templates`, `destinations` — bảng đã có trong ERD nhưng module CRUD riêng, ngoài phạm vi tài liệu này)                                                                                                     |
 | **Downstream Consumers**  | `Operation Planning` (bắt đầu khi `Booking.status = CONFIRMED`, theo BR-30), `Notification Service`                                                                                                                                                                                                                                                                                       |
-| **Schema Management**     | Hibernate`ddl-auto: update`. File `database/sql-reference/V13__tour_request_and_booking.sql` và `V14__seed_trb_role_permissions.sql` hiện có trong repo mô tả **mô hình cũ đã bị bác bỏ** (`TourRequest`+`Booking` 5-trạng thái) — **cần được thay thế bằng migration reference mới** khớp ADR-02/03/04 trước khi bắt đầu implement (xem EDS-001 §11.1). |
+| **Schema Management**     | Hibernate`ddl-auto: none` — SQL tay `database/sql-reference/V*.sql` (idempotent) + RESTART BE. Booking đã qua nhiều migration (V17 base, V18/V19 dọn cột cũ, V21 map ContractStatus legacy, V34 booking_version_vehicles, + service-line-items/itinerary-align/template-clauses…). Mô hình `TourRequest` cũ đã bị bác bỏ hoàn toàn. |
 
 ### Phạm vi (Scope) — đã xác nhận với stakeholder
 
@@ -95,10 +111,10 @@ Bộ tài liệu này được chia thành các file theo quy ước: **file `-0
 | UC-SAL-02      | Use Case      | Sales Staff xem hàng đợi booking (đã claim bởi mình + PENDING chưa ai claim) | `BookingController.GET /bookings` → `BookingRepository.findBySalesStaffProfileIdOrUnclaimed`              | —             |
 | UC-SAL-03      | Use Case      | Sales Staff cập nhật Booking Request (claim → IN_CONSULTATION)         | `BookingController.PATCH /bookings/:id/claim`                                                                     | ADR-03         |
 | UC-SAL-04      | Use Case      | Sales Staff tạo Proposal/báo giá                                       | `BookingVersionController.POST /bookings/:id/versions`                                                            | ADR-02, ADR-03 |
-| UC-SAL-05      | Use Case      | Sales Staff upload Contract                                               | `ContractController.POST /booking-versions/:id/contracts`                                                         | ADR-04         |
-| UC-SAL-06      | Use Case      | Sales Staff submit Contract để duyệt                                   | `ContractController.PATCH /contracts/:id/submit`                                                                  | ADR-04         |
-| UC-SAL-07      | Use Case      | Sales Staff theo dõi hiệu suất bán hàng                              | `BookingController.GET /bookings/performance`                                                                     | —             |
-| UC-TM-07       | Use Case      | Tour Manager duyệt hợp đồng & xác nhận Tour Instance                | `ContractController.PATCH /contracts/:id/approve`\|`/reject`, `BookingController.PATCH /bookings/:id/confirm` | ADR-03, ADR-04 |
+| UC-SAL-05      | Use Case      | Sales tạo Contract DRAFT (template + clause) rồi đính scan đã ký       | `ContractController.POST /booking-versions/:id/contracts`, `PATCH /contracts/:id/signed-file`                     | ADR-ALT-02     |
+| UC-SAL-06      | Use Case      | Sales gửi TM duyệt NỘI DUNG trước khi ký; hoàn tất → confirm booking | `ContractController.PATCH /contracts/:id/submit-review`, `/finalize`                                              | ADR-ALT-02     |
+| UC-SAL-07      | Use Case      | Sales theo dõi hiệu suất bán hàng                                      | *(chưa implement — backlog)*                                                                                       | —             |
+| UC-TM-07       | Use Case      | Tour Manager duyệt/từ chối NỘI DUNG hợp đồng (trước ký)             | `ContractController.PATCH /contracts/:id/approve`\|`/reject` (`CONTRACT_APPROVE`). *Confirm Tour Instance do Sales `finalize`, không phải TM `/confirm`* | ADR-ALT-02, ADR-03 |
 | UC-PAY-01~04   | Use Case      | Invoice/Payment sau CONFIRMED (preliminary)                               | `TransactionController` (xem EDS-001 §5.2)                                                                       | —             |
 | BR-02          | Business Rule | Chỉ actor đã xác thực (SchoolRep/SalesStaff) tạo Booking            | `BookingServiceImpl.create()`                                                                                     | —             |
 | BR-08          | Business Rule | Proposal chỉ tạo khi Booking PENDING/IN_CONSULTATION                    | `BookingStateMachine`                                                                                             | ADR-03         |
@@ -184,7 +200,7 @@ Toàn bộ ADR liên quan đến module Booking được lưu tại `03-Design/A
 | `BookingConfirmed`  | Tour Manager xác nhận Tour Instance          | `BookingService`        | `NotificationService`, `Operation Planning` (downstream) | Yes    |
 | `BookingCancelled`  | Actor huỷ booking                             | `BookingService`        | `NotificationService`                                      | Yes    |
 
-> **Ghi chú:** Publishing dùng Spring `ApplicationEventPublisher` (`@EventListener`), khớp pattern hiện có trong codebase (không có Kafka/RabbitMQ trong tech stack).
+> **Ghi chú hiện trạng (2026-07-29):** bảng event trên là ý định thiết kế. Thực tế: mọi transition ghi 1 dòng `AuditLog` (`domain=BOOKING, action=STATUS_CHANGE, from/to/reason`) trong `BookingStateMachineImpl` cùng transaction (BR-118) — `/bookings/:id/history` đọc từ đây. Notification qua Spring event/SSE tuỳ module notification; tên event cụ thể (record) không cố định như bảng. `ContractSubmitted`→ nay là "submit-review" (duyệt nội dung trước ký); `BookingConfirmed` phát khi Sales `finalize` hợp đồng SIGNED.
 
 ### 5.2. Payload Schema mẫu
 
@@ -214,34 +230,59 @@ public record BookingConfirmedEvent(
 | `BKG_PROPOSAL_ALREADY_ACTIVE`     | 409         | An active proposal already exists for this booking         | Vi phạm BR-10                                                    |
 | `BKG_PROPOSAL_NOT_MUTABLE`        | 409         | Accepted proposal cannot be modified                       | Vi phạm BR-112                                                   |
 | `BKG_PROPOSAL_MISSING_FIELDS`     | 400         | Proposal is missing required fields                        | Vi phạm BR-09                                                    |
-| `BKG_CONTRACT_ALREADY_ACTIVE`     | 409         | An active contract already exists for this booking version | Vi phạm ADR-04 §4                                               |
-| `BKG_CONTRACT_MISSING_FILE`       | 400         | Signed contract file is required before submission         | Vi phạm BR-11                                                    |
-| `BKG_CONTRACT_INVALID_FILE_TYPE`  | 400         | Only PDF files up to 10MB are accepted                     | Sai định dạng/kích thước file                               |
-| `BKG_CONTRACT_NOT_APPROVED`       | 409         | Contract must be approved before confirming tour instance  | Vi phạm BR-13                                                    |
-| `BKG_STATUS_HISTORY_WRITE_FAILED` | 500         | Failed to record booking status history                    | Lỗi ghi`BookingStatusHistory` (vi phạm BR-118)                |
-| `BKG_PROFILE_NOT_FOUND`           | 409         | No matching profile found for this account's role          | Account bị đổi role thủ công trong DB nhưng không có profile tương ứng (`SchoolRepresentativeProfile`/`SalesStaffProfile`/`TourManagerProfile`) — `BookingActorResolver` chặn sớm thay vì để NPE lan xuống tầng dưới. Không phải lỗi của booking feature, xảy ra khi dữ liệu identity không nhất quán. |
-| `BKG_CONTRACT_NOT_DRAFT`          | 409         | Signed file can only be attached while the contract is still a draft | Gọi `PATCH /contracts/:id/signed-file` khi Contract không còn ở trạng thái DRAFT (đã SUBMITTED/APPROVED/REJECTED) — bổ sung cùng ADR-04 Amendment 2 |
-| `BKG_TEMPLATE_NOT_FOUND`          | 404         | Contract template not found                                 | `contractTemplateId` được truyền vào `createDraft()` nhưng không tồn tại trong `contract_templates` |
+| `BKG_CONTRACT_ALREADY_ACTIVE`     | 409         | An active contract already exists for this booking version | Đã có contract chưa REJECTED cho version này              |
+| `BKG_CONTRACT_INVALID_FILE_TYPE`  | 400         | Only PDF files up to 10MB are accepted                     | Sai định dạng/kích thước file scan                        |
+| `BKG_PROFILE_NOT_FOUND`           | 409         | No matching profile found for this account's role          | Account đổi role thủ công không có profile — `BookingActorResolver` chặn sớm tránh NPE |
+| `BKG_TEMPLATE_NOT_FOUND` / `BKG_TEMPLATE_NOT_ACTIVE` | 404/409 | Contract template not found / not active | `contractTemplateId` không tồn tại / template INACTIVE |
+
+**Vòng đời hợp đồng mới (ADR-ALT-02) — thay các mã cũ `BKG_CONTRACT_MISSING_FILE`/`BKG_CONTRACT_NOT_APPROVED`/`BKG_STATUS_HISTORY_WRITE_FAILED` (đã bỏ):**
+
+| Code | HTTP | Trigger |
+| ---- | ---- | ------- |
+| `BKG_CONTRACT_NOT_DRAFT`               | 409 | thao tác chỉ cho DRAFT (đính scan/sửa clause) khi contract không còn DRAFT |
+| `BKG_CONTRACT_NOT_PENDING_REVIEW`      | 409 | approve/reject khi contract không ở PENDING_REVIEW |
+| `BKG_CONTRACT_NOT_APPROVED_FOR_SIGNING`| 409 | đính scan/finalize khi chưa APPROVED_FOR_SIGNING |
+| `BKG_CONTRACT_NOT_SIGNED`              | 409 | finalize khi chưa SIGNED |
+| `BKG_CONTRACT_CLAUSE_MISMATCH` / `BKG_CONTRACT_CLAUSE_NOT_EDITABLE` | 409 | sửa clause: lệch snapshot / clause `editable=false` |
+| `BKG_PLACEHOLDER_UNKNOWN`              | 400 | render contract gặp `{{placeholder}}` không nhận |
+
+**Booking / proposal / channel bổ sung:**
+
+| Code | HTTP | Trigger |
+| ---- | ---- | ------- |
+| `BKG_CHANNEL_INVALID` / `BKG_CONTACT_REQUIRED` | 400 | channel ONLINE/OFFLINE không hợp lệ / thiếu liên hệ (offline) |
+| `BKG_REASON_REQUIRED` / `BKG_NO_OTHER_SALES`   | 400/409 | decline/cancel thiếu lý do / không còn sale khác để reassign |
+| `BKG_PACKAGE_CAPACITY_MISMATCH`                | 409 | sĩ số vượt sức chứa gói tour |
+
+> Lỗi mượn từ Tour Package khi tạo proposal có activity: `PKG_ACTIVITY_NOT_FOUND`/`PKG_ACTIVITY_NOT_USABLE`/`PKG_ITINERARY_INCOMPLETE`/`PKG_TOURPACKAGE_NOT_FOUND`.
 
 ---
 
 ## 16. Bảng tổng hợp phân quyền (Authorization Matrix)
 
-| Endpoint                                            | `GUEST` | `SCHOOL_REPRESENTATIVE`            | `SALES_STAFF`                | `TOUR_MANAGER` | `ADMIN` |
-| --------------------------------------------------- | --------- | ------------------------------------ | ------------------------------ | ---------------- | --------- |
-| `POST /bookings`                                  | ❌        | ✅ Own school                        | ✅ (thay mặt trường, BR-02) | ❌               | ✅        |
-| `GET /bookings`, `/bookings/:id`                | ❌        | ✅ Own school (BR-49 phía trường) | ✅ Assigned + chưa ai claim (hàng đợi, BR-49) | ✅ All           | ✅ All    |
-| `PATCH /bookings/:id/claim`                       | ❌        | ❌                                   | ✅                             | ❌               | ✅        |
-| `PATCH /bookings/:id/confirm`                     | ❌        | ❌                                   | ❌                             | ✅ (BR-13)       | ✅        |
-| `PATCH /bookings/:id/cancel`                      | ❌        | ✅ Own                               | ✅ Assigned                    | ✅               | ✅        |
-| `POST /bookings/:id/versions` (tạo proposal)     | ❌        | ❌                                   | ✅ Assigned (BR-08)            | ❌               | ✅        |
-| `PATCH /booking-versions/:id/accept`\|`/reject` | ❌        | ✅ Own                               | ❌                             | ❌               | ❌        |
-| `POST /booking-versions/:id/contracts`            | ❌        | ❌                                   | ✅ Assigned                    | ❌               | ✅        |
-| `PATCH /contracts/:id/submit`                     | ❌        | ❌                                   | ✅ Assigned                    | ❌               | ✅        |
-| `PATCH /contracts/:id/approve`\|`/reject`       | ❌        | ❌                                   | ❌ (BR-12)                     | ✅               | ❌        |
-| `GET /bookings/performance`                       | ❌        | ❌                                   | ✅ Own data (BR-49)            | ✅ All           | ✅ All    |
+> **Cơ chế thực tế:** `@PreAuthorize("hasAuthority('<PERMISSION>')")` cấp method (permission-based, `@EnableMethodSecurity`), + `hasRole('SCHOOL_REPRESENTATIVE')` cho accept/reject. Scope sở hữu (BR-49) enforce trong service. Permission gán qua Role & Permission (admin seed).
 
-**Chú thích:** ✅ = Được phép · ❌ = Bị từ chối (`BKG_ACCESS_DENIED`, HTTP 200 body với `status:403` theo convention `GlobalExceptionHandler`) · `Own`/`Assigned` = giới hạn theo scope sở hữu.
+| Endpoint                                            | Permission (hasAuthority)          | Ai (role thường có permission)              |
+| --------------------------------------------------- | ----------------------------------- | -------------------------------------------- |
+| `POST /bookings`                                  | `BOOKING_MANAGE` \| `TOUR_REQUEST_CREATE` | SchoolRep (own), Sales (thay mặt, BR-02) |
+| `GET /bookings`, `/bookings/:id`, `/history`    | *(any authenticated, scope BR-49)* | SchoolRep own · Sales assigned+unclaimed · TM/Admin all |
+| `PATCH /bookings/:id/claim`                       | `BOOKING_MANAGE`                  | Sales                                        |
+| `PATCH /bookings/:id/decline`                     | `BOOKING_MANAGE`                  | Sales (từ chối + reassign)                  |
+| `PATCH /bookings/:id/record-rejection`            | `BOOKING_MANAGE`                  | Sales (ghi hộ trường từ chối — offline)   |
+| `PATCH /bookings/:id/cancel`                      | *(any authenticated, scope)*       | SchoolRep own · Sales · TM                   |
+| `POST /bookings/:id/versions` (proposal)          | `BOOKING_MANAGE`                  | Sales (BR-08)                                |
+| `GET /bookings/:id/proposal-template`             | `BOOKING_MANAGE`                  | Sales                                        |
+| `PATCH /booking-versions/:id/accept`\|`/reject` | `hasRole('SCHOOL_REPRESENTATIVE')` | SchoolRep own                              |
+| `POST /booking-versions/:id/contracts` (draft)    | `CONTRACT_MANAGE`                | Sales                                        |
+| `PATCH /contracts/:id/clauses`                    | `CONTRACT_MANAGE`                | Sales (sửa câu chữ khi DRAFT)               |
+| `PATCH /contracts/:id/signed-file`                | `CONTRACT_MANAGE` \| `hasRole('SCHOOL_REPRESENTATIVE')` | Sales / SchoolRep đính scan |
+| `PATCH /contracts/:id/submit-review`              | `CONTRACT_MANAGE`                | Sales (gửi TM duyệt nội dung)               |
+| `PATCH /contracts/:id/approve`\|`/reject`       | `CONTRACT_APPROVE`               | TM (BR-12)                                   |
+| `PATCH /contracts/:id/finalize`                   | `CONTRACT_MANAGE`                | Sales — hoàn tất SIGNED → booking CONFIRMED |
+| `GET /contracts?status=` , `/contracts/:id`     | `CONTRACT_APPROVE` / *(scope)*    | TM queue / scoped                            |
+| `GET /contracts/:id/export`                       | *(public — trả file .doc)*        | —                                           |
+
+**Chú thích:** endpoint thiếu `@PreAuthorize` chỉ yêu cầu đã đăng nhập + scope BR-49 trong service. `BKG_ACCESS_DENIED` (HTTP body `status:403`). `GET /bookings/performance` (BR-49 hiệu suất) **chưa implement** — backlog.
 
 ---
 

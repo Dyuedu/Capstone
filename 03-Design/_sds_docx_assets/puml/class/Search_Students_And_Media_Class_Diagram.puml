@@ -1,0 +1,39 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Search Students And Media Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class SearchController << (C,#C8E6C9) controller >> {
+  -searchService: SearchService
+  --
+  +searchStudents
+  +searchMedia
+}
+class SearchService << (C,#FFF9C4) service >> {
+  +searchStudents
+  +searchMedia
+}
+class ElasticsearchClient << (C,#B2EBF2) integration >> {
+  +search
+}
+class SearchRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class SearchResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class SearchEntity << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+SearchController --> SearchService
+SearchService --> ElasticsearchClient
+SearchService ..> SearchEntity : persists
+ElasticsearchClient ..> SearchEntity : maps
+SearchController ..> SearchRequest : uses
+SearchService ..> SearchResponse : returns
+@enduml

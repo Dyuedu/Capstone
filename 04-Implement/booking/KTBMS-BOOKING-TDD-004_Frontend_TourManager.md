@@ -11,6 +11,8 @@
 
 > **⚠ BLOCKED khi implement:** `ventourkid-web` không có test infra (không `vitest`/RTL trong `package.json`) — chi tiết xem `KTBMS-BOOKING-TDD-002_Frontend_Sales.md` §Header. Toàn bộ test dưới đây ở trạng thái 🔴 chưa thể chạy.
 
+> **⚠ Cập nhật 2026-07-29:** TM chỉ duyệt NỘI DUNG trước ký (ADR-ALT-02) — `PendingContractsPage` lọc `PENDING_REVIEW`; `approve`→`APPROVED_FOR_SIGNING`; `reject`→`DRAFT`. **KHÔNG có `ConfirmTourInstancePage`** (booking confirm do Sales `finalize`). Xem `KTBMS-BOOKING-EDS-004` banner.
+
 ## 1. Component Unit Tests (RTL)
 
 ### BKG-FE-TM-001 — `PendingContractsPage`: filter đúng theo `Contract.status === 'SUBMITTED'` (khắc phục gap EDS-004 §4.1)

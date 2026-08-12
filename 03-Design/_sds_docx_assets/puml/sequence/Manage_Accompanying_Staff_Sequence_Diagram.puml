@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Manage Accompanying Staff Sequence Diagram
+skinparam shadowing false
+actor "School Representative" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "RosterController" as Ctrl
+participant "BookingRosterAccompanyingService" as Svc
+participant "AccompanyingStaffValidator" as Val
+participant "BookingRosterAccompanyingRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: manage accompanying adults
+activate UI
+UI -> Ctrl: POST /api/v1/rosters/{planId}/accompanying
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: upsertAccompanying(planId, request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Manage Accompanying Staff
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Val: check preconditions / collaborate
+  activate Val
+  Val --> Svc: precondition result
+  deactivate Val
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ManageAccompanyingStaffEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: AccompanyingStaffResponse
+    Ctrl --> UI: 200 ApiResponse
+  else roster locked
+    Svc --> Ctrl: 409 ROSTER_LOCKED
+    Ctrl --> UI: error status + ProblemDetail
+  else phone invalid
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
