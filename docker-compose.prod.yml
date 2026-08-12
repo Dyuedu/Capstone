@@ -55,7 +55,7 @@ services:
         redis-server --appendonly yes;
       fi'
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
     expose:
       - "6379"
     volumes:
@@ -120,7 +120,7 @@ services:
       start_period: 60s
 
   insightface:
-    image: ${CI_REGISTRY_IMAGE}/ventourkid-insightface:latest
+    image: ${CI_REGISTRY_IMAGE:?Set CI_REGISTRY_IMAGE}/ventourkid-insightface:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file:
       - .env
@@ -149,7 +149,7 @@ services:
       start_period: 45s
 
   vietocr:
-    image: ${CI_REGISTRY_IMAGE}/ventourkid-vietocr:latest
+    image: ${CI_REGISTRY_IMAGE:?Set CI_REGISTRY_IMAGE}/ventourkid-vietocr:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file:
       - .env
@@ -170,7 +170,7 @@ services:
       start_period: 90s
 
   ventourkid-api:
-    image: ${CI_REGISTRY_IMAGE}/ventourkid-api:latest
+    image: ${CI_REGISTRY_IMAGE:?Set CI_REGISTRY_IMAGE}/ventourkid-api:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file:
       - .env
@@ -181,7 +181,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET}
       JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:-900}
@@ -210,8 +210,8 @@ services:
       AWS_SECRET_KEY: ${AWS_SECRET_KEY:?Set AWS_SECRET_KEY}
       AWS_REGION: ${AWS_REGION:-ap-southeast-1}
       AWS_BUCKET_NAME: ${AWS_BUCKET_NAME:?Set AWS_BUCKET_NAME}
-      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-}
-      VENTOURKIDS_ROSTER_ENCRYPTION_KEY: ${VENTOURKIDS_ROSTER_ENCRYPTION_KEY:-${APP_ENCRYPTION_KEY:-}}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?Set APP_ENCRYPTION_KEY}
+      VENTOURKIDS_ROSTER_ENCRYPTION_KEY: ${VENTOURKIDS_ROSTER_ENCRYPTION_KEY:?Set VENTOURKIDS_ROSTER_ENCRYPTION_KEY}
       MAP4D_API_KEY: ${MAP4D_API_KEY:-}
       MAP4D_WEB_API_KEY: ${MAP4D_WEB_API_KEY:-}
       MAP4D_BASE_URL: ${MAP4D_BASE_URL:-https://api.map4d.vn/sdk}
@@ -295,7 +295,7 @@ services:
       start_period: 30s
 
   ventourkid-web:
-    image: ${CI_REGISTRY_IMAGE}/ventourkid-web:latest
+    image: ${CI_REGISTRY_IMAGE:?Set CI_REGISTRY_IMAGE}/ventourkid-web:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       APP_ENV: ${APP_ENV:-prod}
@@ -314,12 +314,13 @@ services:
       retries: 10
 
   nginx-proxy-manager:
-    image: jc21/nginx-proxy-manager:latest
+    image: jc21/nginx-proxy-manager:${NPM_IMAGE_TAG:-latest}
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
-      - "81:81"
+      # Admin UI stays on loopback. Reach it over SSH tunneling, never directly from the Internet.
+      - "${NPM_ADMIN_BIND_ADDRESS:-127.0.0.1}:81:81"
     volumes:
       - ./data/npm:/data
       - ./data/letsencrypt:/etc/letsencrypt
