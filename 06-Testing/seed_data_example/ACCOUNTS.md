@@ -19,6 +19,28 @@ Login with email (or phone) + password.
 | PARENT | Phụ Huynh Của Bạn (Tester) | `parent.me@seed.vn` | `+84931000008` | **YOU** — parent of the tester student (enroll this child's face to start Tour A) |
 | PARENT | Phụ Huynh Demo | `parent.demo@seed.vn` | `+84931000009` | Parent of the other students (faces pre-enrolled) |
 
+## Sales demo funnel — `seed_sales_demo.sql`
+
+```bash
+psql <conn> -f 06-Testing/seed_data_example/seed_sales_demo.sql
+```
+
+| | |
+|--|--|
+| Login (Web) | `sale.seed@seed.vn` / `123456` |
+| Role | `SALES_STAFF` |
+
+| Booking | Status | Demo action |
+|---------|--------|-------------|
+| S1 | `PENDING` | Nhận / tạo đề xuất / từ chối |
+| S2 | `IN_CONSULTATION` | Tạo đề xuất |
+| S3 | `PROPOSAL_SENT` | Chờ trường (`schoolrep.seed@seed.vn` chấp nhận) |
+| S4 | `ACCEPTED` | Upload hợp đồng đã ký |
+| S5 | `PROPOSAL_SENT` + `OFFLINE` | Upload HĐ offline |
+| S6 | `CONFIRMED` + HĐ SIGNED + revenue | `/sales/contract-revenue`, `/sales/analytics` |
+
+Routes: `/dashboard` · `/sales/bookings` · `/sales/bookings/new` · proposal/contract pages.
+
 ## Tour A — prep DONE, ready to start (`operation_plans.status = READY`)
 
 - School: **Trường Tiểu học Nguyễn Seed**, package **Tour Bảo tàng Dân tộc học**, planned date **2026-08-05**, 1 bus (Xe 45 chỗ, guide **guide1**), homeroom teacher accompanying.
@@ -93,6 +115,40 @@ psql <conn> -f 06-Testing/seed_data_example/seed_upcoming_tour_guide.sql
 
 - booking `CONFIRMED`, plan `READY` — **không** `IN_PROGRESS`.
 - Kỳ vọng app Guide: thấy ở tab **Sắp tới**; mở điểm danh → bị chặn (chưa tới ngày đi).
+
+## Tour T — SẮP TỚI cho TEACHER (GVCN) — `seed_upcoming_tour_teacher.sql`
+
+```bash
+psql <conn> -f 06-Testing/seed_data_example/seed_upcoming_tour_teacher.sql
+```
+
+| Key | Value |
+|-----|--------|
+| tourId | `c11e9000-0000-4000-8000-000000000004` |
+| vehicleId | `c11e9000-0000-4000-8000-000000000005` |
+| Ngày đi | `CURRENT_DATE + 5` |
+| Label xe | `Xe GVCN Sắp tới` |
+| Teacher | `teacher.seed@seed.vn` / `123456` |
+| Guide (cùng xe) | `guide1.seed@seed.vn` / `123456` |
+
+- booking `CONFIRMED`, plan `READY`; GVCN `HOMEROOM_TEACHER` + grant face enroll.
+- Kỳ vọng Teacher: tab **Sắp tới** → xem lịch trình / đăng ký khuôn mặt; điểm danh khóa.
+
+## Tour E — Ops BẮT ĐẦU SỚM (ngày đi còn +3) — `seed_early_started_tour_guide.sql`
+
+```bash
+psql <conn> -f 06-Testing/seed_data_example/seed_early_started_tour_guide.sql
+```
+
+| Key | Value |
+|-----|--------|
+| tourId | `c11e8000-0000-4000-8000-000000000004` |
+| vehicleId | `c11e8000-0000-4000-8000-000000000005` |
+| Ngày đi | `CURRENT_DATE + 3` (chưa tới) |
+| Status | booking `ONGOING`, plan `IN_PROGRESS` |
+| HDV | `guide1.seed@seed.vn` / `123456` |
+
+- Kỳ vọng: tab **Đang chạy** (không cần đúng ngày); vào **Quản lý lịch trình** được; thao tác **PICKUP**; mốc sau khóa.
 
 ## Notes / caveats
 - Schema follows the unified `user_profiles` table (old per-role `*_profiles` tables were dropped) — the previous `seed_test_accounts.sql` is outdated.
