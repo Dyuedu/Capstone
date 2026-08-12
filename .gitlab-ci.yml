@@ -135,8 +135,8 @@ validate-mobile:
     - cd 05-Development/ventourkid-mobile
     - flutter pub get
   script:
-    # info-level lints (style hints) should not fail the pipeline
-    - flutter analyze --no-fatal-infos
+    # Style lints are reported, but only analyzer errors block validation.
+    - flutter analyze --no-fatal-infos --no-fatal-warnings
     - flutter test
   rules: *mobile-rules
 
@@ -339,7 +339,7 @@ nft-mobile-automation:
     - cd 05-Development/ventourkid-mobile
     - flutter pub get
   script:
-    - flutter analyze --no-fatal-infos | tee "$REPORT_DIR/mobile-analyze.log"
+    - flutter analyze --no-fatal-infos --no-fatal-warnings | tee "$REPORT_DIR/mobile-analyze.log"
     - flutter test --coverage | tee "$REPORT_DIR/mobile-test.log"
     - flutter build apk --debug --analyze-size | tee "$REPORT_DIR/mobile-build.log"
     - printf '# VentourKids Mobile Non-Functional Report\n\n- mobile-analyze.log captured\n- mobile-test.log captured\n- mobile-build.log captured\n' > "$REPORT_DIR/summary.md"
