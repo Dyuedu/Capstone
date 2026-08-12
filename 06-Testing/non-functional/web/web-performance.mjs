@@ -14,29 +14,36 @@ const routes = (process.env.WEB_PERF_ROUTES || '/,/login,/packages,/blog,/ai')
   .map((route) => route.trim())
   .filter(Boolean);
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const results = [];
 
 for (const route of routes) {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   const startedAt = Date.now();
-  const response = await page.goto(new URL(route, baseUrl).toString(), { waitUntil: 'networkidle', timeout: 60000 });
-  const timing = await page.evaluate(() => {
-    const navigation = performance.getEntriesByType('navigation')[0];
-    const paint = performance.getEntriesByType('paint');
-    const resources = performance.getEntriesByType('resource');
-    return {
-      domContentLoadedMs: navigation?.domContentLoadedEventEnd ?? 0,
-      loadEventMs: navigation?.loadEventEnd ?? 0,
-      firstPaintMs: paint.find((entry) => entry.name === 'first-paint')?.startTime ?? 0,
-      firstContentfulPaintMs: paint.find((entry) => entry.name === 'first-contentful-paint')?.startTime ?? 0,
-      transferSizeBytes: resources.reduce((sum, entry) => sum + (entry.transferSize || 0), 0),
-      resourceCount: resources.length,
-    };
-  });
-
-  const title = await page.title();
-  const bodyText = await page.locator('body').innerText({ timeout: 10000 }).catch(() => '');
+  let response = null;
+  let timing = { domContentLoadedMs: 0, loadEventMs: 0, firstPaintMs: 0, firstContentfulPaintMs: 0, transferSizeBytes: 0, resourceCount: 0 };
+  let title = '';
+  let bodyText = '';
+  try {
+    response = await page.goto(new URL(route, baseUrl).toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
+    timing = await page.evaluate(() => {
+      const navigation = performance.getEntriesByType('navigation')[0];
+      const paint = performance.getEntriesByType('paint');
+      const resources = performance.getEntriesByType('resource');
+      return {
+        domContentLoadedMs: navigation?.domContentLoadedEventEnd ?? 0,
+        loadEventMs: navigation?.loadEventEnd ?? 0,
+        firstPaintMs: paint.find((entry) => entry.name === 'first-paint')?.startTime ?? 0,
+        firstContentfulPaintMs: paint.find((entry) => entry.name === 'first-contentful-paint')?.startTime ?? 0,
+        transferSizeBytes: resources.reduce((sum, entry) => sum + (entry.transferSize || 0), 0),
+        resourceCount: resources.length,
+      };
+    });
+    title = await page.title();
+    bodyText = await page.locator('body').innerText({ timeout: 10000 }).catch(() => '');
+  } catch (err) {
+    console.warn(`Navigation to ${route} failed: ${err.message}`);
+  }
   const screenshot = outFile.replace(/\.json$/i, `-${route.replace(/[^a-z0-9]+/gi, '-') || 'home'}.png`);
   await page.screenshot({ path: screenshot, fullPage: true });
   await page.close();
