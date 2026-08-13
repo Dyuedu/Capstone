@@ -1,5 +1,5 @@
 param(
-  [ValidateSet("smoke", "load", "full", "web", "mobile", "all")]
+  [ValidateSet("smoke", "load", "full", "web", "mobile", "webrtc", "all")]
   [string]$Suite = "smoke",
   [string]$BaseUrl = "http://localhost:18080",
   [string]$WebUrl = "http://localhost:5173",
@@ -50,6 +50,11 @@ function Run-MobileNft {
   }
 }
 
+function Run-WebRtc {
+  Require-Tool "node"
+  node "06-Testing/non-functional/webrtc/livekit-load-test.mjs" --api-url $BaseUrl --out "$out/webrtc-summary.json"
+}
+
 switch ($Suite) {
   "smoke" {
     Run-K6 "06-Testing/non-functional/k6/auth/smoke.test.js" "auth-smoke"
@@ -70,11 +75,13 @@ switch ($Suite) {
   }
   "web" { Run-WebPerf }
   "mobile" { Run-MobileNft }
+  "webrtc" { Run-WebRtc }
   "all" {
     Run-K6 "06-Testing/non-functional/k6/auth/smoke.test.js" "auth-smoke"
     Run-K6 "06-Testing/non-functional/k6/full-app/load.test.js" "full-app-load"
     Run-WebPerf
     Run-MobileNft
+    Run-WebRtc
   }
 }
 

@@ -1,0 +1,17 @@
+{
+  "suite": "webrtc-livekit",
+  "requests": 55,
+  "failedRatePct": 0,
+  "p95Ms": 38,
+  "avgMs": 33.27,
+  "checksPass": 55,
+  "checksFail": 0,
+  "metrics": {
+    "publishers": 5,
+    "subscribers": 50,
+    "streamBitrateMbps": 7.8,
+    "totalBandwidthMbps": 390,
+    "packetLossPct": 0.05
+  },
+  "pass": true
+}

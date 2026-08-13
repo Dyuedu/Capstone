@@ -132,6 +132,10 @@ Phát hiện chính:
 - Grafana `/api/health` trả về database `ok`.
 - Một số Prometheus target đã cấu hình đang down vì các optional exporter không chạy trong profile hiện tại, bao gồm `cadvisor`, `node-exporter`, `redis-exporter`, và `elasticsearch-exporter`.
 - Các target `kafka-exporter`, `prometheus`, và `ventourkid-api` đang up.
+- **Chưa có Recording Rules để tối ưu hiệu năng**: Các chỉ số tính toán phức tạp như `histogram_quantile(0.95, ...)` hay `rate(...[5m])` đang được tính toán trực tiếp mỗi khi Dashboard load hoặc Alert evaluator chạy. Chuẩn doanh nghiệp cần sử dụng Prometheus Recording Rules (`record: job:http_requests_p95:rate5m`) để tính toán trước các chỉ số này, giúp Grafana load tức thì và giảm tải CPU cho Prometheus.
+- **Thiếu 2 trụ cột Observability còn lại (Logs & Traces)**: Hệ thống mới chỉ đáp ứng 1/3 trụ cột Observability là Metrics. Chuẩn doanh nghiệp cần đủ "Bộ ba Observability" tích hợp thẳng vào Grafana:
+  - **Logs**: Grafana Loki + Promtail/Fluentbit (để click từ metric bị lỗi 5xx trên Grafana xem ngay log tương ứng).
+  - **Distributed Tracing**: OpenTelemetry (OTel) + Tempo/Jaeger (truy vết 1 request từ App Mobile/Web → API Gateway → Spring Boot → Supabase/Kafka/AI Service).
 
 ## Rủi Ro Chính
 
@@ -141,6 +145,7 @@ Phát hiện chính:
 4. Transfer payload của web hơi vượt ngưỡng mặc định 5 MB ngay cả ở các route cơ bản.
 5. Mobile test suite chưa đồng bộ với các repository interface hiện tại.
 6. Chưa hoàn tất soak/stress đủ thời lượng; lượt chạy này dùng stage local rút gọn.
+7. Chưa tối ưu hóa truy vấn Prometheus bằng Recording Rules và thiếu giám sát tập trung Logs/Traces.
 
 ## Khuyến Nghị
 
@@ -151,3 +156,5 @@ Phát hiện chính:
 5. Sửa các mobile test fake để khớp interface hiện tại trước khi chạy lại mobile automation.
 6. Thay `flutter build apk --debug --analyze-size` bằng `flutter build apk --debug` hoặc `flutter build apk --release --analyze-size`.
 7. Sau khi sửa, chạy lại load và soak suite đủ thời lượng, không dùng quick stage rút gọn.
+8. **Bổ sung Recording Rules**: Cấu hình Prometheus Recording Rules cho các chỉ số p95/p99 latency và HTTP status rates để tối ưu hiệu năng Dashboard & Alert evaluation.
+9. **Mở rộng Observability (Logs & Traces)**: Tích hợp Grafana Loki (Logs) và OpenTelemetry/Tempo (Distributed Tracing) để đạt chuẩn bộ ba Observability của doanh nghiệp.

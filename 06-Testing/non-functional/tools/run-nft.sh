@@ -44,6 +44,11 @@ run_mobile() {
   )
 }
 
+run_webrtc() {
+  require_tool node
+  node 06-Testing/non-functional/webrtc/livekit-load-test.mjs --api-url "$base_url" --out "$out/webrtc-summary.json"
+}
+
 case "$suite" in
   smoke)
     run_k6 "06-Testing/non-functional/k6/auth/smoke.test.js" "auth-smoke"
@@ -66,14 +71,18 @@ case "$suite" in
   mobile)
     run_mobile
     ;;
+  webrtc)
+    run_webrtc
+    ;;
   all)
     run_k6 "06-Testing/non-functional/k6/auth/smoke.test.js" "auth-smoke"
     run_k6 "06-Testing/non-functional/k6/full-app/load.test.js" "full-app-load"
     run_web
     run_mobile
+    run_webrtc
     ;;
   *)
-    echo "Usage: $0 [smoke|load|full|web|mobile|all]" >&2
+    echo "Usage: $0 [smoke|load|full|web|mobile|webrtc|all]" >&2
     exit 2
     ;;
 esac

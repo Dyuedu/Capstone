@@ -71,6 +71,21 @@ export function login(email, password) {
   return null;
 }
 
+/**
+ * Setup helper — gọi 1 lần trong setup() để lấy token và truyền cho các VU.
+ * Thử tài khoản primary trước (ENV/loadtest), nếu thất bại sẽ fallback tự động.
+ */
+export function authenticateSetup(email, password) {
+  let token = login(email || TEST_CREDENTIALS.identifier, password || TEST_CREDENTIALS.password);
+  if (!token && (!email || email === TEST_CREDENTIALS.identifier)) {
+    token = login('loadtest@ventourkids.local', '123456');
+  }
+  if (!token) {
+    token = login('admin@test.vn', '123456');
+  }
+  return token;
+}
+
 // ─── Check helper ────────────────────────────────────────────────────────────
 export function checkOk(res, name) {
   return check(res, {
