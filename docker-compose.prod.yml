@@ -256,6 +256,7 @@ services:
       KAFKA_ENABLED: ${KAFKA_ENABLED:-true}
       TRACKING_MQTT_ENABLED: ${TRACKING_MQTT_ENABLED:-true}
       TRACKING_MQTT_BROKER_URL: ssl://mqtt:8883
+      TRACKING_MQTT_PUBLIC_BROKER_URL: ${TRACKING_MQTT_PUBLIC_BROKER_URL:-ssl://mqtt.ventourkids.io.vn:8883}
       TRACKING_MQTT_TOPIC: ${TRACKING_MQTT_TOPIC:-$$share/ventourkids-ingestors/ventourkids/v1/devices/+/telemetry}
       TRACKING_MQTT_CLIENT_ID: ${TRACKING_MQTT_CLIENT_ID:-ventourkids-api-tracking-ingestion}
       TRACKING_MQTT_USERNAME: ${TRACKING_MQTT_USERNAME:-${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}}
