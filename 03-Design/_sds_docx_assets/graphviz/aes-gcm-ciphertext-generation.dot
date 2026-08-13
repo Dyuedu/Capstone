@@ -1,0 +1,115 @@
+digraph aes_gcm_ciphertext_generation {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    pad="0.32",
+    nodesep="0.48",
+    ranksep="0.54",
+    splines=ortho,
+    fontname="Arial",
+    label="VentourKids AES-GCM — ciphertext generation mechanism",
+    labelloc="t",
+    fontsize=22,
+    fontcolor="#172033"
+  ];
+  node [fontname="Arial", fontsize=13, color="#263247", penwidth=1.35];
+  edge [fontname="Arial", fontsize=11, color="#56657B", penwidth=1.35, arrowsize=0.75];
+
+  plaintext [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#263247" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11">
+        <TR><TD BGCOLOR="#F8FAFC"><B>Plaintext P</B></TD></TR>
+        <TR><TD><FONT POINT-SIZE="10">UTF-8 roster PII bytes</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+  key [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#A36B00" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+        <TR><TD BGCOLOR="#FFF3D4"><B>AES key K</B></TD></TR>
+        <TR><TD><FONT POINT-SIZE="10">16 / 24 / 32 bytes</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+  iv [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#007C78" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+        <TR><TD BGCOLOR="#DDF6F3"><B>Unique IV / nonce</B></TD></TR>
+        <TR><TD><FONT POINT-SIZE="10">12 SecureRandom bytes per record</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+  ctr [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#3D5F9D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+        <TR><TD BGCOLOR="#E7F0FF" CELLPADDING="13"><B>AES counter mode (CTR)</B><BR/><FONT POINT-SIZE="10">Generate a keystream from K + IV</FONT></TD></TR>
+        <TR><TD BGCOLOR="#F8FBFF" CELLPADDING="9"><FONT POINT-SIZE="10">C = P XOR keystream</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+  ciphertext [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#4E5E75" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11">
+        <TR><TD BGCOLOR="#DDE3EC"><B>Ciphertext C</B></TD></TR>
+        <TR><TD><FONT POINT-SIZE="10">Encrypted PII bytes</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+  aad [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#7D8491" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+        <TR><TD BGCOLOR="#F1F3F6"><B>AAD</B></TD></TR>
+        <TR><TD><FONT POINT-SIZE="10">Not used by current code</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+  ghash [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#7B3576" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+        <TR><TD BGCOLOR="#EBC7E8" CELLPADDING="13"><B>GCM authentication</B><BR/><FONT POINT-SIZE="10">GHASH + AES-derived mask</FONT></TD></TR>
+        <TR><TD BGCOLOR="#FCF7FC" CELLPADDING="9"><FONT POINT-SIZE="10">Authenticates IV, ciphertext and AAD</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+  tag [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#A23B71" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11">
+        <TR><TD BGCOLOR="#F7DDEC"><B>Authentication tag T</B></TD></TR>
+        <TR><TD><FONT POINT-SIZE="10">128 bits</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+  payload [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#263247" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
+        <TR><TD BGCOLOR="#DDF6F3"><B>IV</B></TD><TD BGCOLOR="#DDE3EC"><B>Ciphertext</B></TD><TD BGCOLOR="#F7DDEC"><B>Tag</B></TD></TR>
+        <TR><TD COLSPAN="3" BGCOLOR="#F8FAFC"><FONT POINT-SIZE="11"><B>Base64(IV || C || T)</B> persisted to database</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+
+  plaintext -> ctr [xlabel=" P "];
+  key -> ctr [xlabel=" K "];
+  iv -> ctr [xlabel=" IV "];
+  ctr -> ciphertext [xlabel=" C ", color="#3D5F9D", fontcolor="#3D5F9D", penwidth=1.8];
+  key -> ghash [xlabel=" AES-derived values "];
+  iv -> ghash [xlabel=" IV "];
+  ciphertext -> ghash [xlabel=" C "];
+  aad -> ghash [style=dashed, color="#8A919D", fontcolor="#667085", xlabel=" absent "];
+  ghash -> tag [xlabel=" T ", color="#7B3576", fontcolor="#7B3576", penwidth=1.8];
+  iv -> payload [xlabel=" prepend "];
+  ciphertext -> payload [xlabel=" append "];
+  tag -> payload [xlabel=" append "];
+  { rank=same; plaintext; key; iv; aad; }
+  { rank=same; ctr; ghash; }
+  { rank=same; ciphertext; tag; }
+}
