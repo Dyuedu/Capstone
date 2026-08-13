@@ -179,6 +179,7 @@ services:
       POSTGRES_URL: ${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}
       POSTGRES_USER: ${POSTGRES_USER:?Set Supabase PostgreSQL user in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set Supabase PostgreSQL password in .env}
+      FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase-service-account.json
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
@@ -286,6 +287,12 @@ services:
     volumes:
       - ventourkid_api_data:/app/data
       - ventourkid_mqtt_certs:/run/mqtt-certs:ro
+      # The Firebase Admin key stays outside the repository. Mount it read-only
+      # because a Windows host path is not valid inside the Linux API container.
+      - type: bind
+        source: ${FIREBASE_CREDENTIALS_PATH:?Set FIREBASE_CREDENTIALS_PATH in .env}
+        target: /run/secrets/firebase-service-account.json
+        read_only: true
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
