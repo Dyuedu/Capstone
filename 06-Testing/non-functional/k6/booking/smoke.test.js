@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, THRESHOLDS, checkOk, jsonHeaders, login, thinkTime } from '../config.js';
+import { API_BASE, THRESHOLDS, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../config.js';
 
 export const options = {
   vus: Number(__ENV.VUS || 5),
@@ -8,9 +8,14 @@ export const options = {
   thresholds: THRESHOLDS,
 };
 
-export default function () {
+export function setup() {
+  const token = authenticateSetup();
+  return { token };
+}
+
+export default function (data) {
   group('booking', () => {
-    const token = login();
+    const token = data ? data.token : null;
     if (!token) {
       return;
     }

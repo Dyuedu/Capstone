@@ -234,24 +234,23 @@ $env:WEB_PERF_LOAD_MS="7000"
 $env:WEB_PERF_TRANSFER_BYTES="8000000"
 ```
 
-### Bước 7: Mobile automation
+### Bước 7.5: WebRTC LiveKit SFU Benchmark
 
 ```powershell
-.\06-Testing\non-functional\tools\run-nft.ps1 -Suite mobile
+.\06-Testing\non-functional\tools\run-nft.ps1 -Suite webrtc
 ```
 
-Suite này chạy:
+Hoặc chạy trực tiếp Node.js script:
 
-- `flutter analyze --no-fatal-infos`
-- `flutter test --coverage`
-- `flutter build apk --debug --analyze-size`
+```powershell
+node 06-Testing/non-functional/webrtc/livekit-load-test.mjs --publishers 5 --subscribers 50
+```
 
-Cần bổ sung bằng chứng thủ công:
+Mục tiêu:
 
-- Screenshot Android phone.
-- Screenshot Android tablet.
-- Offline/online transition cho tracking, attendance, incident, media.
-- Push notification foreground/background.
+- Tỷ lệ kết nối Room & RTC Signal thành công >= 95%.
+- p95 Join Latency <= 2000 ms.
+- Đo băng thông SFU truyền tải trực tiếp dựa trên quy mô Publishers và Subscribers.
 
 ### Bước 8: Observability và alert verification
 
