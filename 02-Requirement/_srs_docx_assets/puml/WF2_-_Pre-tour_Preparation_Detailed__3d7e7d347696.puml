@@ -22,45 +22,58 @@ skinparam ActivityDiamondBackgroundColor #FFFFFF
 skinparam ActivityDiamondBorderColor #222222
 |#C6EFCE|Tour Operator|
 start
-:1. Claim / assign operation plan;
-:2. Import roster spreadsheet;
-:3. Add/update students & medical notes;
-:4. Manage accompanying staff;
-:5. Confirm / lock roster;
-:6. Assign students to vehicles;
-:7. Assign tour guides to vehicles;
-:8. Assign tracking devices;
-:9. Upload insurance documents;
-:10. Verify insurance;
-:11. Manage prep tasks;
-:12. Dispatch parent consent package;
-:13. Dispatch parent invitations;
-:14. Dispatch accompanying field invitations;
+:1. Claim operation plan;
+note right: PENDING_PLANNING -> PLANNING (CLAIM)
+:2. Import & confirm roster;
+note right
+  One Excel upload (single merged sheet) carries:
+  students + parent contact + medical notes,
+  accompanying adults (PH / GVCN / GV),
+  and vehicle grouping (So xe / Loai Xe).
+  Then confirm & lock the roster.
+end note
+:3. Assign resources per vehicle;
+note right
+  Per operation_vehicles row (field-management unit,
+  seeded from booking_version_vehicles):
+  real vehicle + plate, driver (name / phone),
+  tour guide, tracking device.
+end note
+:4. Upload & verify insurance; manage prep tasks;
+:5. Dispatch consent & invitations;
+note right
+  Fan-out to 3 services: parent consent package,
+  parent account invitations, accompanying field invitations.
+end note
 |#DDEBF7|Parent|
-:15. Accept parent invitation;
-:16. Link parent to child;
-:17. Verify parent trip link (OTP);
-:18. Submit public / trip consents;
-:19. Parent enroll linked student face;
+:6. Accept invitation & link child (OTP);
+:7. Submit public / trip consents;
+:8. Enroll linked student face;
 |#E2EFDA|Teacher|
-:20. Teacher enroll student face (fallback);
+:9. Enroll student face (fallback);
 |#F8CBAD|System|
-:21. Face consent deadline auto-decline;
-:22. Invitation expiry job;
-:23. Face enrollment reminder job;
+:10. Face consent deadline auto-decline;
+:11. Invitation expiry & face reminder jobs;
 |#C6EFCE|Tour Operator|
-:24. Submit operation plan for review;
-|#FFF2CC|Tour Manager|
-:25. Review operation plan;
-if (Approved?) then (no)
-  :26. Return plan for rework;
-  |#C6EFCE|Tour Operator|
-  :24. Submit operation plan for review;
+repeat
+  :12. Submit operation plan for review;
+  note right: PLANNING -> IN_REVIEW (SUBMIT)
   |#FFF2CC|Tour Manager|
-else (yes)
-endif
+  :13. Review operation plan;
+  backward:14. Return plan for rework;
+  note right: IN_REVIEW -> PLANNING (RETURN)
+repeat while (15. Approved?) is (no) not (yes)
+:16. Approve operation plan;
+note right: IN_REVIEW -> APPROVED (APPROVE)
 |#C6EFCE|Tour Operator|
-:27. Run ready-check;
-:28. Lock plan to READY;
+repeat
+  :17. Run ready-check (hard gate);
+  backward:18. Fix missing items;
+repeat while (19. Ready-check passed?) is (no) not (yes)
+:20. Lock plan to READY;
+note right
+  APPROVED -> READY (LOCK)
+  GPS vehicle/tracker assignments become active at READY
+end note
 stop
 @enduml
