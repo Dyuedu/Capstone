@@ -1,0 +1,70 @@
+{
+  "info": {
+    "_postman_id": "ventourkids-catalog-login",
+    "name": "Tour Catalog — Login",
+    "description": "Click Login (TM) once. Tests script saves ACCESS_TOKEN / REFRESH_TOKEN into the active Postman environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Login (TM) — save token to environment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+              "pm.test('data.accessToken exists', () => {",
+              "    pm.expect(body.data).to.have.property('accessToken');",
+              "    pm.expect(body.data.accessToken).to.be.a('string').and.not.empty;",
+              "});",
+              "pm.test('data.refreshToken exists', () => {",
+              "    pm.expect(body.data).to.have.property('refreshToken');",
+              "});",
+              "",
+              "pm.environment.set('ACCESS_TOKEN', body.data.accessToken);",
+              "pm.environment.set('REFRESH_TOKEN', body.data.refreshToken);",
+              "pm.environment.set('TOKEN_TYPE', body.data.tokenType || 'Bearer');",
+              "pm.environment.set('EXPIRES_IN', String(body.data.expiresIn ?? ''));",
+              "",
+              "console.log('Logged in. ACCESS_TOKEN saved to environment.');",
+              "console.log('Token prefix:', body.data.accessToken.substring(0, 24) + '...');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identifier\": \"{{IDENTIFIER}}\",\n  \"password\": \"{{PASSWORD}}\",\n  \"deviceId\": \"{{DEVICE_ID}}\"\n}"
+        },
+        "url": "{{BASE_URL}}/api/v1/auth/login",
+        "description": "POST full path: {{BASE_URL}}/api/v1/auth/login\nDefault: http://localhost:18080/api/v1/auth/login (Docker).\nLocal Spring Boot: set BASE_URL=http://localhost:8080"
+      }
+    },
+    {
+      "name": "Verify session (uses ACCESS_TOKEN)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ACCESS_TOKEN}}"
+          }
+        ],
+        "url": "{{BASE_URL}}/api/v1/auth/session"
+      }
+    }
+  ]
+}

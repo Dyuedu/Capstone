@@ -1,0 +1,45 @@
+{
+  "baseUrl": "http://localhost:18080",
+  "auth": {
+    "loginUrl": "http://localhost:18080/api/v1/auth/login",
+    "identifier": "tm.seed@seed.vn",
+    "password": "123456",
+    "deviceId": "integration-test-cat-activity"
+  },
+  "ids": {
+    "DESTINATION_ID": "c4444444-4444-4444-8444-444444444401",
+    "ACTIVITY_ID": "c4444444-4444-4444-8444-444444444402"
+  },
+  "endpoints": {
+    "create": "http://localhost:18080/api/v1/activities",
+    "update": "http://localhost:18080/api/v1/activities/{activityId}",
+    "detail": "http://localhost:18080/api/v1/activities/{activityId}",
+    "listByDestination": "http://localhost:18080/api/v1/destinations/{destinationId}/activities",
+    "listFilter": "http://localhost:18080/api/v1/activities?destinationId={destinationId}",
+    "listFilterActive": "http://localhost:18080/api/v1/activities?destinationId={destinationId}&status=ACTIVE",
+    "activate": "http://localhost:18080/api/v1/activities/{activityId}/activate",
+    "deactivate": "http://localhost:18080/api/v1/activities/{activityId}/deactivate"
+  },
+  "preconditionDestination": {
+    "id": "c4444444-4444-4444-8444-444444444401",
+    "name": "CAT Activity Dest Da Nang Beach",
+    "contactFullName": "Le Van C",
+    "phone": "0902002002",
+    "email": "cat.activity.dest@seed.vn",
+    "address": "My Khe Beach, Da Nang",
+    "lastUpdatedPrice": 900000,
+    "latitude": 16.0544,
+    "longitude": 108.2022,
+    "status": "ACTIVE"
+  },
+  "cat04_create": {
+    "name": "CAT04 Activity Team Building Sand Castle",
+    "detail": "Kids build sand castles in teams; 45 minutes; ages 6-12.",
+    "destinationId": "c4444444-4444-4444-8444-444444444401"
+  },
+  "cat05_update": {
+    "name": "CAT04 Activity Team Building Sand Castle (Updated)",
+    "detail": "Updated: 60 minutes; includes prize ceremony.",
+    "destinationId": "c4444444-4444-4444-8444-444444444401"
+  }
+}

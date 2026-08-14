@@ -1,0 +1,57 @@
+{
+  "baseUrl": "http://localhost:18080",
+  "auth": {
+    "loginUrl": "http://localhost:18080/api/v1/auth/login",
+    "tm": {
+      "identifier": "tm.seed@seed.vn",
+      "password": "123456",
+      "deviceId": "integration-test-cat-public-tm"
+    },
+    "sale": {
+      "identifier": "sale.seed@seed.vn",
+      "password": "123456",
+      "deviceId": "integration-test-cat-public-sale"
+    }
+  },
+  "ids": {
+    "DESTINATION_ID": "e6666666-6666-4666-8666-666666666601",
+    "ACTIVITY_ID": "e6666666-6666-4666-8666-666666666602",
+    "PACKAGE_PUBLISHED_ID": "e6666666-6666-4666-8666-666666666603",
+    "PACKAGE_DEACTIVATE_ID": "e6666666-6666-4666-8666-666666666604",
+    "PACKAGE_ANALYTICS_ID": "e6666666-6666-4666-8666-666666666605",
+    "BOOKING_ANALYTICS_ID": "e6666666-6666-4666-8666-666666666606",
+    "TM_PROFILE_ID": "6f07d4d6-0f8b-5744-9a10-a26f5943fca9",
+    "SALE_PROFILE_ID": "779eb566-5b81-59d9-b0e1-6a725eb0b951",
+    "SCHOOL_REP_PROFILE_ID": "765cee19-d98b-5163-9aba-1e0365ee2b79",
+    "SCHOOL_ID": "57fa2c8a-be20-5ae9-85ec-e2203d87ef47"
+  },
+  "endpoints": {
+    "publicList": "http://localhost:18080/api/v1/public/tour-packages",
+    "publicDetail": "http://localhost:18080/api/v1/public/tour-packages/{packageId}",
+    "staffDetail": "http://localhost:18080/api/v1/tour-packages/{packageId}",
+    "staffItinerary": "http://localhost:18080/api/v1/tour-packages/{packageId}/itinerary-items",
+    "staffImages": "http://localhost:18080/api/v1/tour-packages/{packageId}/images",
+    "uploadImages": "http://localhost:18080/api/v1/tour-packages/{packageId}/images",
+    "deactivate": "http://localhost:18080/api/v1/tour-packages/{packageId}/deactivate",
+    "reactivate": "http://localhost:18080/api/v1/tour-packages/{packageId}/reactivate",
+    "salesTourPackageAnalytics": "http://localhost:18080/api/v1/analytics/tour-packages?audience=sales&from=2026-01-01&to=2026-12-31&limit=20"
+  },
+  "cat15": {
+    "publicDetailUrl": "http://localhost:18080/api/v1/public/tour-packages/e6666666-6666-4666-8666-666666666603",
+    "expectedTags": ["beach", "teambuilding", "published"],
+    "expectedDestinationName": "CAT Public Dest Vinpearl Nha Trang",
+    "expectedActivityName": "CAT Public Activity Sand Castle"
+  },
+  "cat16": {
+    "packageId": "e6666666-6666-4666-8666-666666666604",
+    "deactivateUrl": "http://localhost:18080/api/v1/tour-packages/e6666666-6666-4666-8666-666666666604/deactivate",
+    "publicDetailUrl": "http://localhost:18080/api/v1/public/tour-packages/e6666666-6666-4666-8666-666666666604"
+  },
+  "cat17": {
+    "packageId": "e6666666-6666-4666-8666-666666666605",
+    "bookingId": "e6666666-6666-4666-8666-666666666606",
+    "deactivateUrl": "http://localhost:18080/api/v1/tour-packages/e6666666-6666-4666-8666-666666666605/deactivate",
+    "analyticsUrl": "http://localhost:18080/api/v1/analytics/tour-packages?audience=sales&from=2026-01-01&to=2026-12-31&limit=20",
+    "expectedMinBookingCount": 1
+  }
+}
