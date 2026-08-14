@@ -1,0 +1,84 @@
+digraph face_embedding_infographic {
+  graph [
+    rankdir=TB,
+    splines=ortho,
+    bgcolor="white",
+    pad="0.30",
+    nodesep="0.42",
+    ranksep="0.54",
+    fontname="Arial",
+    label="How face embedding works in VentourKids",
+    labelloc="t",
+    fontsize=25,
+    fontcolor="#16243B"
+  ];
+  node [fontname="Arial", fontsize=13, color="#2E3B52", penwidth=1.35];
+  edge [fontname="Arial", fontsize=10.5, color="#5B6B82", penwidth=1.35, arrowsize=0.72];
+
+  consent [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#9A6200" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#FFF1C7"><B>1. Consent gate</B></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">Face enrollment only after consent</FONT></TD></TR>
+    </TABLE>>];
+  photos [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#167A75" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#D9F5F0"><B>2. Capture face images</B></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">Center, left, right, up, down</FONT></TD></TR>
+    </TABLE>>];
+  insightface [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#4267A9" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+      <TR><TD BGCOLOR="#E4EEFF" CELLPADDING="13"><FONT POINT-SIZE="16"><B>3. InsightFace buffalo_l</B></FONT><BR/><FONT POINT-SIZE="10">Detect face and extract facial features</FONT></TD></TR>
+      <TR><TD BGCOLOR="#F8FBFF" CELLPADDING="8"><FONT POINT-SIZE="10">Image pixels are transformed into numbers</FONT></TD></TR>
+    </TABLE>>];
+  vectors [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#6B4A9E" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#EBE0FA"><B>4. Face embeddings</B></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">One 512-dimensional vector per detected face<BR/>e.g. [0.18, -0.42, ...]</FONT></TD></TR>
+    </TABLE>>];
+  aggregate [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#7B3576" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+      <TR><TD BGCOLOR="#EBC7E8" CELLPADDING="13"><FONT POINT-SIZE="16"><B>5. Build enrollment template</B></FONT></TD></TR>
+      <TR><TD BGCOLOR="#FCF7FC" CELLPADDING="8"><FONT POINT-SIZE="10">Average valid angle vectors, then L2-normalize</FONT><BR/><FONT POINT-SIZE="10">One primary aggregate embedding</FONT></TD></TR>
+    </TABLE>>];
+  database [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#345A7F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#DDECF8"><B>6. Store a vector template</B></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">face_embedding (pgvector)<BR/>model, version, source metadata and status</FONT></TD></TR>
+    </TABLE>>];
+
+  capture [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#167A75" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#D9F5F0"><B>Attendance photo</B></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">Detect first face; retry after image normalization if needed</FONT></TD></TR>
+    </TABLE>>];
+  query [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#4267A9" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#E4EEFF"><B>Query embedding</B></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">Same InsightFace model and 512 dimensions</FONT></TD></TR>
+    </TABLE>>];
+  search [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#6B4A9E" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+      <TR><TD BGCOLOR="#EBE0FA" CELLPADDING="12"><FONT POINT-SIZE="15"><B>Similarity search</B></FONT><BR/><FONT POINT-SIZE="10">Scoped to active school / tour / group candidates</FONT></TD></TR>
+      <TR><TD BGCOLOR="#FBF9FE" CELLPADDING="8"><FONT POINT-SIZE="10">Cosine distance → confidence = 1 − distance</FONT></TD></TR>
+    </TABLE>>];
+  decision [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#127049" CELLBORDER="1" CELLSPACING="0" CELLPADDING="9">
+      <TR><TD COLSPAN="3" BGCOLOR="#DDF7E9"><B>Decision from best candidate</B></TD></TR>
+      <TR><TD BGCOLOR="#EAF9F0"><B>≥ 0.72</B><BR/><FONT POINT-SIZE="10">MATCHED</FONT></TD><TD BGCOLOR="#FFF6DB"><B>0.50–0.71</B><BR/><FONT POINT-SIZE="10">LOW CONFIDENCE</FONT></TD><TD BGCOLOR="#FEEBEA"><B>&lt; 0.50</B><BR/><FONT POINT-SIZE="10">NOT MATCHED</FONT></TD></TR>
+    </TABLE>>];
+
+  consent -> photos;
+  photos -> insightface;
+  insightface -> vectors [xlabel=" detected face embeddings "];
+  vectors -> aggregate;
+  aggregate -> database [xlabel=" normalized 512-D template "];
+
+  database -> search [xlabel=" active primary templates "];
+  capture -> query;
+  query -> search [xlabel=" query vector "];
+  search -> decision [xlabel=" best confidence "];
+
+  { rank=same; consent; photos; }
+  { rank=same; capture; query; }
+  { rank=same; database; capture; }
+}

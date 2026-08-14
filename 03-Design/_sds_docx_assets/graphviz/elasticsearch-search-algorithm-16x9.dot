@@ -1,0 +1,67 @@
+digraph elasticsearch_search_algorithm_16x9 {
+  graph [
+    rankdir=TB,
+    splines=ortho,
+    bgcolor="white",
+    pad="0.30",
+    nodesep="0.34",
+    ranksep="0.50",
+    fontname="Arial",
+    size="16,9!",
+    ratio=compress,
+    label="Elasticsearch search — explained like a library catalogue",
+    labelloc="t",
+    fontsize=25,
+    fontcolor="#16243B"
+  ];
+  node [fontname="Arial", fontsize=13, color="#2E3B52", penwidth=1.35];
+  edge [fontname="Arial", fontsize=10.5, color="#5B6B82", penwidth=1.35, arrowsize=0.72];
+
+  query [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#27649A" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#DCEEFF"><FONT POINT-SIZE="16"><B>1. User searches</B></FONT></TD></TR>
+      <TR><TD><FONT POINT-SIZE="12">“tham quan cu chi”</FONT><BR/><FONT POINT-SIZE="10">May also choose grade, tag or price</FONT></TD></TR>
+    </TABLE>>];
+
+  normalize [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#177C77" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+      <TR><TD BGCOLOR="#D8F4EF" CELLPADDING="11"><FONT POINT-SIZE="16"><B>2. Prepare the words</B></FONT></TD></TR>
+      <TR><TD BGCOLOR="#F4FCFA" CELLPADDING="9"><FONT POINT-SIZE="10">Lowercase • remove accents • remove common words</FONT><BR/><FONT POINT-SIZE="11"><B>“tham”, “quan”, “cu”, “chi”</B></FONT></TD></TR>
+    </TABLE>>];
+
+  catalogue [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#7350A2" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8">
+      <TR><TD COLSPAN="2" BGCOLOR="#EAE0F8"><FONT POINT-SIZE="16"><B>3. Look up the catalogue</B></FONT></TD></TR>
+      <TR><TD BGCOLOR="#FBF9FE" ALIGN="LEFT"><B>Word</B><BR/>“cu”<BR/>“chi”</TD><TD BGCOLOR="#FBF9FE" ALIGN="LEFT"><B>Matching tour documents</B><BR/>Tour A, Tour C<BR/>Tour A, Tour B</TD></TR>
+      <TR><TD COLSPAN="2" BGCOLOR="#F6F1FC"><FONT POINT-SIZE="10">This is the inverted index: word → document list.<BR/>No need to scan every database row.</FONT></TD></TR>
+    </TABLE>>];
+
+  candidates [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#3B6FA8" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#E4EEFF"><FONT POINT-SIZE="16"><B>4. Get candidate tours</B></FONT></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">Keep documents matching one or more query words;<BR/>accept small typos when fuzzy search is enabled.</FONT></TD></TR>
+    </TABLE>>];
+
+  score [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#C04444" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+      <TR><TD BGCOLOR="#FFE1E1" CELLPADDING="11"><FONT POINT-SIZE="16"><B>5. Give each result a relevance score</B></FONT></TD></TR>
+      <TR><TD BGCOLOR="#FFF8F8" CELLPADDING="9"><FONT POINT-SIZE="10">BM25 scores stronger matches higher.<BR/>In this project, tour name prefix matches receive extra priority.</FONT></TD></TR>
+    </TABLE>>];
+
+  filter [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#A66A00" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+      <TR><TD BGCOLOR="#FFF0C8" CELLPADDING="11"><FONT POINT-SIZE="16"><B>6. Apply business filters</B></FONT></TD></TR>
+      <TR><TD BGCOLOR="#FFFBF2" CELLPADDING="9"><FONT POINT-SIZE="10">Only PUBLISHED tours; optionally match grade, tag,<BR/>duration or price. Filters remove results, not add score.</FONT></TD></TR>
+    </TABLE>>];
+
+  results [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#127049" CELLBORDER="1" CELLSPACING="0" CELLPADDING="9">
+      <TR><TD BGCOLOR="#DDF7E9"><FONT POINT-SIZE="16"><B>7. Show best results first</B></FONT></TD></TR>
+      <TR><TD BGCOLOR="#F4FCF7"><FONT POINT-SIZE="10">Sort by score descending; name A–Z breaks ties.</FONT><BR/><BR/><B>1. Tour A — best match</B><BR/>2. Tour C<BR/>3. Tour B</TD></TR>
+    </TABLE>>];
+
+  query -> normalize -> catalogue -> candidates;
+  candidates -> score -> filter -> results;
+  { rank=same; query; normalize; catalogue; candidates; }
+  { rank=same; score; filter; results; }
+}

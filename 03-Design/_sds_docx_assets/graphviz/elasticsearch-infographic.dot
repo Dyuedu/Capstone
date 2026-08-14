@@ -1,0 +1,88 @@
+digraph elasticsearch_infographic {
+  graph [
+    rankdir=TB,
+    splines=ortho,
+    bgcolor="white",
+    pad="0.30",
+    nodesep="0.38",
+    ranksep="0.52",
+    fontname="Arial",
+    label="Elasticsearch in VentourKids — indexing, retrieval and ranking",
+    labelloc="t",
+    fontsize=24,
+    fontcolor="#16243B"
+  ];
+  node [fontname="Arial", fontsize=12.5, color="#2E3B52", penwidth=1.3];
+  edge [fontname="Arial", fontsize=10, color="#5B6B82", penwidth=1.3, arrowsize=0.7];
+
+  postgres [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#2C6092" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#DCEEFF"><B>PostgreSQL is the source of truth</B></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">Roster students • approved media • tour packages</FONT></TD></TR>
+    </TABLE>>];
+  events [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#A05C00" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#FFF0C8"><B>Domain events</B></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">Direct service call or Kafka topic<BR/>elasticsearch.sync.events</FONT></TD></TR>
+    </TABLE>>];
+  sync [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#784F9A" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+      <TR><TD BGCOLOR="#EBE0FA" CELLPADDING="12"><B>ElasticsearchSyncService</B></TD></TR>
+      <TR><TD BGCOLOR="#FBF9FE" CELLPADDING="8"><FONT POINT-SIZE="10">Upsert / delete search documents from events</FONT><BR/><FONT POINT-SIZE="10">Disabled safely when ELASTICSEARCH_ENABLED=false</FONT></TD></TR>
+    </TABLE>>];
+  indexes [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#D46C10" CELLBORDER="1" CELLSPACING="0" CELLPADDING="9">
+      <TR><TD COLSPAN="2" BGCOLOR="#FFE5CC"><B>Search indexes</B></TD></TR>
+      <TR><TD BGCOLOR="#FFF7F0"><B>ventourkids-students</B><BR/><FONT POINT-SIZE="9">name / display name + scopes</FONT></TD><TD BGCOLOR="#FFF7F0"><B>ventourkids-media</B><BR/><FONT POINT-SIZE="9">caption / tagged students + moderation</FONT></TD></TR>
+      <TR><TD COLSPAN="2" BGCOLOR="#FFF7F0"><B>ventourkids-tour-packages</B><BR/><FONT POINT-SIZE="9">name, destinations, description, tags, price, status</FONT></TD></TR>
+    </TABLE>>];
+
+  analyzer [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#177C77" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+      <TR><TD BGCOLOR="#D8F4EF" CELLPADDING="12"><B>Vietnamese text analysis</B></TD></TR>
+      <TR><TD BGCOLOR="#F4FCFA" CELLPADDING="8"><FONT POINT-SIZE="10">standard tokenizer → lowercase → ASCII folding → stop-word removal</FONT><BR/><FONT POINT-SIZE="10">Example: “Tham quan Củ Chi” → searchable normalized terms</FONT></TD></TR>
+    </TABLE>>];
+  inverted [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#4267A9" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+      <TR><TD BGCOLOR="#E4EEFF" CELLPADDING="12"><B>Inverted index</B></TD></TR>
+      <TR><TD BGCOLOR="#F8FBFF" CELLPADDING="8"><FONT POINT-SIZE="10">term → list of matching documents and positions</FONT><BR/><FONT POINT-SIZE="10">Find candidates without scanning every database row</FONT></TD></TR>
+    </TABLE>>];
+
+  request [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#2C6092" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#DCEEFF"><B>Search request</B></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">Keyword plus school / tour / class / status / price filters</FONT></TD></TR>
+    </TABLE>>];
+  boolquery [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#784F9A" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+      <TR><TD BGCOLOR="#EBE0FA" CELLPADDING="12"><B>bool query: retrieve candidates</B></TD></TR>
+      <TR><TD BGCOLOR="#FBF9FE" CELLPADDING="8"><FONT POINT-SIZE="10"><B>must</B>: multi_match / match / match_phrase_prefix</FONT><BR/><FONT POINT-SIZE="10"><B>filter</B>: keyword, exact scope, status, range — no score impact</FONT><BR/><FONT POINT-SIZE="10">Optional fuzzy matching: AUTO edit distance</FONT></TD></TR>
+    </TABLE>>];
+  bm25 [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#C04444" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+      <TR><TD BGCOLOR="#FFE1E1" CELLPADDING="12"><B>Rank candidates: BM25 score</B></TD></TR>
+      <TR><TD BGCOLOR="#FFF8F8" CELLPADDING="8"><FONT POINT-SIZE="10">Higher score when query terms are relevant, rare and well matched</FONT><BR/><FONT POINT-SIZE="10">Project boosts: e.g. tour name prefix 8×, exact name terms 5×</FONT></TD></TR>
+    </TABLE>>];
+  results [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#127049" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD BGCOLOR="#DDF7E9"><B>Sorted results</B></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">_score descending, then name A–Z as a stable tie-breaker</FONT></TD></TR>
+    </TABLE>>];
+  note [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#687589" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9">
+      <TR><TD BGCOLOR="#F1F3F6"><B>Not face recognition</B></TD></TR>
+      <TR><TD><FONT POINT-SIZE="10">Face similarity uses PostgreSQL pgvector + cosine distance,<BR/>not Elasticsearch.</FONT></TD></TR>
+    </TABLE>>];
+
+  postgres -> events -> sync -> indexes;
+  indexes -> analyzer [xlabel=" text fields indexed "];
+  analyzer -> inverted [xlabel=" tokens "];
+  inverted -> boolquery [xlabel=" candidate lookup "];
+  request -> boolquery [xlabel=" keyword + filters "];
+  boolquery -> bm25 [xlabel=" matching documents "];
+  bm25 -> results [xlabel=" _score descending "];
+  note -> request [style=dashed, arrowhead=none, color="#8A919D"];
+
+  { rank=same; request; inverted; }
+  { rank=same; note; request; }
+}

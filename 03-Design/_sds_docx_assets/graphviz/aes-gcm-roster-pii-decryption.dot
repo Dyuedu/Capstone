@@ -1,0 +1,88 @@
+digraph aes_gcm_roster_pii_decryption {
+  graph [
+    rankdir=LR,
+    bgcolor="white",
+    pad="0.32",
+    nodesep="0.48",
+    ranksep="0.88",
+    fontname="Arial",
+    label="VentourKids roster PII decryption — AES-GCM verification flow",
+    labelloc="t",
+    fontsize=22,
+    fontcolor="#172033"
+  ];
+
+  node [fontname="Arial", fontsize=13, color="#263247", penwidth=1.35];
+  edge [fontname="Arial", fontsize=11, color="#56657B", penwidth=1.35, arrowsize=0.75];
+
+  database_payload [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#263247" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
+        <TR><TD COLSPAN="3" BGCOLOR="#F8FAFC"><B>Database column</B><BR/><FONT POINT-SIZE="10">Base64 encoded encrypted payload</FONT></TD></TR>
+        <TR>
+          <TD BGCOLOR="#DDF6F3"><B>IV</B><BR/><FONT POINT-SIZE="10">12 bytes</FONT></TD>
+          <TD BGCOLOR="#DDE3EC"><B>Ciphertext</B></TD>
+          <TD BGCOLOR="#F7DDEC"><B>GCM tag</B><BR/><FONT POINT-SIZE="10">128 bits</FONT></TD>
+        </TR>
+      </TABLE>
+    >
+  ];
+
+  decode [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#3D5F9D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11">
+        <TR><TD BGCOLOR="#E7F0FF"><B>Base64 decode &amp; split</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">Read first 12 bytes as IV<BR/>Remaining bytes = ciphertext || tag</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+
+  key [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#A36B00" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+        <TR><TD BGCOLOR="#FFF3D4"><B>AES key</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">Same Base64 environment/property key<BR/>16 / 24 / 32 decoded bytes</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+
+  aes [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#7B3576" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+        <TR><TD BGCOLOR="#EBC7E8" CELLPADDING="16"><FONT POINT-SIZE="20"><B>AES-GCM decrypt</B></FONT><BR/><FONT POINT-SIZE="11">AES/GCM/NoPadding</FONT></TD></TR>
+        <TR><TD BGCOLOR="#FCF7FC" CELLPADDING="9"><FONT POINT-SIZE="10">Validates the 128-bit tag before returning plaintext</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+
+  plaintext [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#127049" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11">
+        <TR><TD BGCOLOR="#DDF7E9"><B>Roster PII</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="11">UTF-8 plaintext attribute<BR/>returned to the application</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+
+  rejected [
+    shape=plain,
+    label=<
+      <TABLE BORDER="1" COLOR="#B42318" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+        <TR><TD BGCOLOR="#FEE4E2"><B>Reject tampered payload</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">Wrong key, IV, ciphertext or tag<BR/>causes cipher.doFinal(...) to fail</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+
+  database_payload -> decode [label=" Base64 input "];
+  decode -> aes [label=" IV + ciphertext || tag "];
+  key -> aes [label=" key "];
+  aes -> plaintext [label=" verified plaintext ", color="#127049", fontcolor="#127049", penwidth=1.8];
+  aes -> rejected [style=dashed, color="#B42318", fontcolor="#B42318", label=" authentication fails "];
+  { rank=same; key; rejected; }
+}
