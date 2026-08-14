@@ -1,0 +1,17 @@
+@startuml
+title WF5 - Tour Closing Evaluation (Swimlane)
+|Tour Guide or Teacher|
+start
+:Confirm handover (UC-2.78);
+:Return GPS devices (UC-2.97);
+|Tour Operator / Guide|
+:Generate closing report (UC-2.98);
+|Tour Manager|
+:Approve / reject report;
+|School or Parent|
+:Submit feedback (UC-2.99);
+|Tour Operator / System|
+:Complete tour closing (UC-2.70)\nOperationPlan COMPLETED;
+:Post-tour retention job (UC-2.111);
+stop
+@enduml

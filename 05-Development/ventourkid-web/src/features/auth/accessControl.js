@@ -9,11 +9,16 @@ export const USER_ROLES = Object.freeze({
   TOUR_GUIDE: 'TOUR_GUIDE',
 })
 
+export const MOBILE_ONLY_ROLES = Object.freeze([
+  USER_ROLES.PARENT,
+  USER_ROLES.TEACHER,
+  USER_ROLES.TOUR_GUIDE,
+])
+
 export const WEB_PORTAL_ROLES = Object.freeze([
   USER_ROLES.ADMIN,
   USER_ROLES.SALES_STAFF,
   USER_ROLES.SCHOOL_REPRESENTATIVE,
-  USER_ROLES.TEACHER,
   USER_ROLES.TOUR_MANAGER,
   USER_ROLES.TOUR_OPERATOR_STAFF,
 ])
@@ -34,56 +39,93 @@ export const PERMISSIONS = Object.freeze({
   DASHBOARD_SCHOOL_VIEW: 'DASHBOARD_SCHOOL_VIEW',
   DASHBOARD_STAFF_VIEW: 'DASHBOARD_STAFF_VIEW',
   SCHOOL_MANAGE: 'SCHOOL_MANAGE',
+  ACCOUNT_MANAGE: 'ACCOUNT_MANAGE',
   USER_MANAGE: 'USER_MANAGE',
   ROLE_MANAGE: 'ROLE_MANAGE',
   APPROVAL_VIEW: 'APPROVAL_VIEW',
   AUDIT_LOG_VIEW: 'AUDIT_LOG_VIEW',
   TOUR_VIEW: 'TOUR_VIEW',
   TRACKING_VIEW: 'TRACKING_VIEW',
+  GPS_DEVICE_MANAGE: 'GPS_DEVICE_MANAGE',
+  TRACKING_ASSIGN: 'TRACKING_ASSIGN',
+  TRACKING_REPLACE: 'TRACKING_REPLACE',
+  TRACKING_ALERT_MANAGE: 'TRACKING_ALERT_MANAGE',
+  TRACKING_POLICY_MANAGE: 'TRACKING_POLICY_MANAGE',
+  TRACKING_INCIDENT_MANAGE: 'TRACKING_INCIDENT_MANAGE',
+  TRACKING_STAFF_MANAGE: 'TRACKING_STAFF_MANAGE',
+  TOUR_REQUEST_CREATE: 'TOUR_REQUEST_CREATE',
   TOUR_REQUEST_VIEW: 'TOUR_REQUEST_VIEW',
+  BOOKING_VIEW: 'BOOKING_VIEW',
+  BOOKING_MANAGE: 'BOOKING_MANAGE',
+  BOOKING_CONFIRM: 'BOOKING_CONFIRM',
+  CONTRACT_VIEW: 'CONTRACT_VIEW',
+  CONTRACT_MANAGE: 'CONTRACT_MANAGE',
+  CONTRACT_APPROVE: 'CONTRACT_APPROVE',
   ROSTER_VIEW: 'ROSTER_VIEW',
   DOCUMENT_REVIEW: 'DOCUMENT_REVIEW',
   TEACHER_VIEW: 'TEACHER_VIEW',
   MESSAGE_VIEW: 'MESSAGE_VIEW',
+  LIVESTREAM_VIEW: 'LIVESTREAM_VIEW',
+  LIVESTREAM_MANAGE: 'LIVESTREAM_MANAGE',
+  MEDIA_MANAGE: 'MEDIA_MANAGE',
+  MEDIA_MODERATE: 'MEDIA_MODERATE',
+  SESSION_MANAGE: 'SESSION_MANAGE',
+  SYSTEM_POLICY_MANAGE: 'SYSTEM_POLICY_MANAGE',
+  AI_CHATBOT_MANAGE: 'AI_CHATBOT_MANAGE',
+  DATA_RETENTION_MANAGE: 'DATA_RETENTION_MANAGE',
+  DESTINATION_VIEW: 'DESTINATION_VIEW',
+  DESTINATION_MANAGE: 'DESTINATION_MANAGE',
+  ACTIVITY_VIEW: 'ACTIVITY_VIEW',
+  ACTIVITY_MANAGE: 'ACTIVITY_MANAGE',
+  TOURPACKAGE_VIEW: 'TOURPACKAGE_VIEW',
+  TOURPACKAGE_MANAGE: 'TOURPACKAGE_MANAGE',
+  ATTENDANCE_OPERATE: 'ATTENDANCE_OPERATE',
+  PARENT_CHILD_MANAGE: 'PARENT_CHILD_MANAGE',
+  SEARCH_VIEW: 'SEARCH_VIEW',
+  INCIDENT_REPORT: 'INCIDENT_REPORT',
+  INCIDENT_VIEW: 'INCIDENT_VIEW',
+  INCIDENT_VIEW_CHILD: 'INCIDENT_VIEW_CHILD',
+  INCIDENT_MANAGE: 'INCIDENT_MANAGE',
+  BLOG_MANAGE: 'BLOG_MANAGE',
+  TOURGUIDE_VIEW: 'TOURGUIDE_VIEW',
+  TOURGUIDE_MANAGE: 'TOURGUIDE_MANAGE',
+  TRANSPORT_PROVIDER_VIEW: 'TRANSPORT_PROVIDER_VIEW',
+  TRANSPORT_PROVIDER_MANAGE: 'TRANSPORT_PROVIDER_MANAGE',
+  VEHICLE_VIEW: 'VEHICLE_VIEW',
+  VEHICLE_MANAGE: 'VEHICLE_MANAGE',
+  TRACKER_VIEW: 'TRACKER_VIEW',
+  TRACKER_MANAGE: 'TRACKER_MANAGE',
+  OPERATIONPLAN_VIEW: 'OPERATIONPLAN_VIEW',
+  OPERATIONPLAN_MANAGE: 'OPERATIONPLAN_MANAGE',
+  OPERATIONPLAN_APPROVE: 'OPERATIONPLAN_APPROVE',
 })
 
-const permissionsByRole = {
-  [USER_ROLES.ADMIN]: ['*'],
-  [USER_ROLES.SCHOOL_REPRESENTATIVE]: [
-    PERMISSIONS.DASHBOARD_SCHOOL_VIEW, PERMISSIONS.TOUR_VIEW, PERMISSIONS.TRACKING_VIEW,
-    PERMISSIONS.TOUR_REQUEST_VIEW, PERMISSIONS.ROSTER_VIEW, PERMISSIONS.DOCUMENT_REVIEW,
-    PERMISSIONS.TEACHER_VIEW, PERMISSIONS.MESSAGE_VIEW,
-  ],
-  [USER_ROLES.SALES_STAFF]: [
-    PERMISSIONS.DASHBOARD_STAFF_VIEW, PERMISSIONS.TOUR_VIEW, PERMISSIONS.TOUR_REQUEST_VIEW,
-  ],
-  [USER_ROLES.TOUR_MANAGER]: [
-    PERMISSIONS.DASHBOARD_STAFF_VIEW, PERMISSIONS.TOUR_VIEW, PERMISSIONS.TRACKING_VIEW,
-    PERMISSIONS.APPROVAL_VIEW,
-  ],
-  [USER_ROLES.TOUR_OPERATOR_STAFF]: [
-    PERMISSIONS.DASHBOARD_STAFF_VIEW, PERMISSIONS.TOUR_VIEW, PERMISSIONS.TRACKING_VIEW,
-    PERMISSIONS.ROSTER_VIEW,
-  ],
-  [USER_ROLES.TEACHER]: [
-    PERMISSIONS.DASHBOARD_STAFF_VIEW, PERMISSIONS.TOUR_VIEW, PERMISSIONS.TRACKING_VIEW,
-    PERMISSIONS.ROSTER_VIEW, PERMISSIONS.DOCUMENT_REVIEW,
-  ],
-}
+const CROSS_SCHOOL_PERMISSIONS = Object.freeze([
+  PERMISSIONS.SCHOOL_MANAGE,
+  PERMISSIONS.BOOKING_VIEW,
+  PERMISSIONS.BOOKING_MANAGE,
+  PERMISSIONS.OPERATIONPLAN_VIEW,
+  PERMISSIONS.OPERATIONPLAN_MANAGE,
+  PERMISSIONS.OPERATIONPLAN_APPROVE,
+])
 
 export function getUserRole(user) {
   const role = user?.role ?? user?.roles?.[0]
   return typeof role === 'string' ? role : role?.code ?? null
 }
 
+export function isMobileOnlyRole(role) {
+  return MOBILE_ONLY_ROLES.includes(role)
+}
+
+export function getDisplayName(user) {
+  return user?.fullName || user?.name || user?.displayName || ''
+}
+
 export function getUserPermissions(user) {
   return (user?.permissions ?? []).map((permission) =>
     typeof permission === 'string' ? permission : permission.code,
   )
-}
-
-export function getDefaultPermissions(role) {
-  return permissionsByRole[role] ?? []
 }
 
 export function hasAnyPermission(user, requiredPermissions = []) {
@@ -97,28 +139,9 @@ export function canAccess(user, { roles = [], permissions = [] } = {}) {
   return roleAllowed && hasAnyPermission(user, permissions)
 }
 
-export function decodeAccessToken(accessToken) {
-  try {
-    const encoded = accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    const padded = encoded.padEnd(Math.ceil(encoded.length / 4) * 4, '=')
-    const bytes = Uint8Array.from(atob(padded), (character) => character.charCodeAt(0))
-    return JSON.parse(new TextDecoder().decode(bytes))
-  } catch {
-    return null
-  }
-}
-
-export function createUserFromAccessToken(accessToken, identifier) {
-  const claims = decodeAccessToken(accessToken)
-  const role = Array.isArray(claims?.roles) ? claims.roles[0] : claims?.roles
-  if (!claims?.sub || !role) return null
-
-  return {
-    id: claims.sub,
-    identifier,
-    phoneNumber: claims.phoneNumber,
-    role,
-    name: ROLE_LABELS[role] ?? 'Người dùng VentourKids',
-    permissions: getDefaultPermissions(role),
-  }
+/** Invite parents when roster view + (cross-school staff perms or school-rep). */
+export function canInviteParents(user) {
+  if (!hasAnyPermission(user, [PERMISSIONS.ROSTER_VIEW])) return false
+  if (hasAnyPermission(user, CROSS_SCHOOL_PERMISSIONS)) return true
+  return getUserRole(user) === USER_ROLES.SCHOOL_REPRESENTATIVE
 }

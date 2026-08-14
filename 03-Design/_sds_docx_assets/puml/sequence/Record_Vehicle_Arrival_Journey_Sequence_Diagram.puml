@@ -1,0 +1,80 @@
+@startuml
+!pragma layout smetana
+title Record Vehicle Arrival Journey Sequence Diagram
+skinparam shadowing false
+actor "Tour Guide" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "VehicleJourneyController" as Ctrl
+participant "VehicleJourneyService" as Svc
+participant "JourneyStateMachine" as SM
+participant "GeofenceService" as Geo
+participant "VehicleJourneyRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: confirm vehicle arrival
+activate UI
+UI -> Ctrl: POST /api/v1/vehicle-journeys/{id}/arrive
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: recordArrival(id, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Record Vehicle Arrival Journey
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> SM: check preconditions / collaborate
+  activate SM
+  SM --> Svc: precondition result
+  deactivate SM
+  Svc -> Geo: support step
+  activate Geo
+  Geo --> Svc: OK / data
+  deactivate Geo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(RecordVehicleArrivalJourneyEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: journey ARRIVED
+    Ctrl --> UI: 200 ApiResponse
+  else not departed
+    Svc --> Ctrl: 409 JOURNEY_INVALID_STATE
+    Ctrl --> UI: error status + ProblemDetail
+  else geofence mismatch (soft)
+    Svc --> Ctrl: 422 JOURNEY_GEOFENCE_WARN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

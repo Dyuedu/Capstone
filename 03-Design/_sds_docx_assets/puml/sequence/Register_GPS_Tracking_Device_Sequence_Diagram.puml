@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Register GPS Tracking Device Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TrackerController" as Ctrl
+participant "TrackerService" as Svc
+participant "DeviceRegistryService" as Reg
+participant "GpsDeviceRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: register GPS device into inventory
+activate UI
+UI -> Ctrl: POST /api/v1/trackers
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: register(request, admin)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Register GPS Tracking Device
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Reg: check preconditions / collaborate
+  activate Reg
+  Reg --> Svc: precondition result
+  deactivate Reg
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(RegisterGPSTrackingDeviceEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: GpsDevice AVAILABLE
+    Ctrl --> UI: 200 ApiResponse
+  else IMEI duplicate
+    Svc --> Ctrl: 409 DEVICE_IMEI_EXISTS
+    Ctrl --> UI: error status + ProblemDetail
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

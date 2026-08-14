@@ -1,16 +1,26 @@
-import { Paper, Stack, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
+import { Box, CircularProgress, Stack } from '@mui/material'
 
 import AppPageHeader from '../../../shared/components/AppPageHeader'
 import { getOwnProfile } from '../../auth/api/authApi'
 import { useAuthStore } from '../../auth/store/authStore'
+import { USER_ROLES, getUserRole } from '../../auth/accessControl'
+import ParentProfileView from '../components/parent/ParentProfileView'
+import ProfileEditForm from '../components/ProfileEditForm'
 
 function ProfilePage() {
   const user = useAuthStore((state) => state.user)
   const [profile, setProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  const userRole = getUserRole(user)
+  const isParent = userRole === USER_ROLES.PARENT
 
   useEffect(() => {
     let cancelled = false
+    const timer = setTimeout(() => {
+      if (!cancelled) setLoading(true)
+    }, 0)
 
     getOwnProfile()
       .then((data) => {
@@ -23,24 +33,49 @@ function ProfilePage() {
           setProfile(null)
         }
       })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      })
 
     return () => {
       cancelled = true
+      clearTimeout(timer)
     }
   }, [])
 
+  if (loading && !profile && !user) {
+    return (
+      <Stack sx={{ alignItems: 'center', justifyContent: 'center', py: 8 }}>
+        <CircularProgress size={36} />
+      </Stack>
+    )
+  }
+
   return (
-    <>
-      <AppPageHeader title="Profile" description="Current signed-in account." />
-      <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', p: 3 }}>
-        <Stack spacing={1}>
-          <Typography variant="h6">{profile?.fullName || user?.name || 'VentourKid User'}</Typography>
-          <Typography color="text.secondary">{profile?.email || user?.email || 'No email loaded'}</Typography>
-          <Typography color="text.secondary">{profile?.phoneNumber || user?.phoneNumber || 'No phone loaded'}</Typography>
-          <Typography color="text.secondary">{profile?.role || user?.role || 'No role loaded'}</Typography>
-        </Stack>
-      </Paper>
-    </>
+    <Box sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
+      {!isParent && (
+        <AppPageHeader
+          title="Thông tin Tài khoản"
+          description="Quản lý hồ sơ định danh và phiên truy cập hệ thống VentourKids."
+        />
+      )}
+
+      {isParent ? (
+        <ParentProfileView
+          profile={profile}
+          user={user}
+          onProfileUpdated={(updated) => setProfile(updated)}
+        />
+      ) : (
+        <ProfileEditForm
+          profile={profile}
+          user={user}
+          onProfileUpdated={(updated) => setProfile(updated)}
+        />
+      )}
+    </Box>
   )
 }
 

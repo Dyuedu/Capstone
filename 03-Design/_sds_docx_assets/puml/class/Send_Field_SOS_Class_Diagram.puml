@@ -1,0 +1,41 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Send Field SOS Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class TrackingIncidentController << (C,#C8E6C9) controller >> {
+  -trackingIncidentService: TrackingIncidentService
+  --
+  +sendSos(SosRequest): ApiResponse~IncidentResponse~
+}
+class TrackingIncidentService << (C,#FFF9C4) service >> {
+  +sendSos(request, actor)
+  +attachTrackerSnapshot
+}
+class IncidentReportRepository << (C,#FFE0B2) repository >> {
+  +save
+}
+class NotificationService << (C,#FFF9C4) service >> {
+  +notifyOpsEscalation
+}
+class TrackingIncidentRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class TrackingIncidentResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class IncidentReport << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+TrackingIncidentController --> TrackingIncidentService
+TrackingIncidentService --> IncidentReportRepository
+TrackingIncidentService ..> IncidentReport : persists
+IncidentReportRepository ..> IncidentReport : maps
+TrackingIncidentController ..> TrackingIncidentRequest : uses
+TrackingIncidentService ..> TrackingIncidentResponse : returns
+@enduml

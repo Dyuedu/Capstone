@@ -1,0 +1,71 @@
+@startuml
+title Figure 2.1.10 — Parent Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
+
+actor "User" as User
+actor "Parent" as Parent
+Parent --|> User
+actor "LiveKit" as LiveKit
+actor "Amazon S3" as Amazon_S3
+actor "FCM" as FCM
+actor "InsightFace" as InsightFace
+actor "Map4D" as Map4D
+
+rectangle "VentourKids" {
+  usecase "UC-43 Accept\nParent Invitation" as invite
+  usecase "UC-44 Link Parent\nto Child" as link
+  usecase "UC-45 Verify\nParent Trip Link" as otp
+  usecase "UC-96 Parent Enroll\nLinked Student Face" as face_enroll
+  usecase "UC-30/95 Submit\nTrip Consents" as consent
+  usecase "UC-83 Parent Current\nTour Dashboard" as dashboard
+  usecase "View Approved\nTour Media" as media
+  usecase "UC-102 Like\nTour Media" as like
+  usecase "UC-62 Watch\nLivestream" as live
+  usecase "UC-103 Get\nLivestream Replay" as replay
+  usecase "UC-113 View Tracking\nTrail Snapshot" as tracking
+  usecase "UC-99 Submit\nTour Feedback" as feedback
+  usecase "UC-67/68\nNotifications" as noti
+}
+
+Parent --> dashboard
+Parent --> consent
+Parent --> media
+Parent --> tracking
+link ..> invite : <<extends>>
+otp ..> link : <<extends>>
+face_enroll ..> link : <<extends>>
+consent ..> invite : <<extends>>
+like ..> media : <<extends>>
+live ..> dashboard : <<extends>>
+replay ..> live : <<extends>>
+tracking ..> dashboard : <<extends>>
+feedback ..> dashboard : <<extends>>
+noti ..> dashboard : <<extends>>
+media ..> dashboard : <<extends>>
+LiveKit --> live
+LiveKit --> replay
+Amazon_S3 --> media
+Amazon_S3 --> face_enroll
+FCM --> noti
+InsightFace --> face_enroll
+Map4D --> tracking
+@enduml

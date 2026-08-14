@@ -1,0 +1,43 @@
+@startuml
+title Parent
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 70
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BorderColor #333333
+  FontColor #111111
+  RoundCorner 8
+}
+
+rectangle "P-13 Invite/Consent\n/invite|/consent" as P13 #FFF2CC
+rectangle "P-14 Auth\n/login|/register-parent" as P14 #FFF2CC
+rectangle "P-01 Dashboard\n/parent/dashboard" as P01 #D9D2E9
+rectangle "P-04 Face Enroll\n/face-enroll" as P04 #D0E0E3
+rectangle "P-09 Tracking\n/tracking" as P09 #A2C4C9
+rectangle "P-07 Watch Live\n/livestream/watch" as P07 #A2C4C9
+rectangle "P-08 Replay\n/livestream/replay" as P08 #A2C4C9
+rectangle "P-05 Media\n/media/timeline" as P05 #CFE2F3
+rectangle "P-06 Newsfeed\n/newsfeed" as P06 #CFE2F3
+rectangle "P-10 Tours\n/tours" as P10 #D9D2E9
+rectangle "P-02 History\n/tour-history" as P02 #D9D2E9
+rectangle "P-03 Feedback\n/feedback" as P03 #C6EFCE
+rectangle "P-11 Notifications\n/notifications" as P11 #D0E0E3
+
+P13 --> P14
+P14 --> P01
+P01 --> P04
+P01 --> P09
+P01 --> P07
+P07 --> P08
+P01 --> P05
+P05 --> P06
+P01 --> P10
+P10 --> P02
+P02 --> P03
+P01 --> P11
+@enduml

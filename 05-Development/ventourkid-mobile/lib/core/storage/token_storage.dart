@@ -8,4 +8,10 @@ abstract interface class TokenStorage {
   Future<String?> getRefreshToken();
 
   Future<void> clearTokens();
+
+  Future<String?> getUserRole();
+
+  Future<String?> getAccountId();
+
+  Future<String?> getPhoneNumber();
 }

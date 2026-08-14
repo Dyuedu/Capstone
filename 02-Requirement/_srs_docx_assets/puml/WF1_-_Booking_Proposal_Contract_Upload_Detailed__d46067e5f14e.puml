@@ -1,0 +1,66 @@
+@startuml
+title WF1 - Booking, Proposal & Contract Upload (Detailed)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#BDD7EE|School Rep|
+start
+:1. Create booking request\n(ONLINE);
+note right
+  Offline path: Sales creates
+  booking on behalf of school
+end note
+|#FFE699|Sales Staff|
+:2. Claim booking from queue;
+label proposal_loop
+:3. Create / revise proposal version;
+:4. Send proposal to school;
+|#BDD7EE|School Rep|
+:5. Review proposal details;
+if (6. Accept proposal?) then (no)
+  :7. Reject / request changes;
+  |#FFE699|Sales Staff|
+  goto proposal_loop
+else (yes)
+  |#FFE699|Sales Staff|
+  :8. Create contract draft;
+  :9. Upload signed & sealed PDF;
+  :10. Extract amounts (OCR);
+  :11. Confirm contract amounts;
+  :12. Submit contract for review;
+  |#FFF2CC|Tour Manager|
+  if (13. Contract approved?) then (no)
+    :14. Return contract for correction;
+    |#FFE699|Sales Staff|
+    :9. Upload signed & sealed PDF;
+    :10. Extract amounts (OCR);
+    :11. Confirm contract amounts;
+    :12. Submit contract for review;
+    |#FFF2CC|Tour Manager|
+  else (yes)
+  endif
+  |#FFE699|Sales Staff|
+  :15. Finalize contract;
+  |#F8CBAD|System|
+  :16. Set booking CONFIRMED;
+  :17. Seed OperationPlan\n(PENDING_PLANNING);
+  stop
+endif
+@enduml

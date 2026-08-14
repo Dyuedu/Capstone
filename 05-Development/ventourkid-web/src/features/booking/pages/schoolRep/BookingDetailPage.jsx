@@ -1,0 +1,425 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Calendar, CheckCircle2, ExternalLink, FileText, PackageOpen, Upload, Users, XCircle } from 'lucide-react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { toast } from 'sonner'
+
+import Button from '../../../../shared/components/ui/Button'
+import Card from '../../../../shared/components/ui/Card'
+import EmptyState from '../../../../shared/components/ui/EmptyState'
+import PageHeader from '../../../../shared/components/ui/PageHeader'
+import StatusPill from '../../../../shared/components/ui/StatusPill'
+import Tabs from '../../../../shared/components/ui/Tabs'
+import { getPublicTourPackage } from '../../../tourpackage/api/publicTourPackageApi'
+import {
+  confirmOperationPlanRoster,
+  getOperationPlanByBooking,
+} from '../../../operation-plan/api/operationPlanApi'
+import ProposalVersionsCard from '../../components/ProposalVersionsCard'
+import {
+  attachSignedFile,
+  cancelBooking,
+  getBooking,
+  getBookingHistory,
+  getContractForVersion,
+  listProposalVersions,
+} from '../../api/bookingApi'
+import { bookingStatusLabel } from '../../constants'
+import ConsentStatusPanel from '../../../operation-plan/components/ConsentStatusPanel'
+import PostTourFeedbackPanel from './PostTourFeedbackPanel'
+import SchoolRepPrepProgressCard from '../../components/schoolRep/SchoolRepPrepProgressCard'
+
+function buildTabs(hasOperationPlan) {
+  const tabs = ['Thông tin', 'Đề xuất', 'Hợp đồng', 'Lịch sử']
+  if (hasOperationPlan) tabs.splice(1, 0, 'Kế hoạch vận hành')
+  tabs.push('Đánh giá sau tour')
+  return tabs
+}
+
+function BookingDetailPage() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const [booking, setBooking] = useState(null)
+  const [tourPackage, setTourPackage] = useState(null)
+  const [versions, setVersions] = useState([])
+  const [contract, setContract] = useState(null)
+  const [history, setHistory] = useState([])
+  const [tab, setTab] = useState('Thông tin')
+  const [loading, setLoading] = useState(true)
+  const [uploadingContract, setUploadingContract] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
+  const [operationPlan, setOperationPlan] = useState(null)
+  const [confirmingRoster, setConfirmingRoster] = useState(false)
+
+  const reload = useCallback((mountedRef) => {
+    const isMounted = () => mountedRef === undefined || mountedRef.current
+    getBooking(id)
+      .then((data) => {
+        if (!isMounted()) return
+        setBooking(data)
+        if (data?.tourPackageId) {
+          getPublicTourPackage(data.tourPackageId)
+            .then((pkg) => isMounted() && setTourPackage(pkg))
+            .catch(() => isMounted() && setTourPackage(null))
+        }
+        if (['CONFIRMED', 'ONGOING', 'COMPLETED'].includes(data?.status) && data?.channel !== 'OFFLINE') {
+          getOperationPlanByBooking(data.id)
+            .then((plan) => isMounted() && setOperationPlan(plan))
+            .catch(() => isMounted() && setOperationPlan(null))
+        } else {
+          setOperationPlan(null)
+        }
+      })
+      .catch((error) => toast.error(error?.message || 'Không tải được booking.'))
+      .finally(() => isMounted() && setLoading(false))
+    listProposalVersions(id)
+      .then((vs) => {
+        if (!isMounted()) return
+        setVersions(vs)
+        // Hợp đồng gắn với bản đề xuất đã được chấp nhận (hoặc bản mới nhất) — nhà trường xem lại bản đã ký.
+        const contractVersion = vs.find((v) => v.status === 'ACCEPTED') || vs[0]
+        if (contractVersion) {
+          getContractForVersion(contractVersion.id).then((data) => isMounted() && setContract(data)).catch(() => isMounted() && setContract(null))
+        }
+      })
+      .catch(() => isMounted() && setVersions([]))
+    getBookingHistory(id).then((data) => isMounted() && setHistory(data)).catch(() => isMounted() && setHistory([]))
+  }, [id])
+
+  useEffect(() => {
+    const mountedRef = { current: true }
+    reload(mountedRef)
+    return () => {
+      mountedRef.current = false
+    }
+  }, [id, reload])
+
+  if (loading) {
+    return (
+      <Card>
+        <p className="text-sm text-neutral-500">Đang tải thông tin booking...</p>
+      </Card>
+    )
+  }
+
+  if (!booking) {
+    return (
+      <EmptyState
+        icon={FileText}
+        title="Không tải được booking"
+        description="Vui lòng thử lại hoặc quay về danh sách booking của trường."
+        action={<Button to="/school-rep/bookings">Quay lại danh sách</Button>}
+      />
+    )
+  }
+
+  const isOffline = booking.channel === 'OFFLINE'
+  // ADR-ALT-02: OFFLINE — accept via signed contract / reject via Sales proxy, not school web.
+  const canReviewProposal = !isOffline && booking.status === 'PROPOSAL_SENT'
+  // ADR-ALT-01: OFFLINE bookings are sales-owned — school cannot cancel on portal.
+  const canCancel = !isOffline && ['DRAFT', 'PENDING', 'IN_CONSULTATION'].includes(booking.status)
+  const acceptedVersion = versions.find((v) => v.status === 'ACCEPTED') || versions[0]
+  const canUploadSignedContract = ['DRAFT', 'PENDING_REVIEW', 'APPROVED_FOR_SIGNING'].includes(contract?.status)
+
+  const handleSignedContractUpload = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || !contract) return
+    setUploadingContract(true)
+    try {
+      const updated = await attachSignedFile(contract.id, file)
+      setContract(updated)
+      toast.success('Đã upload hợp đồng đã ký.')
+    } catch (error) {
+      toast.error(error?.message || 'Không thể upload hợp đồng đã ký.')
+    } finally {
+      setUploadingContract(false)
+    }
+  }
+
+  const handleCancel = async () => {
+    const reason = window.prompt('Nhập lý do hủy booking')
+    if (reason === null) return
+    setCancelling(true)
+    try {
+      const updated = await cancelBooking(booking.id, reason || 'Nhà trường hủy yêu cầu')
+      setBooking(updated)
+      const nextHistory = await getBookingHistory(booking.id).catch(() => history)
+      setHistory(nextHistory)
+      toast.success('Đã hủy booking.')
+    } catch (error) {
+      toast.error(error?.message || 'Không thể hủy booking.')
+    } finally {
+      setCancelling(false)
+    }
+  }
+
+  const handleConfirmRoster = async () => {
+    if (!operationPlan?.id) return
+    setConfirmingRoster(true)
+    try {
+      const updated = await confirmOperationPlanRoster(operationPlan.id)
+      setOperationPlan(updated)
+      toast.success('Đã xác nhận sĩ số cuối cho chuyến đi.')
+    } catch (error) {
+      toast.error(error?.message || 'Không thể xác nhận sĩ số.')
+    } finally {
+      setConfirmingRoster(false)
+    }
+  }
+
+  const canConfirmRoster =
+    booking.channel !== 'OFFLINE' &&
+    booking.status === 'CONFIRMED' &&
+    operationPlan &&
+    !operationPlan.schoolRosterConfirmedAt
+
+  const hasOperationPlan = Boolean(
+    operationPlan && ['CONFIRMED', 'ONGOING', 'COMPLETED'].includes(booking.status),
+  )
+  const tabs = buildTabs(hasOperationPlan)
+
+  return (
+    <>
+      <PageHeader
+        crumbs={[{ label: 'Danh sách booking', to: '/school-rep/bookings' }, { label: booking.id }]}
+        title={tourPackage?.name || booking.displayName || 'Booking chưa gắn gói chuyến tham quan'}
+        description={`${booking.schoolName || 'Nhà trường'} · ${booking.expectedStudentCount} học sinh · Ngày chuyến tham quan dự kiến ${booking.desiredTourDate}`}
+        onRefresh={() => reload()}
+        actions={
+          <>
+            <StatusPill status={booking.status} />
+            {canConfirmRoster ? (
+              <Button
+                size="sm"
+                icon={<CheckCircle2 size={14} />}
+                disabled={confirmingRoster}
+                onClick={handleConfirmRoster}
+              >
+                {confirmingRoster ? 'Đang xác nhận…' : 'Xác nhận sĩ số'}
+              </Button>
+            ) : null}
+            {canCancel ? (
+              <Button variant="outline" size="sm" icon={<XCircle size={14} />} disabled={cancelling} onClick={handleCancel}>
+                Hủy booking
+              </Button>
+            ) : null}
+          </>
+        }
+      />
+
+      {operationPlan?.rosterLockedAt ? (
+        <ConsentStatusPanel plan={operationPlan} schoolView />
+      ) : null}
+
+      <Tabs tabs={tabs} active={tab} onChange={setTab} />
+
+      <div className="mt-6">
+        {tab === 'Thông tin' && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {hasOperationPlan ? (
+              <SchoolRepPrepProgressCard plan={operationPlan} bookingId={booking.id} />
+            ) : null}
+            <Card>
+              <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-neutral-400">
+                <PackageOpen size={13} /> Gói chuyến tham quan
+              </p>
+              <div className="mt-3 space-y-2 text-sm text-neutral-700">
+                <p>
+                  Tên gói: <span className="font-medium">{tourPackage?.name || 'Chưa chọn gói cụ thể'}</span>
+                </p>
+                {booking.salesStaffName ? (
+                  <p>
+                    Sales phụ trách: <span className="font-medium">{booking.salesStaffName}</span>
+                  </p>
+                ) : null}
+                {isOffline ? (
+                  <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                    Booking do Sales quản lý (OFFLINE). Quyết định đề xuất và hủy yêu cầu thực hiện qua
+                    Sales / hợp đồng ký — không thao tác trên portal trường.
+                  </p>
+                ) : null}
+              </div>
+            </Card>
+            <Card>
+              <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-neutral-400">
+                <Calendar size={13} /> Thông tin chuyến tham quan
+              </p>
+              <div className="mt-3 space-y-2 text-sm text-neutral-700">
+                <p>
+                  Ngày chuyến tham quan dự kiến: <span className="font-medium">{booking.desiredTourDate}</span>
+                </p>
+                <p>
+                  Khối lớp: <span className="font-medium">{booking.targetGrade}</span>
+                </p>
+              </div>
+            </Card>
+            <Card className="sm:col-span-2">
+              <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-neutral-400">
+                <Users size={13} /> Số lượng
+              </p>
+              <div className="mt-3 space-y-2 text-sm text-neutral-700">
+                <p>
+                  Số học sinh dự kiến: <span className="font-medium">{booking.expectedStudentCount}</span>
+                </p>
+                {operationPlan?.schoolRosterConfirmedAt ? (
+                  <p className="text-emerald-700">
+                    Đã xác nhận sĩ số lúc{' '}
+                    {new Date(operationPlan.schoolRosterConfirmedAt).toLocaleString('vi-VN')}
+                    {operationPlan.rosterLockedAt ? ' · Ops đã chốt danh sách' : ' · chờ Ops chốt danh sách'}
+                  </p>
+                ) : canConfirmRoster ? (
+                  <p className="text-amber-700">
+                    Sau khi import/kiểm tra danh sách học sinh, hãy bấm &quot;Xác nhận sĩ số&quot; (BR-55).
+                  </p>
+                ) : null}
+                {operationPlan && booking.channel !== 'OFFLINE' ? (
+                  <p className="text-neutral-500">
+                    Đồng thuận khuôn mặt: Ops gửi link cho phụ huynh trên tab Đồng thuận; hết hạn chưa phản hồi thì hệ thống tự từ chối khuôn mặt.
+                  </p>
+                ) : null}
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {tab === 'Kế hoạch vận hành' && hasOperationPlan ? (
+          <div className="space-y-4">
+            <SchoolRepPrepProgressCard plan={operationPlan} bookingId={booking.id} compact />
+            <Card>
+              <p className="text-sm text-neutral-600">
+                Xem lịch trình chi tiết, phương tiện, hướng dẫn viên và tiến độ chuẩn bị đầy đủ trên trang kế hoạch vận hành.
+              </p>
+              <div className="mt-4">
+                <Button to={`/school-rep/bookings/${booking.id}/plan`}>Mở kế hoạch vận hành</Button>
+              </div>
+            </Card>
+          </div>
+        ) : null}
+
+        {tab === 'Đề xuất' && (
+          <div className="space-y-4">
+            {canReviewProposal ? (
+              <Card>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-neutral-900">Có đề xuất mới cần phản hồi</p>
+                    <p className="mt-1 text-xs text-neutral-400">
+                      Xem chi tiết đề xuất và chấp nhận hoặc từ chối để Sales tiếp tục.
+                    </p>
+                  </div>
+                  <Button to={`/school-rep/bookings/${booking.id}/proposal`}>Xem & phản hồi</Button>
+                </div>
+              </Card>
+            ) : null}
+
+            {versions.length ? (
+              <ProposalVersionsCard versions={versions} />
+            ) : (
+              <Card>
+                <EmptyState
+                  icon={FileText}
+                  title="Chưa có đề xuất nào"
+                  description="Nhân viên kinh doanh sẽ gửi đề xuất/báo giá sau khi hoàn tất tư vấn với trường."
+                />
+              </Card>
+            )}
+          </div>
+        )}
+
+        {tab === 'Hợp đồng' && (
+          <Card>
+            {contract ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold text-neutral-900">Hợp đồng #{contract.id.slice(0, 8)}</p>
+                    <p className="mt-1 text-xs text-neutral-400">
+                      {contract.signedDocumentId ? 'Đã đính kèm bản đã ký' : 'Chưa đính kèm bản đã ký'}
+                    </p>
+                  </div>
+                  <StatusPill status={contract.status} />
+                </div>
+                {contract.content ? (
+                  <pre className="max-h-80 overflow-y-auto whitespace-pre-wrap rounded-xl border border-neutral-200 bg-neutral-50/60 p-4 text-sm text-neutral-700">
+                    {contract.content}
+                  </pre>
+                ) : null}
+                {contract.signedFileUrl ? (
+                  <div>
+                    <a
+                      href={contract.signedFileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-900 underline underline-offset-2 hover:text-neutral-700"
+                    >
+                      Xem bản hợp đồng đã ký (PDF) <ExternalLink size={13} />
+                    </a>
+                    <p className="mt-1 text-xs text-neutral-400">Đường dẫn có hiệu lực 15 phút kể từ khi tải trang này.</p>
+                  </div>
+                ) : null}
+                {canUploadSignedContract ? (
+                  <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+                    <p className="text-sm font-semibold text-neutral-900">Upload hợp đồng đã ký</p>
+                    <p className="mt-1 text-xs text-neutral-500">Chỉ nhận file PDF tối đa 10MB.</p>
+                    <label className="mt-3 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-neutral-800">
+                      <Upload size={14} />
+                      {uploadingContract ? 'Đang upload...' : 'Chọn file PDF'}
+                      <input
+                        type="file"
+                        accept="application/pdf"
+                        className="hidden"
+                        disabled={uploadingContract}
+                        onChange={handleSignedContractUpload}
+                      />
+                    </label>
+                  </div>
+                ) : acceptedVersion && !contract ? (
+                  <p className="text-sm text-neutral-500">Hợp đồng sẽ xuất hiện sau khi Sales tạo bản hợp đồng cho đề xuất đã chấp nhận.</p>
+                ) : null}
+              </div>
+            ) : (
+              <EmptyState
+                icon={FileText}
+                title="Chưa có hợp đồng"
+                description="Hợp đồng sẽ xuất hiện ở đây sau khi nhân viên kinh doanh soạn và đính kèm bản đã ký."
+              />
+            )}
+          </Card>
+        )}
+
+        {tab === 'Lịch sử' && (
+          <Card padded={false}>
+            {history.length === 0 ? (
+              <div className="p-5 text-sm text-neutral-500">Chưa có lịch sử thay đổi trạng thái.</div>
+            ) : (
+              <div className="divide-y divide-neutral-100 text-sm">
+                {history.map((h) => (
+                  <div key={h.id} className="flex items-center justify-between px-5 py-3.5">
+                    <span className="text-neutral-700">
+                      {h.fromStatus
+                        ? `${bookingStatusLabel(h.fromStatus)} → ${bookingStatusLabel(h.toStatus)}`
+                        : `Tạo mới → ${bookingStatusLabel(h.toStatus)}`}
+                    </span>
+                    <span className="text-xs text-neutral-400">{new Date(h.occurredAt).toLocaleString('vi-VN')}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        )}
+
+        {tab === 'Đánh giá sau tour' && (
+          <PostTourFeedbackPanel planId={operationPlan?.id} bookingStatus={booking.status} />
+        )}
+      </div>
+
+      <div className="mt-6">
+        <Button variant="ghost" onClick={() => navigate('/school-rep/bookings')}>
+          Quay lại danh sách
+        </Button>
+      </div>
+    </>
+  )
+}
+
+export default BookingDetailPage

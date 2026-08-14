@@ -1,0 +1,66 @@
+@startuml
+!pragma layout smetana
+title Ingest Telemetry Sequence Diagram
+skinparam shadowing false
+actor "GPS/LBS Device" as Actor
+participant "Mosquitto" as UI
+participant "TelemetryController" as Ctrl
+participant "TelemetryIngestService" as Svc
+participant "DeviceRegistryService" as Reg
+participant "HmacV2Verifier" as Hmac
+participant "TelemetryEventRepository" as Repo
+participant "TrackingRealtimePublisher" as RT
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: publish telemetry payload (MQTT topic)
+activate UI
+UI -> Ctrl: POST /api/v1/telemetry/ingest  OR  MQTT bridge
+activate Ctrl
+Ctrl -> Svc: ingest(payload)
+activate Svc
+Svc -> Reg: resolveCredential(credentialRef)
+activate Reg
+alt device credential found
+  Reg --> Svc: deviceSecret + deviceMeta
+  deactivate Reg
+  Svc -> Hmac: verifyV2(payload, signature, secret)
+  activate Hmac
+  alt HMAC v2 valid
+    Hmac --> Svc: OK
+    deactivate Hmac
+    Svc -> Repo: save(TelemetryEvent)
+    activate Repo
+    Repo -> DB: INSERT telemetry_event
+    DB --> Repo: id
+    Repo --> Svc: TelemetryEvent
+    deactivate Repo
+    Svc -> Events: publish(TelemetryIngestedEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+    opt realtime subscribers connected
+      Svc -> RT: publishPositionUpdate(planId, lat, lng, ts)
+      activate RT
+      RT --> Svc: fan-out OK
+      deactivate RT
+    end
+    Svc --> Ctrl: ingest OK
+    Ctrl --> UI: 202 Accepted / MQTT ack
+  else HMAC verification failed
+    Hmac --> Svc: TELEMETRY_HMAC_INVALID
+    deactivate Hmac
+    Svc --> Ctrl: 401 TELEMETRY_HMAC_INVALID
+    Ctrl --> UI: 401 / drop message
+  end
+else credential unknown
+  Reg --> Svc: TELEMETRY_DEVICE_UNKNOWN
+  deactivate Reg
+  Svc --> Ctrl: 401 TELEMETRY_DEVICE_UNKNOWN
+  Ctrl --> UI: 401
+end
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: ack / error
+deactivate UI
+@enduml

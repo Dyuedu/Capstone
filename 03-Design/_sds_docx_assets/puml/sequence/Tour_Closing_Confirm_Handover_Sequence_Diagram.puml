@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+title Tour Closing Confirm Handover Sequence Diagram
+skinparam shadowing false
+actor "Tour Manager" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "TourClosingController" as Ctrl
+participant "TourClosingService" as Svc
+participant "TourClosingChecklistService" as Chk
+participant "TourClosingChecklistRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: confirm student handover at closing
+activate UI
+UI -> Ctrl: POST /api/v1/tour-closing/{planId}/handover
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: confirmHandover(planId, request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Tour Closing Confirm Handover
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Chk: check preconditions / collaborate
+  activate Chk
+  Chk --> Svc: precondition result
+  deactivate Chk
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(TourClosingConfirmHandoverEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: handover confirmed
+    Ctrl --> UI: 200 ApiResponse
+  else attendance incomplete
+    Svc --> Ctrl: 409 TOUR_CLOSING_HANDOVER_BLOCKED
+    Ctrl --> UI: error status + ProblemDetail
+  else unauthorized
+    Svc --> Ctrl: 403 FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

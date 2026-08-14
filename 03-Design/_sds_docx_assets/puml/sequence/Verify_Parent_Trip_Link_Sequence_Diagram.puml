@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Verify Parent Trip Link Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "ParentChildController" as Ctrl
+participant "ParentTripLinkService" as Svc
+participant "TripLinkTokenService" as Tok
+participant "ParentLinkRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: verify trip link OTP
+activate UI
+UI -> Ctrl: POST /api/v1/parent-trip-links/verify
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: verify(request, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Verify Parent Trip Link
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Tok: check preconditions / collaborate
+  activate Tok
+  Tok --> Svc: precondition result
+  deactivate Tok
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(VerifyParentTripLinkEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: trip link VERIFIED
+    Ctrl --> UI: 200 ApiResponse
+  else code mismatch
+    Svc --> Ctrl: 400 VERIFY_FAILED
+    Ctrl --> UI: error status + ProblemDetail
+  else link expired
+    Svc --> Ctrl: 401 TRIP_LINK_EXPIRED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

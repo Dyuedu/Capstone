@@ -9,15 +9,33 @@ class ParentDashboardViewModel extends StateNotifier<ParentDashboardViewState> {
 
   final ParentDashboardRepository _repository;
 
-  Future<void> load() async {
+  Future<void> load({
+    String? selectedRosterStudentId,
+    String? selectedTourId,
+  }) async {
     state = ParentDashboardViewState(data: state.data, isLoading: true);
     try {
-      final dashboard = await _repository.getDashboard();
+      final dashboard = await _repository.getDashboard(
+        selectedRosterStudentId: selectedRosterStudentId,
+        selectedTourId: selectedTourId,
+      );
       state = ParentDashboardViewState(data: dashboard);
     } on Object {
       state = const ParentDashboardViewState(
         errorMessage: 'Không thể tải bảng điều khiển.',
       );
     }
+  }
+
+  Future<void> selectChild(String rosterStudentId) {
+    return load(selectedRosterStudentId: rosterStudentId);
+  }
+
+  Future<void> selectTour(String tourId) {
+    final rosterId = state.data?.child?.rosterStudentId;
+    return load(
+      selectedRosterStudentId: rosterId,
+      selectedTourId: tourId,
+    );
   }
 }

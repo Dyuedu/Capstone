@@ -1,0 +1,59 @@
+@startuml
+!pragma layout smetana
+title VentourKids System Architecture
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+actor Parent
+actor "School Rep / Sales / Ops / Admin" as WebUser
+actor "Guide / Teacher" as FieldUser
+node "GPS/LBS Device" as Device
+
+rectangle "VentourKids Web\n(React / Vite)" as Web
+rectangle "VentourKids Mobile\n(Flutter)" as Mobile
+rectangle "Spring Boot API\n(com.ventourkids)" as API
+
+database "PostgreSQL" as PG
+database "Redis" as Redis
+queue "Kafka" as Kafka
+queue "MQTT Broker" as MQTT
+
+rectangle "AWS S3" as S3
+rectangle "LiveKit" as LiveKit
+rectangle "InsightFace" as InsightFace
+rectangle "FCM" as FCM
+rectangle "Map4D" as Map4D
+rectangle "OpenAI / Gemini" as AI
+rectangle "SMTP / SMS" as Notify
+rectangle "VietOCR" as VietOCR
+
+WebUser --> Web
+Parent --> Mobile
+Parent --> Web : public consent page
+FieldUser --> Mobile
+Mobile --> API
+Web --> API
+Device --> API : HTTPS telemetry
+Device --> MQTT : optional MQTT telemetry
+MQTT --> API
+
+API --> PG
+API --> Redis
+API --> Kafka
+API --> S3
+API --> LiveKit
+API --> InsightFace
+API --> FCM
+API --> Map4D
+API --> AI
+API --> Notify
+API --> VietOCR
+
+note right of API
+Web React + Mobile Flutter clients
+call Spring Boot REST/SSE APIs.
+Integrations: Postgres, Redis, MQTT,
+S3, LiveKit, InsightFace, FCM,
+Map4D, OpenAI, SMTP/SMS, VietOCR, Kafka.
+end note
+@enduml

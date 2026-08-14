@@ -1,0 +1,48 @@
+@startuml
+title WF4 - Safety Monitoring & Incident Management (Detailed)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#F8CBAD|GPS Device / System|
+start
+:1. Register / provision GPS device;
+:2. Ingest telemetry with HMAC;
+:3. Update location snapshot;
+:4. Stream realtime tracking (SSE);
+:5. Provide trail / policy views;
+|#DDEBF7|Guide / Teacher|
+:6. Replace tracker by QR scan;
+:7. Acknowledge tracking alert;
+:8. Send field SOS;
+:9. Report general incident + evidence;
+:10. Report missing student\n(+ tracker snapshot);
+|#FFF2CC|Tour Manager|
+:11. Acknowledge incident;
+:12. Escalate incident;
+:13. Resolve incident;
+:14. View incident statistics;
+|#E2EFDA|Parent|
+:15. Open current tour dashboard;
+:16. View approved media / livestream replay;
+|#F8CBAD|GPS Device / System|
+:17. Register notification device token;
+:18. List / mark notifications read;
+stop
+@enduml

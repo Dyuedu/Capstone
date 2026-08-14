@@ -1,7 +1,6 @@
 package com.ventourkids.security.jwt;
 
 import com.ventourkids.features.identity.entity.Account;
-import com.ventourkids.security.permission.RolePermissionService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -11,6 +10,7 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,34 +20,84 @@ import java.util.UUID;
 @Component
 public class JwtTokenProvider {
     private final JwtProperties properties;
-    private final RolePermissionService rolePermissionService;
     private final SecretKey accessKey;
 
-    public JwtTokenProvider(JwtProperties properties, RolePermissionService rolePermissionService) {
+    /**
+     * Constructs a new JwtTokenProvider with the specified JWT properties.
+     *
+     * @param properties the JWT properties containing secrets and TTL values
+     */
+    public JwtTokenProvider(JwtProperties properties) {
         this.properties = properties;
-        this.rolePermissionService = rolePermissionService;
         this.accessKey = Keys.hmacShaKeyFor(properties.accessSecret().getBytes(StandardCharsets.UTF_8));
     }
 
     /**
      * Generates a JWT access token for the specified account.
      *
-     * @param account the account for which to generate the access token
+     * @param account     the account for which to generate the access token
+     * @param roles       the role codes assigned to the account
+     * @param permissions the effective permission codes to embed in the token
      * @return the generated JWT access token
      */
-    public String generateAccessToken(Account account) {
+    public String generateAccessToken(Account account, List<String> roles, List<String> permissions) {
         Instant now = Instant.now();
         Instant expiresAt = now.plusSeconds(properties.accessTtlSeconds());
         return Jwts.builder()
                 .subject(account.getId().toString())
                 .id(UUID.randomUUID().toString())
                 .claim("phoneNumber", account.getPhoneNumber())
-                .claim("roles", account.getRole().name())
-                .claim("permissions", rolePermissionService.permissionCodesFor(account.getRole()))
+                .claim("roles", List.copyOf(roles))
+                .claim("permissions", List.copyOf(permissions))
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiresAt))
                 .signWith(accessKey)
                 .compact();
+    }
+
+    /**
+     * Generates a short-lived challenge JWT for the invitation set-password flow.
+     *
+     * <p>The token carries:
+     * <ul>
+     *   <li>{@code typ = INVITE_SET_PASSWORD}</li>
+     *   <li>{@code sub} = accountId</li>
+     *   <li>{@code invId} = invitationId (UUID string)</li>
+     * </ul>
+     * It is signed with the same access key and expires after {@code ttlSeconds}.</p>
+     *
+     * @param accountId    the account being activated
+     * @param invitationId the PENDING invitation record
+     * @param ttlSeconds   challenge token TTL (typically 900 s / 15 min)
+     * @return compact JWT string
+     */
+    public String generateChallengeToken(UUID accountId, UUID invitationId, long ttlSeconds) {
+        Instant now = Instant.now();
+        Instant expiresAt = now.plusSeconds(ttlSeconds);
+        return Jwts.builder()
+                .subject(accountId.toString())
+                .id(UUID.randomUUID().toString())
+                .claim("typ", "INVITE_SET_PASSWORD")
+                .claim("invId", invitationId.toString())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(expiresAt))
+                .signWith(accessKey)
+                .compact();
+    }
+
+    /**
+     * Parses and validates a challenge JWT, returning its claims.
+     *
+     * @param token the compact challenge JWT
+     * @return the verified claims
+     * @throws io.jsonwebtoken.JwtException if the token is invalid, expired, or has wrong typ
+     */
+    public Claims parseChallengeToken(String token) {
+        Claims claims = parse(token);
+        if (!"INVITE_SET_PASSWORD".equals(claims.get("typ"))) {
+            throw new io.jsonwebtoken.MalformedJwtException("Token is not an invitation challenge");
+        }
+        return claims;
     }
 
     /**

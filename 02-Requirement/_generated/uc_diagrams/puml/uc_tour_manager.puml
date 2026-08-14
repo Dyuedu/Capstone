@@ -1,0 +1,66 @@
+@startuml
+title Figure 2.1.6 — Tour Manager Use Case Diagram
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.0
+skinparam usecase {
+  BackgroundColor #BDD7EE
+  BorderColor #000000
+  FontSize 11
+}
+skinparam actor {
+  BorderColor #000000
+}
+skinparam rectangle {
+  BorderColor #000000
+  BackgroundColor #FFFFFF
+}
+left to right direction
+
+actor "User" as User
+actor "Tour Manager" as Tour_Manager
+Tour_Manager --|> User
+actor "Amazon S3" as Amazon_S3
+actor "LiveKit" as LiveKit
+
+rectangle "VentourKids" {
+  usecase "Review Operation\nPlans" as review
+  usecase "UC-34 Review\nOperation Plan" as review_plan
+  usecase "UC-35 Lock Plan\nto READY" as lock
+  usecase "UC-23 Finalize\nContract" as finalize
+  usecase "UC-84 Verify\nInsurance" as insurance
+  usecase "Manage Incidents" as incidents
+  usecase "UC-66 Escalate /\nResolve Incident" as escalate
+  usecase "UC-60 Moderate\nTour Media" as media
+  usecase "Tour Closing\n& Reports" as closing
+  usecase "UC-78 Confirm\nHandover" as handover
+  usecase "UC-97 Return\nDevices" as devices
+  usecase "UC-98 Generate\nClosing Report" as report
+  usecase "UC-70 Tour Closing\nComplete" as complete
+  usecase "UC-112 Update\nTracking Policy" as policy
+  usecase "UC-73 View\nAnalytics" as analytics
+}
+
+Tour_Manager --> review
+Tour_Manager --> incidents
+Tour_Manager --> closing
+Tour_Manager --> media
+review_plan ..> review : <<extends>>
+lock ..> review_plan : <<extends>>
+insurance ..> review : <<extends>>
+finalize ..> review : <<extends>>
+escalate ..> incidents : <<extends>>
+handover ..> closing : <<extends>>
+devices ..> closing : <<extends>>
+report ..> closing : <<extends>>
+complete ..> closing : <<extends>>
+policy ..> review : <<extends>>
+analytics ..> review : <<extends>>
+Amazon_S3 --> media
+Amazon_S3 --> report
+LiveKit --> media
+@enduml

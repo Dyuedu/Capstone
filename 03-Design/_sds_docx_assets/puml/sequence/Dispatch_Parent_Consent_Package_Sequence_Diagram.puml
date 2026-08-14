@@ -1,0 +1,83 @@
+@startuml
+!pragma layout smetana
+title Dispatch Parent Consent Package Sequence Diagram
+skinparam shadowing false
+actor "School Representative" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "ParentConsentController" as Ctrl
+participant "ParentConsentInvitationService" as Svc
+participant "ConsentTokenService" as Tok
+participant "SmsSender" as SMS
+participant "EmailSender" as Mail
+participant "AuthorizationRecordRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: dispatch parent consent package
+activate UI
+UI -> Ctrl: POST /api/v1/parent-consents/dispatch
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt authorized
+  Sec --> Ctrl: principal
+  deactivate Sec
+  Ctrl -> Svc: dispatch(bookingId, request, actor)
+  activate Svc
+  Svc -> Repo: load booking + confirmed roster contacts
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: aggregate
+  Repo --> Svc: roster + parents
+  deactivate Repo
+  alt rosterConfirmed && contacts present
+    loop each parent contact
+      Svc -> Tok: issueConsentToken(studentId, parentContact)
+      activate Tok
+      Tok --> Svc: token + deadlineAt
+      deactivate Tok
+      Svc -> Repo: save(ConsentInvitation PENDING)
+      activate Repo
+      Repo -> DB: INSERT
+      DB --> Repo: ok
+      Repo --> Svc: invitation
+      deactivate Repo
+      opt SMS channel
+        Svc -> SMS: send(consentLink)
+        activate SMS
+        SMS --> Svc: accepted
+        deactivate SMS
+      end
+      opt email channel
+        Svc -> Mail: send(consentLink)
+        activate Mail
+        Mail --> Svc: accepted
+        deactivate Mail
+      end
+    end
+    Svc -> Events: publish(ConsentPackageDispatchedEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+    Svc -> Notify: summarizeDispatch(count)
+    activate Notify
+    Notify --> Svc: queued
+    deactivate Notify
+    Svc --> Ctrl: invitations created
+    Ctrl --> UI: 200
+  else roster not confirmed / no contacts
+    Svc --> Ctrl: 409 CONSENT_PRECONDITION_FAILED
+    Ctrl --> UI: 409
+  end
+  deactivate Svc
+else auth failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401/403
+end
+deactivate Ctrl
+UI --> Actor: dispatch summary / error
+deactivate UI
+@enduml

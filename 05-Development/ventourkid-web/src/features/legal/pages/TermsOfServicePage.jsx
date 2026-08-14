@@ -13,7 +13,7 @@ const toc = [
 function Section({ id, title, children }) {
   return (
     <Box className="legal-section" component="section" id={id}>
-      <Typography color="#0D1B2A" fontWeight={700} variant="h5">{title}</Typography>
+      <Typography color="#0D1B2A" variant="h5" sx={{ fontWeight: 700 }}>{title}</Typography>
       <Box sx={{ bgcolor: 'divider', height: 1, my: 1.5 }} />
       {children}
     </Box>
@@ -42,7 +42,7 @@ function TermsOfServicePage() {
 
       <Section id="terms-scope" title="2. Phạm vi dịch vụ">
         <Typography component="p">
-          VentourKids cung cấp công cụ hỗ trợ quản lý học sinh trong các chuyến tham quan, bao gồm yêu cầu/đặt tour, roster và hồ sơ, điểm danh, GPS/LBS, thông báo sự cố, media/live stream và báo cáo vận hành. Nền tảng là hệ thống hỗ trợ và không cam kết loại bỏ hoàn toàn mọi rủi ro trong thực tế.
+          VentourKids cung cấp công cụ hỗ trợ quản lý học sinh trong các chuyến tham quan, bao gồm yêu cầu/đặt tour, roster và hồ sơ, điểm danh (khuôn mặt khi có đồng thuận), GPS xe, thông báo sự cố, media/livestream nội bộ và báo cáo vận hành. Nền tảng là hệ thống hỗ trợ và không cam kết loại bỏ hoàn toàn mọi rủi ro trong thực tế.
         </Typography>
       </Section>
 

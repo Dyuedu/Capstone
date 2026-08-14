@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../shared/theme/app_theme.dart';
+import '../../data/datasources/google_sign_in_service.dart';
 import '../widgets/auth_scaffold.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -80,11 +81,40 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         .login(
           identifier: _accountController.text.trim(),
           password: _passwordController.text,
-          deviceId: 'ventourkid-mobile',
         );
 
     if (mounted && success) {
-      context.go('/home');
+      await ref.read(notificationRealtimeProvider.notifier).start();
+      await ref.read(pushNotificationServiceProvider).syncTokenWithBackend();
+      if (mounted) context.go('/home');
+    }
+  }
+
+  Future<void> _signInWithGoogle() async {
+    ref.read(authViewModelProvider.notifier).clearError();
+    try {
+      final googleResult = await ref.read(googleSignInServiceProvider).signIn();
+
+      final success = await ref
+          .read(authViewModelProvider.notifier)
+          .googleLogin(googleToken: googleResult.accessToken);
+
+      if (mounted && success) {
+        await ref.read(notificationRealtimeProvider.notifier).start();
+        await ref.read(pushNotificationServiceProvider).syncTokenWithBackend();
+        if (mounted) context.go('/home');
+      }
+    } on GoogleSignInCancelledException {
+      // User pressed back / dismissed the picker — no error toast.
+      return;
+    } catch (e) {
+      if (!mounted) return;
+      final message = e is GoogleSignInServiceException
+          ? e.message
+          : 'Không thể đăng nhập Google. Vui lòng thử lại.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
     }
   }
 
@@ -98,175 +128,158 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final textTheme = Theme.of(context).textTheme;
     final authState = ref.watch(authViewModelProvider);
 
-    return Scaffold(
-      backgroundColor: AppTheme.surfaceLight,
-      body: SafeArea(
-        child: AuthViewport(
-          child: Stack(
+    return AuthMediaScaffold(
+      child: AuthViewport(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 36, 18, 24),
+          child: Column(
             children: [
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: Container(
-                  height: 200,
-                  decoration: const BoxDecoration(
-                    color: AppTheme.navy,
-                    borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(40),
-                      bottomRight: Radius.circular(40),
-                    ),
-                  ),
-                ),
+              const AuthBrandHero(
+                subtitle: 'Theo dõi hành trình của con trong từng chuyến đi.',
               ),
-              SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 40, 16, 24),
+              const SizedBox(height: 28),
+              AuthFormCard(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const AuthBrandHero(
-                      subtitle: 'Đăng nhập để theo dõi hành trình của con',
+                    Text(
+                      'Đăng nhập',
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: AppTheme.ink,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                    const SizedBox(height: 24),
-                    AuthFormCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AuthField(
-                            label: 'Email hoặc số điện thoại',
-                            controller: _accountController,
-                            placeholder: 'Nhập email hoặc số điện thoại',
-                            icon: Icons.person,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            errorText: _visibleError('account', _accountError),
-                            onChanged: (_) => _touch('account'),
-                          ),
-                          const SizedBox(height: 16),
-                          AuthField(
-                            label: 'Mật khẩu',
-                            controller: _passwordController,
-                            placeholder: '••••••••',
-                            icon: Icons.lock,
-                            obscureText: _obscurePassword,
-                            textInputAction: TextInputAction.done,
-                            errorText: _visibleError(
-                              'password',
-                              _passwordError,
-                            ),
-                            onChanged: (_) => _touch('password'),
-                            suffix: IconButton(
-                              tooltip: _obscurePassword
-                                  ? 'Hiện mật khẩu'
-                                  : 'Ẩn mật khẩu',
-                              onPressed: () {
-                                setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                                );
+                    const SizedBox(height: 6),
+                    Text(
+                      'Truy cập thông tin tour, điểm danh và thông báo an toàn.',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppTheme.onSurfaceVariant,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    AuthField(
+                      label: 'Email hoặc số điện thoại',
+                      controller: _accountController,
+                      placeholder: 'Nhập email hoặc số điện thoại',
+                      icon: Icons.person,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      errorText: _visibleError('account', _accountError),
+                      onChanged: (_) => _touch('account'),
+                    ),
+                    const SizedBox(height: 16),
+                    AuthField(
+                      label: 'Mật khẩu',
+                      controller: _passwordController,
+                      placeholder: '••••••••',
+                      icon: Icons.lock,
+                      obscureText: _obscurePassword,
+                      textInputAction: TextInputAction.done,
+                      errorText: _visibleError('password', _passwordError),
+                      onChanged: (_) => _touch('password'),
+                      suffix: IconButton(
+                        tooltip: _obscurePassword
+                            ? 'Hiện mật khẩu'
+                            : 'Ẩn mật khẩu',
+                        onPressed: () {
+                          setState(() => _obscurePassword = !_obscurePassword);
+                        },
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                          color: AppTheme.neutral700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Checkbox(
+                              value: _rememberMe,
+                              side: const BorderSide(
+                                color: AppTheme.neutral300,
+                              ),
+                              activeColor: AppTheme.cta,
+                              checkColor: Colors.white,
+                              onChanged: (value) {
+                                setState(() => _rememberMe = value ?? false);
                               },
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_off
-                                    : Icons.visibility,
+                            ),
+                            Text(
+                              'Ghi nhớ đăng nhập',
+                              style: textTheme.bodySmall?.copyWith(
                                 color: AppTheme.onSurfaceVariant,
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Checkbox(
-                                    value: _rememberMe,
-                                    side: const BorderSide(
-                                      color: AppTheme.outlineVariant,
-                                    ),
-                                    activeColor: AppTheme.secondary,
-                                    onChanged: (value) {
-                                      setState(
-                                        () => _rememberMe = value ?? false,
-                                      );
-                                    },
-                                  ),
-                                  Text(
-                                    'Ghi nhớ đăng nhập',
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: AppTheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              TextButton(
-                                onPressed: () => context.go('/forgot-password'),
-                                child: const Text('Quên mật khẩu?'),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          if (authState.errorMessage != null) ...[
-                            Text(
-                              authState.errorMessage!,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: AppTheme.accentRed,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
                           ],
-                          AuthActionButton(
-                            label: 'Đăng nhập',
-                            onPressed: _signIn,
-                            pill: true,
-                            isLoading: authState.isLoggingIn,
-                          ),
-                          const SizedBox(height: 16),
-                          Center(
-                            child: TextButton(
-                              onPressed: () => context.go('/register-parent'),
-                              child: const Text(
-                                'Chưa có tài khoản? Đăng ký phụ huynh',
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          const AuthDivider(label: 'HOẶC'),
-                          const SizedBox(height: 16),
-                          AuthSocialButton(
-                            label: 'Tiếp tục với Google',
-                            leading: Container(
-                              width: 20,
-                              height: 20,
-                              alignment: Alignment.center,
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text(
-                                'G',
-                                style: textTheme.labelLarge?.copyWith(
-                                  color: const Color(0xFFDB4437),
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          const AuthSocialButton(
-                            label: 'Tiếp tục với Apple',
-                            leading: Icon(Icons.apple, color: Colors.black),
-                          ),
-                        ],
+                        ),
+                        TextButton(
+                          onPressed: () => context.go('/forgot-password'),
+                          child: const Text('Quên mật khẩu?'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (authState.errorMessage != null) ...[
+                      Text(
+                        authState.errorMessage!,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppTheme.accentRed,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    AuthActionButton(
+                      label: 'Đăng nhập',
+                      onPressed: _signIn,
+                      pill: true,
+                      isLoading: authState.isLoggingIn,
+                    ),
+                    const SizedBox(height: 16),
+                    Center(
+                      child: TextButton(
+                        onPressed: () => context.go('/register-parent'),
+                        child: const Text('Chưa có tài khoản? Đăng ký'),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    const TrustNote(
-                      text:
-                          'Dữ liệu vị trí của trẻ được bảo vệ theo quyền riêng tư gia đình.',
+                    const SizedBox(height: 12),
+                    const AuthDivider(label: 'HOẶC'),
+                    const SizedBox(height: 16),
+                    AuthSocialButton(
+                      label: 'Tiếp tục với Google',
+                      onPressed: authState.isLoading ? null : _signInWithGoogle,
+                      isLoading: authState.isGoogleLoggingIn,
+                      leading: Container(
+                        width: 20,
+                        height: 20,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          'G',
+                          style: textTheme.labelLarge?.copyWith(
+                            color: const Color(0xFFDB4437),
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 22),
+              const TrustNote(
+                text:
+                    'Dữ liệu vị trí của trẻ được bảo vệ theo quyền riêng tư gia đình.',
               ),
             ],
           ),

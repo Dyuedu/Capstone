@@ -1,0 +1,77 @@
+@startuml
+!pragma layout smetana
+title Google Login Sequence Diagram
+skinparam shadowing false
+actor "User" as Actor
+participant "WebApp" as UI
+participant "AuthController" as Ctrl
+participant "AuthService" as Svc
+participant "GoogleTokenProvider" as Ggl
+participant "RoleAssignmentService" as Roles
+participant "JwtTokenProvider" as Jwt
+participant "RefreshTokenService" as RT
+participant "AccountRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: Google Sign-In ID token
+activate UI
+UI -> Ctrl: POST /api/v1/auth/google
+activate Ctrl
+Ctrl -> Svc: googleLogin(googleLoginRequest)
+activate Svc
+Svc -> Ggl: verify(idToken)
+activate Ggl
+alt ID token signature + audience valid
+  Ggl --> Svc: GoogleProfile(email, sub, name)
+  deactivate Ggl
+  Svc -> Repo: findByEmail(email)
+  activate Repo
+  Repo -> DB: SELECT account
+  DB --> Repo: Account?
+  Repo --> Svc: Optional<Account>
+  deactivate Repo
+  alt account exists
+    opt status != ACTIVE
+      Svc --> Ctrl: 403 AUTH_ACCOUNT_DISABLED
+      Ctrl --> UI: 403
+    else active
+      Svc -> Svc: use existing account
+    end
+  else new Google user
+    Svc -> Repo: save(new Account from GoogleProfile)
+    activate Repo
+    Repo -> DB: INSERT account
+    DB --> Repo: Account
+    Repo --> Svc: Account
+    deactivate Repo
+    Svc -> Roles: assign(PARENT)
+    activate Roles
+    Roles --> Svc: role linked
+    deactivate Roles
+  end
+  Svc -> Jwt: generateAccessToken(account)
+  activate Jwt
+  Jwt --> Svc: accessJwt
+  deactivate Jwt
+  Svc -> RT: create(accountId)
+  activate RT
+  RT --> Svc: refreshToken
+  deactivate RT
+  Svc -> Events: publish(UserLoggedInEvent)
+  activate Events
+  Events --> Svc: published
+  deactivate Events
+  Svc --> Ctrl: AuthTokensResponse
+  Ctrl --> UI: 200 + Set-Cookie
+else Google token invalid
+  Ggl --> Svc: AUTH_GOOGLE_TOKEN_INVALID
+  deactivate Ggl
+  Svc --> Ctrl: 401 AUTH_GOOGLE_TOKEN_INVALID
+  Ctrl --> UI: 401
+end
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: session established / error
+deactivate UI
+@enduml

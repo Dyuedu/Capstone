@@ -1,5 +1,4 @@
 import { axiosClient } from '../../../core/network/axiosClient'
-
 const DEVICE_ID_KEY = 'ventourkid.deviceId'
 
 function getDeviceId() {
@@ -11,77 +10,98 @@ function getDeviceId() {
   return deviceId
 }
 
-function decodeJwtPayload(token) {
-  if (!token) {
-    return null
-  }
-
-  try {
-    const [, payload] = token.split('.')
-    const normalized = payload.replace(/-/g, '+').replace(/_/g, '/')
-    const decoded = window.atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='))
-    return JSON.parse(decoded)
-  } catch {
-    return null
-  }
-}
-
-function userFromTokens(tokens, identifier) {
-  const claims = decodeJwtPayload(tokens?.accessToken)
-  if (!claims) {
-    return null
-  }
-
-  return {
-    id: claims.sub,
-    phoneNumber: claims.phoneNumber || (identifier.includes('@') ? null : identifier),
-    email: identifier.includes('@') ? identifier : null,
-    role: claims.roles,
-    name: identifier,
-  }
-}
-
 export async function login({ identifier, password }) {
-  const normalizedIdentifier = identifier.trim()
   const response = await axiosClient.post('/v1/auth/login', {
-    identifier: normalizedIdentifier,
+    identifier: identifier.trim(),
     password,
     deviceId: getDeviceId(),
-  })
+  }, { skipAuthRefresh: true })
   const tokens = response.data?.data
-  const user = userFromTokens(tokens, normalizedIdentifier)
 
-  if (!tokens?.accessToken || !user) {
-    throw new Error('Invalid login response.')
+  if (!tokens?.accessToken || !tokens?.refreshToken) {
+    throw new Error('Phản hồi đăng nhập không hợp lệ.')
   }
 
-  return { user }
+  return { ...tokens, user: await getSession({ accessToken: tokens.accessToken, skipAuthRefresh: true }) }
 }
 
-export async function sendRegisterOtp({ email }) {
-  await axiosClient.post('/v1/auth/register/otp/send', {
-    email: email.trim(),
+export async function googleLogin({ googleToken }) {
+  const response = await axiosClient.post('/v1/auth/google-login', {
+    googleToken,
+    deviceId: getDeviceId(),
+  }, { skipAuthRefresh: true })
+  const tokens = response.data?.data
+
+  if (!tokens?.accessToken || !tokens?.refreshToken) {
+    throw new Error('Phản hồi đăng nhập không hợp lệ.')
+  }
+
+  return { ...tokens, user: await getSession({ accessToken: tokens.accessToken, skipAuthRefresh: true }) }
+}
+
+export async function getSession({ skipAuthRefresh = false, accessToken } = {}) {
+  const response = await axiosClient.get('/v1/auth/session', {
+    skipAuthRefresh,
+    ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
   })
+  const session = response.data?.data
+  const role = session?.role ?? session?.roles?.[0]
+  if (!session?.accountId || !role || !Array.isArray(session.permissions)) {
+    throw new Error('Phản hồi phiên đăng nhập không hợp lệ.')
+  }
+  return {
+    id: session.accountId,
+    phoneNumber: session.phoneNumber,
+    email: session.email,
+    name: session.fullName,
+    role,
+    roles: session.roles ?? [role],
+    permissions: session.permissions,
+  }
 }
 
-export async function registerParent({ phoneNumber, fullName, email, password, otpCode, termsAccepted }) {
-  const response = await axiosClient.post('/v1/auth/register', {
-    phoneNumber: phoneNumber.trim(),
-    fullName: fullName.trim(),
+export async function sendRegisterOtp({ identifier }) {
+  await axiosClient.post('/v1/auth/register/otp/send', {
+    identifier: identifier.trim(),
+  }, { skipAuthRefresh: true })
+}
+
+export async function sendPasswordResetOtp({ email }) {
+  await axiosClient.post('/v1/auth/password-reset/otp/send', {
     email: email.trim(),
+  }, { skipAuthRefresh: true })
+}
+
+export async function registerParent({ identifier, fullName, password, otpCode, termsAccepted }) {
+  const response = await axiosClient.post('/v1/auth/register', {
+    identifier: identifier.trim(),
+    fullName: fullName.trim(),
     password,
     otpCode: otpCode.trim(),
     termsAccepted,
-  })
-
+  }, { skipAuthRefresh: true })
   return response.data?.data
 }
 
-export async function logout() {
-  await axiosClient.post('/v1/auth/logout')
+export async function resetPassword({ email, otpCode, newPassword, confirmPassword }) {
+  await axiosClient.post('/v1/auth/password-reset', {
+    email: email.trim(),
+    otpCode: otpCode.trim(),
+    newPassword,
+    confirmPassword,
+  }, { skipAuthRefresh: true })
 }
 
 export async function getOwnProfile() {
   const response = await axiosClient.get('/v1/me/profile')
   return response.data?.data
+}
+
+export async function updateOwnProfile(payload) {
+  const response = await axiosClient.patch('/v1/me/profile', payload)
+  return response.data?.data
+}
+
+export async function logout() {
+  await axiosClient.post('/v1/auth/logout', null, { skipAuthRefresh: true })
 }

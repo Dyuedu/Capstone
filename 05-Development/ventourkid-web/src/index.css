@@ -14,6 +14,11 @@
   box-sizing: border-box;
 }
 
+html {
+  /* Scale rem-based type app-wide (Tailwind + MUI rem). Base was ~16px. */
+  font-size: 112.5%;
+}
+
 html,
 body,
 #root {
@@ -22,6 +27,9 @@ body,
 
 body {
   margin: 0;
+  min-width: 320px;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 html.landing-page-html,
@@ -58,6 +66,18 @@ body.landing-page-body::-webkit-scrollbar {
   display: none;
 }
 
+/* Hide scrollbar chrome on app sidebars (scroll still works). */
+.sidebar-scroll-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sidebar-scroll-hide::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.landing-page-html {
     scroll-behavior: auto;
@@ -72,7 +92,6 @@ body.landing-page-body::-webkit-scrollbar {
 
 .bromo-hero-left {
   --bromo-hero-edge: 1.25rem;
-  left: 50%;
 }
 
 .bromo-hero-right {
@@ -90,10 +109,6 @@ body.landing-page-body::-webkit-scrollbar {
   .bromo-hero-frame {
     padding-left: var(--bromo-hero-edge);
     padding-right: var(--bromo-hero-edge);
-  }
-
-  .bromo-hero-left {
-    left: var(--bromo-hero-edge);
   }
 
   .bromo-hero-right {

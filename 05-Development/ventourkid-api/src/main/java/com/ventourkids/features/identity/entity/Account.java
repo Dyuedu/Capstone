@@ -21,11 +21,8 @@ public class Account {
     @Id
     private UUID id;
 
-    @Column(name = "phone_number", nullable = false, unique = true, length = 20)
+    @Column(name = "phone_number", unique = true, length = 20)
     private String phoneNumber;
-
-    @Column(length = 50)
-    private String username;
 
     @Column(name = "email", unique = true, length = 254)
     private String email;
@@ -33,12 +30,12 @@ public class Account {
     @Column(name = "password_hash")
     private String passwordHash;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "auth_provider", nullable = false, length = 32)
+    private AuthProvider authProvider = AuthProvider.LOCAL;
+
     @Column(name = "full_name")
     private String fullName;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 64)
-    private AccountRole role = AccountRole.PARENT;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 64)
@@ -55,6 +52,12 @@ public class Account {
 
     @Column(name = "terms_version", length = 40)
     private String termsVersion;
+
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword = false;
+
+    @Column(name = "invitation_activated_at")
+    private Instant invitationActivatedAt;
 
     @PrePersist
     void prePersist() {
@@ -91,14 +94,6 @@ public class Account {
         return email;
     }
 
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
     public void setEmail(String email) {
         this.email = email;
     }
@@ -111,20 +106,20 @@ public class Account {
         this.passwordHash = passwordHash;
     }
 
+    public AuthProvider getAuthProvider() {
+        return authProvider;
+    }
+
+    public void setAuthProvider(AuthProvider authProvider) {
+        this.authProvider = authProvider;
+    }
+
     public String getFullName() {
         return fullName;
     }
 
     public void setFullName(String fullName) {
         this.fullName = fullName;
-    }
-
-    public AccountRole getRole() {
-        return role;
-    }
-
-    public void setRole(AccountRole role) {
-        this.role = role;
     }
 
     public AccountStatus getStatus() {
@@ -157,5 +152,21 @@ public class Account {
 
     public void setTermsVersion(String termsVersion) {
         this.termsVersion = termsVersion;
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
+    }
+
+    public Instant getInvitationActivatedAt() {
+        return invitationActivatedAt;
+    }
+
+    public void setInvitationActivatedAt(Instant invitationActivatedAt) {
+        this.invitationActivatedAt = invitationActivatedAt;
     }
 }

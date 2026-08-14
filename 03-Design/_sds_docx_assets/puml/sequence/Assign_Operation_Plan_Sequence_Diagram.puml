@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Assign Operation Plan Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "OperationPlanController" as Ctrl
+participant "OperationPlanService" as Svc
+participant "OperationPlanRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: admin assigns lead operator to plan
+activate UI
+UI -> Ctrl: POST /api/v1/operation-plans/{id}/assign
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: assign(planId, operatorId, admin)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Assign Operation Plan
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(AssignOperationPlanEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: lead assigned
+    Ctrl --> UI: 200 ApiResponse
+  else already assigned
+    Svc --> Ctrl: 409 OPPLAN_ALREADY_ASSIGNED
+    Ctrl --> UI: error status + ProblemDetail
+  else operator not found
+    Svc --> Ctrl: 404 OPERATOR_NOT_FOUND
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

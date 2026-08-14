@@ -1,0 +1,80 @@
+@startuml
+!pragma layout smetana
+title Finalize Contract Sequence Diagram
+skinparam shadowing false
+actor "Tour Manager" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "ContractController" as Ctrl
+participant "ContractService" as Svc
+participant "ContractStateMachine" as SM
+participant "OperationPlanService" as Op
+participant "ContractRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: finalize signed contract
+activate UI
+UI -> Ctrl: POST /api/v1/contracts/{id}/finalize
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: finalize(id, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Finalize Contract
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> SM: check preconditions / collaborate
+  activate SM
+  SM --> Svc: precondition result
+  deactivate SM
+  Svc -> Op: support step
+  activate Op
+  Op --> Svc: OK / data
+  deactivate Op
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(FinalizeContractEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: Contract FINALIZED + op plan seed
+    Ctrl --> UI: 200 ApiResponse
+  else amounts incomplete
+    Svc --> Ctrl: 409 CONTRACT_NOT_READY
+    Ctrl --> UI: error status + ProblemDetail
+  else review still pending
+    Svc --> Ctrl: 409 CONTRACT_REVIEW_PENDING
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml
