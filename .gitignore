@@ -40,3 +40,14 @@ temp/
 # Test output
 coverage/
 
+# Python virtual environments
+.venv/
+.venv-*/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+
+# GPS Emulator (local tool, not tracked)
+05-Development/gpsemulator/
