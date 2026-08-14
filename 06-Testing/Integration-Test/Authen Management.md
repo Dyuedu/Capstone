@@ -1,8 +1,8 @@
 # Docker Build & Login Test Guide (All Roles)
 
-> **Test Case:** `[Both] Login successfully with valid credentials (all roles)`  
-> **Loại test:** Integration – Authentication  
-> **Seed accounts:** [ACCOUNTS.md](../seed_data_example/ACCOUNTS.md)  
+> **Test Case:** `[Both] Login successfully with valid credentials (all roles)`
+> **Loại test:** Integration – Authentication
+> **Seed accounts:** [ACCOUNTS.md](../seed_data_example/ACCOUNTS.md)
 > **Password cho mọi tài khoản:** `123456`
 
 ---
@@ -11,13 +11,13 @@
 
 ### 1.1 Điều kiện tiên quyết
 
-| Yêu cầu | Phiên bản tối thiểu |
-|---------|---------------------|
-| Docker Desktop | 4.x+ |
-| Docker Compose | v2.x (tích hợp sẵn) |
-| RAM khả dụng | ≥ 6 GB (8 GB khuyến nghị) |
-| `.env` | Đã tạo từ `.env.example` |
-| Seed data | Đã chạy `seed_data.sql` vào DB |
+| Yêu cầu      | Phiên bản tối thiểu             |
+| -------------- | ----------------------------------- |
+| Docker Desktop | 4.x+                                |
+| Docker Compose | v2.x (tích hợp sẵn)              |
+| RAM khả dụng | ≥ 6 GB (8 GB khuyến nghị)        |
+| `.env`       | Đã tạo từ`.env.example`       |
+| Seed data      | Đã chạy`seed_data.sql` vào DB |
 
 ### 1.2 Chuẩn bị `.env`
 
@@ -88,6 +88,7 @@ psql "jdbc_string_or_postgres_url" -f 06-Testing/seed_data_example/seed_data.sql
 ```
 
 Kiểm tra seed thành công:
+
 ```sql
 SELECT email, status FROM accounts WHERE email LIKE '%seed%' OR email LIKE '%seed.vn%';
 -- Kỳ vọng: 9 dòng, tất cả status = 'ACTIVE'
@@ -185,17 +186,17 @@ docker compose down --rmi local
 
 ### Thông tin Seed Accounts
 
-| # | Role | Email | Phone | Password | App Target |
-|---|------|-------|-------|----------|-----------|
-| 1 | `SALES_STAFF` | `sale.seed@seed.vn` | `+84931000001` | `123456` | Web Admin |
-| 2 | `TOUR_MANAGER` | `tm.seed@seed.vn` | `+84931000002` | `123456` | Web Admin |
-| 3 | `TOUR_OPERATOR_STAFF` | `ops.seed@seed.vn` | `+84931000003` | `123456` | Web Admin |
-| 4 | `SCHOOL_REPRESENTATIVE` | `schoolrep.seed@seed.vn` | `+84931000004` | `123456` | Web Admin |
-| 5 | `TOUR_GUIDE` | `guide1.seed@seed.vn` | `+84931000005` | `123456` | Mobile App |
-| 6 | `TOUR_GUIDE` (Guide 2) | `guide2.seed@seed.vn` | `+84931000006` | `123456` | Mobile App |
-| 7 | `TEACHER` | `teacher.seed@seed.vn` | `+84931000007` | `123456` | Mobile App |
-| 8 | `PARENT` (Tester) | `parent.me@seed.vn` | `+84931000008` | `123456` | Mobile App |
-| 9 | `PARENT` (Demo) | `parent.demo@seed.vn` | `+84931000009` | `123456` | Mobile App |
+| # | Role                      | Email                      | Phone            | Password   | App Target |
+| - | ------------------------- | -------------------------- | ---------------- | ---------- | ---------- |
+| 1 | `SALES_STAFF`           | `sale.seed@seed.vn`      | `+84931000001` | `123456` | Web Admin  |
+| 2 | `TOUR_MANAGER`          | `tm.seed@seed.vn`        | `+84931000002` | `123456` | Web Admin  |
+| 3 | `TOUR_OPERATOR_STAFF`   | `ops.seed@seed.vn`       | `+84931000003` | `123456` | Web Admin  |
+| 4 | `SCHOOL_REPRESENTATIVE` | `schoolrep.seed@seed.vn` | `+84931000004` | `123456` | Web Admin  |
+| 5 | `TOUR_GUIDE`            | `guide1.seed@seed.vn`    | `+84931000005` | `123456` | Mobile App |
+| 6 | `TOUR_GUIDE` (Guide 2)  | `guide2.seed@seed.vn`    | `+84931000006` | `123456` | Mobile App |
+| 7 | `TEACHER`               | `teacher.seed@seed.vn`   | `+84931000007` | `123456` | Mobile App |
+| 8 | `PARENT` (Tester)       | `parent.me@seed.vn`      | `+84931000008` | `123456` | Mobile App |
+| 9 | `PARENT` (Demo)         | `parent.demo@seed.vn`    | `+84931000009` | `123456` | Mobile App |
 
 ---
 
@@ -222,17 +223,17 @@ Content-Type: application/json
 
 Tạo Collection với 9 requests theo bảng sau:
 
-| Request Name | `identifier` | Expected `roles` trong response |
-|-------------|-------------|--------------------------------|
-| Login Sale | `sale.seed@seed.vn` | `["SALES_STAFF"]` |
-| Login TM | `tm.seed@seed.vn` | `["TOUR_MANAGER"]` |
-| Login Ops | `ops.seed@seed.vn` | `["TOUR_OPERATOR_STAFF"]` |
-| Login School | `schoolrep.seed@seed.vn` | `["SCHOOL_REPRESENTATIVE"]` |
-| Login Guide1 | `guide1.seed@seed.vn` | `["TOUR_GUIDE"]` |
-| Login Guide2 | `guide2.seed@seed.vn` | `["TOUR_GUIDE"]` |
-| Login Teacher | `teacher.seed@seed.vn` | `["TEACHER"]` |
-| Login Parent Me | `parent.me@seed.vn` | `["PARENT"]` |
-| Login Parent Demo | `parent.demo@seed.vn` | `["PARENT"]` |
+| Request Name      | `identifier`             | Expected`roles` trong response |
+| ----------------- | -------------------------- | -------------------------------- |
+| Login Sale        | `sale.seed@seed.vn`      | `["SALES_STAFF"]`              |
+| Login TM          | `tm.seed@seed.vn`        | `["TOUR_MANAGER"]`             |
+| Login Ops         | `ops.seed@seed.vn`       | `["TOUR_OPERATOR_STAFF"]`      |
+| Login School      | `schoolrep.seed@seed.vn` | `["SCHOOL_REPRESENTATIVE"]`    |
+| Login Guide1      | `guide1.seed@seed.vn`    | `["TOUR_GUIDE"]`               |
+| Login Guide2      | `guide2.seed@seed.vn`    | `["TOUR_GUIDE"]`               |
+| Login Teacher     | `teacher.seed@seed.vn`   | `["TEACHER"]`                  |
+| Login Parent Me   | `parent.me@seed.vn`      | `["PARENT"]`                   |
+| Login Parent Demo | `parent.demo@seed.vn`    | `["PARENT"]`                   |
 
 #### Test script Postman (thêm vào tab "Tests"):
 
@@ -284,6 +285,7 @@ Authorization: Bearer {{ACCESS_TOKEN}}
 ```
 
 Expected response:
+
 ```json
 {
   "status": 200,
@@ -360,6 +362,7 @@ curl -s -X POST http://localhost:18080/api/v1/auth/login \
 ```
 
 > **Windows PowerShell (nếu không có curl):**
+>
 > ```powershell
 > $body = '{"identifier":"sale.seed@seed.vn","password":"123456","deviceId":"ps-test"}'
 > Invoke-WebRequest -Uri "http://localhost:18080/api/v1/auth/login" `
@@ -385,15 +388,15 @@ curl -s -X POST http://localhost:18080/api/v1/auth/login \
 
 #### Kết quả kỳ vọng theo role:
 
-| Role | Sau khi đăng nhập được redirect đến |
-|------|--------------------------------------|
-| `SALES_STAFF` | Dashboard bán hàng — quản lý booking |
-| `TOUR_MANAGER` | Dashboard quản lý tour và operation |
-| `TOUR_OPERATOR_STAFF` | Dashboard operation — plans, vehicles |
-| `SCHOOL_REPRESENTATIVE` | Dashboard trường — xem tour, xác nhận roster |
-| `TOUR_GUIDE` | Màn hình hướng dẫn viên — tours được giao |
-| `TEACHER` | Màn hình giáo viên — lớp học, chuyến đi |
-| `PARENT` | Màn hình phụ huynh — thông tin con, tour |
+| Role                      | Sau khi đăng nhập được redirect đến         |
+| ------------------------- | --------------------------------------------------- |
+| `SALES_STAFF`           | Dashboard bán hàng — quản lý booking           |
+| `TOUR_MANAGER`          | Dashboard quản lý tour và operation              |
+| `TOUR_OPERATOR_STAFF`   | Dashboard operation — plans, vehicles              |
+| `SCHOOL_REPRESENTATIVE` | Dashboard trường — xem tour, xác nhận roster   |
+| `TOUR_GUIDE`            | Màn hình hướng dẫn viên — tours được giao |
+| `TEACHER`               | Màn hình giáo viên — lớp học, chuyến đi    |
+| `PARENT`                | Màn hình phụ huynh — thông tin con, tour       |
 
 #### UI Checklist cho mỗi account:
 
@@ -427,6 +430,7 @@ Kết quả kỳ vọng:
 ```
 
 **Kiểm tra token trong React Native Debugger:**
+
 ```javascript
 // Trong console của Flipper / Metro
 AsyncStorage.getItem('accessToken').then(console.log)
@@ -570,16 +574,16 @@ docker compose up -d
 
 Sau khi hoàn thành test, đánh dấu mỗi dòng:
 
-| # | Email | API ✓ | Web UI ✓ | Mobile ✓ | Role đúng ✓ | Session OK ✓ |
-|---|-------|-------|----------|----------|------------|-------------|
-| 1 | `sale.seed@seed.vn` | ☐ | ☐ | — | ☐ | ☐ |
-| 2 | `tm.seed@seed.vn` | ☐ | ☐ | — | ☐ | ☐ |
-| 3 | `ops.seed@seed.vn` | ☐ | ☐ | — | ☐ | ☐ |
-| 4 | `schoolrep.seed@seed.vn` | ☐ | ☐ | — | ☐ | ☐ |
-| 5 | `guide1.seed@seed.vn` | ☐ | — | ☐ | ☐ | ☐ |
-| 6 | `guide2.seed@seed.vn` | ☐ | — | ☐ | ☐ | ☐ |
-| 7 | `teacher.seed@seed.vn` | ☐ | — | ☐ | ☐ | ☐ |
-| 8 | `parent.me@seed.vn` | ☐ | — | ☐ | ☐ | ☐ |
-| 9 | `parent.demo@seed.vn` | ☐ | — | ☐ | ☐ | ☐ |
+| # | Email                      | API ✓ | Web UI ✓ | Mobile ✓ | Role đúng ✓ | Session OK ✓ |
+| - | -------------------------- | ------ | --------- | --------- | -------------- | ------------- |
+| 1 | `sale.seed@seed.vn`      | ☐     | ☐        | —        | ☐             | ☐            |
+| 2 | `tm.seed@seed.vn`        | ☐     | ☐        | —        | ☐             | ☐            |
+| 3 | `ops.seed@seed.vn`       | ☐     | ☐        | —        | ☐             | ☐            |
+| 4 | `schoolrep.seed@seed.vn` | ☐     | ☐        | —        | ☐             | ☐            |
+| 5 | `guide1.seed@seed.vn`    | ☐     | —        | ☐        | ☐             | ☐            |
+| 6 | `guide2.seed@seed.vn`    | ☐     | —        | ☐        | ☐             | ☐            |
+| 7 | `teacher.seed@seed.vn`   | ☐     | —        | ☐        | ☐             | ☐            |
+| 8 | `parent.me@seed.vn`      | ☐     | —        | ☐        | ☐             | ☐            |
+| 9 | `parent.demo@seed.vn`    | ☐     | —        | ☐        | ☐             | ☐            |
 
 **Test case PASS khi:** Tất cả 9 accounts đăng nhập thành công + session xác nhận đúng role.

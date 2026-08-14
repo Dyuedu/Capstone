@@ -22,45 +22,48 @@ skinparam ActivityDiamondBackgroundColor #FFFFFF
 skinparam ActivityDiamondBorderColor #222222
 |#BDD7EE|School Rep|
 start
-:1. Create booking request\n(ONLINE);
+:1. Create booking request (ONLINE);
 note right
-  Offline path: Sales creates
-  booking on behalf of school
+  BookingStatus: DRAFT -> PENDING (SUBMIT)
+  Offline path: Sales creates the booking
+  on behalf of the school (same target state)
 end note
 |#FFE699|Sales Staff|
 :2. Claim booking from queue;
-label proposal_loop
-:3. Create / revise proposal version;
-:4. Send proposal to school;
-|#BDD7EE|School Rep|
-:5. Review proposal details;
-if (6. Accept proposal?) then (no)
-  :7. Reject / request changes;
-  |#FFE699|Sales Staff|
-  goto proposal_loop
-else (yes)
-  |#FFE699|Sales Staff|
-  :8. Create contract draft;
-  :9. Upload signed & sealed PDF;
-  :10. Extract amounts (OCR);
-  :11. Confirm contract amounts;
-  :12. Submit contract for review;
-  |#FFF2CC|Tour Manager|
-  if (13. Contract approved?) then (no)
-    :14. Return contract for correction;
-    |#FFE699|Sales Staff|
-    :9. Upload signed & sealed PDF;
-    :10. Extract amounts (OCR);
-    :11. Confirm contract amounts;
-    :12. Submit contract for review;
-    |#FFF2CC|Tour Manager|
-  else (yes)
-  endif
-  |#FFE699|Sales Staff|
-  :15. Finalize contract;
-  |#F8CBAD|System|
-  :16. Set booking CONFIRMED;
-  :17. Seed OperationPlan\n(PENDING_PLANNING);
-  stop
-endif
+note right: PENDING -> IN_CONSULTATION (CLAIM)
+repeat
+  :3. Create / revise proposal version;
+  :4. Send proposal to school;
+  note right: IN_CONSULTATION -> PROPOSAL_SENT\n(PROPOSAL_CREATED)
+  |#BDD7EE|School Rep|
+  :5. Review proposal details;
+  backward:6. Reject / request changes;
+  note right
+    PROPOSAL_SENT -> IN_CONSULTATION
+    (PROPOSAL_REJECTED, or PROPOSAL_EXPIRED by SYSTEM)
+    Cancelling the booking instead -> CANCELLED
+    (allowed only from DRAFT/PENDING/IN_CONSULTATION)
+  end note
+repeat while (7. Accept proposal?) is (no) not (yes)
+:8. Accept proposal;
+note right: PROPOSAL_SENT -> ACCEPTED (PROPOSAL_ACCEPTED)
+|#FFE699|Sales Staff|
+:9. Create contract shell;
+note right
+  Contract status: APPROVED_FOR_SIGNING (shell)
+  Legacy self-authored path: DRAFT -> submit-review
+  -> Tour Manager approve (skipped in the standard
+  signed-scan path)
+end note
+:10. Upload signed & sealed PDF;
+note right: Contract -> SIGNED
+:11. Extract amounts (OCR);
+:12. Confirm contract amounts;
+:13. Finalize contract;
+note right: Requires Contract = SIGNED
+|#F8CBAD|System|
+:14. Set booking CONFIRMED;
+note right: ACCEPTED -> CONFIRMED (TOUR_CONFIRMED)
+:15. Seed OperationPlan (PENDING_PLANNING);
+stop
 @enduml
