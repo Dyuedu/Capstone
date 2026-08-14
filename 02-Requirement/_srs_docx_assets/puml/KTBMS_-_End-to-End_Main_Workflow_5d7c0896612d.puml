@@ -3,11 +3,9 @@ title KTBMS - End-to-End Main Workflow
 left to right direction
 rectangle "WF1\nBooking, Proposal\n& Contract Upload" as WF1
 rectangle "WF2\nPre-tour Preparation" as WF2
-rectangle "WF3\nTour Operation\n& Attendance" as WF3
-rectangle "WF4\nSafety Monitoring\n& Incident Management" as WF4
+rectangle "WF3\nTour Execution\n& Safety Monitoring" as WF3
 rectangle "WF5\nTour Closing\n& Evaluation" as WF5
 WF1 --> WF2
 WF2 --> WF3
-WF3 --> WF4
-WF4 --> WF5
+WF3 --> WF5
 @enduml

@@ -1,0 +1,69 @@
+{
+  "baseUrl": "http://localhost:18080",
+  "auth": {
+    "loginUrl": "http://localhost:18080/api/v1/auth/login",
+    "parentA": {
+      "identifier": "parent.me@seed.vn",
+      "password": "123456",
+      "deviceId": "integration-test-not-inbox"
+    },
+    "parentB": {
+      "identifier": "parent.demo@seed.vn",
+      "password": "123456",
+      "deviceId": "integration-test-not-parent-b"
+    },
+    "admin": {
+      "identifier": "admin.demo@seed.vn",
+      "password": "123456",
+      "deviceId": "integration-test-not-admin"
+    }
+  },
+  "ids": {
+    "PARENT_A_ACCOUNT_ID": "3ad1820c-b61f-5078-acda-d83a8fc673a6",
+    "PARENT_B_ACCOUNT_ID": "77c6a4d3-f714-5411-93d0-c14e937f6837",
+    "ADMIN_ACCOUNT_ID": "dd000000-0000-4000-8000-0000000000ad",
+    "NOTIF_PARENT_A_1": "f7777777-7777-4777-8777-777777777701",
+    "NOTIF_PARENT_A_2": "f7777777-7777-4777-8777-777777777703",
+    "NOTIF_PARENT_B_ONLY": "f7777777-7777-4777-8777-777777777702",
+    "RECIPIENT_PARENT_A_1": "f7777777-7777-4777-8777-777777777711",
+    "RECIPIENT_PARENT_A_2": "f7777777-7777-4777-8777-777777777712",
+    "RECIPIENT_PARENT_B": "f7777777-7777-4777-8777-777777777721"
+  },
+  "endpoints": {
+    "list": "http://localhost:18080/api/v1/notifications?filter=ALL&page=0&size=20",
+    "listUnread": "http://localhost:18080/api/v1/notifications?filter=UNREAD&page=0&size=20",
+    "unreadCount": "http://localhost:18080/api/v1/notifications/unread-count",
+    "markRead": "http://localhost:18080/api/v1/notifications/{recipientId}/read",
+    "markAllRead": "http://localhost:18080/api/v1/notifications/read-all",
+    "stream": "http://localhost:18080/api/v1/notifications/stream",
+    "demo": "http://localhost:18080/api/v1/notifications/demo",
+    "registerDeviceToken": "http://localhost:18080/api/v1/notifications/device-tokens",
+    "unregisterDeviceToken": "http://localhost:18080/api/v1/notifications/device-tokens?token={token}"
+  },
+  "not01": {
+    "listUrl": "http://localhost:18080/api/v1/notifications?filter=ALL&page=0&size=20",
+    "unreadCountUrl": "http://localhost:18080/api/v1/notifications/unread-count",
+    "expectedMinUnread": 2
+  },
+  "not02": {
+    "markOneUrl": "http://localhost:18080/api/v1/notifications/f7777777-7777-4777-8777-777777777711/read",
+    "markAllUrl": "http://localhost:18080/api/v1/notifications/read-all"
+  },
+  "not03_demo": {
+    "title": "NOT-03 SSE realtime ping",
+    "body": "Demo notification for SSE test",
+    "priority": "NORMAL",
+    "category": "ACTIVITY",
+    "actionPath": "/notifications"
+  },
+  "not04_deviceToken": {
+    "token": "fcm-test-token-NOT04-parent-me-001",
+    "platform": "ANDROID",
+    "deviceId": "integration-android-emulator-01"
+  },
+  "not05": {
+    "forbiddenNotificationId": "f7777777-7777-4777-8777-777777777702",
+    "forbiddenRecipientId": "f7777777-7777-4777-8777-777777777721",
+    "forbiddenTitleContains": "Parent B"
+  }
+}

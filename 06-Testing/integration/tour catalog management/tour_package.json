@@ -1,0 +1,99 @@
+{
+  "baseUrl": "http://localhost:18080",
+  "auth": {
+    "loginUrl": "http://localhost:18080/api/v1/auth/login",
+    "tm": {
+      "identifier": "tm.seed@seed.vn",
+      "password": "123456",
+      "deviceId": "integration-test-cat-package-tm"
+    },
+    "sale": {
+      "identifier": "sale.seed@seed.vn",
+      "password": "123456",
+      "deviceId": "integration-test-cat-package-sale"
+    },
+    "schoolRep": {
+      "identifier": "schoolrep.seed@seed.vn",
+      "password": "123456",
+      "deviceId": "integration-test-cat-package-school"
+    }
+  },
+  "ids": {
+    "DESTINATION_ID": "d5555555-5555-4555-8555-555555555501",
+    "ACTIVITY_ID": "d5555555-5555-4555-8555-555555555502",
+    "PACKAGE_ID": "d5555555-5555-4555-8555-555555555503",
+    "PACKAGE_PUBLISHED_ID": "d5555555-5555-4555-8555-555555555504",
+    "PACKAGE_DRAFT_ID": "d5555555-5555-4555-8555-555555555505",
+    "TM_PROFILE_ID": "6f07d4d6-0f8b-5744-9a10-a26f5943fca9",
+    "SCHOOL_REP_PROFILE_ID": "765cee19-d98b-5163-9aba-1e0365ee2b79",
+    "SALE_PROFILE_ID": "779eb566-5b81-59d9-b0e1-6a725eb0b951"
+  },
+  "endpoints": {
+    "create": "http://localhost:18080/api/v1/tour-packages",
+    "createWithImages": "http://localhost:18080/api/v1/tour-packages/with-images",
+    "detail": "http://localhost:18080/api/v1/tour-packages/{packageId}",
+    "list": "http://localhost:18080/api/v1/tour-packages",
+    "addItinerary": "http://localhost:18080/api/v1/tour-packages/{packageId}/itinerary-items",
+    "listItinerary": "http://localhost:18080/api/v1/tour-packages/{packageId}/itinerary-items",
+    "attachTag": "http://localhost:18080/api/v1/tour-packages/{packageId}/tags/{tag}",
+    "uploadImages": "http://localhost:18080/api/v1/tour-packages/{packageId}/images",
+    "publish": "http://localhost:18080/api/v1/tour-packages/{packageId}/publish",
+    "deactivate": "http://localhost:18080/api/v1/tour-packages/{packageId}/deactivate",
+    "reactivate": "http://localhost:18080/api/v1/tour-packages/{packageId}/reactivate",
+    "archive": "http://localhost:18080/api/v1/tour-packages/{packageId}/archive",
+    "publicList": "http://localhost:18080/api/v1/public/tour-packages",
+    "publicDetail": "http://localhost:18080/api/v1/public/tour-packages/{packageId}",
+    "createBooking": "http://localhost:18080/api/v1/bookings"
+  },
+  "cat07_create": {
+    "name": "CAT07 Package Museum Day",
+    "targetGrade": "Khoi 4",
+    "description": "Goi tham quan bao tang 1 ngay — itinerary + tags via follow-up",
+    "durationDays": 1,
+    "minCapacity": 20,
+    "maxCapacity": 90,
+    "basePrice": 850000,
+    "itinerary": [
+      {
+        "kind": "PICKUP",
+        "dayNo": 1,
+        "timeOfDay": "07:00:00",
+        "title": "Don hoc sinh tai truong",
+        "sortOrder": 0
+      },
+      {
+        "kind": "NORMAL",
+        "dayNo": 1,
+        "timeOfDay": "08:30:00",
+        "title": "Tham quan Bao tang",
+        "activityId": "d5555555-5555-4555-8555-555555555502",
+        "sortOrder": 1
+      },
+      {
+        "kind": "DROPOFF",
+        "dayNo": 1,
+        "timeOfDay": "16:00:00",
+        "title": "Tra hoc sinh ve truong",
+        "sortOrder": 2
+      }
+    ]
+  },
+  "cat07_tags": ["museum", "daytrip"],
+  "cat14_booking_offline": {
+    "channel": "OFFLINE",
+    "tourPackageId": "d5555555-5555-4555-8555-555555555504",
+    "expectedStudentCount": 40,
+    "targetGrade": "Khoi 4",
+    "desiredTourDate": "2027-03-15",
+    "specialRequirements": "CAT-14 booking with published package",
+    "schoolRepresentativeProfileId": "765cee19-d98b-5163-9aba-1e0365ee2b79"
+  },
+  "cat14_booking_online": {
+    "channel": "ONLINE",
+    "tourPackageId": "d5555555-5555-4555-8555-555555555504",
+    "expectedStudentCount": 40,
+    "targetGrade": "Khoi 4",
+    "desiredTourDate": "2027-03-15",
+    "specialRequirements": "CAT-14 school online booking"
+  }
+}
