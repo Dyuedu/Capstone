@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict rtOpGmVoZPTt2YdKW1WNBO0BTawg1cbYVtC0n3o3DF6MAr57SxqXoIwYgzVEFlD
+\restrict Kw7yoYR7vpDAj4sV4xFt41Om3DpiIKff7ZKHs7p4liBvO1SaqmMTVQrvNKrNN9d
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.10 (Debian 17.10-1.pgdg13+1)
@@ -809,7 +809,8 @@ CREATE TABLE public.incident_reports (
     idempotency_key character varying(120),
     affected_roster_student_ids uuid[] DEFAULT '{}'::uuid[] NOT NULL,
     tracking_snapshots jsonb DEFAULT '[]'::jsonb NOT NULL,
-    evidences jsonb DEFAULT '[]'::jsonb NOT NULL
+    evidences jsonb DEFAULT '[]'::jsonb NOT NULL,
+    operational_context_snapshot jsonb
 );
 
 
@@ -846,6 +847,13 @@ COMMENT ON COLUMN public.incident_reports.is_offline_created IS 'True when submi
 --
 
 COMMENT ON COLUMN public.incident_reports.evidences IS 'Append-only evidence list for UC-INC-02 (BR-59). Stored as jsonb array on the report.';
+
+
+--
+-- Name: COLUMN incident_reports.operational_context_snapshot; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.incident_reports.operational_context_snapshot IS 'Immutable v1 operational search snapshot for LOST_STUDENT incidents. Vehicle GPS is explicitly distinct from student GPS.';
 
 
 --
@@ -1018,7 +1026,9 @@ CREATE TABLE public.operation_checkpoint_events (
     idempotency_key character varying(120),
     occurred_at timestamp with time zone NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_checkpoint_event_source CHECK (((source)::text = ANY ((ARRAY['GUIDE'::character varying, 'GEOFENCE'::character varying, 'SYSTEM'::character varying])::text[]))),
+    manual_reason text,
+    CONSTRAINT ck_checkpoint_event_manual_reason CHECK ((((source)::text <> 'GUIDE_MANUAL'::text) OR ((manual_reason IS NOT NULL) AND (btrim(manual_reason) <> ''::text)))),
+    CONSTRAINT ck_checkpoint_event_source CHECK (((source)::text = ANY ((ARRAY['GUIDE'::character varying, 'GUIDE_MANUAL'::character varying, 'GEOFENCE'::character varying, 'SYSTEM'::character varying])::text[]))),
     CONSTRAINT ck_checkpoint_event_type CHECK (((event_type)::text = ANY ((ARRAY['ARRIVAL'::character varying, 'DEPARTURE'::character varying])::text[])))
 );
 
@@ -1683,11 +1693,10 @@ CREATE TABLE public.tracker_assignments (
     version bigint DEFAULT 0 NOT NULL,
     target_id uuid,
     school_confirmed_authorization boolean DEFAULT true,
-    eta_by_checkpoint jsonb DEFAULT '{}'::jsonb NOT NULL,
     geofence_states jsonb DEFAULT '{}'::jsonb NOT NULL,
     last_location jsonb,
-    CONSTRAINT ck_tracker_assignment_concrete_target CHECK (((((target_type)::text = 'VEHICLE'::text) AND (operation_vehicle_id IS NOT NULL) AND (roster_student_id IS NULL)) OR (((target_type)::text = 'SELECTED_STUDENT'::text) AND (operation_vehicle_id IS NULL) AND (roster_student_id IS NOT NULL)) OR (((target_type)::text = 'GROUP'::text) AND (operation_vehicle_id IS NULL) AND (roster_student_id IS NULL)))),
-    CONSTRAINT tracker_assignments_target_type_check CHECK (((target_type)::text = ANY (ARRAY[('VEHICLE'::character varying)::text, ('SELECTED_STUDENT'::character varying)::text, ('GROUP'::character varying)::text])))
+    CONSTRAINT ck_tracker_assignment_concrete_target CHECK (((((target_type)::text = 'VEHICLE'::text) AND (operation_vehicle_id IS NOT NULL) AND (roster_student_id IS NULL)) OR (((target_type)::text = 'SELECTED_STUDENT'::text) AND (operation_vehicle_id IS NULL) AND (roster_student_id IS NOT NULL)) OR (((target_type)::text = 'GROUP'::text) AND (operation_vehicle_id IS NULL) AND (roster_student_id IS NULL)) OR (((target_type)::text = 'TOUR_GUIDE_BACKUP'::text) AND (operation_plan_id IS NOT NULL) AND (target_id IS NOT NULL) AND (operation_vehicle_id IS NULL) AND (roster_student_id IS NULL)))),
+    CONSTRAINT tracker_assignments_target_type_check CHECK (((target_type)::text = ANY ((ARRAY['VEHICLE'::character varying, 'SELECTED_STUDENT'::character varying, 'GROUP'::character varying, 'TOUR_GUIDE_BACKUP'::character varying])::text[])))
 );
 
 
@@ -1734,7 +1743,7 @@ CREATE TABLE public.tracking_alerts (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT ck_tracking_alert_severity CHECK (((severity)::text = ANY ((ARRAY['INFO'::character varying, 'WARNING'::character varying, 'CRITICAL'::character varying])::text[]))),
     CONSTRAINT ck_tracking_alert_status CHECK (((status)::text = ANY ((ARRAY['OPEN'::character varying, 'ACKNOWLEDGED'::character varying, 'RESOLVED'::character varying, 'SUPPRESSED'::character varying])::text[]))),
-    CONSTRAINT ck_tracking_alert_type CHECK (((alert_type)::text = ANY ((ARRAY['OFFLINE'::character varying, 'LOW_BATTERY'::character varying, 'GEOFENCE_ENTER'::character varying, 'GEOFENCE_EXIT'::character varying, 'STUDENT_SEPARATION'::character varying, 'STOP_TOO_LONG'::character varying, 'SPEEDING'::character varying, 'ETA_DELAY'::character varying, 'SOS'::character varying, 'ARRIVED'::character varying, 'DEPARTED'::character varying, 'DEVICE_REPLACED'::character varying])::text[])))
+    CONSTRAINT ck_tracking_alert_type CHECK (((alert_type)::text = ANY ((ARRAY['OFFLINE'::character varying, 'LOW_BATTERY'::character varying, 'GEOFENCE_ENTER'::character varying, 'GEOFENCE_EXIT'::character varying, 'STUDENT_SEPARATION'::character varying, 'STOP_TOO_LONG'::character varying, 'SPEEDING'::character varying, 'SOS'::character varying, 'ARRIVED'::character varying, 'DEPARTED'::character varying, 'DEVICE_REPLACED'::character varying])::text[])))
 );
 
 
@@ -3196,6 +3205,13 @@ CREATE UNIQUE INDEX uk_booking_roster_operation_plan_student_code ON public.book
 
 
 --
+-- Name: uk_parent_links_active_trip; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uk_parent_links_active_trip ON public.parent_links USING btree (parent_profile_id, operation_plan_id, roster_student_id) WHERE (((link_type)::text = 'TRIP'::text) AND ((status)::text = 'ACTIVE'::text) AND (parent_profile_id IS NOT NULL) AND (operation_plan_id IS NOT NULL) AND (roster_student_id IS NOT NULL));
+
+
+--
 -- Name: uk_roster_import_file; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -4334,5 +4350,5 @@ ALTER TABLE ONLY public.vehicles
 -- PostgreSQL database dump complete
 --
 
-\unrestrict rtOpGmVoZPTt2YdKW1WNBO0BTawg1cbYVtC0n3o3DF6MAr57SxqXoIwYgzVEFlD
+\unrestrict Kw7yoYR7vpDAj4sV4xFt41Om3DpiIKff7ZKHs7p4liBvO1SaqmMTVQrvNKrNN9d
 
