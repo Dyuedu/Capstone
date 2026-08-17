@@ -45,6 +45,18 @@ temp/
 # Test output
 coverage/
 
+# Python virtual environments
+.venv/
+.venv-*/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+
+# GPS Emulator (local tool, not tracked)
+05-Development/gpsemulator/
+
 # BMad method
 _bmad/
 _bmad-output/
@@ -59,10 +71,6 @@ E-Development/
 .agent/
 .codex-logs/
 .claude/data/
-
-# .venv
-.venv
-.venv-headroom
 
 # node_modules
 node_modules
