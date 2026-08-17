@@ -7381,6 +7381,7 @@ f834dece-aae1-4285-91df-ff4be1720ba5	Xã Cao Phong, tỉnh Hòa Bình	2026-07-13
 18cf92ca-ca39-4d10-be02-37e07cfd198c	196 Hà Huy Giáp, Phường Trấn Biên, Tỉnh Đồng Nai, Việt Nam	2026-08-07 15:40:58.791731+00	daohoang2911@gmail.com	FPT Telecom	0373299648	PENDING_VERIFICATION	2026-08-07 15:40:58.791731+00	\N	\N	10.9497068	106.822304
 fdc7e984-05e3-406c-a001-193e2cd6fe01	123 Đường Unichim, Hà Nội	2026-08-08 17:26:52.865985+00	unichim1@gmail.com	Trường THPT Unichim Demo	+84988776655	ACTIVE	2026-08-08 17:26:52.865985+00	\N	SCH-UNICHIM	\N	\N
 15937bf8-79fe-47fc-acc4-75c520766371	Ứng Hòe, Vĩnh Lại, Hải Phòng	2026-08-05 16:19:22.603094+00	tieuhocunghoe@edu.vn	Tiểu Học Ứng Hòe	0382458795	ACTIVE	2026-08-14 19:18:26.482991+00	\N	\N	\N	\N
+a0000000-0000-4000-8000-0000000000ff	Số 1, Test, Hà Nội	2026-07-18 18:48:35.680387+00	school@test.vn	Trường Test (Seed)	+84920000000	ACTIVE	2026-07-18 18:48:35.680387+00	\N	TEST-SCHOOL-01	\N	\N
 \.
 
 
@@ -8298,7 +8299,7 @@ b0000000-0000-4000-8000-000000000006	a0000000-0000-4000-8000-000000000006	TOUR_G
 6a7e5162-43b6-4429-a6f1-935ee9d1f8bf	\N	SCHOOL_REP	f834dece-aae1-4285-91df-ff4be1720ba5	ttcp@edu.vn	0855619621	\N	Bùi Minh Chín	Hiệu trưởng	\N	7b29bf58-0a1b-4741-adbf-a1c595f37b33	\N	\N	\N	{}	2026-07-13 07:45:56.582203+00	2026-07-13 07:45:56.582203+00
 d03af338-4e31-42a9-84c1-4c1e541b4cbd	\N	SCHOOL_REP	2bd1b6d7-b3fd-45c5-b010-6f964a970dbd	thcsCP@gmail.com	0987665432	\N	Giap	Dictator	\N	7b29bf58-0a1b-4741-adbf-a1c595f37b33	\N	\N	\N	{}	2026-07-13 10:05:26.413114+00	2026-07-13 10:05:26.413114+00
 00000000-0000-4000-8000-00000000a104	00000000-0000-4000-8000-00000000a004	SCHOOL_REP	00000000-0000-4000-8000-00000000f001	mock.schoolrep@ventour.test	+84909999004	Testing	Mock School Representative	QA Representative	Mock data for face ops testing	\N	\N	\N	\N	{}	2026-07-09 12:26:50.650017+00	2026-07-15 11:33:34.679777+00
-b0000000-0000-4000-8000-000000000008	a0000000-0000-4000-8000-000000000008	SCHOOL_REP	a0000000-0000-4000-8000-0000000000ff	schoolrep@test.vn	+84920000008	\N	Test School Representative	Hiệu phó	\N	\N	\N	\N	\N	{}	2026-07-18 18:48:35.680387+00	2026-07-18 18:48:35.680387+00
+b0000000-0000-4000-8000-000000000008	a0000000-0000-4000-8000-000000000008	SCHOOL_REP	a0000000-0000-4000-8000-0000000000ff	schoolrep@test.vn	+84920000008	\N	Test School Representative	Hiệu phó	\N	\N	\N	\N	ACTIVE	{}	2026-07-18 18:48:35.680387+00	2026-07-18 18:48:35.680387+00
 c47a8ee1-65d1-4025-a0a4-58e3941d35da	170a9ac8-2b59-4851-ae0c-2c9af2dc087d	PARENT	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	{}	2026-07-23 09:50:51.452388+00	2026-07-23 09:50:51.452388+00
 c0000000-0000-4000-8000-000000000202	c0000000-0000-4000-8000-000000000102	TOUR_GUIDE	\N	\N	\N	\N	\N	\N	\N	\N	TG-0003	\N	ACTIVE	{}	2026-07-23 21:43:08.614205+00	2026-07-23 21:43:08.614205+00
 c0000000-0000-4000-8000-000000000203	c0000000-0000-4000-8000-000000000103	TOUR_GUIDE	\N	\N	\N	\N	\N	\N	\N	\N	TG-0004	\N	ACTIVE	{}	2026-07-23 21:43:08.614205+00	2026-07-23 21:43:08.614205+00
@@ -10878,4 +10879,51 @@ ALTER TABLE ONLY public.vehicles
 --
 
 \unrestrict ZC6r0z1XWkHOSpUywpHspNVIeN01KqaLZv6r0qoahwcSoVzr4vQrRwlXyuVQlb9
+
+-- schoolrep@test.vn (a000...0008): SCHOOL_REP profile + seed school.
+-- Dump COPY already has the profile; school was missing so restore/login hit BKG_PROFILE_NOT_FOUND
+-- or Hibernate EntityNotFoundException on school_id. Safe to re-run on a live DB.
+INSERT INTO public.schools (id, name, address_line, phone, email, status, school_code, created_at, updated_at)
+VALUES (
+    'a0000000-0000-4000-8000-0000000000ff',
+    'Trường Test (Seed)',
+    'Số 1, Test, Hà Nội',
+    '+84920000000',
+    'school@test.vn',
+    'ACTIVE',
+    'TEST-SCHOOL-01',
+    now(),
+    now()
+)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.user_profiles (
+    id, account_id, role_type, school_id, contact_email, contact_phone,
+    full_name, position_title, status, attrs, created_at, updated_at
+)
+VALUES (
+    'b0000000-0000-4000-8000-000000000008',
+    'a0000000-0000-4000-8000-000000000008',
+    'SCHOOL_REP',
+    'a0000000-0000-4000-8000-0000000000ff',
+    'schoolrep@test.vn',
+    '+84920000008',
+    'Test School Representative',
+    'Hiệu phó',
+    'ACTIVE',
+    '{}'::jsonb,
+    now(),
+    now()
+)
+ON CONFLICT (id) DO UPDATE
+SET account_id = EXCLUDED.account_id,
+    role_type = 'SCHOOL_REP',
+    school_id = EXCLUDED.school_id,
+    contact_email = EXCLUDED.contact_email,
+    contact_phone = EXCLUDED.contact_phone,
+    full_name = EXCLUDED.full_name,
+    position_title = EXCLUDED.position_title,
+    status = 'ACTIVE',
+    updated_at = now();
+
 
