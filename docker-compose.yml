@@ -67,7 +67,10 @@ services:
       LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-devkey}: ${LIVEKIT_API_SECRET:-dev-local-livekit-secret-1234567890}"
       LIVEKIT_REDIS_PASSWORD: ${REDIS_PASSWORD:-}
 
+  # Optional local database for isolated development only. The default stack uses
+  # the Supabase JDBC settings in .env and therefore does not start this service.
   postgres:
+    profiles: ["local-postgres"]
     image: postgres:17-alpine
     container_name: ventourkid-postgres
     restart: unless-stopped
@@ -196,9 +199,11 @@ services:
     env_file:
       - .env
     environment:
-      POSTGRES_URL: ${POSTGRES_DOCKER_URL:-jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ventourkids}}
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      # Do not override .env with the optional local postgres service.
+      # Local Docker connects to Supabase by default.
+      POSTGRES_URL: ${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set Supabase PostgreSQL user in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set Supabase PostgreSQL password in .env}
       FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase-service-account.json
       REDIS_HOST: redis
       REDIS_PORT: 6379
@@ -310,8 +315,6 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
-      postgres:
-        condition: service_healthy
       redis:
         condition: service_healthy
       kafka:
