@@ -67,6 +67,29 @@ services:
       LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-devkey}: ${LIVEKIT_API_SECRET:-dev-local-livekit-secret-1234567890}"
       LIVEKIT_REDIS_PASSWORD: ${REDIS_PASSWORD:-}
 
+  # Optional local database for isolated development only. The default stack uses
+  # the Supabase JDBC settings in .env and therefore does not start this service.
+  postgres:
+    profiles: ["local-postgres"]
+    image: postgres:17-alpine
+    container_name: ventourkid-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ventourkids}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ventourkid_postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_database_redesigned.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-ventourkids}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
   redis:
     image: redis:7-alpine
     restart: unless-stopped
@@ -176,6 +199,8 @@ services:
     env_file:
       - .env
     environment:
+      # Do not override .env with the optional local postgres service.
+      # Local Docker connects to Supabase by default.
       POSTGRES_URL: ${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}
       POSTGRES_USER: ${POSTGRES_USER:?Set Supabase PostgreSQL user in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set Supabase PostgreSQL password in .env}
@@ -221,18 +246,10 @@ services:
       MAP4D_DETAIL_PATH: ${MAP4D_DETAIL_PATH:-place/detail/{id}}
       MAP4D_DEFAULT_SIZE: ${MAP4D_DEFAULT_SIZE:-5}
       MAP4D_TIMEOUT_SECONDS: ${MAP4D_TIMEOUT_SECONDS:-10}
-      # SMS
-      SMS_GATEWAY_URL: ${SMS_GATEWAY_URL:-}
-      SMS_GATEWAY_TOKEN: ${SMS_GATEWAY_TOKEN:-}
-      SMS_GATEWAY_TIMEOUT_SECONDS: ${SMS_GATEWAY_TIMEOUT_SECONDS:-30}
-      SMS_OTP_TEMPLATE: ${SMS_OTP_TEMPLATE:-VK %s}
       # Parent invitation
       PARENT_INVITE_PUBLIC_BASE_URL: ${PARENT_INVITE_PUBLIC_BASE_URL:-https://ventourkids.io.vn}
       PARENT_INVITE_TTL_HOURS: ${PARENT_INVITE_TTL_HOURS:-72}
       PARENT_INVITE_CHALLENGE_TTL_SECONDS: ${PARENT_INVITE_CHALLENGE_TTL_SECONDS:-900}
-      PARENT_INVITE_SMS_OBFUSCATE_URL: ${PARENT_INVITE_SMS_OBFUSCATE_URL:-true}
-      PARENT_INVITE_SMS_TEMPLATE: ${PARENT_INVITE_SMS_TEMPLATE:-}
-      PARENT_INVITE_FIELD_SMS_TEMPLATE: ${PARENT_INVITE_FIELD_SMS_TEMPLATE:-}
       # OpenAI / AI
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com}
@@ -284,6 +301,8 @@ services:
       MQTT_DYNSEC_ADMIN_PASSWORD: ${MQTT_DYNSEC_ADMIN_PASSWORD:-local-mqtt-service-password-change-me}
     expose:
       - "8080"
+    ports:
+      - "${API_PORT:-8080}:8080"
     volumes:
       - ventourkid_api_data:/app/data
       - ventourkid_mqtt_certs:/run/mqtt-certs:ro
@@ -399,14 +418,18 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-local}
       WEB_APP_ENV: ${WEB_APP_ENV:-${APP_ENV:-local}}
-      # Behind compose nginx use /api; override in .env for direct Vite → API
-      API_BASE_URL: ${API_BASE_URL:-/api}
-      WEB_API_BASE_URL: ${WEB_API_BASE_URL:-${API_BASE_URL:-/api}}
+      API_BASE_URL: ${API_BASE_URL:-http://localhost:8080/api}
+      WEB_API_BASE_URL: ${WEB_API_BASE_URL:-${API_BASE_URL:-http://localhost:8080/api}}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-${VITE_GOOGLE_CLIENT_ID:-}}
       VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
       MAP4D_WEB_API_KEY: ${MAP4D_WEB_API_KEY:-${WEB_MAP4D_API_KEY:-}}
     expose:
       - "80"
+    ports:
+      - "${WEB_PORT:-5173}:80"
+    depends_on:
+      ventourkid-api:
+        condition: service_healthy
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null" ]
       interval: 15s
@@ -533,22 +556,8 @@ services:
     depends_on:
       - prometheus
 
-  nginx:
-    image: nginx:alpine
-    restart: unless-stopped
-    ports:
-      - "${HTTP_PORT:-18080}:80"
-    volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-    depends_on:
-      ventourkid-api:
-        condition: service_healthy
-      ventourkid-web:
-        condition: service_healthy
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-
 volumes:
+  ventourkid_postgres_data:
   ventourkid_redis_data:
   ventourkid_kafka_data:
   ventourkid_prometheus_data:
