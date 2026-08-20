@@ -3,7 +3,6 @@
 #   cp .env.example .env && docker compose up -d
 #   Face: docker compose --profile face up -d
 #   OCR:  docker compose --profile ocr up -d
-#   LiveKit self-host: docker compose --profile livekit up -d
 #
 # Production / VPS uses a separate file — do not overlay this:
 #   docker compose -f docker-compose.prod.yml up -d
@@ -47,25 +46,6 @@ services:
       timeout: 7s
       retries: 10
       start_period: 10s
-
-  livekit:
-    image: livekit/livekit-server:latest
-    container_name: ventourkid-livekit
-    profiles:
-      - livekit
-    restart: unless-stopped
-    command: --config /etc/livekit.yaml
-    ports:
-      - "7880:7880" # HTTP (API + WebSocket signaling)
-      - "7881:7881" # TURN over TLS
-      - "7882:7882/udp" # RTC / UDP media
-    volumes:
-      - ./livekit.yaml:/etc/livekit.yaml:ro
-    depends_on:
-      - redis
-    environment:
-      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-devkey}: ${LIVEKIT_API_SECRET:-dev-local-livekit-secret-1234567890}"
-      LIVEKIT_REDIS_PASSWORD: ${REDIS_PASSWORD:-}
 
   # Optional local database for isolated development only. The default stack uses
   # the Supabase JDBC settings in .env and therefore does not start this service.
