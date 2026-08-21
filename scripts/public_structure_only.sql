@@ -709,70 +709,6 @@ CREATE TABLE public.face_embedding (
 );
 
 
---
--- Name: gps_device_credentials; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.gps_device_credentials (
-    id uuid NOT NULL,
-    device_id uuid NOT NULL,
-    credential_ref character varying(160) NOT NULL,
-    encrypted_secret text NOT NULL,
-    secret_hash character varying(96) NOT NULL,
-    status character varying(20) NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    rotated_at timestamp with time zone,
-    revoked_at timestamp with time zone,
-    protocol_version integer DEFAULT 1 NOT NULL,
-    key_version character varying(40) DEFAULT 'v1'::character varying NOT NULL,
-    mqtt_client_id character varying(160),
-    mqtt_username character varying(160),
-    encrypted_mqtt_password text,
-    mqtt_password_hash character varying(96),
-    broker_sync_status character varying(30) DEFAULT 'NOT_REQUIRED'::character varying NOT NULL,
-    broker_sync_attempts integer DEFAULT 0 NOT NULL,
-    broker_sync_next_attempt_at timestamp with time zone DEFAULT now(),
-    broker_synced_at timestamp with time zone,
-    grace_expires_at timestamp with time zone,
-    revealed_at timestamp with time zone,
-    CONSTRAINT ck_gps_credential_broker_sync_status CHECK (((broker_sync_status)::text = ANY ((ARRAY['PENDING'::character varying, 'SYNCED'::character varying, 'FAILED'::character varying, 'NOT_REQUIRED'::character varying])::text[]))),
-    CONSTRAINT ck_gps_device_credentials_status CHECK (((status)::text = ANY (ARRAY[('ACTIVE'::character varying)::text, ('ROTATED'::character varying)::text, ('REVOKED'::character varying)::text, ('EXPIRED'::character varying)::text])))
-);
-
-
---
--- Name: gps_devices; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.gps_devices (
-    id uuid NOT NULL,
-    created_at timestamp(6) with time zone,
-    credential_ref character varying(160) NOT NULL,
-    credential_status character varying(20) NOT NULL,
-    device_code character varying(80) NOT NULL,
-    last_authenticated_at timestamp(6) with time zone,
-    last_seen_at timestamp(6) with time zone,
-    signal_status character varying(20) NOT NULL,
-    updated_at timestamp(6) with time zone,
-    provisioning_status character varying(30) DEFAULT 'READY'::character varying NOT NULL,
-    broker_sync_error character varying(1000),
-    last_message_received_at timestamp with time zone,
-    last_position_recorded_at timestamp with time zone,
-    last_heartbeat_at timestamp with time zone,
-    battery_level integer,
-    signal_quality integer,
-    ingestion_boot_id uuid,
-    ingestion_highest_sequence_no bigint,
-    ingestion_highest_recorded_at timestamp with time zone,
-    ingestion_last_received_at timestamp with time zone,
-    ingestion_firmware_version character varying(80),
-    ingestion_sequence_gap_count bigint DEFAULT 0,
-    device_status character varying(20) DEFAULT 'AVAILABLE'::character varying NOT NULL,
-    CONSTRAINT ck_gps_device_provisioning_status CHECK (((provisioning_status)::text = ANY ((ARRAY['PROVISIONING'::character varying, 'READY'::character varying, 'BROKER_SYNC_FAILED'::character varying, 'REVOKED'::character varying])::text[]))),
-    CONSTRAINT gps_devices_credential_status_check CHECK (((credential_status)::text = ANY (ARRAY[('ACTIVE'::character varying)::text, ('ROTATED'::character varying)::text, ('REVOKED'::character varying)::text, ('EXPIRED'::character varying)::text]))),
-    CONSTRAINT gps_devices_device_status_check CHECK (((device_status)::text = ANY ((ARRAY['AVAILABLE'::character varying, 'IN_USE'::character varying, 'MAINTENANCE'::character varying, 'LOST'::character varying, 'RETIRED'::character varying])::text[]))),
-    CONSTRAINT gps_devices_signal_status_check CHECK (((signal_status)::text = ANY ((ARRAY['ONLINE'::character varying, 'STALE'::character varying, 'OFFLINE'::character varying, 'UNKNOWN'::character varying])::text[])))
-);
 
 
 --
@@ -1462,17 +1398,13 @@ CREATE TABLE public.telemetry_events (
     ingestion_source character varying(10) NOT NULL,
     latitude numeric(9,6),
     longitude numeric(9,6),
-    nonce_hash character varying(96) NOT NULL,
     received_at timestamp(6) with time zone NOT NULL,
     recorded_at timestamp(6) with time zone NOT NULL,
-    sequence_no bigint,
     signal_quality integer,
-    signature_hash character varying(96) NOT NULL,
     source_type character varying(20) NOT NULL,
-    device_id uuid NOT NULL,
+    tour_guide_id uuid NOT NULL,
+    operation_plan_id uuid,
     protocol_version integer DEFAULT 1 NOT NULL,
-    credential_id uuid,
-    boot_id uuid,
     event_type character varying(20) DEFAULT 'POSITION'::character varying NOT NULL,
     heading_degrees numeric(6,2),
     altitude_meters numeric(10,2),
@@ -1670,34 +1602,6 @@ CREATE TABLE public.tour_packages (
     CONSTRAINT tour_packages_status_check CHECK (((status)::text = ANY (ARRAY[('DRAFT'::character varying)::text, ('PUBLISHED'::character varying)::text, ('ARCHIVED'::character varying)::text, ('DEACTIVATED'::character varying)::text])))
 );
 
-
---
--- Name: tracker_assignments; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.tracker_assignments (
-    id uuid NOT NULL,
-    active boolean NOT NULL,
-    assigned_at timestamp(6) with time zone,
-    created_at timestamp(6) with time zone,
-    operation_plan_id uuid,
-    replaced boolean NOT NULL,
-    replaced_at timestamp(6) with time zone,
-    selected_tracker_reason character varying(255),
-    target_type character varying(30) NOT NULL,
-    updated_at timestamp(6) with time zone,
-    device_id uuid NOT NULL,
-    operation_vehicle_id uuid,
-    roster_student_id uuid,
-    assigned_by_account_id uuid,
-    version bigint DEFAULT 0 NOT NULL,
-    target_id uuid,
-    school_confirmed_authorization boolean DEFAULT true,
-    geofence_states jsonb DEFAULT '{}'::jsonb NOT NULL,
-    last_location jsonb,
-    CONSTRAINT ck_tracker_assignment_concrete_target CHECK (((((target_type)::text = 'VEHICLE'::text) AND (operation_vehicle_id IS NOT NULL) AND (roster_student_id IS NULL)) OR (((target_type)::text = 'SELECTED_STUDENT'::text) AND (operation_vehicle_id IS NULL) AND (roster_student_id IS NOT NULL)) OR (((target_type)::text = 'GROUP'::text) AND (operation_vehicle_id IS NULL) AND (roster_student_id IS NULL)) OR (((target_type)::text = 'TOUR_GUIDE_BACKUP'::text) AND (operation_plan_id IS NOT NULL) AND (target_id IS NOT NULL) AND (operation_vehicle_id IS NULL) AND (roster_student_id IS NULL)))),
-    CONSTRAINT tracker_assignments_target_type_check CHECK (((target_type)::text = ANY ((ARRAY['VEHICLE'::character varying, 'SELECTED_STUDENT'::character varying, 'GROUP'::character varying, 'TOUR_GUIDE_BACKUP'::character varying])::text[])))
-);
 
 
 --
@@ -2064,24 +1968,18 @@ ALTER TABLE ONLY public.face_embedding
 -- Name: gps_device_credentials gps_device_credentials_credential_ref_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.gps_device_credentials
-    ADD CONSTRAINT gps_device_credentials_credential_ref_key UNIQUE (credential_ref);
 
 
 --
 -- Name: gps_device_credentials gps_device_credentials_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.gps_device_credentials
-    ADD CONSTRAINT gps_device_credentials_pkey PRIMARY KEY (id);
 
 
 --
 -- Name: gps_devices gps_devices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.gps_devices
-    ADD CONSTRAINT gps_devices_pkey PRIMARY KEY (id);
 
 
 --
@@ -2320,8 +2218,6 @@ ALTER TABLE ONLY public.tour_packages
 -- Name: tracker_assignments tracker_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.tracker_assignments
-    ADD CONSTRAINT tracker_assignments_pkey PRIMARY KEY (id);
 
 
 --
@@ -2408,8 +2304,6 @@ ALTER TABLE ONLY public.blog_posts
 -- Name: gps_devices ukfrncfkpyw3ljxi1llxcn79rjk; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.gps_devices
-    ADD CONSTRAINT ukfrncfkpyw3ljxi1llxcn79rjk UNIQUE (device_code);
 
 
 --
@@ -3990,24 +3884,18 @@ ALTER TABLE ONLY public.tour_package_images
 -- Name: tracker_assignments fk_tracker_assignment_assigned_by; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.tracker_assignments
-    ADD CONSTRAINT fk_tracker_assignment_assigned_by FOREIGN KEY (assigned_by_account_id) REFERENCES public.accounts(id);
 
 
 --
 -- Name: tracker_assignments fk_tracker_assignment_roster_student; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.tracker_assignments
-    ADD CONSTRAINT fk_tracker_assignment_roster_student FOREIGN KEY (roster_student_id) REFERENCES public.booking_roster_students(id);
 
 
 --
 -- Name: tracker_assignments fk_tracker_assignments_operation_plan; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.tracker_assignments
-    ADD CONSTRAINT fk_tracker_assignments_operation_plan FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id);
 
 
 --
@@ -4126,8 +4014,6 @@ ALTER TABLE ONLY public.contracts
 -- Name: tracker_assignments fkkxgucuj8ydnqc4egrgn71jwbk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.tracker_assignments
-    ADD CONSTRAINT fkkxgucuj8ydnqc4egrgn71jwbk FOREIGN KEY (device_id) REFERENCES public.gps_devices(id);
 
 
 --
@@ -4142,8 +4028,6 @@ ALTER TABLE ONLY public.activity_templates
 -- Name: gps_device_credentials gps_device_credentials_device_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.gps_device_credentials
-    ADD CONSTRAINT gps_device_credentials_device_id_fkey FOREIGN KEY (device_id) REFERENCES public.gps_devices(id);
 
 
 --
