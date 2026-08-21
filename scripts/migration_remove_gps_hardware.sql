@@ -1,3 +1,7 @@
+-- Legacy first-pass GPS hardware removal.
+-- Prefer scripts/migration_guide_phone_tracking.sql for the full guide-phone cutover
+-- (drops tracker_device_code, SOS/MQTT/OFFLINE alerts, adds operation_vehicle_id).
+
 -- Drop legacy tables and their constraints/foreign keys automatically via CASCADE
 DROP TABLE IF EXISTS public.tracker_assignments CASCADE;
 DROP TABLE IF EXISTS public.gps_device_credentials CASCADE;

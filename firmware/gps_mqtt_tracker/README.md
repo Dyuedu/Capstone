@@ -1,5 +1,9 @@
 # GPS MQTT tracker firmware
 
+> **DEPRECATED (2026-08):** Hardware GPS + MQTT ingest has been removed from VentourKids.
+> Live location now comes from the tour guide phone (`POST /api/v1/tracking/telemetry`).
+> This firmware is retained for historical reference only.
+
 Sketch [gps_mqtt_tracker.ino](gps_mqtt_tracker.ino) combines the supplied Quectel GPS/MQTT sketch with the battery-voltage divider measurement. GPIO declarations are unchanged:
 
 - Battery ADC: GPIO 4
