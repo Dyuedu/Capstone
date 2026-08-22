@@ -1,10 +1,12 @@
 --
 -- PostgreSQL database dump
 --
-\restrict irgFEEfbMyfCF2Whbi4ZN9gDLQCsr1B2ccs9fTDVcR7ZdcLuP4zQdV7aotW2GZk
+
+\restrict tRvShzsDZY3ayCxXIpqkyehlZEfegIearFaRmYFslgYPG04mhUzLuXptqZzvXXX
 
 -- Dumped from database version 17.6
--- Dumped by pg_dump version 17.10 (Debian 17.10-1.pgdg13+1)
+-- Dumped by pg_dump version 17.6 (Debian 17.6-2.pgdg12+1)
+
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
@@ -18,27 +20,31 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
-
 -- Name: public; Type: SCHEMA; Schema: -; Owner: -
 --
+
 CREATE SCHEMA public;
+
+
 SET default_tablespace = '';
+
 SET default_table_access_method = heap;
 
 --
-
 -- Name: account_roles; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.account_roles (
     account_id uuid NOT NULL,
     role_id uuid NOT NULL,
     assigned_at timestamp with time zone NOT NULL
 );
 
---
 
+--
 -- Name: accounts; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.accounts (
     id uuid NOT NULL,
     phone_number character varying(20),
@@ -58,22 +64,25 @@ CREATE TABLE public.accounts (
     CONSTRAINT ck_accounts_auth_provider CHECK (((auth_provider)::text = ANY (ARRAY[('LOCAL'::character varying)::text, ('GOOGLE'::character varying)::text, ('FACEBOOK'::character varying)::text])))
 );
 
---
 
+--
 -- Name: COLUMN accounts.must_change_password; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.accounts.must_change_password IS 'True for provisioned parent/teacher accounts that must activate via invitation link before normal login';
 
---
 
+--
 -- Name: COLUMN accounts.invitation_activated_at; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.accounts.invitation_activated_at IS 'Timestamp when the account was first activated via invitation set-password flow';
 
---
 
+--
 -- Name: activity_templates; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.activity_templates (
     id uuid NOT NULL,
     created_at timestamp(6) with time zone NOT NULL,
@@ -89,10 +98,11 @@ CREATE TABLE public.activity_templates (
     CONSTRAINT activity_templates_status_check CHECK (((status)::text = ANY (ARRAY[('ACTIVE'::character varying)::text, ('INACTIVE'::character varying)::text])))
 );
 
---
 
+--
 -- Name: ai_conversation; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.ai_conversation (
     id uuid NOT NULL,
     account_id uuid,
@@ -102,10 +112,11 @@ CREATE TABLE public.ai_conversation (
     updated_at timestamp(6) with time zone NOT NULL
 );
 
---
 
+--
 -- Name: ai_knowledge_chunk; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.ai_knowledge_chunk (
     id uuid NOT NULL,
     answer text NOT NULL,
@@ -127,10 +138,11 @@ CREATE TABLE public.ai_knowledge_chunk (
     document_metadata_id uuid
 );
 
---
 
+--
 -- Name: ai_message; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.ai_message (
     id uuid NOT NULL,
     content text NOT NULL,
@@ -141,10 +153,11 @@ CREATE TABLE public.ai_message (
     role character varying(16) NOT NULL
 );
 
---
 
+--
 -- Name: attendance_records; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.attendance_records (
     id uuid NOT NULL,
     session_id uuid NOT NULL,
@@ -164,10 +177,11 @@ CREATE TABLE public.attendance_records (
     CONSTRAINT ck_attendance_records_status CHECK (((final_status)::text = ANY (ARRAY[('PENDING'::character varying)::text, ('PRESENT'::character varying)::text, ('ABSENT'::character varying)::text, ('LATE'::character varying)::text])))
 );
 
---
 
+--
 -- Name: attendance_sessions; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.attendance_sessions (
     id uuid NOT NULL,
     tour_id uuid NOT NULL,
@@ -189,28 +203,32 @@ CREATE TABLE public.attendance_sessions (
     CONSTRAINT ck_attendance_sessions_type CHECK (((session_type)::text = ANY (ARRAY[('FACE'::character varying)::text, ('MANUAL'::character varying)::text, ('MIXED'::character varying)::text])))
 );
 
---
 
+--
 -- Name: COLUMN attendance_sessions.operation_vehicle_id; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.attendance_sessions.operation_vehicle_id IS 'Vehicle scope for this session; allows multiple operators to join the same OPEN session for the same vehicle+checkpoint';
 
---
 
+--
 -- Name: COLUMN attendance_sessions.operation_plan_item_id; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.attendance_sessions.operation_plan_item_id IS 'Planned ATTENDANCE item that authorized this runtime session; null only for legacy history';
 
---
 
+--
 -- Name: COLUMN attendance_sessions.session_name; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.attendance_sessions.session_name IS 'Operator-provided display name for an attendance session at a checkpoint.';
 
---
 
+--
 -- Name: audit_logs; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.audit_logs (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     domain character varying(40) NOT NULL,
@@ -225,10 +243,11 @@ CREATE TABLE public.audit_logs (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
---
 
+--
 -- Name: authorization_records; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.authorization_records (
     id uuid NOT NULL,
     operation_plan_id uuid NOT NULL,
@@ -248,40 +267,46 @@ CREATE TABLE public.authorization_records (
     CONSTRAINT authorization_records_scope_chk CHECK (((scope)::text = ANY ((ARRAY['FACE_ATTENDANCE'::character varying, 'GPS_TRACKING'::character varying, 'MEDIA_VISIBILITY'::character varying, 'LIVESTREAM_ACCESS'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: TABLE authorization_records; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON TABLE public.authorization_records IS 'BR-23/24/29 school-managed paper authorization per student×tour×scope; immutable append-only';
 
---
 
+--
 -- Name: COLUMN authorization_records.confirmation_channel; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.authorization_records.confirmation_channel IS 'SCHOOL_ONLINE | PHONE_PROXY | PARENT_ONLINE | DEADLINE_TIMEOUT (auto FACE decline after consent package deadline)';
 
---
 
+--
 -- Name: COLUMN authorization_records.confirmed_by; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.authorization_records.confirmed_by IS 'Account that confirmed the decision when available; NULL for a roster parent verified by public-link SMS OTP.';
 
---
 
+--
 -- Name: COLUMN authorization_records.superseded_at; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.authorization_records.superseded_at IS 'Set when a newer record for same plan+student+scope is created (BR-29)';
 
---
 
+--
 -- Name: COLUMN authorization_records.consent_proof; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.authorization_records.consent_proof IS 'Immutable delivery/OTP/version/snapshot evidence for this parent-confirmed scope.';
 
---
 
+--
 -- Name: blog_posts; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.blog_posts (
     id uuid NOT NULL,
     author_id uuid NOT NULL,
@@ -305,10 +330,11 @@ CREATE TABLE public.blog_posts (
     CONSTRAINT blog_posts_status_check CHECK (((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'PUBLISHED'::character varying, 'ARCHIVED'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: booking_roster_accompanying; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.booking_roster_accompanying (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     school_id uuid NOT NULL,
@@ -338,16 +364,18 @@ CREATE TABLE public.booking_roster_accompanying (
     CONSTRAINT chk_accompanying_roster_status CHECK (((roster_status)::text = ANY (ARRAY[('ACTIVE'::character varying)::text, ('WITHDRAWN'::character varying)::text, ('ANONYMIZED'::character varying)::text, ('DELETED'::character varying)::text])))
 );
 
---
 
+--
 -- Name: TABLE booking_roster_accompanying; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON TABLE public.booking_roster_accompanying IS 'Người lớn đi chuyến (GV trường cử, PH đi cùng, HDV/y tế khai trong roster). PII mã hoá; gán xe qua operation_vehicle_id. Import qua roster_import_batches.';
 
---
 
+--
 -- Name: booking_roster_students; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.booking_roster_students (
     id uuid NOT NULL,
     school_id uuid NOT NULL,
@@ -384,10 +412,11 @@ CREATE TABLE public.booking_roster_students (
     CONSTRAINT chk_booking_roster_students_status CHECK (((roster_status)::text = ANY (ARRAY[('ACTIVE'::character varying)::text, ('ANONYMIZED'::character varying)::text, ('DELETED'::character varying)::text])))
 );
 
---
 
+--
 -- Name: booking_transfer_histories; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.booking_transfer_histories (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     booking_id uuid NOT NULL,
@@ -400,16 +429,18 @@ CREATE TABLE public.booking_transfer_histories (
     CONSTRAINT chk_transfer_assignment_type CHECK (((assignment_type)::text = ANY (ARRAY['AUTO_ASSIGN'::text, 'SALE_DECLINE'::text, 'MANAGER_REASSIGN'::text])))
 );
 
---
 
+--
 -- Name: TABLE booking_transfer_histories; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON TABLE public.booking_transfer_histories IS 'Audit trail for every booking assignment change (auto-assign, sale decline, manager override).';
 
---
 
+--
 -- Name: booking_versions; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.booking_versions (
     id uuid NOT NULL,
     created_at timestamp(6) with time zone NOT NULL,
@@ -436,10 +467,11 @@ CREATE TABLE public.booking_versions (
     CONSTRAINT booking_versions_status_check CHECK (((status)::text = ANY (ARRAY[('SENT'::character varying)::text, ('ACCEPTED'::character varying)::text, ('VOID'::character varying)::text])))
 );
 
---
 
+--
 -- Name: bookings; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.bookings (
     id uuid NOT NULL,
     confirmed_by_profile_id uuid,
@@ -465,28 +497,32 @@ CREATE TABLE public.bookings (
     created_by_sales_profile_id uuid
 );
 
---
 
+--
 -- Name: COLUMN bookings.status; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.bookings.status IS 'Booking lifecycle. Contract review/signing uses contracts.status; booking goes ACCEPTED → CONFIRMED on finalize.';
 
---
 
+--
 -- Name: COLUMN bookings.declined_by_sales_ids; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.bookings.declined_by_sales_ids IS 'Array of sales_staff_profile UUIDs that have declined this booking. Auto-assign skips these.';
 
---
 
+--
 -- Name: COLUMN bookings.created_by_sales_profile_id; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.bookings.created_by_sales_profile_id IS 'ID of Sales Staff who originally created an OFFLINE booking. Immutable after creation.';
 
---
 
+--
 -- Name: contract_templates; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.contract_templates (
     id uuid NOT NULL,
     content text,
@@ -498,10 +534,11 @@ CREATE TABLE public.contract_templates (
     clauses jsonb DEFAULT '[]'::jsonb NOT NULL
 );
 
---
 
+--
 -- Name: contracts; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.contracts (
     id uuid NOT NULL,
     status character varying(40) DEFAULT 'DRAFT'::character varying NOT NULL,
@@ -537,82 +574,95 @@ CREATE TABLE public.contracts (
     CONSTRAINT ck_contracts_status CHECK (((status)::text = ANY (ARRAY[('DRAFT'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('APPROVED_FOR_SIGNING'::character varying)::text, ('SIGNED'::character varying)::text, ('REJECTED'::character varying)::text])))
 );
 
---
 
+--
 -- Name: COLUMN contracts.ocr_total_amount; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.ocr_total_amount IS 'VietOCR-suggested contract total from signed PDF (local service; not authoritative)';
 
---
 
+--
 -- Name: COLUMN contracts.ocr_deposit_amount; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.ocr_deposit_amount IS 'VietOCR-suggested deposit from signed PDF (local service; not authoritative)';
 
---
 
+--
 -- Name: COLUMN contracts.ocr_currency; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.ocr_currency IS 'Currency parsed by VietOCR amount parser (default VND)';
 
---
 
+--
 -- Name: COLUMN contracts.ocr_confidence; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.ocr_confidence IS '0–1 confidence from VietOCR + amount parser (keyword match, digit clarity)';
 
---
 
+--
 -- Name: COLUMN contracts.ocr_raw_json; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.ocr_raw_json IS 'VietOCR audit payload: { engine, mode, rawText, pageCount, proposalHints, parseNotes } — no image bytes';
 
---
 
+--
 -- Name: COLUMN contracts.ocr_extracted_at; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.ocr_extracted_at IS 'When ventourkid-api last called internal vietocr-service for this contract';
 
---
 
+--
 -- Name: COLUMN contracts.confirmed_total_amount; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.confirmed_total_amount IS 'Sales-confirmed contract total — source of truth for revenue (may differ from proposal/OCR)';
 
---
 
+--
 -- Name: COLUMN contracts.confirmed_deposit_amount; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.confirmed_deposit_amount IS 'Sales-confirmed deposit amount';
 
---
 
+--
 -- Name: COLUMN contracts.confirmed_currency; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.confirmed_currency IS 'Sales-confirmed currency (default VND)';
 
---
 
+--
 -- Name: COLUMN contracts.amounts_confirmed_at; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.amounts_confirmed_at IS 'When Sales confirmed amounts before finalize';
 
---
 
+--
 -- Name: COLUMN contracts.amounts_confirmed_by; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.amounts_confirmed_by IS 'Account that confirmed contract amounts (Sales)';
 
---
 
+--
 -- Name: COLUMN contracts.revenue_recognized_at; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.contracts.revenue_recognized_at IS 'Set on finalize when booking is CONFIRMED; recognized revenue = confirmed_total_amount';
 
---
 
+--
 -- Name: data_anonymization_requests; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.data_anonymization_requests (
     id uuid NOT NULL,
     requester_account_id uuid NOT NULL,
@@ -625,10 +675,11 @@ CREATE TABLE public.data_anonymization_requests (
     CONSTRAINT ck_data_anonymization_requests_status CHECK (((status)::text = ANY (ARRAY[('REQUESTED'::character varying)::text, ('APPROVED'::character varying)::text, ('COMPLETED'::character varying)::text, ('REJECTED'::character varying)::text])))
 );
 
---
 
+--
 -- Name: destinations; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.destinations (
     id uuid NOT NULL,
     address character varying(500),
@@ -647,10 +698,11 @@ CREATE TABLE public.destinations (
     CONSTRAINT destinations_status_check CHECK (((status)::text = ANY (ARRAY[('ACTIVE'::character varying)::text, ('INACTIVE'::character varying)::text])))
 );
 
---
 
+--
 -- Name: device_tokens; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.device_tokens (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     account_id uuid NOT NULL,
@@ -661,10 +713,11 @@ CREATE TABLE public.device_tokens (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
---
 
+--
 -- Name: document_metadata; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.document_metadata (
     id uuid NOT NULL,
     bucket_name character varying(255) NOT NULL,
@@ -680,10 +733,11 @@ CREATE TABLE public.document_metadata (
     visibility character varying(20) NOT NULL
 );
 
---
 
+--
 -- Name: face_embedding; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.face_embedding (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     roster_student_id uuid NOT NULL,
@@ -698,10 +752,11 @@ CREATE TABLE public.face_embedding (
     CONSTRAINT ck_face_embedding_source CHECK (((embedding_source)::text = ANY ((ARRAY['MOBILE_ONNX'::character varying, 'SERVER_INSIGHTFACE'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: incident_reports; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.incident_reports (
     id uuid NOT NULL,
     tour_id uuid NOT NULL,
@@ -736,46 +791,53 @@ CREATE TABLE public.incident_reports (
     operational_context_snapshot jsonb
 );
 
---
 
+--
 -- Name: TABLE incident_reports; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON TABLE public.incident_reports IS 'Incident reports created during field operations (Epic 17). Records are never deleted (BR-58).';
 
---
 
+--
 -- Name: COLUMN incident_reports.affected_student_ids; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.incident_reports.affected_student_ids IS 'JSON array of student account UUIDs. Cross-context soft reference (ADR-02).';
 
---
 
+--
 -- Name: COLUMN incident_reports.last_tracker_snapshot; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.incident_reports.last_tracker_snapshot IS 'JSON snapshot of last tracker telemetry for LOST_STUDENT incidents (UC-EMG-01).';
 
---
 
+--
 -- Name: COLUMN incident_reports.is_offline_created; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.incident_reports.is_offline_created IS 'True when submitted from offline mode (FR-21, BR-85). Allows audit of sync delay.';
 
---
 
+--
 -- Name: COLUMN incident_reports.evidences; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.incident_reports.evidences IS 'Append-only evidence list for UC-INC-02 (BR-59). Stored as jsonb array on the report.';
 
---
 
+--
 -- Name: COLUMN incident_reports.operational_context_snapshot; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.incident_reports.operational_context_snapshot IS 'Immutable v1 operational search snapshot for LOST_STUDENT incidents. Vehicle GPS is explicitly distinct from student GPS.';
 
---
 
+--
 -- Name: media_face_matches; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.media_face_matches (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     media_id uuid NOT NULL,
@@ -790,10 +852,11 @@ CREATE TABLE public.media_face_matches (
     CONSTRAINT media_face_matches_match_status_check CHECK (((match_status)::text = ANY ((ARRAY['MATCHED'::character varying, 'UNKNOWN'::character varying, 'LOW_CONFIDENCE'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: notification_recipients; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.notification_recipients (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     notification_id uuid NOT NULL,
@@ -804,10 +867,11 @@ CREATE TABLE public.notification_recipients (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
---
 
+--
 -- Name: notifications; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.notifications (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     type character varying(40) NOT NULL,
@@ -822,10 +886,11 @@ CREATE TABLE public.notifications (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
---
 
+--
 -- Name: operation_checkpoint_events; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.operation_checkpoint_events (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     journey_id uuid NOT NULL,
@@ -843,10 +908,11 @@ CREATE TABLE public.operation_checkpoint_events (
     CONSTRAINT ck_checkpoint_event_type CHECK (((event_type)::text = ANY ((ARRAY['ARRIVAL'::character varying, 'DEPARTURE'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: operation_checkpoints; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.operation_checkpoints (
     id uuid NOT NULL,
     operation_plan_id uuid NOT NULL,
@@ -865,22 +931,25 @@ CREATE TABLE public.operation_checkpoints (
     CONSTRAINT ck_operation_checkpoints_kind CHECK (((kind)::text = ANY ((ARRAY['NORMAL'::character varying, 'PICKUP'::character varying, 'DROPOFF'::character varying, 'MEAL'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: COLUMN operation_checkpoints.meal_allergy_confirmed_at; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_checkpoints.meal_allergy_confirmed_at IS 'G17: when operator confirmed food-allergy check for this MEAL stop';
 
---
 
+--
 -- Name: COLUMN operation_checkpoints.meal_allergy_confirmed_by; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_checkpoints.meal_allergy_confirmed_by IS 'Account id of the actor who confirmed G17 for this MEAL stop';
 
---
 
+--
 -- Name: operation_plan_items; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.operation_plan_items (
     id uuid NOT NULL,
     operation_plan_id uuid NOT NULL,
@@ -901,46 +970,53 @@ CREATE TABLE public.operation_plan_items (
     CONSTRAINT operation_plan_items_kind_chk CHECK (((item_kind)::text = ANY ((ARRAY['ATTENDANCE'::character varying, 'LIVESTREAM'::character varying, 'VEHICLE_INSPECTION'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: TABLE operation_plan_items; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON TABLE public.operation_plan_items IS 'Plan-level operational items under itinerary spine: required boarding ATTENDANCE per transfer leg; optional LIVESTREAM under activity';
 
---
 
+--
 -- Name: COLUMN operation_plan_items.item_kind; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_plan_items.item_kind IS 'ATTENDANCE, LIVESTREAM, or VEHICLE_INSPECTION (required per vehicle at PICKUP before boarding).';
 
---
 
+--
 -- Name: COLUMN operation_plan_items.operation_vehicle_id; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_plan_items.operation_vehicle_id IS 'Publishing vehicle for LIVESTREAM; null for per-vehicle ATTENDANCE items';
 
---
 
+--
 -- Name: COLUMN operation_plan_items.attendance_config; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_plan_items.attendance_config IS 'ATTENDANCE-only JSON: perVehicle, legType, attendanceMode, faceRecognitionRequired';
 
---
 
+--
 -- Name: COLUMN operation_plan_items.livestream_config; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_plan_items.livestream_config IS 'LIVESTREAM-only JSON: audienceScope, audienceVehicleIds';
 
---
 
+--
 -- Name: COLUMN operation_plan_items.vehicle_inspection_config; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_plan_items.vehicle_inspection_config IS 'VEHICLE_INSPECTION-only JSON: perVehicle, actorRole, guideVisibility, checklist, confirmations';
 
---
 
+--
 -- Name: operation_plans; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.operation_plans (
     id uuid NOT NULL,
     booking_id uuid NOT NULL,
@@ -965,40 +1041,46 @@ CREATE TABLE public.operation_plans (
     CONSTRAINT operation_plans_status_check CHECK (((status)::text = ANY ((ARRAY['PENDING_PLANNING'::character varying, 'PLANNING'::character varying, 'IN_REVIEW'::character varying, 'APPROVED'::character varying, 'READY'::character varying, 'IN_PROGRESS'::character varying, 'COMPLETED'::character varying, 'CANCELLED'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: COLUMN operation_plans.school_roster_confirmed_at; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_plans.school_roster_confirmed_at IS 'BR-55: when final student count was confirmed (School Rep online or Ops phone proxy)';
 
---
 
+--
 -- Name: COLUMN operation_plans.school_roster_confirmation_channel; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_plans.school_roster_confirmation_channel IS 'SCHOOL_ONLINE | PHONE_PROXY';
 
---
 
+--
 -- Name: COLUMN operation_plans.parent_consent_package; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_plans.parent_consent_package IS 'Versioned notice snapshot, scope definitions and deadline for parent consent.';
 
---
 
+--
 -- Name: COLUMN operation_plans.pretrip_checklist_confirmed_at; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_plans.pretrip_checklist_confirmed_at IS 'Mobile pre-trip checklist confirmation timestamp before itinerary tracking starts.';
 
---
 
+--
 -- Name: COLUMN operation_plans.pretrip_checklist_confirmed_by; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_plans.pretrip_checklist_confirmed_by IS 'Account that confirmed the mobile pre-trip checklist.';
 
---
 
+--
 -- Name: operation_vehicle_rosters; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.operation_vehicle_rosters (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     operation_plan_id uuid NOT NULL,
@@ -1012,15 +1094,15 @@ CREATE TABLE public.operation_vehicle_rosters (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
---
 
+--
 -- Name: operation_vehicles; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.operation_vehicles (
     id uuid NOT NULL,
     operation_plan_id uuid NOT NULL,
     vehicle_type character varying(100) NOT NULL,
-    vehicle_id uuid,
     seat_capacity integer,
     plate_number character varying(20),
     driver_name character varying(150),
@@ -1031,22 +1113,25 @@ CREATE TABLE public.operation_vehicles (
     external_label character varying(80)
 );
 
---
 
+--
 -- Name: COLUMN operation_vehicles.tour_guide_profile_id; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_vehicles.tour_guide_profile_id IS 'HDV phụ trách xe (user_profiles.id, role_type=TOUR_GUIDE).';
 
---
 
+--
 -- Name: COLUMN operation_vehicles.external_label; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.operation_vehicles.external_label IS 'School bus label from roster import (Xe số N); distinct from plate_number / registry link';
 
---
 
+--
 -- Name: parent_invitations; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.parent_invitations (
     id uuid NOT NULL,
     account_id uuid NOT NULL,
@@ -1067,10 +1152,11 @@ CREATE TABLE public.parent_invitations (
     CONSTRAINT parent_invitations_status_chk CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'ACCEPTED'::character varying, 'EXPIRED'::character varying, 'REVOKED'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: parent_links; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.parent_links (
     id uuid NOT NULL,
     link_type character varying(20) NOT NULL,
@@ -1099,16 +1185,18 @@ CREATE TABLE public.parent_links (
     CONSTRAINT ck_parent_links_type CHECK (((link_type)::text = ANY ((ARRAY['CHILD'::character varying, 'TRIP'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: COLUMN parent_links.roster_accompanying_id; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.parent_links.roster_accompanying_id IS 'PH đi cùng đoàn (booking_roster_accompanying.id), link_type=TRIP.';
 
---
 
+--
 -- Name: roles; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.roles (
     id uuid NOT NULL,
     code character varying(100) NOT NULL,
@@ -1120,10 +1208,11 @@ CREATE TABLE public.roles (
     permissions jsonb DEFAULT '[]'::jsonb NOT NULL
 );
 
---
 
+--
 -- Name: roster_import_batches; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.roster_import_batches (
     id uuid NOT NULL,
     booking_id uuid NOT NULL,
@@ -1143,10 +1232,11 @@ CREATE TABLE public.roster_import_batches (
     CONSTRAINT chk_roster_import_batches_status CHECK (((status)::text = ANY (ARRAY[('STARTED'::character varying)::text, ('SUCCESS'::character varying)::text, ('PARTIAL_SUCCESS'::character varying)::text, ('FAILED'::character varying)::text, ('REJECTED'::character varying)::text, ('ANONYMIZED'::character varying)::text])))
 );
 
---
 
+--
 -- Name: roster_student_medical; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.roster_student_medical (
     roster_student_id uuid NOT NULL,
     has_medical_condition boolean DEFAULT false NOT NULL,
@@ -1162,16 +1252,18 @@ CREATE TABLE public.roster_student_medical (
     CONSTRAINT roster_student_medical_severity_chk CHECK (((severity)::text = ANY ((ARRAY['NONE'::character varying, 'LOW'::character varying, 'MEDIUM'::character varying, 'CRITICAL'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: TABLE roster_student_medical; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON TABLE public.roster_student_medical IS '1:1 medical profile for roster student; AES fields mirror roster PII pattern; G17 CRITICAL food allergy';
 
---
 
+--
 -- Name: school_representative_registration_requests; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.school_representative_registration_requests (
     id uuid NOT NULL,
     created_at timestamp(6) with time zone NOT NULL,
@@ -1184,10 +1276,11 @@ CREATE TABLE public.school_representative_registration_requests (
     CONSTRAINT school_representative_registration_requests_status_check CHECK (((status)::text = ANY (ARRAY['PENDING_PHONE_VERIFICATION'::text, 'APPROVED'::text])))
 );
 
---
 
+--
 -- Name: schools; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.schools (
     id uuid NOT NULL,
     address_line character varying(500) NOT NULL,
@@ -1204,10 +1297,11 @@ CREATE TABLE public.schools (
     CONSTRAINT schools_status_check CHECK (((status)::text = ANY (ARRAY[('PENDING_VERIFICATION'::character varying)::text, ('ACTIVE'::character varying)::text, ('SUSPENDED'::character varying)::text, ('INACTIVE'::character varying)::text, ('MERGED_DUPLICATE'::character varying)::text])))
 );
 
---
 
+--
 -- Name: system_policies; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.system_policies (
     id uuid NOT NULL,
     category character varying(80) NOT NULL,
@@ -1221,10 +1315,11 @@ CREATE TABLE public.system_policies (
     value_jsonb jsonb
 );
 
---
 
+--
 -- Name: telemetry_events; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.telemetry_events (
     id uuid NOT NULL,
     accuracy_meters numeric(38,2),
@@ -1254,10 +1349,11 @@ CREATE TABLE public.telemetry_events (
     CONSTRAINT telemetry_events_source_type_check CHECK (((source_type)::text = ANY (ARRAY[('GPS'::character varying)::text, ('LBS'::character varying)::text])))
 );
 
---
 
+--
 -- Name: tour_closing_checklists; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.tour_closing_checklists (
     id uuid NOT NULL,
     operation_plan_id uuid NOT NULL,
@@ -1272,34 +1368,39 @@ CREATE TABLE public.tour_closing_checklists (
     CONSTRAINT tour_closing_checklists_status_chk CHECK (((status)::text = ANY ((ARRAY['IN_PROGRESS'::character varying, 'READY_TO_COMPLETE'::character varying, 'COMPLETED'::character varying, 'REJECTED'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: TABLE tour_closing_checklists; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON TABLE public.tour_closing_checklists IS 'WF5 Phase A end-tour checklist; gates JSON is orchestration state, source of truth stays in attendance/trackers/incidents';
 
---
 
+--
 -- Name: COLUMN tour_closing_checklists.gates; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.tour_closing_checklists.gates IS 'JSON keys: finalAttendance, handover, devices, incidents, report. Hard ready-gates exclude report (BR-105 report after COMPLETED)';
 
---
 
+--
 -- Name: COLUMN tour_closing_checklists.report_snapshot; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.tour_closing_checklists.report_snapshot IS 'Phase C — generated after plan COMPLETED; unused in Phase A';
 
---
 
+--
 -- Name: COLUMN tour_closing_checklists.feedbacks; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.tour_closing_checklists.feedbacks IS 'Phase C — SchoolRep/Parent feedback array; unused in Phase A';
 
---
 
+--
 -- Name: tour_guide_code_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
+
 CREATE SEQUENCE public.tour_guide_code_seq
     START WITH 1
     INCREMENT BY 1
@@ -1307,10 +1408,11 @@ CREATE SEQUENCE public.tour_guide_code_seq
     NO MAXVALUE
     CACHE 1;
 
---
 
+--
 -- Name: tour_media; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.tour_media (
     id uuid NOT NULL,
     activity_id uuid,
@@ -1340,16 +1442,18 @@ CREATE TABLE public.tour_media (
     CONSTRAINT tour_media_status_check CHECK (((status)::text = ANY (ARRAY[('PENDING_REVIEW'::character varying)::text, ('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text, ('HIDDEN'::character varying)::text, ('DELETED'::character varying)::text])))
 );
 
---
 
+--
 -- Name: COLUMN tour_media.operation_vehicle_id; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.tour_media.operation_vehicle_id IS 'Xe vận hành (operation_vehicles.id). Thay thế group_id legacy.';
 
---
 
+--
 -- Name: tour_package_images; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.tour_package_images (
     id uuid NOT NULL,
     tour_package_id uuid NOT NULL,
@@ -1362,10 +1466,11 @@ CREATE TABLE public.tour_package_images (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
---
 
+--
 -- Name: tour_package_itinerary_item; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.tour_package_itinerary_item (
     id uuid NOT NULL,
     created_at timestamp(6) with time zone NOT NULL,
@@ -1383,22 +1488,25 @@ CREATE TABLE public.tour_package_itinerary_item (
     CONSTRAINT ck_tour_package_itinerary_item_kind CHECK (((kind)::text = ANY ((ARRAY['NORMAL'::character varying, 'PICKUP'::character varying, 'DROPOFF'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: COLUMN tour_package_itinerary_item.day_no; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.tour_package_itinerary_item.day_no IS 'Ngày thứ N trong gói (1-based). Kết hợp desired_tour_date khi materialize booking.';
 
---
 
+--
 -- Name: COLUMN tour_package_itinerary_item.time_of_day; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.tour_package_itinerary_item.time_of_day IS 'Giờ trong ngày (không kèm ngày lịch). Timezone VN khi materialize.';
 
---
 
+--
 -- Name: tour_packages; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.tour_packages (
     id uuid NOT NULL,
     base_price numeric(14,2),
@@ -1420,10 +1528,11 @@ CREATE TABLE public.tour_packages (
     CONSTRAINT tour_packages_status_check CHECK (((status)::text = ANY (ARRAY[('DRAFT'::character varying)::text, ('PUBLISHED'::character varying)::text, ('ARCHIVED'::character varying)::text, ('DEACTIVATED'::character varying)::text])))
 );
 
---
 
+--
 -- Name: tracking_alerts; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.tracking_alerts (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     operation_plan_id uuid NOT NULL,
@@ -1451,10 +1560,11 @@ CREATE TABLE public.tracking_alerts (
     CONSTRAINT ck_tracking_alert_type CHECK (((alert_type)::text = ANY (ARRAY[('LOW_BATTERY'::character varying)::text, ('GEOFENCE_ENTER'::character varying)::text, ('GEOFENCE_EXIT'::character varying)::text, ('STUDENT_SEPARATION'::character varying)::text, ('STOP_TOO_LONG'::character varying)::text, ('SPEEDING'::character varying)::text, ('ARRIVED'::character varying)::text, ('DEPARTED'::character varying)::text])))
 );
 
---
 
+--
 -- Name: transactions; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.transactions (
     id uuid NOT NULL,
     amount numeric(14,2) NOT NULL,
@@ -1464,27 +1574,11 @@ CREATE TABLE public.transactions (
     CONSTRAINT transactions_type_check CHECK (((type)::text = ANY (ARRAY[('DEPOSIT'::character varying)::text, ('BALANCE'::character varying)::text, ('REFUND'::character varying)::text])))
 );
 
---
-
--- Name: transport_providers; Type: TABLE; Schema: public; Owner: -
---
-CREATE TABLE public.transport_providers (
-    id uuid NOT NULL,
-    name character varying(200) NOT NULL,
-    contact_person_full_name character varying(200),
-    contact_person_gender character varying(10),
-    contact character varying(200),
-    address character varying(500),
-    status character varying(20) DEFAULT 'ACTIVE'::character varying NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT ck_transport_providers_status CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying])::text[])))
-);
 
 --
-
 -- Name: trip_field_grants; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.trip_field_grants (
     id uuid NOT NULL,
     account_id uuid NOT NULL,
@@ -1504,10 +1598,11 @@ CREATE TABLE public.trip_field_grants (
     CONSTRAINT trip_field_grants_status_chk CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'EXPIRED'::character varying, 'REVOKED'::character varying])::text[])))
 );
 
---
 
+--
 -- Name: user_profiles; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.user_profiles (
     id uuid NOT NULL,
     account_id uuid,
@@ -1529,16 +1624,18 @@ CREATE TABLE public.user_profiles (
     last_assigned_at timestamp with time zone
 );
 
---
 
+--
 -- Name: COLUMN user_profiles.last_assigned_at; Type: COMMENT; Schema: public; Owner: -
 --
+
 COMMENT ON COLUMN public.user_profiles.last_assigned_at IS 'Timestamp when this Sales Staff was last assigned a booking. Used as tiebreaker in round-robin.';
 
---
 
+--
 -- Name: vehicle_journeys; Type: TABLE; Schema: public; Owner: -
 --
+
 CREATE TABLE public.vehicle_journeys (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     operation_plan_id uuid NOT NULL,
@@ -1556,26 +1653,11 @@ CREATE TABLE public.vehicle_journeys (
     CONSTRAINT ck_vehicle_journey_status CHECK (((status)::text = ANY ((ARRAY['READY'::character varying, 'BOARDING'::character varying, 'IN_TRANSIT'::character varying, 'AT_CHECKPOINT'::character varying, 'ARRIVED'::character varying, 'COMPLETED'::character varying, 'CANCELLED'::character varying])::text[])))
 );
 
---
-
--- Name: vehicles; Type: TABLE; Schema: public; Owner: -
---
-CREATE TABLE public.vehicles (
-    id uuid NOT NULL,
-    plate_number character varying(20) NOT NULL,
-    provider_id uuid NOT NULL,
-    status character varying(20) DEFAULT 'ACTIVE'::character varying NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    type_name character varying(100),
-    seat_capacity integer,
-    last_updated_price numeric(14,2),
-    CONSTRAINT ck_vehicles_status CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying])::text[])))
-);
 
 --
 -- Data for Name: account_roles; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.account_roles (account_id, role_id, assigned_at) FROM stdin;
 54f06fb0-0e6e-434c-a41d-f344653f021d	7961db58-631b-41f8-b530-225ca25efd53	2026-06-26 08:51:54.322292+00
 9baaefba-91a7-4b06-9075-e738bb3e5334	a8b5b33b-55da-44f7-b11b-173667434869	2026-06-27 08:00:04.654321+00
@@ -1652,9 +1734,11 @@ a15937bf-79fe-47fc-acc4-75c520766371	2c36e2f7-467d-445b-838c-5361f771e4cf	2026-0
 8e16db30-7024-4a98-b1ff-bc19fa957849	3cabd595-6bb5-4e42-8efb-5222d00ee3c4	2026-08-19 08:49:53.653849+00
 \.
 
+
 --
 -- Data for Name: accounts; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.accounts (id, phone_number, password_hash, full_name, status, created_at, updated_at, username, email, terms_accepted_at, terms_version, auth_provider, must_change_password, invitation_activated_at) FROM stdin;
 b9a9329d-7b23-44e3-b9a1-a9dbdd63fca3	\N	$2a$10$VH0ZtJ2XIdbbzSMsTt7PaeI2R/iZmqqunM.tAfZ6MgUFp1qBY7uTa	Hoang Van Duy (K18 HL)	ACTIVE	2026-06-26 08:21:58.027982+00	2026-06-26 08:21:58.027982+00	\N	duyhvhe180050@fpt.edu.vn	2026-06-26 08:21:58.015663+00	2026-06-22-v1	GOOGLE	f	\N
 04f3ced9-8084-40f9-81d2-402e4ceed0b2	\N	\N	Cao Phan Tuan Anh (K18 HL)	ACTIVE	2026-06-27 11:22:44.621987+00	2026-06-27 11:22:44.621987+00	\N	anhcpthe186751@fpt.edu.vn	2026-06-27 11:22:44.603965+00	2026-06-22-v1	GOOGLE	f	\N
@@ -1736,9 +1820,11 @@ a15937bf-79fe-47fc-acc4-75c520766371	+84382458795	$2a$10$d4Z5d0r71i5zMQjHXog71uT
 c6bfcc21-633e-4a10-822a-4e69ab76b680	+84373299648	$2a$10$7Iw6PFuXIYz.MFM8O69NnOukHgSfU.3qtRFVsMO89sVoh.PKoL2ye	hoang parent	ACTIVE	2026-08-12 11:51:12.35111+00	2026-08-12 11:51:12.35111+00	\N	\N	2026-08-12 11:51:12.346112+00	2026-06-22-v1	LOCAL	f	\N
 \.
 
+
 --
 -- Data for Name: activity_templates; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.activity_templates (id, created_at, detail, name, status, updated_at, destination_id, kind, name_i18n, description_i18n, learning_objective_i18n) FROM stdin;
 b24b3a25-76a1-426e-8b9a-ae6c19bf4f4a	2026-08-10 09:35:08.771311+00	\N	cắm trại	ACTIVE	2026-08-10 09:35:08.771311+00	a1000000-2000-4000-8000-00000000d201	NORMAL	{}	{}	{}
 4d8c7439-ed90-4110-903a-780752fcd5eb	2026-07-14 23:45:10.748029+00	\N	Dâng hương và nghe giới thiệu	ACTIVE	2026-07-14 23:45:10.748029+00	4dc6faf5-c085-4cc4-8778-c20cd854baea	NORMAL	{"en": "Dâng hương và nghe giới thiệu", "ko": "Dâng hương và nghe giới thiệu", "vi": "Dâng hương và nghe giới thiệu"}	{}	{}
@@ -1768,9 +1854,11 @@ f138072e-9096-4205-bf58-1170a445fbbb	2026-08-03 11:05:16.286432+00	\N	Tham quan 
 acdfc974-61e2-5092-81d0-4af2336e3dfc	2026-08-05 01:00:00+00	Hoạt động ngoài trời tại khuôn viên	Hoạt động ngoài trời	ACTIVE	2026-08-05 01:00:00+00	27be8245-6896-51f2-82f1-b581d09a38e5	NORMAL	{"en": "Hoạt động ngoài trời", "ko": "Hoạt động ngoài trời", "vi": "Hoạt động ngoài trời"}	{"en": "Hoạt động ngoài trời tại khuôn viên", "ko": "Hoạt động ngoài trời tại khuôn viên", "vi": "Hoạt động ngoài trời tại khuôn viên"}	{}
 \.
 
+
 --
 -- Data for Name: ai_conversation; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.ai_conversation (id, account_id, created_at, session_id, status, updated_at) FROM stdin;
 61833be1-ff2c-4178-b9f3-2a5d57764c22	\N	2026-07-10 10:50:06.446031+00	6303c6d4-5aaf-44c7-b2b3-48eae19d0290	ACTIVE	2026-07-10 10:50:06.446031+00
 80565333-f17d-42bf-9963-fb7bea5dfc20	\N	2026-07-10 10:50:08.43874+00	165f1da7-51fd-4b7a-ab4e-10a743310d20	ACTIVE	2026-07-10 10:50:08.43874+00
@@ -2752,11 +2840,15 @@ f58786f4-22ba-4f53-89a3-3d71f457f0bb	\N	2026-08-21 03:35:08.079303+00	g-2b0e2f26
 883c1e80-ed59-44f0-85da-08dff7e38833	\N	2026-08-21 06:51:38.107389+00	g-a6fc476c-e306-4faa-bc67-f20d8ac5f7ac	ACTIVE	2026-08-21 06:51:38.107389+00
 0bb1a531-d915-4e21-9acd-259eab629835	\N	2026-08-21 06:56:39.389434+00	g-29a4c67e-ea29-49cd-ab05-cae46fef34fc	ACTIVE	2026-08-21 06:56:39.389434+00
 35e51cad-3b6c-42c4-9e46-87283a06d83f	\N	2026-08-21 07:07:59.113025+00	g-ef7a1eb7-0290-4078-98a8-fcd7a91c90a6	ACTIVE	2026-08-21 07:07:59.113025+00
+cee3062b-f7c6-4f1a-94ef-50cfa58936c9	\N	2026-08-22 02:08:39.688875+00	g-8a35a209-536e-4754-8486-fca5d46d44b0	ACTIVE	2026-08-22 02:08:39.688875+00
+fa16e9f8-0776-4e51-a650-a52c2d087670	\N	2026-08-22 02:14:31.875474+00	g-eb5c6311-1953-4588-8dfe-3d6561e67d25	ACTIVE	2026-08-22 02:14:31.875474+00
 \.
+
 
 --
 -- Data for Name: ai_knowledge_chunk; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.ai_knowledge_chunk (id, answer, audience, chunk_key, created_at, enabled, placeholder, question, section, sort_order, source_ref, source_type, updated_at, updated_by, embedding, embedding_model, embedding_content_hash, document_metadata_id) FROM stdin;
 d89da49a-d5d4-4d59-a19b-b8eaafdc82b9	VentourKids không phải chợ mua tour để phụ huynh tự mua ghế cá nhân. Hệ thống	["guest","parent","school_representative"]	about-ventourkids-002	2026-07-10 18:21:37.615136+00	t	f	VentourKids không phải là gì?	About VentourKids	0	\N	SEED	2026-08-18 02:28:31.280413+00	\N	[-0.040649414,0.013458252,-0.051239014,0.011528015,0.018249512,-0.032440186,-0.050628662,0.057769775,-0.0022525787,-0.024902344,-0.019332886,0.0037956238,0.023590088,0.021820068,-0.0028247833,-0.019241333,-0.04458618,0.01914978,-0.025787354,-0.02027893,0.023376465,0.07305908,0.020980835,-0.0090408325,-0.0007081032,-0.027618408,-0.0040664673,-0.027175903,-0.00049209595,-0.010177612,0.047180176,-0.030410767,0.037750244,-0.022125244,0.013305664,0.05581665,-0.015823364,0.036712646,-0.00012516975,0.021942139,0.021118164,0.049438477,-0.013999939,-0.0030384064,-0.038909912,0.07757568,-0.04034424,0.018753052,-0.008415222,0.031143188,-0.016998291,-0.012870789,0.029830933,-0.05230713,-0.043029785,-0.024139404,-0.014595032,-0.028411865,-0.0032997131,-0.009391785,-0.0030002594,-0.029846191,-0.0021324158,0.059692383,0.0061683655,0.025558472,0.011444092,-0.015129089,-0.056549072,0.024475098,-0.03793335,-0.016220093,-0.055725098,0.0038223267,-0.016784668,0.0055999756,-0.013458252,-0.010696411,0.006538391,-0.033935547,0.03387451,0.012039185,0.009597778,0.08215332,-0.024246216,-0.026611328,-0.02835083,0.016357422,0.02897644,-0.008979797,0.026977539,0.04623413,0.005458832,0.0025730133,0.07556152,0.036376953,-0.029632568,-0.02684021,0.03479004,-0.029953003,0.0076828003,-0.059906006,-0.018737793,0.010398865,0.017593384,-0.007663727,-0.03213501,0.048614502,-0.029632568,0.014259338,-0.04373169,0.020568848,0.008483887,0.013664246,0.022338867,-0.014289856,0.020187378,-0.048980713,-0.016830444,-0.031021118,0.006111145,-0.012329102,0.029724121,-0.030960083,-0.018356323,0.07110596,-0.061187744,0.074035645,-0.018554688,-0.023147583,0.07598877,-0.018005371,-0.044952393,0.009742737,-0.0049858093,-0.01109314,-0.028121948,-0.024627686,-0.03668213,-0.026016235,0.004798889,0.023605347,-0.021270752,-0.045074463,-0.007572174,-0.0043907166,0.06427002,0.012359619,-0.013282776,0.045898438,-0.04663086,-0.04006958,-0.016662598,0.0022449493,-0.043548584,0.0047836304,0.016448975,0.019851685,-0.028060913,0.01828003,0.0065078735,0.020645142,0.06463623,-0.017745972,-0.07019043,-0.017105103,-0.032104492,-0.02809143,-0.017913818,-0.007194519,-0.028305054,0.029159546,0.01473999,0.042419434,-0.0149383545,-0.055114746,0.00073337555,-0.0063552856,0.018005371,0.013519287,0.025909424,0.026321411,0.004699707,-0.015930176,-0.0027942657,0.020843506,-0.027389526,-0.013038635,-0.010696411,-0.043029785,-0.041656494,-0.026428223,-0.0395813,0.019134521,-0.0065193176,-0.01966858,-0.0026340485,-1.3053417e-05,0.04562378,-0.041931152,-0.00046110153,0.00035881996,0.011276245,-0.061035156,-0.0017557144,0.025802612,0.017471313,0.013343811,0.004108429,-0.034942627,0.023605347,0.031707764,0.009971619,-0.006034851,-0.0075187683,-0.023971558,0.017425537,0.03857422,-0.0005297661,0.015380859,-0.029785156,0.03286743,-0.028686523,0.03274536,-0.045440674,-0.017822266,-0.0047569275,-0.043029785,-0.061920166,-0.04434204,-0.046936035,0.038848877,-0.015357971,-0.04498291,-0.0074882507,-0.0259552,-0.016845703,0.0077056885,-0.037384033,0.048950195,-0.022949219,0.020309448,-0.030181885,-0.023345947,-0.0048599243,0.010887146,-0.030548096,-0.031173706,0.03881836,0.07897949,0.072753906,0.029312134,0.0024147034,-0.06329346,-0.023025513,0.045043945,0.004234314,0.025390625,0.015571594,0.0070266724,0.045776367,-0.005004883,-0.004627228,-0.049438477,0.0137786865,0.017791748,-0.042144775,-0.0028743744,0.0076675415,-0.0011167526,-0.031280518,-0.033569336,-0.008529663,-0.0032920837,-0.024353027,-0.021392822,0.0047187805,0.021942139,-0.005214691,-0.016220093,-0.029815674,0.019561768,-0.030593872,-0.021408081,0.0041885376,0.025375366,-0.0039749146,-0.007575989,-0.04135132,0.056549072,0.019195557,0.054992676,0.0012207031,0.021469116,0.018859863,0.019134521,0.004322052,-0.030715942,-0.017486572,-0.0031280518,-0.01586914,0.013259888,-0.030059814,0.04208374,0.010070801,0.021484375,0.03186035,0.040283203,-0.020233154,-0.010131836,0.01737976,0.016677856,0.02355957,0.030059814,-0.05392456,-0.028167725,-0.014259338,-0.07159424,0.06591797,-0.025100708,0.00869751,-0.016189575,-0.033050537,-0.03237915,-0.013717651,-0.0062217712,0.018096924,0.010734558,-0.011734009,0.022003174,-0.046813965,-0.093688965,0.01638794,-0.0014047623,-0.029815674,-0.014831543,0.05718994,0.03616333,-0.027923584,-0.021453857,0.011116028,0.019134521,-0.030380249,-0.005970001,0.015640259,0.015670776,-0.02507019,-0.014328003,-0.027679443,0.08294678,0.007156372,-0.0031261444,-0.031341553,-0.031982422,-0.050598145,-0.027389526,-0.016052246,0.010887146,0.0039901733,0.014907837,-0.0423584,-0.05407715,0.00920105,-0.012397766,-0.0027217865,0.0637207,-0.019836426,-0.013839722,-0.011413574,-0.045410156,0.0012588501,-0.035491943,-0.022842407,-0.024551392,-0.0029201508,-0.03552246,0.059265137,-0.0143585205,0.0013017654,-0.0035572052,0.004421234,-0.040740967,0.031143188,-0.016494751,0.01084137,0.030258179,-0.03717041,0.00630188,-0.015853882,-0.018859863,0.01638794,-0.020736694,-0.021148682,-0.011146545,0.015899658,-0.007675171,0.040649414,0.02041626,-0.015235901,-0.02545166,0.039123535,0.0087509155,-0.057281494,0.04083252,0.021453857,0.03475952,-0.046569824,0.010681152,0.012771606,-0.008224487,0.04269409,-0.019622803,-0.009140015,-0.0003504753,0.008605957,-0.0146484375,-0.037261963,-0.0345459,0.032287598,0.0016746521,-0.043426514,0.013084412,-0.060272217,0.052642822,0.005027771,0.01272583,0.0026454926,0.009208679,-0.016601562,-0.049835205,-0.033111572,-0.037841797,-0.028244019,0.00881958,0.023117065,-0.048187256,-0.010177612,-0.018295288,-0.017028809,0.02268982,0.042938232,-6.502867e-05,-0.012336731,-0.0046920776,-0.011306763,-0.05340576,0.035186768,0.029373169,0.037200928,-0.014419556,-0.012649536,0.025970459,0.0209198,-0.016906738,-0.03656006,-0.019958496,0.037628174,0.0039253235,0.011985779,-0.0056648254,0.045898438,0.004798889,0.022766113,0.04071045,0.019851685,-0.014671326,-0.00011789799,-0.051452637,-0.02255249,-0.028808594,-0.018463135,-0.010475159,0.023712158,0.024002075,-0.019821167,-0.008918762,-0.0524292,-0.0063438416,-0.016784668,0.00088357925,0.048461914,0.032440186,-0.06774902,-0.011985779,0.025390625,0.061553955,0.011940002,0.057403564,-0.008796692,-0.016464233,-0.0115737915,0.021240234,0.0052490234,-0.0059280396,0.012359619,0.05026245,0.033477783,-0.026046753,-0.05078125,-0.0032367706,0.00084638596,-0.01902771,-0.012184143,-0.0059547424,0.02835083,0.017929077,0.05038452,-0.028411865,-0.026367188,-0.02319336,-0.04156494,0.017303467,-0.035369873,-0.003786087,-0.00026249886,-0.0012845993,0.010429382,-0.027511597,0.002910614,0.04171753,-0.026977539,0.028366089,-0.0046691895,0.009605408,-0.00082588196,-0.02684021,-0.026168823,-0.053588867,-0.021865845,0.007381439,-0.025009155,-0.006439209,0.0051879883,-0.003917694,-0.021240234,-0.008132935,0.044830322,0.019546509,0.030303955,0.015357971,-0.034820557,0.014884949,0.001537323,4.839897e-05,-0.011505127,0.0015649796,0.009239197,-0.0064964294,0.0038318634,0.0052223206,-0.004547119,-0.0072746277,0.0012159348,0.008712769,0.019882202,0.0020980835,-0.0032444,-0.0075645447,0.07965088,-0.0039043427,0.020050049,0.024887085,0.010093689,0.013877869,-0.021636963,-0.00548172,-0.03414917,0.012329102,-0.0053215027,-0.034057617,-0.022109985,0.014389038,-0.03036499,0.033172607,0.0033798218,-0.022399902,-0.017501831,-0.028640747,-0.013793945,-0.018936157,-0.022354126,-0.0109939575,0.0010852814,-0.0029850006,-0.006225586,0.016952515,-0.005317688,-0.05441284,-0.009727478,-0.03387451,-0.0028247833,-0.029251099,0.002450943,0.012329102,-0.008338928,0.032592773,-0.01398468,-0.012176514,-0.045074463,-0.010414124,0.0073928833,0.029418945,-0.04385376,-0.00016272068,-0.01890564,-0.023132324,-0.02519226,-0.0041923523,0.01828003,0.0022220612,0.056427002,0.027160645,-0.007575989,0.009513855,0.011741638,-0.016159058,-0.02822876,0.00021231174,0.023727417,0.010948181,0.026443481,-0.0010709763,-0.016143799,0.0040397644,-0.024856567,0.0033435822,0.020202637,-0.050750732,-0.010093689,0.011947632,0.0044670105,-0.0048294067,0.015174866,6.735325e-05,-0.019485474,-0.02859497,-0.043182373,-0.019592285,0.0019426346,-0.0033340454,-0.0046958923,-0.034301758,0.011528015,-0.05987549,-0.02508545,0.008956909,-0.0070610046,0.002363205,-0.0034389496,0.0030670166,0.037322998,-0.029525757,0.035339355,-0.013931274,0.017059326,0.043029785,0.017791748,-0.0067100525,0.03173828,0.031082153,-0.011116028,0.000813961,0.033233643,-0.04019165,-0.021575928,0.0029258728,-0.0013923645,0.057739258,-0.014587402,0.007698059,-0.002544403,0.01637268,-0.0149383545,-0.039001465,-0.03756714,0.0018615723,0.001250267,-0.019607544,0.012748718,0.010429382,0.015510559,0.022949219,0.010055542,0.040893555,0.03793335,0.026565552,0.010154724,-0.003232956,-0.010284424,0.013183594,-0.0045318604,0.021118164,0.012756348,0.020141602,-0.014015198,0.023239136,0.020141602,0.015396118,0.015327454,-0.019546509,-0.007926941,-0.04269409,0.02999878,-0.03387451,-0.014411926,0.011947632,-0.011116028,0.01676941,-0.018722534,0.019195557,-0.018081665,-0.020263672,-0.0049438477,-0.024978638,-0.0026474,0.016860962,-0.033172607,-0.0069236755,0.03387451,0.0023002625,-0.051605225,0.06439209,0.021774292,0.0015983582,-0.050872803,-0.01574707,0.0013217926,0.0118255615,0.0070266724,0.035736084,-0.008216858,-0.005126953,-0.013130188,-0.025100708,-0.025787354,-0.017410278,-0.005367279,0.018035889,0.00333786,-0.038879395,-0.041168213,-0.010444641,0.068481445,-0.0026187897,-0.006095886,0.025268555,8.404255e-05,-0.008796692,-0.041625977,0.007637024,0.004589081,0.00299263,-0.031051636,-0.0042686462,0.004257202,-0.015731812,0.05380249,-0.0014343262,0.0076065063,0.02368164,0.042144775,-0.0061950684,-0.031188965,-0.006111145,0.03012085,-0.022903442,-0.0060768127,-0.0044441223,-0.021636963,-0.026641846,0.048950195,0.0041923523,-0.009841919,-0.0018749237,-0.0031700134,0.009094238,-0.03756714,-0.034606934,1.1444092e-05,0.013435364,0.04385376,0.030654907,0.0211792,-0.027297974,-0.010612488,-0.04562378,-0.0029354095,0.009025574,-0.023834229,-0.005504608,0.00069475174,-0.042541504,-0.0043144226,-0.011802673,-0.012397766,0.007865906,0.014022827,0.05029297,0.031921387,-0.013221741,-0.005317688,0.011528015,-0.0055618286,0.044555664,0.0073051453,0.02708435,-0.042022705,-0.019424438,0.024551392,0.0061531067,-0.026168823,0.004890442,-0.04034424,0.013366699,0.027435303,0.012298584,0.008079529,0.0065078735,-0.01499176,-0.03024292,-0.0053482056,-0.04458618,-0.017684937,0.03186035,0.026397705,-0.0041503906,-0.040161133,-0.018203735,-0.0062675476,-0.018127441,0.024368286,-0.014312744,0.023361206,0.01991272,-0.005470276,0.024627686,0.0012712479,0.046173096,-0.013023376,-0.0010957718,0.03262329,-0.005016327,-0.027832031,0.057495117,0.028503418,0.026031494,0.02268982,0.030853271,-0.014221191,-0.020812988,-0.009094238,0.009033203,0.032348633,-0.0010271072,-0.0008597374,0.0016965866,0.02468872,0.005420685,0.017181396,0.019012451,-0.039520264,-0.043060303,-0.03463745,0.0019159317,0.020477295,-0.0029258728,0.039001465,0.008636475,0.040985107,0.038513184,-0.0016336441,0.0039978027,0.006958008,0.02029419,0.033294678,0.003917694,0.0006761551,0.041229248,-0.037506104,-0.041015625,0.015640259,-0.006465912,0.028442383,0.01991272,0.007144928,-0.028289795,-0.0023708344,0.013046265,-0.025726318,-0.027618408,-0.018157959,-0.017471313,0.0395813,-0.0010433197,-0.018157959,0.040771484,-0.015060425,-0.01574707,0.016281128,0.021347046,-0.04071045,-0.00056028366,0.021820068,0.0065078735,-0.042938232,0.008682251,-0.03186035,0.028839111,0.011184692,0.015289307,-0.01398468,-0.043548584,0.043426514,-0.0031108856,-0.0007081032,-0.016281128,0.004585266,-0.0045547485,-0.016418457,-0.0014629364,0.020477295,-0.000313282,-0.017440796,-0.01777649,-0.024093628,-0.007549286,0.029190063,-0.03338623,-0.016494751,0.0030174255,-0.026916504,0.00705719,0.0070266724,0.008125305,-0.01965332,0.020095825,0.019546509,0.017715454,-0.04751587,-0.0050735474,0.017120361,-0.037902832,-0.029281616,0.0073394775,0.02734375,-0.027877808,0.02027893,-0.022415161,0.027572632,0.026367188,0.01939392,-0.007843018,0.018188477,-0.0018205643,-0.018249512,0.013046265,0.016357422,-0.008987427,-0.0009703636,-0.00020158291,-0.010177612,-0.0021018982,-0.00843811,0.008575439,0.021575928,-0.0038471222,0.0054092407,-0.008644104,0.018722534,0.016433716,-0.04751587,0.03756714,0.003255844,0.01651001,0.023590088,0.024734497,-0.0048675537,0.0046424866,0.023071289,0.00605011,-0.011985779,0.03744507,-0.034332275,0.005279541,-0.004524231,0.041290283,0.0026893616,-0.036071777,0.016662598,-0.023590088,0.026046753,0.028778076,0.045410156,-0.02406311,-0.02218628,-0.0064048767,-0.0018119812,-9.49502e-05,-0.010940552,0.015930176,0.011062622,2.2292137e-05,0.016738892,-0.015510559,0.016815186,-0.009643555,0.01260376,-0.026916504,-0.002313614,0.00029540062,0.0034313202,-0.0040779114,0.009140015,0.016494751,-0.008201599,-0.013366699,-0.041748047,-0.03869629,-0.007068634,0.00806427,-0.010948181,-0.0061798096,0.014045715,0.005710602,0.024307251,-0.045318604,0.045074463,-0.0053100586,0.008178711,0.012992859,0.013305664,-0.023971558,0.032928467,0.04421997,-0.004776001,0.0046539307,-0.007762909,-0.015365601,0.01108551,0.0048942566,-0.02734375,0.007865906,-0.0059776306,0.032409668,0.0079956055,-0.024261475,-0.013069153,0.012710571,0.020523071,0.021987915,-0.0018157959,-0.004421234,0.027435303,0.050048828,-0.0028438568,-0.0030670166,0.043060303,-0.011383057,0.00082826614,-0.0039634705,-0.04244995,-0.02709961,0.03744507,-0.009284973,0.008995056,0.0008010864,-0.016235352,-0.0022449493,0.023590088,0.027114868,0.0030841827,-0.013519287,-0.01828003,0.0073051453,0.058135986,0.016586304,0.0009994507,0.029510498,0.015396118,-0.008377075,0.0007209778,0.0023021698,0.06323242,0.01878357,0.014793396,0.0044441223,0.043762207,-0.0070381165,-0.032226562,0.001991272,0.004589081,-0.014823914,0.013793945,0.040618896,0.010696411,-0.034973145,0.04876709,0.033691406,0.0016355515,0.0018491745,0.0009832382,-0.016143799,-0.0118637085,0.03366089,0.0017061234,-0.014381409,0.007873535,0.00724411,0.026794434,0.021072388,0.005054474,0.0070381165,0.043029785,-0.0020160675,0.0021915436,0.0041770935,0.033233643,-0.023956299,0.0625,0.034179688,-0.031051636,-0.01979065,-0.047302246,8.416176e-05,-0.023483276,0.018218994,-0.034942627,0.01789856,0.033569336,0.0027637482,0.029220581,0.006252289,-0.051513672,-0.01020813,-0.0011367798,-0.0039863586,-0.0003015995,-0.031707764,-0.018630981,-0.013038635,-0.029449463,0.027450562,0.0018444061,0.0065345764,0.025970459,0.013069153,0.0395813,0.036499023,-0.024978638,0.013664246,0.027114868,-0.009880066,0.03375244,-0.034820557,0.03567505,-0.019195557,0.03488159,-0.013008118,-0.02482605,-0.0067253113,0.0146484375,0.00059890747,-0.005306244,-0.011528015,-0.023376465,-0.036743164,-0.018569946,-0.016052246,-0.0010843277,-0.0079956055,-0.0284729,-0.008369446,-0.0038032532,-0.0113220215,0.03778076,0.025802612,0.00995636,0.008972168,-0.005680084,-0.009925842,0.0068092346,-0.006225586,0.00022375584,-0.007850647,-0.020996094,0.04244995,0.005947113,0.026153564,0.0023155212,0.023422241,-0.02722168,0.04071045,0.022018433,-0.013961792,-0.023468018,0.009765625,-0.047088623,-0.023529053,0.003917694,-0.01739502,-0.022750854,0.009284973,-0.025268555,0.005622864,-0.0072631836,0.025375366,0.030914307,0.009101868,-0.032287598,0.02708435,-0.015083313,0.019165039,-0.021209717,-0.028305054,0.017562866,0.009117126,0.013687134,-0.011184692,0.054229736,0.039916992,-0.009788513,0.014091492,0.0048294067,0.027526855,-0.047576904,-0.035888672,0.026290894,-0.015266418,0.015625,-0.0050354004,-0.009391785,0.020355225,-0.015823364,-0.028411865,-0.008804321,0.012069702,-0.02746582,-0.004714966,0.006866455,-0.018814087,-0.0146484375,-0.014701843,0.011688232,-0.0069389343,-0.011123657,-0.0138549805,0.014183044,-0.013717651,-0.017105103,-0.004310608,0.0053215027,0.014953613,-0.025894165,-0.0021877289,-0.00053977966,0.003917694,-0.01586914,-0.0054130554,0.028747559,-0.034484863,0.010177612,-0.04248047,-0.0026855469,-0.008026123,0.018569946,-0.006641388,0.028503418,0.03387451,-0.008811951,-0.015068054,-0.019836426,0.0065231323,0.010978699,0.04675293,0.02835083,0.024093628,0.012840271,-0.011482239,0.008468628,-0.01789856,-0.0259552,0.03152466,-0.0014715195,-0.016616821,-0.004196167,-0.0017499924,-0.0021038055,0.022644043,-0.011299133,0.016708374,0.03289795,-0.030166626,0.034118652,0.010734558,0.032592773,0.017593384,-0.0012798309,0.058807373,0.05609131,0.017715454,-0.0209198,-0.011749268,0.0010995865,0.008117676,-0.039001465,-0.009155273,-0.0067443848,0.008636475,0.01171875,-0.016693115,-0.004562378,0.023788452,-0.025787354,-0.00094890594,0.0023651123,0.002943039,-0.018310547,-0.021270752,0.053588867,-0.012741089,-0.025039673,-0.003932953,0.01586914,0.032043457,-0.012313843,-0.008735657,-0.003194809,0.011375427,0.015701294,-0.0211792,-0.015991211,-0.023956299,0.0049324036,-0.042022705,-0.018508911,0.018814087,-0.0012388229,0.0030441284,-0.009941101,0.043273926,0.003452301,0.010856628,-0.021072388,-0.00011110306,-0.008613586,-0.026031494,0.06414795,0.015716553,0.0015201569,0.020263672,-0.021713257,-0.0060653687,-0.033233643,0.017120361,-0.013252258,-0.0063705444,0.039733887,0.006214142,0.008033752,-0.0046958923,0.015411377,-0.02999878,-0.023071289,0.042144775,0.025726318,-0.039154053,-0.028564453,0.02204895,-0.009803772,-0.04901123,-0.028533936,0.038391113,0.009269714,0.025268555,-0.034851074,0.005290985,-0.013420105,0.014945984,-0.005897522,0.004901886,-0.008430481,-0.020736694,0.03564453,-0.004776001,0.031402588,0.0034370422,-0.03164673,0.0032234192,0.039276123,-0.023361206,-0.007446289,-0.018615723,-0.017303467,-0.030593872,0.006958008,-0.04711914,0.018356323,0.015594482,0.01134491,-0.00062704086,-0.030517578,-0.016189575,-0.0031356812,0.002439499,-0.029296875,0.009567261,-0.04269409,-0.0034122467,-0.0040245056,0.0005121231,-0.007129669,0.0058403015,-0.010414124,-0.023223877,0.018936157,-0.006038666,-0.007221222,0.023468018,-0.0042877197,0.012329102,0.026382446,0.008522034,0.0070610046,0.0039100647,0.016494751,0.0033798218,0.011230469,-0.042144775,0.030776978,-0.0071487427,-0.017837524,0.028244019,-0.00061416626,-0.025909424,-0.010284424,0.01134491,-0.043304443,0.013549805,0.031799316,0.0007543564,-0.033081055,-0.004711151,-0.0052948,-0.016738892,-0.014282227,0.0340271,-0.027374268,-0.006965637,-0.026733398,0.02607727,0.0059776306,-0.0071907043,0.008323669,-0.032928467,-0.019042969,0.020019531,0.047454834,0.00092458725,-0.0055732727,-0.017593384,-0.00051641464,-0.018569946,-0.012001038,0.030441284,-0.006641388,-0.0007338524,0.0093307495,0.044433594,0.0037193298,0.03579712,0.017333984,0.0284729,0.02520752,0.0011453629,-0.004901886,0.014526367,0.022476196,0.019882202,0.016479492,-0.031585693,0.028808594,0.0023097992,-0.055633545,0.018508911,-0.028640747,0.00097227097,-0.004714966,0.03564453,0.02545166,0.029663086,0.020614624,0.01737976,0.010398865,0.019729614,-0.018188477,0.018203735,0.019256592,0.008018494,0.02482605,-0.04925537,0.03262329,0.023284912,0.010032654,0.0068969727,-0.018051147,-0.025039673,-0.032043457,-0.03338623,0.025131226,-0.025390625,-0.0076675415,0.00422287,0.049682617,-0.040771484,-0.010948181,-0.014625549,0.012039185,0.025512695,-0.037200928,-0.0025482178,-0.00969696,-0.010574341,-0.020706177,0.009231567,-0.015174866,-0.007865906,-0.044921875,-0.017318726,-0.017471313,0.011077881,-0.03237915,0.0048294067,0.006626129,0.012809753,0.02128601,-0.010948181]	text-embedding-3-small	4ab45fcfad70844b023914da7ebe558d5c6706d6c8160ce103260d414511f695	\N
 0afb83ff-8e6b-48e9-807e-31fe49625646	VentourKids (Kids' Tour Booking and Monitoring System) là nền tảng số hỗ trợ	["guest","parent","school_representative"]	about-ventourkids-001	2026-07-10 18:21:37.39067+00	t	f	VentourKids là gì?	About VentourKids	0	\N	SEED	2026-08-18 02:28:31.406969+00	\N	[-0.011726379,9.012222e-05,-0.051940918,-0.019058228,0.0023479462,-0.03137207,-0.046844482,0.036834717,-7.4505806e-06,0.0006747246,-0.00737381,0.0096206665,-0.009735107,-0.021224976,-0.0011253357,-0.003704071,-0.07470703,0.06341553,-0.008552551,-0.021240234,-0.0020141602,0.053497314,0.03387451,0.02003479,0.025619507,-0.031555176,-0.024978638,-0.04055786,0.024414062,-0.005329132,0.052337646,-0.03338623,0.036102295,-0.00356102,0.002872467,0.015045166,0.008522034,0.040405273,-0.0006070137,0.030212402,0.04046631,0.040100098,0.028427124,0.015838623,-0.04788208,0.06311035,-0.07672119,0.018692017,-0.027893066,0.024459839,-0.0077056885,0.004722595,-0.001405716,-0.015205383,-0.01360321,-0.019317627,0.009544373,0.018539429,-0.0023002625,0.0032634735,-0.018585205,-0.012969971,0.004878998,0.019180298,0.0066833496,0.02154541,-0.025238037,-0.0155181885,-0.0496521,-0.009841919,-0.037841797,0.0020389557,-0.068237305,-0.023803711,-0.0066604614,-0.008331299,-0.0037250519,0.010879517,-0.005748749,-0.070495605,0.024032593,0.012031555,-0.024032593,0.052764893,0.0033493042,-0.043670654,-0.024520874,0.016494751,0.01902771,0.012542725,0.029067993,0.08666992,0.0057373047,0.030014038,0.0748291,0.02368164,-0.022766113,-0.04437256,0.011230469,-0.037963867,-0.006160736,-0.04284668,-0.03302002,-0.023269653,0.003835678,0.012428284,-0.013748169,0.03866577,-0.04598999,-0.015914917,-0.08227539,0.0413208,0.0032615662,0.002773285,0.041503906,-0.02079773,0.051849365,-0.047180176,-0.010345459,-0.022842407,-0.021362305,-0.025161743,0.04849243,-0.008270264,-0.014198303,0.054748535,-0.07739258,0.04208374,-0.009750366,-0.0068473816,0.06274414,-0.020462036,-0.0009021759,-0.0005197525,-0.016662598,-0.010620117,-0.018371582,-0.01184845,-0.043762207,-0.018295288,0.012001038,0.028030396,0.005722046,-0.027145386,0.01689148,-0.0340271,0.0013360977,0.032196045,-0.019729614,0.028549194,-0.048065186,-0.0056037903,-0.015640259,0.009132385,-0.02204895,0.011375427,0.012466431,0.02178955,-0.033172607,0.015213013,0.007637024,0.0029754639,0.08795166,-0.023269653,-0.042633057,0.00019478798,-0.036071777,-0.01763916,-0.024215698,-0.0181427,-7.2300434e-05,-0.00028824806,0.0335083,0.025039673,0.011375427,-0.058654785,-0.0032176971,-0.021896362,-0.0121536255,0.022872925,-0.0032863617,0.020767212,0.023864746,-0.0143966675,-0.026565552,0.04623413,0.0014486313,-0.027633667,-0.0060768127,-0.05432129,-0.04550171,-0.0057029724,-0.009353638,-0.015930176,-0.015167236,-0.022125244,-0.018478394,-0.019073486,0.066223145,-0.029708862,-0.03643799,0.014953613,-0.026611328,-0.07006836,0.0053100586,-0.00070238113,0.008300781,0.019470215,0.0045318604,-0.030181885,0.03439331,0.03930664,0.00969696,-0.012046814,-0.017990112,0.015777588,-0.015701294,0.02558899,-0.00062036514,0.00024795532,-0.03543091,0.038909912,-0.012321472,0.025100708,-0.041015625,0.017654419,0.03048706,-0.03439331,-0.033691406,-0.076293945,-0.020629883,0.03201294,-0.015625,-0.034423828,-0.031555176,-0.024810791,-0.02696228,0.024383545,0.0064048767,-0.0037250519,0.025268555,0.023834229,-0.03479004,0.011062622,-0.006629944,0.0035037994,-0.03616333,-0.023757935,0.019363403,0.06842041,0.11663818,-0.004245758,0.020645142,-0.06689453,0.016647339,0.026870728,-0.027572632,0.031066895,0.014663696,-0.0073547363,0.038391113,-0.03805542,-0.035949707,-0.043426514,0.020599365,0.0006184578,-0.038970947,0.015617371,0.007865906,-0.012939453,-0.041931152,-0.060943604,-0.009544373,-0.021377563,-0.018920898,0.020202637,0.009246826,0.02394104,-0.0007138252,0.01247406,-0.026809692,0.04776001,-0.009864807,0.0037174225,0.016235352,0.014717102,-0.0074005127,-0.012313843,-0.040222168,0.07110596,-0.0044784546,0.04296875,-0.0027122498,-0.0071983337,0.00894928,0.02633667,0.018310547,-0.036956787,-0.026504517,0.010894775,0.002632141,0.0021781921,-0.03918457,0.031036377,0.014152527,0.042053223,0.031585693,0.039489746,-0.03036499,0.001077652,0.028518677,0.0055732727,0.034851074,0.036071777,-0.050567627,-0.025527954,-0.0028514862,-0.033447266,0.060668945,-0.02330017,0.021575928,-0.04232788,-0.015563965,-0.022598267,-0.005126953,0.011665344,0.0044822693,0.0049476624,0.018127441,0.00063610077,-0.009613037,-0.07928467,0.036376953,0.012817383,-0.037475586,-0.011383057,0.06689453,0.02609253,-0.06225586,0.027740479,-0.018005371,0.021118164,-0.03930664,-0.03503418,0.029388428,-0.004524231,-0.04345703,-0.018508911,0.0020599365,0.061798096,-0.009391785,-0.020629883,-0.008270264,-0.02482605,-0.05444336,-0.02619934,0.005657196,0.004055023,-0.013313293,0.017166138,-0.085632324,-0.03213501,0.03387451,-0.026260376,-0.003408432,0.043914795,-0.031280518,-0.04168701,0.0115356445,-0.045074463,-0.026733398,-0.001458168,-0.012870789,-0.013252258,-0.023269653,-0.02142334,0.07824707,-0.035247803,-0.014404297,0.0345459,0.019607544,-0.014129639,0.03591919,-0.009796143,0.016799927,0.0072746277,-0.012207031,0.007286072,-0.009666443,-0.0099105835,-0.0023212433,-0.015167236,-0.0051879883,-0.047851562,0.030426025,0.009437561,0.04309082,0.02229309,-0.0002925396,-0.04498291,0.04425049,-0.01020813,-0.031066895,0.044555664,0.015357971,0.026489258,-0.046447754,-0.009300232,0.052703857,-0.0154800415,0.02708435,-0.040863037,0.011169434,-0.024856567,0.022766113,-0.00039839745,-0.03753662,-0.020141602,0.037353516,0.013702393,-0.054870605,-0.0012302399,-0.05230713,0.030822754,0.00756073,0.010559082,-0.007095337,-0.016342163,0.017730713,-0.04449463,-0.046722412,-0.022460938,0.0066719055,0.015327454,0.0020503998,-0.070373535,0.017791748,-0.009124756,0.008872986,0.053497314,0.0390625,0.013580322,-0.022781372,-0.015838623,-0.0096588135,-0.070617676,-0.00048470497,0.037078857,0.020858765,-0.03286743,0.0007739067,0.025238037,0.028076172,-0.007865906,-0.059265137,-0.02848816,0.03161621,0.00016820431,0.01953125,-0.0008559227,0.03527832,0.013290405,-0.00075149536,0.0119018555,0.013076782,-0.05230713,-0.010353088,-0.03778076,-0.012321472,-0.029205322,-0.00472641,-0.017120361,0.03112793,0.02494812,-0.03427124,0.01914978,-0.044158936,-0.013893127,-0.025558472,0.012283325,0.020004272,0.02696228,-0.048797607,0.0053977966,0.027282715,0.05697632,0.014785767,0.08099365,-0.013877869,-0.024215698,-0.025299072,0.036315918,0.02532959,-0.0061149597,0.003211975,0.02935791,0.01676941,-0.012191772,-0.048828125,-0.0012483597,-0.00076675415,-0.018981934,-0.03036499,0.006149292,0.07159424,0.02960205,0.05899048,-0.00712204,0.00223732,-0.030532837,-0.051635742,-0.003458023,-0.014564514,-0.0025138855,-0.020324707,-0.019500732,0.031280518,-0.029663086,-0.006980896,0.03186035,-0.032470703,0.007949829,0.007865906,0.023132324,0.014389038,-0.025344849,-0.032165527,-0.053710938,-0.019180298,-0.006126404,-0.0423584,0.0035972595,0.00052404404,0.006111145,-0.029708862,0.008857727,0.056854248,0.011474609,0.012786865,0.007621765,-0.02557373,0.012794495,0.0010032654,0.0017404556,-0.011459351,-0.0029087067,0.016235352,-0.018585205,0.008796692,0.0030288696,0.003446579,-0.013076782,-0.006877899,-0.02394104,-0.010002136,-0.0016231537,-0.043884277,-0.014862061,0.064331055,0.01612854,0.014656067,0.0101623535,0.023864746,-0.0007991791,-0.014564514,-0.018341064,-0.026550293,0.008148193,-0.023925781,0.0039482117,-0.013244629,0.007457733,-0.015388489,0.02130127,0.015731812,-0.017593384,-0.03378296,-0.032165527,-0.027282715,-0.004562378,-0.03338623,0.004085541,0.006477356,-0.0006055832,0.0061149597,0.0017881393,0.019882202,-0.03640747,-0.008331299,-0.030059814,0.006088257,-0.017959595,-0.017486572,0.010261536,-0.008117676,0.01285553,-0.012588501,-0.018218994,-0.03555298,-0.008392334,0.00818634,0.010971069,-0.009315491,0.0075950623,0.009300232,-0.0045051575,-0.0026474,0.009674072,-0.003967285,-0.010322571,0.02458191,0.015853882,-0.021057129,0.009986877,0.014259338,-0.016921997,-0.0006656647,0.0113220215,0.017578125,0.010253906,0.018829346,-0.020965576,-0.0034656525,0.022918701,-0.0084991455,-0.0007996559,0.011177063,-0.04071045,-0.0052719116,0.005344391,0.009033203,-6.508827e-05,0.021759033,-0.01222229,-0.025634766,-0.0546875,-0.009895325,-0.0077285767,0.014259338,-0.0010938644,0.023803711,-0.004962921,0.007663727,-0.053009033,0.0052986145,0.0005578995,-0.021240234,0.025054932,-0.00642395,0.014198303,0.010467529,-0.046936035,0.009246826,0.012016296,0.018859863,0.021865845,-0.0045928955,-0.012641907,0.01965332,0.011505127,-0.0317688,0.027954102,0.043060303,-0.045837402,-0.031402588,0.0053367615,0.008476257,0.027023315,0.00056552887,0.008293152,-0.012969971,0.030838013,-0.020339966,-0.024459839,-0.0007648468,0.0062065125,0.0059394836,-0.016326904,-0.0029716492,0.022994995,0.011871338,0.012664795,-0.0015621185,0.028076172,0.033843994,0.03366089,0.014053345,-0.006336212,-0.009864807,-0.010856628,-0.016235352,0.014778137,-0.010612488,0.014801025,-0.023986816,0.032043457,0.0013208389,0.004825592,-0.0013313293,-0.066833496,0.02935791,-0.039642334,0.0039482117,-0.046569824,-0.01159668,0.010406494,-0.0132751465,-0.005680084,-0.00091409683,0.039367676,-0.028625488,-0.0009069443,-0.043762207,-0.031173706,-0.03262329,0.02520752,-0.043182373,-0.025161743,0.022705078,-0.0064048767,-0.055389404,0.04473877,0.00422287,-0.0018262863,-0.028305054,0.002960205,0.025405884,-0.011489868,0.009635925,0.034820557,-0.040771484,0.008071899,-0.0070228577,-0.019485474,-0.017578125,-0.010543823,-0.021057129,-0.0105896,0.019607544,-0.026275635,-0.045166016,-0.011680603,0.035095215,0.0031528473,0.010971069,0.01979065,-0.006668091,-0.013450623,-0.042510986,-0.0031585693,0.004371643,0.0037879944,-0.03036499,0.004360199,-0.0011548996,-0.0101623535,0.052581787,0.003107071,-0.0007095337,0.024856567,0.04626465,-0.004611969,-0.023651123,-0.0039367676,0.030792236,-0.021865845,-0.009552002,-0.004501343,-0.011695862,-0.01008606,0.019714355,-0.022766113,-0.017425537,0.0096588135,0.02619934,-0.008201599,-0.04623413,-0.0044174194,0.011711121,0.023513794,0.025268555,0.0013561249,0.011116028,-0.0070343018,0.0024642944,-0.03842163,0.005168915,0.012962341,-0.032836914,-0.019821167,-0.0068359375,-0.034942627,-0.009895325,-0.01134491,0.0008907318,-0.013305664,0.008232117,0.04135132,0.024734497,-0.014099121,-0.012825012,0.0013751984,-0.011169434,0.040649414,0.0016212463,0.0074424744,-0.04373169,-0.018966675,0.015487671,0.010536194,-0.022537231,-0.003314972,-0.048553467,0.01574707,0.04425049,0.02810669,-0.00011688471,0.026901245,0.015151978,-0.023117065,0.039978027,-0.02734375,-0.012138367,0.030853271,0.0119018555,0.012428284,-0.014183044,-0.010795593,-0.00088357925,0.024475098,0.029144287,-0.013282776,0.0345459,0.009262085,0.012168884,0.031036377,-0.015136719,0.021575928,-0.012145996,0.003583908,0.016586304,-0.0006709099,-0.02558899,0.024887085,0.031402588,0.034088135,0.027618408,0.018417358,-0.006919861,0.004535675,-0.009223938,0.023040771,0.029434204,0.011383057,-0.022872925,-0.01146698,0.016921997,-0.001584053,0.017929077,0.0074653625,-0.054626465,-0.025222778,-0.01864624,-0.024749756,0.036254883,0.004501343,0.043029785,0.022720337,0.030151367,0.022476196,0.014541626,-0.0027561188,0.019592285,0.014984131,0.024597168,-0.0031700134,0.014183044,0.04458618,-0.03186035,-0.033447266,0.051239014,-0.00042247772,0.010498047,0.021316528,0.0012483597,-0.009841919,-0.002840042,0.015327454,-0.023468018,-0.0012750626,0.0038166046,-0.003194809,0.03062439,-0.010734558,-0.004962921,0.028213501,-0.0113220215,0.009971619,-0.0016555786,0.016036987,-0.051757812,0.014709473,0.037597656,0.028167725,-0.03375244,-0.008232117,-0.01448822,0.024459839,0.009002686,0.019821167,-0.025344849,-0.03262329,0.041778564,0.004207611,0.029022217,-0.0073776245,-0.010482788,0.009346008,-0.0027561188,-0.0018291473,0.008285522,0.00970459,0.0010499954,-0.028930664,-0.037261963,-0.0074157715,0.015426636,-0.012573242,0.006427765,0.031082153,-0.019546509,0.0038528442,-0.0068206787,0.0041236877,-0.0077056885,7.134676e-05,0.01864624,0.008598328,-0.017791748,-0.009094238,0.030181885,-0.013877869,-0.03466797,-0.004673004,0.005847931,-0.0046958923,0.030670166,0.0026855469,0.0262146,0.01625061,0.03314209,0.0075531006,0.009559631,-0.017028809,-0.016723633,-0.002904892,-0.005744934,0.01473999,-0.0007019043,-0.01348114,-0.0015258789,-0.010253906,-0.00579834,0.00248909,0.025054932,0.012619019,0.04421997,-0.005607605,0.007259369,0.02658081,-0.045166016,0.028457642,0.0053596497,0.02746582,0.022415161,0.043426514,-0.011993408,-0.0018663406,0.025741577,0.009475708,0.012664795,0.052459717,-0.050354004,0.009529114,-0.0109939575,0.033477783,0.0059661865,-0.030380249,-0.0018024445,-0.02861023,0.006587982,0.01033783,0.006538391,-0.03704834,-0.0099105835,-0.006652832,0.0026683807,-0.016433716,-0.016342163,-0.004928589,0.031463623,0.015701294,0.014755249,-0.024856567,0.011672974,-0.011932373,0.014328003,-0.01927185,0.0022697449,1.2218952e-05,-0.0038795471,-0.015853882,0.0053367615,-0.010650635,-0.022521973,-0.008872986,-0.047302246,-0.05218506,-0.008872986,0.0013484955,-0.0181427,0.023803711,0.015151978,0.016479492,0.012672424,-0.050445557,0.043273926,-0.01473999,0.007419586,-0.031204224,-0.0069389343,0.00579834,0.011581421,0.05441284,-0.0045433044,0.0084991455,0.00831604,-0.009979248,0.028930664,-0.011764526,-0.011795044,0.0045928955,0.0061912537,0.04989624,-0.011138916,-0.012077332,-0.00856781,0.011550903,0.011405945,0.03265381,0.022705078,-0.024459839,0.008728027,0.002916336,-0.010765076,-0.02961731,0.03527832,-0.011070251,-0.015327454,0.02305603,-0.032470703,-0.02885437,0.022491455,-0.024658203,0.017547607,0.022628784,0.00069475174,-0.027023315,-0.005622864,0.025527954,0.009300232,-0.0022220612,-0.010559082,0.008964539,0.062347412,0.0087509155,0.0039100647,0.0024738312,0.029220581,-0.0043411255,-0.0042152405,0.012664795,0.070495605,0.036132812,-0.0032043457,-0.010353088,0.046539307,-0.029067993,-0.016342163,-0.0020179749,-0.011932373,0.017700195,-0.01360321,0.04486084,0.0065574646,-0.015838623,0.035858154,0.032104492,0.011726379,-0.0046539307,0.021469116,-0.03201294,0.00084733963,0.017364502,-0.005657196,-0.029312134,0.016403198,0.0044403076,0.026382446,0.007472992,0.025924683,0.013336182,0.027450562,-0.0010290146,0.013717651,0.00096178055,0.019729614,-0.020111084,0.037506104,0.0072517395,-0.013893127,-0.0056915283,-0.030380249,-0.0072746277,-0.033843994,-0.00047373772,-0.01927185,0.02116394,0.020874023,-0.027511597,0.024597168,-0.01525116,-0.062805176,-0.0011901855,0.0045700073,0.018676758,0.018325806,-0.014961243,0.006099701,-0.0077667236,-0.023269653,0.023040771,-0.003780365,0.016860962,0.020584106,0.0052948,0.033172607,0.047088623,-0.008621216,0.00699234,-0.006324768,-0.0101623535,0.023544312,-0.037384033,0.039001465,-0.028030396,0.042388916,-0.00982666,-0.0059814453,-0.032043457,-0.010009766,-0.00090408325,0.0044784546,0.0039138794,-0.034576416,-0.023651123,-0.031585693,0.004951477,-0.017623901,0.015045166,0.0011844635,-0.008361816,-0.022415161,-0.0020809174,0.043792725,0.040283203,0.018600464,-0.0011396408,0.014282227,0.007167816,0.004634857,-0.01663208,-0.014022827,-0.006877899,-0.011741638,0.0541687,-0.0023727417,0.042877197,0.003627777,0.050231934,-0.02357483,0.03466797,0.018005371,-0.013015747,-0.0345459,0.008392334,-0.058898926,-0.018325806,-0.021942139,-0.012107849,-0.01146698,-0.005973816,-0.010032654,-0.0067863464,-0.010253906,0.014511108,0.019607544,-0.028366089,-0.021820068,0.01083374,-0.008857727,0.013702393,0.0015907288,-0.03439331,0.009811401,0.00831604,-0.013542175,-0.016845703,0.0597229,0.015014648,0.008964539,0.03012085,-0.0040130615,0.025909424,-0.031066895,-0.04071045,0.04257202,-0.02116394,0.034698486,-0.0035934448,0.015716553,0.0137786865,-0.034179688,-0.0035743713,-0.003047943,0.02154541,-0.016586304,0.005241394,0.019622803,-0.012191772,-0.022247314,0.008811951,0.01448822,-0.0036697388,-0.019607544,-0.023986816,0.0068206787,0.0018253326,-0.025039673,-0.009208679,0.026550293,-0.0143966675,-0.02508545,0.001791954,-0.044036865,-0.026290894,0.0055007935,0.0025901794,0.025878906,-0.027664185,-0.014129639,-0.016342163,-0.0033416748,-0.01777649,0.004722595,-0.010932922,0.025970459,0.043182373,-0.007926941,-0.03439331,-0.010734558,0.021774292,0.024765015,0.027160645,-0.002149582,0.017608643,0.036224365,-0.009841919,0.008872986,-0.00497818,-0.0063056946,0.025283813,0.017120361,-0.017868042,-0.031921387,-0.0023536682,0.01776123,-0.013633728,-0.0032043457,0.017578125,-0.0044517517,-0.016220093,0.032440186,0.008155823,0.021820068,0.037475586,-0.004524231,0.048919678,0.044036865,0.010475159,0.0060272217,0.021728516,-0.014373779,0.015151978,-0.013175964,-0.017974854,-0.0014104843,0.016448975,0.009986877,-0.014816284,0.016021729,0.02798462,-0.038909912,-0.0042419434,-0.012718201,-0.00085783005,-0.01789856,-0.034210205,0.03024292,-0.030776978,-0.041229248,-0.016784668,0.0017127991,0.018157959,-0.0048980713,-0.0131073,-0.014892578,0.004131317,0.014083862,-0.012931824,-0.01777649,-0.026809692,-0.014663696,-0.039367676,-0.01751709,0.00894165,0.019607544,0.031677246,-0.024307251,0.035888672,0.018920898,0.011001587,-0.039642334,0.014427185,-0.013366699,-0.016693115,0.040863037,0.008216858,0.0060577393,0.019958496,-0.016479492,0.015563965,-0.0079574585,0.0048713684,-0.007610321,0.0073890686,0.031402588,0.021759033,-0.0025463104,-0.00026750565,-0.004650116,-0.03778076,-0.030014038,0.02796936,0.023895264,-0.03100586,-0.025939941,0.04397583,-0.008094788,-0.03970337,-0.034973145,0.01234436,-0.0062942505,0.041625977,-0.045684814,-0.016571045,-0.016311646,0.024353027,0.0030002594,-0.0027675629,-0.009300232,-0.0056915283,0.019943237,-0.026351929,0.016601562,0.006629944,0.001124382,0.019989014,0.031311035,-0.03970337,-0.03955078,-0.00598526,0.006290436,-0.019256592,0.03741455,-0.05718994,0.031234741,0.01739502,-0.0020618439,0.0008254051,-0.05911255,-0.01689148,0.0013465881,0.010223389,-0.02734375,-0.008857727,-0.048309326,0.006843567,0.007358551,0.024169922,0.0026893616,-0.0067253113,-0.007083893,0.0024967194,0.012062073,-0.0027236938,-0.0046844482,0.02217102,-0.011138916,0.014343262,0.02960205,0.007095337,0.018310547,0.029663086,0.014122009,0.008842468,0.0001424551,-0.04135132,0.005809784,-0.0032463074,-0.024978638,0.0032196045,-0.00017607212,-0.017684937,0.0021419525,-0.0016975403,-0.034362793,0.025497437,0.0287323,-0.0058555603,-0.04071045,-0.0115356445,-0.012748718,-0.023452759,-0.02961731,0.023391724,-0.001285553,0.004825592,0.001964569,0.014137268,0.008468628,-0.0012617111,0.020614624,-0.017181396,-0.0317688,-0.0118255615,0.032928467,0.015167236,-0.026855469,-0.019836426,-0.002954483,-0.008666992,-0.021484375,0.02053833,0.008888245,0.012283325,0.009025574,0.03201294,0.010017395,0.017990112,-0.0099487305,0.026916504,0.025802612,-0.0067596436,-0.027374268,0.030136108,0.0072746277,0.021987915,0.037322998,-0.029769897,0.011650085,-0.01713562,-0.033569336,0.022079468,-0.023117065,0.0015096664,-0.016189575,0.027160645,-0.0017566681,0.03475952,0.009391785,-0.0034732819,0.013206482,0.022766113,-0.010826111,0.026153564,0.017593384,0.01838684,0.04046631,-0.031082153,0.03253174,0.0418396,0.016540527,0.002483368,-0.03640747,-0.022979736,-0.035339355,-0.01348114,0.017715454,-0.017181396,0.010147095,0.012969971,0.048553467,-0.06567383,-0.028503418,0.00066518784,0.008277893,0.026672363,-0.019546509,0.01586914,-0.018112183,-0.00020432472,-0.025466919,0.00995636,0.008842468,-0.013076782,-0.04248047,-0.006500244,-0.0006380081,0.039001465,-0.0119018555,-0.029022217,-0.0067634583,-0.008476257,0.039886475,-0.027404785]	text-embedding-3-small	4ab45fcfad70844b023914da7ebe558d5c6706d6c8160ce103260d414511f695	\N
@@ -2934,9 +3026,11 @@ f1effbfe-ba36-4076-982f-22c240cecc69	Tab Upcoming → Face registration → ch�
 15833cfb-8bcc-45d3-a1e4-c63a646842ba	Thêm gói tour (bản nháp): tên, khối, mô tả, thời lượng, giá/học sinh, sức chứa min–max, ảnh. Tab Lịch trình: chọn điểm dừng/điểm đến → thêm hoạt động → ngày/giờ/mô tả → Tạo gói (bản nháp). Sửa gói: cập nhật thông tin/lịch trình → Lưu; có thể Suspend hoặc Archive.	["guest","parent","school_representative"]	import-ventourkids-huong-dan-su-dung-theo-vai-tro-ager-guide-002	2026-08-15 10:24:18.213662+00	t	f	Tạo hoặc sửa gói tour thế nào?	Tour Manager Guide	0	ventourkids-huong-dan-su-dung-theo-vai-tro	IMPORT	2026-08-18 02:28:56.20066+00	a0000000-0000-4000-8000-000000000001	[-0.018753052,0.024932861,-0.037750244,-0.062286377,-0.039886475,-0.027526855,-0.014038086,-0.013832092,-0.019454956,-0.009178162,-0.026351929,0.024978638,0.018692017,0.012260437,-0.0038013458,-0.020050049,-0.05999756,0.025421143,0.02406311,0.02017212,-0.009483337,0.06890869,-0.007675171,0.038482666,-0.0017347336,-0.02142334,-0.010871887,0.016143799,0.021514893,-0.035736084,-0.006465912,-0.017181396,0.038604736,-0.01335907,-0.018493652,0.014907837,0.026779175,0.01852417,0.022842407,0.0024757385,-0.005870819,0.043701172,0.036499023,-0.014305115,-0.00019168854,0.0848999,-0.035491943,0.020446777,-0.020935059,0.064575195,0.04119873,0.0070381165,0.054992676,0.011734009,0.009086609,-0.0045166016,-0.0063705444,-0.0033435822,0.016998291,0.014328003,0.00025987625,-0.0054626465,0.019180298,0.03665161,-0.017745972,0.0037574768,-0.04333496,0.020904541,-0.020050049,0.057250977,-0.015701294,-0.0015449524,-0.010108948,-0.023834229,-0.0047302246,-0.015350342,-0.023864746,-0.004638672,0.027908325,-0.025604248,0.020553589,-0.016464233,0.012130737,0.034942627,-0.010398865,-0.0062408447,-0.03704834,0.0053100586,0.019546509,-0.03137207,0.015731812,0.01361084,0.011230469,0.054840088,0.073913574,-0.009552002,-0.013923645,0.013832092,-0.012542725,-0.0023880005,0.037078857,-0.06008911,-0.05102539,-0.00016748905,0.049865723,-0.029159546,-0.046844482,0.049957275,-0.0625,-0.027923584,-0.051513672,0.008384705,0.00793457,-0.009628296,0.017349243,-0.023834229,0.0496521,-0.03591919,-0.0043754578,-0.05380249,-0.018753052,-0.051208496,0.026748657,-0.033721924,0.0023765564,0.038726807,-0.04537964,0.004863739,0.0074005127,-0.0030956268,0.062805176,-0.010047913,0.05987549,-0.030838013,-0.022537231,-0.03640747,-0.02760315,0.051116943,-0.021774292,-0.017852783,0.050048828,0.007648468,-0.03479004,-0.020324707,0.029693604,0.0052986145,-0.0005469322,0.05239868,-0.028259277,0.04837036,-0.046539307,0.008132935,-0.002811432,-0.015914917,-0.0090789795,-0.034698486,-0.056427002,0.0020103455,0.0064315796,0.018859863,0.038909912,0.024032593,0.038726807,-0.015930176,-0.011421204,-0.004901886,-0.04034424,0.00819397,-0.027557373,-0.01335144,0.0037059784,-0.04864502,-0.0030212402,0.025863647,0.043701172,-0.020233154,-0.044189453,-0.0027427673,0.0036563873,0.022323608,-0.017807007,0.022384644,-0.027648926,-0.012031555,-0.051513672,0.013450623,0.0030670166,-0.02508545,-0.013053894,-0.024765015,-0.022979736,-0.0413208,-0.0059814453,0.03945923,-0.047973633,-0.034362793,-0.0064048767,-0.027801514,0.047576904,-0.03338623,-0.0112838745,0.03781128,-0.0025253296,-0.034210205,-0.04675293,-0.02520752,0.024108887,0.048553467,0.06173706,-0.027877808,0.04486084,0.0146484375,-0.0074005127,0.03289795,-0.019210815,0.04385376,-0.020202637,0.006752014,-0.014373779,0.008460999,-0.037475586,0.00046658516,0.0045433044,0.026550293,0.0066452026,0.04727173,-0.0014476776,-0.045074463,-0.020126343,-0.04547119,-0.015327454,0.022766113,-0.022842407,-0.030563354,0.024032593,-0.017623901,0.00050878525,-0.018127441,-0.018600464,-0.022766113,0.017745972,0.00869751,-0.008506775,0.0026226044,0.029006958,0.028808594,-0.024612427,-0.018295288,0.017623901,0.06573486,0.08148193,0.00042128563,0.008865356,-0.062316895,-0.0047187805,0.03552246,0.013336182,-0.0043754578,-0.015281677,-0.018951416,0.033477783,-0.029418945,-0.010856628,-0.014274597,-0.0016317368,0.031204224,-0.02154541,0.027114868,0.0138549805,0.012367249,-0.059020996,-0.038116455,-0.011482239,0.020812988,-0.052703857,0.00198555,-0.008590698,0.038116455,-0.006439209,-0.004383087,-0.03387451,-0.017089844,0.0037250519,-0.030288696,0.02885437,-0.0069618225,0.017959595,0.026504517,-0.018127441,0.004638672,0.043121338,0.027267456,-0.0064811707,-0.0015382767,-0.01158905,0.026504517,-0.033966064,-0.042755127,-0.014602661,0.02935791,-0.05239868,-0.0234375,0.022521973,0.04345703,-0.0054397583,0.033599854,0.007926941,-0.010299683,0.039276123,-0.011665344,0.05114746,0.020965576,0.004371643,0.01423645,-0.0206604,-0.0036640167,-0.0049819946,-0.02960205,0.027694702,0.010299683,0.044433594,-0.013626099,-0.011886597,-0.011009216,-0.004673004,0.008094788,0.00071907043,0.023712158,0.004180908,0.02999878,-0.03881836,-0.049926758,0.018249512,0.0184021,-0.026000977,0.030715942,0.0703125,0.0385437,-0.004108429,0.009712219,-0.031463623,-0.0017004013,-0.042144775,-0.020248413,-0.023635864,0.004295349,-0.015945435,0.014968872,-0.030090332,0.038024902,0.023223877,0.014701843,-0.052734375,-0.0006685257,0.017547607,-0.038391113,0.0032749176,-0.0070152283,0.011878967,0.024887085,-0.03540039,-0.0038490295,0.037841797,-0.021621704,-0.028366089,0.110839844,-0.034240723,0.043151855,0.030548096,-0.029968262,0.037353516,0.008987427,-0.011360168,-0.014137268,-0.016113281,-0.014411926,0.08251953,-0.026062012,0.021072388,-0.040100098,-0.002614975,-0.078125,0.029754639,0.0075416565,0.025634766,0.023132324,0.0008211136,0.032287598,0.04623413,-0.0036945343,0.004890442,-0.045928955,0.023788452,-0.010284424,0.014976501,0.028060913,0.025558472,0.06896973,-3.8146973e-05,-0.052856445,0.005428314,-0.0012044907,-0.040222168,-0.025924683,0.011459351,0.01272583,-0.0005617142,9.572506e-05,0.05331421,-0.014282227,0.02458191,-0.01398468,0.024261475,0.011459351,0.011688232,0.00818634,-0.023635864,0.017547607,0.010009766,-0.04714966,-0.042510986,0.006767273,-0.01449585,0.017700195,0.023132324,-0.003982544,-0.0054359436,0.017318726,-0.024429321,-0.019622803,-0.029647827,-0.020050049,-0.0051612854,0.016281128,0.025665283,-0.04248047,-0.013031006,-0.03378296,0.014976501,0.011985779,0.023040771,0.00062942505,-0.0026245117,0.03302002,0.0009622574,-0.08673096,0.006084442,0.017288208,0.014953613,0.0048294067,-0.0067253113,0.038360596,-0.004550934,0.0051574707,-0.07128906,-0.0121536255,0.035858154,-0.014137268,0.024810791,-0.062805176,0.052001953,0.017974854,0.050811768,0.008964539,-0.0028533936,-0.024169922,-0.025360107,-0.040740967,0.0010614395,0.0034694672,0.017959595,0.028869629,0.04623413,-0.012565613,-0.020950317,-0.0013685226,-0.042053223,0.003288269,0.014503479,-0.055999756,0.04473877,-0.0289917,-0.027999878,0.01171875,0.0069274902,0.075805664,0.014480591,0.013061523,0.044921875,-0.008956909,-0.018737793,0.03579712,0.020843506,-0.00856781,-0.012535095,0.019515991,0.023712158,-0.07110596,-0.02545166,-0.0107040405,-0.03479004,-0.036132812,0.007980347,-0.020996094,0.027328491,-0.013008118,0.03152466,0.01663208,0.040527344,0.0024433136,-0.036193848,-0.03201294,0.022399902,-0.032928467,0.017532349,-0.031951904,0.014411926,0.020965576,-0.004299164,-0.011558533,-0.04159546,0.012191772,-0.002702713,0.006713867,0.032165527,-0.016189575,-0.016281128,-0.0041923523,-0.032104492,-0.03451538,-0.03869629,-0.054260254,-0.027450562,-0.008659363,0.013389587,-0.02482605,0.036956787,0.013031006,0.019424438,-0.028961182,-0.028259277,0.03805542,0.018951416,-0.0008831024,-0.021835327,-0.04623413,0.019561768,-0.012313843,0.0035057068,-0.010154724,-0.024932861,-0.0037326813,0.015960693,-0.011482239,-0.002029419,-0.0077400208,-0.010253906,-0.01876831,0.025802612,-0.018005371,0.022506714,-0.024734497,-0.014701843,-0.022476196,0.013702393,0.024810791,-0.03540039,0.003818512,-0.003408432,-0.017593384,-0.028549194,0.022720337,-0.008415222,-0.0052757263,0.012527466,-0.02230835,-0.038208008,-0.048065186,-0.047576904,-0.04562378,-0.025131226,-0.029159546,-0.028442383,-0.014785767,0.002023697,0.010040283,0.013687134,0.018051147,-0.05883789,-0.03692627,0.0032081604,0.019348145,0.014968872,0.007896423,-0.009178162,0.015548706,-0.04537964,-0.031311035,-0.06274414,0.007904053,0.019332886,0.009056091,-0.013587952,0.018447876,-0.03466797,0.041992188,-0.026611328,-0.029647827,-0.038330078,-0.012504578,0.07910156,0.010871887,-0.020935059,-0.012138367,-0.006580353,-0.024261475,0.015838623,0.019119263,-0.00440979,0.015991211,0.037994385,0.031188965,0.002357483,0.014923096,0.027709961,0.021774292,0.008132935,-0.031799316,-0.039794922,0.010665894,-0.00466156,-0.0110321045,0.025253296,-0.009269714,-0.035125732,-0.024337769,0.014434814,-0.012191772,-0.01991272,-0.032470703,0.04095459,-0.04345703,0.013534546,-0.040924072,0.019424438,0.024475098,0.009674072,0.023925781,0.009292603,0.02557373,0.008880615,-0.029891968,-0.004497528,-0.02281189,0.027755737,0.026275635,0.009185791,-0.023284912,-0.027450562,0.0019798279,-0.041992188,0.031463623,-0.0042152405,-0.0109939575,0.012557983,0.02217102,-0.036254883,-0.0036773682,-0.0440979,0.013824463,-0.05709839,0.030563354,-0.005355835,-0.0063323975,-0.009315491,0.01108551,-0.0066947937,-0.018585205,0.019454956,0.013450623,-0.00415802,-0.040405273,-0.00680542,0.00059080124,0.03652954,0.008277893,-0.015449524,0.00415802,-0.018341064,-0.02268982,-0.011184692,0.03111267,0.016662598,-0.027923584,0.014503479,0.030563354,0.0033512115,0.0016822815,0.017715454,-0.04626465,-0.00013053417,-0.006916046,-0.0032787323,-0.019210815,-0.009750366,-0.006893158,-0.031204224,0.031707764,0.010368347,0.04434204,-0.0018539429,0.0030536652,-0.020996094,0.0003027916,-0.011268616,0.019989014,-0.022918701,0.008140564,0.020080566,-0.019760132,0.00063180923,0.013389587,0.016906738,-0.037353516,-0.046844482,0.0044822693,0.01651001,-0.031707764,-0.010437012,0.0074539185,-0.044433594,0.028259277,0.0051612854,-0.007709503,-0.04095459,0.0059661865,-0.036346436,0.010635376,0.005420685,-0.026809692,-0.040863037,0.0039634705,0.03326416,0.008857727,0.00945282,-0.014984131,-0.009727478,0.006893158,-0.05432129,0.04006958,-0.040252686,0.0053482056,-0.04019165,-0.0121154785,0.017623901,-6.556511e-05,0.03704834,0.002117157,0.008140564,0.023025513,0.03842163,0.014060974,-0.014328003,0.0061187744,0.005466461,-0.023971558,-0.008468628,0.017654419,-0.015022278,-0.036956787,0.0076522827,-0.031829834,0.001329422,-0.022827148,0.018753052,0.0042037964,-0.042877197,-0.020507812,-0.014678955,-0.009788513,0.019805908,-0.018066406,-0.0075149536,0.005126953,0.001991272,-0.014305115,-0.021240234,0.006626129,0.00019776821,-0.011665344,0.015640259,-0.025558472,-0.00932312,-0.0065574646,-0.02204895,-0.05883789,0.00869751,0.035095215,0.0060272217,0.018341064,0.011520386,0.025772095,-0.028701782,-0.013587952,-0.0059318542,0.05102539,-0.032470703,-0.034942627,0.001162529,-0.0049362183,-0.004096985,-0.023986816,0.012557983,-0.019882202,0.055023193,0.0118637085,0.016235352,0.03265381,0.023330688,-0.026977539,0.0116119385,0.006706238,-0.021316528,0.033172607,-0.0011396408,-0.022460938,-0.0289917,-0.007167816,0.028442383,0.0046081543,-0.010673523,-0.0044822693,0.030303955,0.003250122,0.029769897,0.026504517,0.010795593,0.08453369,-0.01890564,0.04522705,0.0042800903,-0.004142761,-0.0073013306,0.02935791,0.001452446,0.021392822,0.022888184,-0.011856079,-0.0014600754,0.022460938,0.013313293,0.032684326,-0.019744873,0.017166138,-0.0070533752,0.02166748,0.015296936,0.04534912,0.009338379,0.035736084,-0.0062675476,-0.03137207,-0.042999268,0.014083862,0.031799316,-0.03100586,0.023040771,-0.005264282,0.00074863434,0.0053863525,0.010192871,0.00198555,0.023666382,-0.03491211,0.02180481,0.01600647,0.031204224,0.015129089,-0.025375366,0.007843018,0.036254883,-0.013977051,0.015419006,0.035583496,0.024871826,0.012252808,0.03314209,0.030395508,0.0037631989,-0.0026836395,-0.026351929,0.018814087,-0.0064315796,-0.021499634,0.004032135,0.027008057,0.009849548,-0.01146698,0.020263672,0.0058059692,-0.06021118,-0.018341064,0.008995056,0.051940918,-0.039367676,-0.022216797,0.021514893,-0.00054836273,-0.0049362183,-0.0039596558,-0.04272461,-0.013626099,0.018615723,-0.0047683716,0.06201172,0.02722168,-0.009849548,0.0138549805,0.03466797,-0.038085938,-0.020233154,0.008659363,-0.001906395,-0.013252258,-0.022781372,-0.003063202,0.0075263977,0.015327454,0.00409317,9.5784664e-05,-0.02583313,0.0038375854,-0.006843567,0.0102005005,0.01737976,0.026275635,0.020446777,0.009033203,-0.020111084,-0.019012451,0.027526855,-0.010955811,-0.030410767,0.0036888123,0.0050964355,-0.03427124,0.006454468,-0.026550293,0.038208008,0.031066895,-0.001707077,0.010658264,0.0053100586,-0.031829834,0.0005812645,-0.013313293,-0.017593384,0.006126404,-0.018966675,-0.007247925,-0.025817871,-0.0003721714,-0.0065574646,-0.011177063,0.012832642,-0.0045318604,0.01687622,0.0036125183,0.058441162,0.0034694672,-0.0062217712,-0.013114929,0.045074463,-0.0010557175,0.038116455,0.016464233,0.021224976,-0.025772095,0.0032520294,0.010253906,0.0068740845,0.019897461,-0.02331543,0.01096344,-0.03491211,0.051757812,0.025314331,-0.033996582,-0.018356323,-0.02696228,0.024627686,0.004501343,0.016952515,-0.009925842,-0.038269043,-0.025360107,-0.04727173,-0.034240723,0.005104065,-0.025817871,-0.0137786865,0.0036811829,0.011291504,0.024810791,0.01348114,-0.033996582,-0.010345459,-0.011695862,0.0007801056,0.002916336,0.033416748,0.00042438507,-0.01071167,-0.0072631836,0.0053138733,0.009376526,-0.029968262,-0.047546387,-0.021072388,-0.013458252,-0.028762817,-0.021209717,-0.0034561157,-0.03765869,0.0020885468,-0.0107803345,0.03970337,0.01953125,0.012207031,0.016113281,0.00021481514,0.02999878,0.013702393,0.04940796,-0.00024795532,-0.007675171,-0.022613525,-0.009506226,0.018249512,-0.025863647,0.0041656494,-0.014511108,0.021621704,0.026016235,0.024261475,0.0018377304,0.0073051453,0.0209198,0.00022745132,-0.004878998,-0.007980347,0.022399902,-0.0057678223,0.024658203,-0.013580322,-0.02911377,0.016983032,-0.019943237,-0.036010742,0.0181427,-0.024017334,-0.019622803,0.0048446655,-0.0011987686,0.017501831,0.0009174347,-0.024612427,-0.015960693,-0.0033435822,0.03387451,0.022583008,-0.021316528,0.015625,0.020996094,0.019821167,-0.0054397583,-0.0036010742,0.0010404587,0.019744873,-0.005722046,-0.034362793,0.016494751,0.05593872,0.047027588,-0.004688263,-0.009353638,0.03656006,0.009597778,-0.0017976761,-0.020889282,-0.0048561096,-0.005569458,0.015380859,0.039886475,0.007129669,-0.020462036,0.01499939,0.026107788,-0.009963989,0.0101623535,0.015701294,-0.029449463,0.044036865,0.011444092,-0.02432251,-0.01008606,0.023132324,-0.0029582977,0.036376953,0.01890564,-0.018600464,0.002292633,0.0055503845,-0.0024909973,0.020843506,-0.019714355,0.029052734,0.008720398,0.015777588,0.035308838,-0.012886047,-0.023208618,-0.042297363,-0.013801575,-0.045166016,-0.013137817,-0.016799927,0.050445557,0.038848877,-0.02470398,-0.00028824806,-0.034210205,-0.0004351139,-0.026107788,-0.009483337,-0.0035095215,0.052124023,-0.027023315,0.008300781,-0.029342651,0.002506256,-0.016860962,0.021194458,0.00079774857,-0.030395508,-0.0018072128,0.057647705,0.05923462,-0.0029296875,-0.036193848,0.02810669,0.019042969,0.026062012,-0.0077590942,0.02760315,-0.024215698,-0.017807007,-0.01713562,0.0017910004,-0.018859863,-0.017089844,0.024368286,-0.025527954,-0.04434204,-0.043395996,-0.0016546249,-0.05050659,-0.018630981,-0.0011110306,0.010009766,-0.0155181885,0.021453857,-0.008285522,-0.0030670166,0.023239136,0.007587433,0.007858276,-0.0012264252,-0.008728027,-0.0009112358,-0.0070991516,-0.01737976,-0.041809082,0.00035977364,0.0053482056,0.05441284,-0.019180298,0.011260986,0.010261536,0.03024292,-0.006134033,0.04925537,0.019454956,-0.017410278,-0.014480591,0.01638794,-0.04727173,-0.017486572,0.019592285,0.011581421,-0.021957397,-0.002538681,-0.01940918,-0.023620605,-0.01927185,-0.007686615,0.019302368,0.012008667,-0.01612854,0.027511597,-0.008010864,-0.016357422,0.014755249,-0.013008118,0.00422287,0.023010254,0.011512756,-0.027130127,0.04827881,-0.009986877,0.014732361,0.0057411194,0.008926392,0.013877869,-0.021774292,-0.008087158,0.005680084,0.005004883,-0.023880005,0.0074386597,-0.0058403015,-0.009643555,0.015579224,-0.0016956329,-0.02229309,0.008522034,-0.017807007,0.007751465,0.0023593903,-0.0055160522,-0.004283905,0.010520935,-0.0025196075,-0.001991272,-0.02960205,0.019699097,0.0029697418,0.036987305,0.012329102,0.0098724365,0.022338867,0.020050049,-0.018463135,0.0020065308,0.021469116,-0.02067566,0.0055236816,0.012130737,-0.014183044,-0.026031494,-0.0048446655,-0.03164673,0.004638672,-0.0079422,0.026123047,0.0008625984,-0.023712158,0.034606934,0.011146545,-0.011077881,0.017501831,0.0026874542,-0.0048103333,0.0085372925,-0.023071289,0.0209198,-0.021331787,0.01977539,0.018951416,-0.0020961761,-0.031204224,0.010215759,0.0049209595,-0.0017004013,-0.0008020401,-0.0022087097,0.019073486,-0.046447754,0.027770996,0.03237915,0.04458618,-0.06112671,0.050842285,-0.010047913,-0.018127441,0.061706543,-0.048431396,0.038879395,0.008514404,0.023864746,-0.015823364,0.008262634,0.012710571,0.011009216,-0.018737793,0.015945435,-0.004508972,0.024627686,-0.0047340393,-0.005783081,0.004096985,0.048614502,-0.024612427,0.004764557,0.0064430237,0.019866943,-0.027328491,-0.0058288574,0.024307251,-0.020233154,-0.016448975,0.009490967,-0.0017328262,0.030899048,-0.011413574,-0.03074646,0.0044174194,0.015281677,-0.0018787384,-0.032287598,0.011070251,-0.014572144,-0.003894806,-0.030395508,-0.018188477,0.012435913,0.028259277,0.019546509,0.013008118,0.023376465,0.0048179626,0.008766174,0.009880066,0.0040016174,0.042938232,-0.0006608963,0.02293396,-0.0005059242,-0.053619385,0.028015137,-0.014297485,0.0107803345,-0.023513794,-0.021347046,-0.019851685,0.014671326,0.050048828,-0.002002716,-0.0011224747,-0.025680542,-0.023132324,-0.012336731,-0.022491455,0.03604126,0.034606934,0.0158844,-0.009361267,0.0056915283,-0.0040130615,0.0016593933,-0.02973938,0.020507812,0.0104599,-6.711483e-05,-0.028121948,0.03591919,0.0020580292,0.0046844482,-0.021957397,-0.0075645447,0.027694702,-0.001950264,0.0069389343,-0.009552002,0.008720398,-0.012138367,-0.031341553,0.0024909973,0.029937744,-0.009857178,-0.012031555,-0.018737793,-0.01889038,-0.03277588,-0.00036764145,-0.017868042,0.016784668,0.012382507,-0.02557373,0.026519775,-0.025253296,-0.03149414,0.023880005,0.013900757,-0.027664185,0.019180298,-0.017852783,0.017196655,-0.021820068,0.015182495,-0.002664566,-0.01977539,-0.016479492,0.013435364,-0.029159546,0.013175964,-0.0075302124,0.009635925,-0.005355835,-0.0047569275,0.01612854,0.03164673,0.010627747,-0.002281189,0.030639648,0.02458191,0.026947021,-0.05303955,-0.005630493,0.023635864,-0.03765869,0.0007224083,0.02508545,-0.04058838,0.016586304,-0.008598328,0.0087509155,0.05050659,-0.0049438477,0.037261963,-0.030563354,0.0099487305,-0.0027370453,-0.005519867,-0.030303955,0.013038635,-0.021621704,-0.00044488907,0.0009007454,0.0062065125,-0.035705566,0.0053977966,0.056518555,-0.029846191,-0.012809753,-0.0041656494,0.024536133,0.014625549,0.0002310276,-0.0158844,-0.0060768127,-0.00026655197,-0.023162842,-0.0039901733,-0.020309448,0.003440857,0.0051841736,0.04147339,0.020248413,-0.0013427734,0.0101623535,-0.016189575,0.0034503937,0.015296936,-0.02128601,0.0047187805,-0.007156372,0.033966064,0.035125732,-0.031982422,-0.018875122,-0.040527344,-0.0043029785,-0.0042037964,-0.022842407,0.0028858185,-0.00491333,0.034301758,0.031982422,0.022766113,0.017669678,-0.010391235,0.021209717,-0.016159058,-0.022842407,0.010139465,0.008834839,-0.023620605,0.01927185,-0.016464233,0.008766174,0.032287598,-0.0049591064,0.009590149,-0.018188477,-0.01675415,-0.015991211,0.0012931824,0.037872314,-0.00015938282,0.0008392334,0.02029419,0.028808594,-0.03982544,-0.023223877,0.0154800415,-0.0058403015,0.008880615,-0.04284668,0.015472412,-0.0692749,-0.0025920868,-0.021987915,0.0070648193,0.0033454895,-0.010009766,0.01600647,-0.02607727,-0.024612427,0.0178833,-0.0026779175,0.05722046,-0.015533447,0.0016069412,0.020004272,-0.038146973]	text-embedding-3-small	4ab45fcfad70844b023914da7ebe558d5c6706d6c8160ce103260d414511f695	3acff47d-8b62-4847-82aa-a1e7eb43a1e7
 \.
 
+
 --
 -- Data for Name: ai_message; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.ai_message (id, content, conversation_id, created_at, grounded, response_type, role) FROM stdin;
 caea883f-cdcd-4bdb-9d99-3ba05a944466	chào	80565333-f17d-42bf-9963-fb7bea5dfc20	2026-07-10 10:54:24.977246+00	\N	\N	USER
 a6008f98-ef25-4306-a770-8612ebdd7ab4	Xin chào! Tôi là trợ lý VentourKids. Bạn có thể hỏi về quy trình, chính sách và hướng dẫn sử dụng nền tảng.	80565333-f17d-42bf-9963-fb7bea5dfc20	2026-07-10 10:54:25.498992+00	t	GREETING	ASSISTANT
@@ -3385,9 +3479,11 @@ d1f42940-7122-445d-9c45-67b42ad34fd8	VentourKids là gì?	22fb054a-b7ba-4831-835
 3b3cfbe4-b101-4c0a-8fbf-2b9bbc152e7b	VentourKids (Kids' Tour Booking and Monitoring System) là nền tảng số hỗ trợ đặt lịch và giám sát trải nghiệm thực tế cho học sinh. Nền tảng giúp nhà trường, phụ huynh và đơn vị tổ chức tour phối hợp an toàn hơn từ yêu cầu chuyến trải nghiệm thực tế, chuẩn bị hành trình đến theo dõi chuyến đi và liên lạc.	85bb20f2-fd8d-476d-b6fe-324adf15b90d	2026-08-19 09:28:00.789532+00	t	FAQ	ASSISTANT
 \.
 
+
 --
 -- Data for Name: attendance_records; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.attendance_records (id, session_id, student_id, final_status, method, confidence, source_match_log_id, override_reason, overridden_by, overridden_at, recorded_at, created_at, updated_at, checkpoint_id) FROM stdin;
 9664aceb-bd83-4b34-ba78-4c6573f48bbf	2992f433-94bd-480f-ad33-fadd1614823d	6c4b34b4-b8a1-4cdc-a863-d3a72eeb7f25	PRESENT	FACE_RECOGNITION	0.848619	18fe3c68-f552-400f-b3e9-3c48f476adf0	\N	\N	\N	2026-08-15 20:01:20.397439+00	2026-08-15 19:58:58.390341+00	2026-08-15 20:01:20.397439+00	39f2ff3c-3e6d-4790-b39c-7fcb5059e643
 080a5457-9baa-49ed-8987-9045459b5c13	2992f433-94bd-480f-ad33-fadd1614823d	20589db6-3328-4305-8d24-682c7e82dd1c	PRESENT	FACE_RECOGNITION	0.795172	6b139669-9c72-4466-81a9-c5080663324a	\N	\N	\N	2026-08-15 20:02:02.648012+00	2026-08-15 19:58:58.390341+00	2026-08-15 20:02:02.648012+00	39f2ff3c-3e6d-4790-b39c-7fcb5059e643
@@ -3536,9 +3632,11 @@ b64bc8ab-70f6-45f4-9109-5b80245e03e0	f0c1d25f-efc0-4eba-83d9-3661e70c5721	a1bfcb
 9f834d3d-4f31-4667-a1e4-79d7affa567e	f0c1d25f-efc0-4eba-83d9-3661e70c5721	93356870-c4be-4e50-82d8-5ab69f24074b	PRESENT	FACE_RECOGNITION	0.803513	391b0da9-7827-41b8-83e3-3e5be439b9ec	\N	\N	\N	2026-08-21 07:47:03.792015+00	2026-08-21 02:13:04.544958+00	2026-08-21 07:47:03.792015+00	0f0a4002-d90b-42d4-9eae-7f65f9afbda9
 \.
 
+
 --
 -- Data for Name: attendance_sessions; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.attendance_sessions (id, tour_id, school_id, session_type, status, started_by, closed_by, started_at, closed_at, summary, created_at, updated_at, operation_checkpoint_id, operation_vehicle_id, operation_plan_item_id, session_name) FROM stdin;
 2992f433-94bd-480f-ad33-fadd1614823d	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	15937bf8-79fe-47fc-acc4-75c520766371	MANUAL	CLOSED	a0000000-0000-4000-8000-000000000006	a0000000-0000-4000-8000-000000000006	2026-08-15 19:58:58.390341+00	2026-08-15 20:02:50.42784+00	{"late": 0, "total": 5, "absent": 0, "pending": 0, "present": 5, "overridden": 0}	2026-08-15 19:58:58.390341+00	2026-08-15 20:03:20.027006+00	39f2ff3c-3e6d-4790-b39c-7fcb5059e643	722c80b8-1693-4a3b-b61b-fbc6a488111c	30fee2bc-14b6-4050-a837-4813bf13aec9	Điểm danh lên xe — đón tại trường
 3e198f3a-412a-4cf7-9ec7-ea89de522a4b	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	15937bf8-79fe-47fc-acc4-75c520766371	MANUAL	CLOSED	a0000000-0000-4000-8000-000000000006	a0000000-0000-4000-8000-000000000006	2026-08-15 20:07:02.65422+00	2026-08-15 20:27:23.826049+00	{"late": 0, "total": 5, "absent": 3, "pending": 0, "present": 2, "overridden": 3}	2026-08-15 20:07:02.65422+00	2026-08-15 20:27:53.429542+00	65e09f0f-985e-4b44-b086-33eaa9eac74c	722c80b8-1693-4a3b-b61b-fbc6a488111c	ca96d609-c967-4eb6-ba65-d371f5b29a90	Điểm danh lên xe rời Trường Đại Học FPT
@@ -3570,9 +3668,11 @@ aac6fbe6-4d09-48fb-b34a-83d295aee42f	78b92479-c07c-4583-8294-ddaf2aa8b662	d0bcfe
 4f4da883-8582-4ad8-b039-80bc963cc50d	78b92479-c07c-4583-8294-ddaf2aa8b662	d0bcfe41-faf0-462f-9598-e31e24641d0e	MANUAL	CLOSED	9f19b19f-9228-5c0c-8de8-e0d0a15e10c1	9f19b19f-9228-5c0c-8de8-e0d0a15e10c1	2026-08-16 02:56:06.785167+00	2026-08-16 02:57:59.515471+00	{"late": 0, "total": 5, "absent": 0, "pending": 0, "present": 5, "overridden": 4}	2026-08-16 02:56:06.785167+00	2026-08-16 02:58:29.269151+00	348a796a-098e-4ced-937a-faf92502d563	d6b805d0-fb95-4f47-bff2-e62a8bf69c42	feefec44-14d5-47a8-9949-73a34b0a2fbb	Kiểm soát sĩ số xuống xe
 \.
 
+
 --
 -- Data for Name: audit_logs; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.audit_logs (id, domain, action, actor_account_id, target_id, target_type, from_status, to_status, reason, payload, created_at) FROM stdin;
 6908c30e-abdf-48be-af56-65d3e518c416	BOOKING	STATUS_CHANGE	d0eedadf-546c-4cfd-9684-5495b49755ed	1df91bb0-e4a9-44f3-938d-491f452c33df	BOOKING	DRAFT	PENDING	\N	{}	2026-08-15 18:29:36.451237+00
 226d66a7-3044-4b43-95a0-7a21c3ad09a3	BOOKING	STATUS_CHANGE	d0eedadf-546c-4cfd-9684-5495b49755ed	1df91bb0-e4a9-44f3-938d-491f452c33df	BOOKING	PENDING	IN_CONSULTATION	\N	{}	2026-08-15 18:31:16.218138+00
@@ -3992,9 +4092,11 @@ d41df2d4-3bbd-47a7-816c-55543ee860dc	FACE_MATCH	ATTENDANCE_CAPTURE	908c6ed8-c3d1
 e4558faf-c998-4bf7-abbf-d2266f46b2e7	FACE_MATCH	ATTENDANCE_CAPTURE	908c6ed8-c3d1-49a6-89aa-44845b8a407c	\N	ROSTER_STUDENT	\N	NOT_MATCHED	\N	{"result": "NOT_MATCHED", "tourId": "7ca37fa7-522e-442a-a243-f326567f7fc1", "schoolId": "15937bf8-79fe-47fc-acc4-75c520766371", "confidence": 0.145503, "checkpointId": "0f0a4002-d90b-42d4-9eae-7f65f9afbda9", "inputImageUrl": "mobile://face/face-upload-1787298437145553.jpg", "processingTimeMs": 307, "attendanceSessionId": "f0c1d25f-efc0-4eba-83d9-3661e70c5721", "matchedRosterStudentId": null, "detectedRosterStudentId": null}	2026-08-21 07:46:24.055942+00
 \.
 
+
 --
 -- Data for Name: authorization_records; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.authorization_records (id, operation_plan_id, roster_student_id, scope, authorized, confirmation_channel, confirmation_note, reason, evidence_document_id, confirmed_by, confirmed_at, superseded_at, created_at, consent_proof) FROM stdin;
 7fb480f8-0614-4607-82ee-f78a3dbc82e8	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	0636d565-fa36-45ef-a6af-2d39632f3c7e	FACE_ATTENDANCE	t	PARENT_ONLINE	\N	Parent granted face attendance consent, notice version trip-consent-2026-08-16	\N	\N	2026-08-15 19:00:04.050851+00	\N	2026-08-15 19:00:04.138331+00	{"tokenHash": "69d9e8c71897d8daf41c6a6aa5efd25c8ead23cabfa69ec467993e05e55761da", "verifiedAt": "2026-08-15T19:00:04.050851332Z", "noticeVersion": "trip-consent-2026-08-16", "noticeSnapshot": {"title": "Đồng thuận dữ liệu chuyến đi", "version": "trip-consent-2026-08-16", "createdAt": "2026-08-15T18:58:45.248747847Z", "deadlineAt": "2026-08-15T19:10:00Z", "noticeText": "Vui lòng xác nhận điều khoản vận hành bắt buộc của chuyến đi và lựa chọn đồng ý điểm danh khuôn mặt (tùy chọn).", "scopeDescriptions": {"FACE_ATTENDANCE": "Dùng dữ liệu khuôn mặt để hỗ trợ điểm danh trong chuyến đi. Từ chối thì giáo viên điểm danh thủ công."}, "mandatoryTourTerms": "Tham gia chuyến đi đồng nghĩa với việc chấp nhận xử lý các dữ liệu vận hành bắt buộc sau:\\n1) Định vị GPS của xe trong thời gian diễn ra chuyến đi.\\n2) Chụp, lưu ảnh và video nội bộ phục vụ phụ huynh, nhà trường và đội vận hành — không dùng cho quảng cáo công khai.\\n3) Livestream nội bộ trong chuyến đi với phạm vi người xem được kiểm soát.\\nĐây là điều kiện tham gia dịch vụ, không phải lựa chọn riêng.", "faceEnrollmentReminders": [{"time": "08:00", "daysBefore": 7}, {"time": "08:00", "daysBefore": 3}], "faceEnrollmentReminderDays": [7, 3]}, "otpTransactionId": "dfc8e0b9-4089-4557-ab2f-38940039a347", "verificationMethod": "SMS_OTP", "acceptedMandatoryTerms": true}
 9ae55270-ccb8-4557-8116-ae08ebd7ba17	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	6c4b34b4-b8a1-4cdc-a863-d3a72eeb7f25	FACE_ATTENDANCE	t	PARENT_ONLINE	\N	Parent granted face attendance consent, notice version trip-consent-2026-08-16	\N	\N	2026-08-15 19:00:26.904034+00	\N	2026-08-15 19:00:26.979888+00	{"tokenHash": "53eb38ee49ab9d47c179446d226d437c2cf83439b55af9336c2270d7e2e879ca", "verifiedAt": "2026-08-15T19:00:26.904034158Z", "noticeVersion": "trip-consent-2026-08-16", "noticeSnapshot": {"title": "Đồng thuận dữ liệu chuyến đi", "version": "trip-consent-2026-08-16", "createdAt": "2026-08-15T18:58:45.248747847Z", "deadlineAt": "2026-08-15T19:10:00Z", "noticeText": "Vui lòng xác nhận điều khoản vận hành bắt buộc của chuyến đi và lựa chọn đồng ý điểm danh khuôn mặt (tùy chọn).", "scopeDescriptions": {"FACE_ATTENDANCE": "Dùng dữ liệu khuôn mặt để hỗ trợ điểm danh trong chuyến đi. Từ chối thì giáo viên điểm danh thủ công."}, "mandatoryTourTerms": "Tham gia chuyến đi đồng nghĩa với việc chấp nhận xử lý các dữ liệu vận hành bắt buộc sau:\\n1) Định vị GPS của xe trong thời gian diễn ra chuyến đi.\\n2) Chụp, lưu ảnh và video nội bộ phục vụ phụ huynh, nhà trường và đội vận hành — không dùng cho quảng cáo công khai.\\n3) Livestream nội bộ trong chuyến đi với phạm vi người xem được kiểm soát.\\nĐây là điều kiện tham gia dịch vụ, không phải lựa chọn riêng.", "faceEnrollmentReminders": [{"time": "08:00", "daysBefore": 7}, {"time": "08:00", "daysBefore": 3}], "faceEnrollmentReminderDays": [7, 3]}, "otpTransactionId": "4b9f634d-a72b-4f9a-b4d9-eb086fc84690", "verificationMethod": "SMS_OTP", "acceptedMandatoryTerms": true}
@@ -4053,9 +4155,11 @@ b1283020-9128-434d-bfba-6856d332774f	139351c5-0b2c-4619-8657-db93e68decc0	2f5584
 29b83522-4cfa-4f1b-b043-41446732ceb5	139351c5-0b2c-4619-8657-db93e68decc0	fb9d0760-82c4-4ed7-bcc3-a7efd5566ee1	FACE_ATTENDANCE	f	DEADLINE_TIMEOUT	Auto-declined after consent deadline	Parent did not respond to FACE_ATTENDANCE consent before package deadline; default decline	\N	\N	2026-08-16 02:33:00.0766+00	\N	2026-08-16 02:33:00.154132+00	{"deadlineAt": "2026-08-16T02:33:00Z", "verifiedAt": "2026-08-16T02:33:00.076599694Z", "verificationMethod": "DEADLINE_TIMEOUT"}
 \.
 
+
 --
 -- Data for Name: blog_posts; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.blog_posts (id, author_id, author_name, category, content, cover_image_url, created_at, excerpt, published_at, slug, status, title, updated_at, media, interactions, title_i18n, excerpt_i18n, content_i18n) FROM stdin;
 aef1a702-c938-4336-84fc-f8a5b7fa32e6	04f3ced9-8084-40f9-81d2-402e4ceed0b2	Cao Phan Tuan Anh (K18 HL)	NEWS	<p>Thật sự quá cảm động.</p>\n<p><img title="Tinh thần lên cao" src="/api/v1/public/blog-media/20739559-ccc5-4a24-b60c-e47023478272" alt="645255514_1489098525905499_1522740285537571506_n" width="163" height="204" loading="lazy"></p>\n<p>Mes que un club.</p>\n<p>Visca Barca. Visca Catalunya.</p>	/api/v1/public/blog-media/92826072-2c0d-45b6-8812-e0f3725ab684	2026-07-17 08:48:19.549881+00	Sau bao nhiêu năm lỡ hẹn với UEFA Champions League thì cuối cùng Barcelona đã vô địch.	2026-07-17 08:52:20.439827+00	barcelona-vo-dich-uefa-champions-league	ARCHIVED	Barcelona vô địch UEFA Champions League	2026-08-11 09:21:43.530178+00	[]	{}	{"en": "Barcelona vô địch UEFA Champions League", "ko": "Barcelona vô địch UEFA Champions League", "vi": "Barcelona vô địch UEFA Champions League"}	{"en": "Sau bao nhiêu năm lỡ hẹn với UEFA Champions League thì cuối cùng Barcelona đã vô địch.", "ko": "Sau bao nhiêu năm lỡ hẹn với UEFA Champions League thì cuối cùng Barcelona đã vô địch.", "vi": "Sau bao nhiêu năm lỡ hẹn với UEFA Champions League thì cuối cùng Barcelona đã vô địch."}	{"en": "<p>Thật sự quá cảm động.</p>\\n<p><img title=\\"Tinh thần lên cao\\" src=\\"/api/v1/public/blog-media/20739559-ccc5-4a24-b60c-e47023478272\\" alt=\\"645255514_1489098525905499_1522740285537571506_n\\" width=\\"163\\" height=\\"204\\" loading=\\"lazy\\"></p>\\n<p>Mes que un club.</p>\\n<p>Visca Barca. Visca Catalunya.</p>", "ko": "<p>Thật sự quá cảm động.</p>\\n<p><img title=\\"Tinh thần lên cao\\" src=\\"/api/v1/public/blog-media/20739559-ccc5-4a24-b60c-e47023478272\\" alt=\\"645255514_1489098525905499_1522740285537571506_n\\" width=\\"163\\" height=\\"204\\" loading=\\"lazy\\"></p>\\n<p>Mes que un club.</p>\\n<p>Visca Barca. Visca Catalunya.</p>", "vi": "<p>Thật sự quá cảm động.</p>\\n<p><img title=\\"Tinh thần lên cao\\" src=\\"/api/v1/public/blog-media/20739559-ccc5-4a24-b60c-e47023478272\\" alt=\\"645255514_1489098525905499_1522740285537571506_n\\" width=\\"163\\" height=\\"204\\" loading=\\"lazy\\"></p>\\n<p>Mes que un club.</p>\\n<p>Visca Barca. Visca Catalunya.</p>"}
 faaf0a61-e80b-4eea-b0c6-9ff96dd33580	04f3ced9-8084-40f9-81d2-402e4ceed0b2	Cao Phan Tuan Anh (K18 HL)	NEWS	<p>Danh sách bao gồm: Joan Garcia,&nbsp;Eric Garcia, Pau Cubarsi, Gavi, Pedri, Dani Olmo, Lamine Yamal, Ferran Torres.</p>\n<p><img title="8 Cầu thủ Barcelona chụp ảnh cùng nhau sau chức vô địch" src="/api/v1/public/blog-media/8437ad83-3b10-46fe-924a-74c680031d98" alt="8a6ee7057381f2dfab90" width="300" height="200" loading="lazy"></p>\n<p>Không có cầu thủ Real Madrid nào vô địch World Cup 2026. HAHA MADRID.</p>\n<p><img title="Cayyy" src="/api/v1/public/blog-media/295a9b81-77b6-4bbb-b73b-791c8b808c67" alt="e6d0ad813805b95be014" width="100" height="117" loading="lazy"></p>	/api/v1/public/blog-media/a982a4b3-1b20-4b89-8eb2-a9c942f33b52	2026-07-21 10:03:48.557696+00	8 cầu thủ thuộc biên chế Barcelona đã vô địch World Cup 2026 cùng đội tuyển Tây Ban Nha	2026-07-21 10:03:54.800402+00	cac-cau-thu-barcelona-vo-dich-world-cup-2026	ARCHIVED	Các cầu thủ Barcelona vô địch WORLD CUP 2026	2026-08-11 09:21:18.25457+00	[]	{}	{"en": "Các cầu thủ Barcelona vô địch WORLD CUP 2026", "ko": "Các cầu thủ Barcelona vô địch WORLD CUP 2026", "vi": "Các cầu thủ Barcelona vô địch WORLD CUP 2026"}	{"en": "8 cầu thủ thuộc biên chế Barcelona đã vô địch World Cup 2026 cùng đội tuyển Tây Ban Nha", "ko": "8 cầu thủ thuộc biên chế Barcelona đã vô địch World Cup 2026 cùng đội tuyển Tây Ban Nha", "vi": "8 cầu thủ thuộc biên chế Barcelona đã vô địch World Cup 2026 cùng đội tuyển Tây Ban Nha"}	{"en": "<p>Danh sách bao gồm: Joan Garcia,&nbsp;Eric Garcia, Pau Cubarsi, Gavi, Pedri, Dani Olmo, Lamine Yamal, Ferran Torres.</p>\\n<p><img title=\\"8 Cầu thủ Barcelona chụp ảnh cùng nhau sau chức vô địch\\" src=\\"/api/v1/public/blog-media/8437ad83-3b10-46fe-924a-74c680031d98\\" alt=\\"8a6ee7057381f2dfab90\\" width=\\"300\\" height=\\"200\\" loading=\\"lazy\\"></p>\\n<p>Không có cầu thủ Real Madrid nào vô địch World Cup 2026. HAHA MADRID.</p>\\n<p><img title=\\"Cayyy\\" src=\\"/api/v1/public/blog-media/295a9b81-77b6-4bbb-b73b-791c8b808c67\\" alt=\\"e6d0ad813805b95be014\\" width=\\"100\\" height=\\"117\\" loading=\\"lazy\\"></p>", "ko": "<p>Danh sách bao gồm: Joan Garcia,&nbsp;Eric Garcia, Pau Cubarsi, Gavi, Pedri, Dani Olmo, Lamine Yamal, Ferran Torres.</p>\\n<p><img title=\\"8 Cầu thủ Barcelona chụp ảnh cùng nhau sau chức vô địch\\" src=\\"/api/v1/public/blog-media/8437ad83-3b10-46fe-924a-74c680031d98\\" alt=\\"8a6ee7057381f2dfab90\\" width=\\"300\\" height=\\"200\\" loading=\\"lazy\\"></p>\\n<p>Không có cầu thủ Real Madrid nào vô địch World Cup 2026. HAHA MADRID.</p>\\n<p><img title=\\"Cayyy\\" src=\\"/api/v1/public/blog-media/295a9b81-77b6-4bbb-b73b-791c8b808c67\\" alt=\\"e6d0ad813805b95be014\\" width=\\"100\\" height=\\"117\\" loading=\\"lazy\\"></p>", "vi": "<p>Danh sách bao gồm: Joan Garcia,&nbsp;Eric Garcia, Pau Cubarsi, Gavi, Pedri, Dani Olmo, Lamine Yamal, Ferran Torres.</p>\\n<p><img title=\\"8 Cầu thủ Barcelona chụp ảnh cùng nhau sau chức vô địch\\" src=\\"/api/v1/public/blog-media/8437ad83-3b10-46fe-924a-74c680031d98\\" alt=\\"8a6ee7057381f2dfab90\\" width=\\"300\\" height=\\"200\\" loading=\\"lazy\\"></p>\\n<p>Không có cầu thủ Real Madrid nào vô địch World Cup 2026. HAHA MADRID.</p>\\n<p><img title=\\"Cayyy\\" src=\\"/api/v1/public/blog-media/295a9b81-77b6-4bbb-b73b-791c8b808c67\\" alt=\\"e6d0ad813805b95be014\\" width=\\"100\\" height=\\"117\\" loading=\\"lazy\\"></p>"}
@@ -4063,9 +4167,11 @@ dd500000-0000-4000-8000-000000000002	dd000000-0000-4000-8000-0000000000ad	Ventou
 dd500000-0000-4000-8000-000000000001	dd000000-0000-4000-8000-0000000000ad	VentourKids	TOUR_STORY	<p><img title="xem chưaaa" src="/api/v1/public/blog-media/a5762e6d-3560-445c-af08-97cfa5cfc633" alt="" width="94" height="79" loading="lazy"></p>\n<p># Một ngày ở Bảo tàng Dân tộc học Các bạn nhỏ khối 4 đã có một ngày khám phá văn hóa 54 dân tộc Việt Nam: tham quan nhà rông, nhà sàn, thử chơi các trò chơi dân gian và ăn trưa picnic ngay trong khuôn viên bảo tàng. Phụ huynh theo dõi hành trình realtime qua ứng dụng: vị trí xe, điểm danh khuôn mặt tại từng chặng và livestream các hoạt động nổi bật.</p>\n<p><img title="thử điii" src="/api/v1/public/blog-media/287b0d1d-fea2-4ec0-aa46-b5d54d54d6bd" alt="baotang1" width="94" height="79" loading="lazy"></p>	/api/v1/public/blog-media/7d22fc79-b053-4fdb-b649-5901b9838aa8	2026-08-01 19:12:31.03197+00	Hành trình khám phá văn hóa 54 dân tộc của các bạn nhỏ khối 4 — điểm danh khuôn mặt, GPS realtime và livestream cho phụ huynh.	2026-08-01 19:12:31.03197+00	mot-ngay-o-bao-tang-dan-toc-hoc	PUBLISHED	Một ngày ở Bảo tàng Dân tộc học	2026-08-11 19:09:46.630803+00	[]	{"likes": []}	{}	{}	{}
 \.
 
+
 --
 -- Data for Name: booking_roster_accompanying; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.booking_roster_accompanying (id, school_id, import_batch_id, operation_plan_id, row_number, participant_role, full_name_encrypted, full_name_masked, phone_encrypted, phone_masked, phone_hash, accompanying_identity_hash, assigned_class_name, operation_vehicle_id, roster_status, account_provision_status, retention_expires_at, anonymized_at, account_id, user_profile_id, created_at, updated_at, email_encrypted) FROM stdin;
 a05c00d0-fdda-4afa-8def-ca9bdea427e6	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	13	ACCOMPANYING_PARENT	xJUngnv73/Nn9rNI738CS+WmeuhX8bqFMr4BDRX3YLJ5jpeAvpO72nLMbBQ=	P***p	YFNcRZSpreoEUSCUtJ7O7hRTNlurI/vKHvlSUuZyRzXVJLI23YU=	******9621	c0419c119aefee79dca1c2866f5416eb2421db23b450c217a526d71270d4754a	33ebfeaa741c401d87df187ea2edee843aa210d3ec0558345d17def44ffe073a	1A	722c80b8-1693-4a3b-b61b-fbc6a488111c	ACTIVE	PENDING	2026-09-15 00:00:00+00	\N	\N	\N	2026-08-15 18:34:09.325976+00	2026-08-15 18:34:09.325976+00	TdPQxMmwKUIDP66XqNAny14H/59ZY8BilMLVyE1eFYnMHvoojmBnJu4JR1PqR0G2lQ==
 bcf43f9c-58d0-48ac-8312-18641ec65f18	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	12	ACCOMPANYING_PARENT	8xNlLx6m1/3kED9E54O1ocYw5jIcq9Vr3ZQgjqpIsCcGQ+3gJUJ9+hMbyA==	H***y	7jxH5EjPzBVNLLS7o8GmGmMPT9hsYEw/6S6EcE6VkcoWz0u+Ae0=	******8534	e777fb3fd80f4f6eb8d9aa82102e27872f81e99cbba832d8bee1d8cd3d3d326f	102fd643b2bee9d7fd45fad7638fdf5751362204711c9cc69e9e2114a59525aa	1A	722c80b8-1693-4a3b-b61b-fbc6a488111c	ACTIVE	PENDING	2026-09-15 00:00:00+00	\N	\N	\N	2026-08-15 18:34:09.32566+00	2026-08-15 18:34:09.32566+00	L7YIWjrTk7w+VduheVAbP0fG/5wLPUbEHCUuiN0dTnoT1oz4JEfm2Uz3k0ZFKXVSt2Qr
@@ -4118,9 +4224,11 @@ f52972b2-97e1-4166-91fc-d326c7df2b9d	15937bf8-79fe-47fc-acc4-75c520766371	dae04b
 8b272ea8-1c32-4daa-a98e-30cbaadecab9	15937bf8-79fe-47fc-acc4-75c520766371	\N	139351c5-0b2c-4619-8657-db93e68decc0	\N	TOUR_GUIDE	amfFXwLBzvINGOlcz0wnr6jR5BIa91khd4zZ/oZKn91oPGdyedPbnzqvM2A=	L***c	nf4blq77qLpYMr+4NiqcKyf8F8Rr/c+gwLaZexfxqQnU+2V1AlXSkQ==	*******0103	b31ac4b79c0a60360e4e65ff2301d6ae3b4f977bb648fb02092ff18453bba7de	7bc1c28e6a517dd83f90520f6ac5199ec761fe3043a294c385161a5d2d9764e3	\N	ccfaf138-3f6d-4278-87eb-7e991ad3aff9	ACTIVE	LINKED_EXISTING	2026-09-16 00:00:00+00	\N	c0000000-0000-4000-8000-000000000103	c0000000-0000-4000-8000-000000000203	2026-08-16 02:26:16.027966+00	2026-08-16 02:26:16.028122+00	\N
 \.
 
+
 --
 -- Data for Name: booking_roster_students; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.booking_roster_students (id, school_id, import_batch_id, row_number, full_name_encrypted, full_name_masked, date_of_birth_encrypted, gender, student_code_hash, roster_identity_hash, class_name, normalized_class_name, parent_name_encrypted, parent_phone_encrypted, parent_phone_masked, notes_encrypted, roster_status, retention_expires_at, anonymized_at, created_at, updated_at, student_id, class_id, profile_image_url, profile_image_document_metadata_id, profile_image_uploaded_at, parent_phone_hash, identity_number_hash, fallback_key_hash, operation_plan_id, face_samples, parent_email_encrypted) FROM stdin;
 a1bfcb7d-f86c-431b-a374-d93616c20b9b	15937bf8-79fe-47fc-acc4-75c520766371	084b7d29-ce68-4d10-b06e-a87f1898defb	6	TOJexZPVnnpTFg4GN8tyqlUSCWR7nbRJwfsz/5VyqjKrK9jPfY7iiIAr+g==	C***n	jZ6e72wfzXbWTQD3nVfLFk/9km8HA8JTWu26TwopcU2Qwg5BlOY=	\N	\N	c17f23162a6eefeead687b0d71ed591c416156e7efe2c0efa294370b66d45724	3A	3a	Q3c9I+ev7LyWNGxPb7gFUez6GP/MQ4MOUoVb7vTdpRHG1v95p5rt3SZ8/4CSNEY=	cnSI1Mrj13TWp3v4ByDabhxUtOPMsXdmU0buRfyaqBJ7hE+RtLE=	******9417	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-16 00:44:16.986165+00	2026-08-21 07:44:08.977099+00	\N	\N	s3://amzn-s3-ventourkids-bucket/face-enrollment/roster-students/a1bfcb7d-f86c-431b-a374-d93616c20b9b/center-6d5f9e80-e862-4b0d-bd64-104d71c8c6da-center.jpg	c9643794-bf4b-4efa-850f-4f2c435c8132	2026-08-21 07:43:20.549336+00	6fe05f0d91a95ff8a17d2725b47e68834ae0f5030e3c01266e05d6763dba2965	032e67eabf65c9e0ff956dc3daaa9cb79d71e07c8df2d98eac2b5c09bb5e20d5	e191b7cd524cdbecc0a417b4861288c8ea42322bca684946c1860adf818cddca	7ca37fa7-522e-442a-a243-f326567f7fc1	[]	X3GwYQXUxAdXpIype02em2Dh1JGtiP88bQft2lWApEzV6LghKbe2RNTyFnV4Zva6hil8CQ==
 0327d7f0-7407-4f50-847e-8d4acbe53bcc	d0bcfe41-faf0-462f-9598-e31e24641d0e	23a9caa7-7cef-4242-baac-a8a3fe585225	4	N6PMcEncOKmtLmmKnM6T0HG8SUClKnGa6DJ64oBib/OD6Os/AAFjpDZh	P***i	COpyU+qsZPveJ4N48ngvQGxGF4X71yyDDrbDi2+ABOa4JB+3KSI=	\N	\N	f4bebfa8eb21c16ba4807a056a62e8422332b7c91d2e8cd91bc72835dd86e123	7A	7a	ynKO59bVxDj4NJqhnZ+weTUo/eKroit3dPQz3LmN7Y3Cl2EZanoDPZTRcbs=	r82bdc3nqzR0/ejrtJROmBqehLjLDMQ3ZfZO+fcLGr5E+FITJ2Y=	******9621	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 22:52:48.666702+00	2026-08-15 22:52:48.666702+00	\N	\N	\N	\N	\N	0a094b5d722f810ba04599977fc6455558ef4ebc9923930833e289e2d742dae7	\N	727a23657d3ca5ddcc549d48b676a9379b01c51d1c561236b417989d9619e74f	78b92479-c07c-4583-8294-ddaf2aa8b662	[]	/ENSeGk5ly6bIuL2n6LI3rj52pcO2tpAjz/o50XHPV6VlTQa+blrknRH/YJ5+/8ALw==
@@ -4212,13 +4320,13 @@ fef41f39-ba7e-499d-aea6-b0ae78ed2739	d0bcfe41-faf0-462f-9598-e31e24641d0e	804e4e
 4686247e-8060-4b23-94b0-b203818bb085	d0bcfe41-faf0-462f-9598-e31e24641d0e	804e4ee7-ac29-47b9-91e5-22df3ba369ca	21	G0dXo3NJxqjQtvh1Vg6AGc3Fq5sTBns1GbqcuWiThE5uQQg2BvFV2Ki1FznI	P***h	KyimydZdzNOko4AQpcilsHVXjR+fh+Q8Xtz15HU7soSFjNQ4L/E=	\N	\N	8d740d27d38365efaf16765748b32692c5684b02b832b0896c3b9aca77d3b19e	1A	1a	pfbHk5NizXxddSCGmryVeuZZjd3iMTqoIMY2/PYzew6uFIWp0Ce4XKhP1Ctwaw==	OYRViBT4WUsoUBUAKwhP8f7tReBeLCL6jkKikOGd4MuMDXl15SU=	******9536	\N	ACTIVE	2026-09-22 00:00:00+00	\N	2026-08-16 04:23:11.444096+00	2026-08-16 04:23:11.444096+00	\N	\N	\N	\N	\N	2c243e096ec6135f1bb0f44a8484678c9fd8dbe5edb3064a476b4604f928e929	\N	e19188d7c31b6bce789f3e67e055dcc3847ec038d502f990a231909ee4f7e60b	f340950c-9efa-471d-a833-152cb1856ddf	[]	h3jRAHDDx+n7fk1z5qFc8SMNcdy4hVxewaITtKqgs69CJ1Uyu9VNoCE9KSK4RK1F
 5b7fd163-f589-457c-bad3-be9ad7624498	d0bcfe41-faf0-462f-9598-e31e24641d0e	804e4ee7-ac29-47b9-91e5-22df3ba369ca	30	frqdSBN+UpVzthoqibybz5w8mmV836vWj3H1pz+/YiAfGew8b2FIM6mdq7Sx9A==	P***n	uC1KValAeXmvMrC3rfojnk61T38gnYd60Z36kjPbWGUV68ZPsLM=	\N	\N	e753724ec8065b39b70e57054913e21f712f11e5a3647ed3d8c2c33ad6e01d34	1A	1a	qxDrmz0TVoexj99+bsYAhoZI35VJuHETu1L8tNtUu0Fq2vhGwgfqf7O2mwbnYzXHYA==	aKuyIxhOCeKoMvPZVBnPzgLJWkLXGhv/F2HVK85Rgo83dAssPfY=	******3308	\N	ACTIVE	2026-09-22 00:00:00+00	\N	2026-08-16 04:23:11.44539+00	2026-08-16 04:23:11.44539+00	\N	\N	\N	\N	\N	c023937fa4e9e7a8814dc67b033e28e581440bec850f5600f45ea111fa86a07c	\N	6d2ffea15e5c13f9d99ea2233c96a3c2d5a7f077c67696c1873f99cd2cea9ea2	f340950c-9efa-471d-a833-152cb1856ddf	[]	6E9J1//h1JF0gDFW5wba6rmWOwNzInFYK0RK/ltQc0R5fslSUxUjrD78vetSalcJJA==
 56221430-c620-41f5-9c39-c4ef160454ab	d0bcfe41-faf0-462f-9598-e31e24641d0e	804e4ee7-ac29-47b9-91e5-22df3ba369ca	31	sO1HtRZpZZQ2QBAzOuc6XRKyEXidhFx0I4f2e/srM19ebAGdJ5h2gTyknA==	L***i	Ps7IhQMnHqH05Zaz2679wigTJ2u5A+HeO6Iwwnf9jFp3Jcn4n5A=	\N	\N	33fd3fdb05e049315d08dac0765ea402e01364290f8fb3ed806927dca9ece285	1A	1a	P/eSvSEsrWXS1inkJ9ZBFzuUpeGtkN+9YGC/H1D6+U7Q9nLxNBNCO4Ojf5XqKpnWgw==	BQQSYBWlbjrbMLUnj3fPWXRZlli1P7h+RiVscShGMf3MulBfc4U=	******3523	\N	ACTIVE	2026-09-22 00:00:00+00	\N	2026-08-16 04:23:11.445582+00	2026-08-16 04:23:11.445582+00	\N	\N	\N	\N	\N	e1396871822e2ae5cf2e13c1962b6c4c80e0594d43c47904f50c971459ef1f86	\N	e5442003cc8afdc6fdf3660fdf0ad8a221def52e7493447dbaf4e62ed6d64607	f340950c-9efa-471d-a833-152cb1856ddf	[]	Lfwzx5e98HftVIrynpPCYIKdhBLnA9ULDFdTtNp19y1ehDBqBZ+qTZKN3/6z4UDa/w==
-7a7155c7-9d84-44fb-8b5c-601a8a2e80e6	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	9	wmJ0Tvrvm1Qnbz7N2ft+0edNV+p87q+PQyI6M7jZgd6FbwIE/ftJs6aT	L***m	0QQyybTvypYh12JB9jehIZ1aXgp68JSavTxJevqe/zT5CCHkJak=	\N	\N	2a17858e22972ded9a1870d46285ecc6c132b2c35194051d1164f991ff4ea223	1B	1b	/BnoVwtzMX8aNVfQNxVDzOIG2eWPVitv5+jkFYJBd31lSbdXYgHfFtA=	cOFneQlE44coimnuwPksgfAMMmHAT+gwx7Ur9J/F2W5Z8QPmJXU=	******0003	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251374+00	2026-08-21 09:15:32.809336+00	\N	\N	\N	\N	\N	dc47bcb5177e9ea7883e3f0925ace3fec351508ca99f41d65fbfb37a714302cc	76e14a4a143182ff54b2c153fef9245f362beadbae1eca7ef83b1172a41b898e	65c6c3631e7a3c578a29e3868572c0c0382c9398b5dcc0f534eb29c5b7767e08	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	wIJetwy90gM6zglLXd3LOd3eRgml4GWpTEwMEzwCiRXvke6C0K21+uqpCnY=
-af8f4609-30ec-4947-ab2f-eb88c183bce7	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	8	F3vqK+/THWE5HpDzcmcrB7nr+icxmiiLmeO7pYUagsw0KKbucN9ohd4lAEYpCK4=	T***c	HKSKrvQ/Dksvf8HSkLh5rQwWmssQ+wgEZIJBN/TsuW6nINkZ7yY=	\N	\N	19be9c5720f9fb4995de46f811d104a06b083b3ad0752151009bf81edabf0d54	1B	1b	b86DCinXITuCYUdLeOXm6hc2FO5CMBqqHME5CNCEAsF884pfzmH/taki9zoR	5fKZvMKWXOs5DFv9/zdt5nbVEr1dQCQOcbPIjptUiCx3GdYiOe4=	******0002	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251301+00	2026-08-21 09:15:32.809336+00	\N	\N	\N	\N	\N	3414934b0b50d4cdbf04a098257a49fd1a801d154d9bc31daab8c2cbcd0b9f69	604c5b9d18ce0fa2d279f554dde13913ec433040fc27a75d4b8967dcbe4b9b8e	f3585293c8384ea982493d3f189c520a22f87d742328fbea5ef940cd5fd53306	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	l+XpjBf2244a2sDX3sBPKRVkHl4NfSCqgDQTy0KLYitcaFdaTIC0ANre6IVI
-e507134d-654e-43d2-b655-208cd427a283	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	11	yhR6xM/KLfyyH8bacsKIdhht4Z6pETlun1zNF15Hhfe7Gl0X7kASQdLysA==	V***a	/jLi52osLUzEpHn1TmxX+/AYfwynUrvvAopvrAmMLNwOHzy16dA=	\N	\N	7da0af63134f24cf14cfaf94b90bed378b0de0fbd32763d134b36b7f4df305af	1B	1b	hlbcv5PhjFUSe9RwtHeUQaJbddJ0HZOYvytZXa9CGKexh7rFuX2bbGA=	U4tdZbTOsCw46xSwq/BPMvWmASo7uOUkUu9UhxwXRoCv2lDHJ7c=	******0005	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251527+00	2026-08-21 09:15:32.809336+00	\N	\N	\N	\N	\N	5fcbd4745592818644765cbc4ab38dbc7f4d4674fc4fa60728530b647089267d	e061f8403cfe82b9fbbf119d9f153e7987f3d57dcacac00a41f81a73690b866a	2ff3fb7adf91fe3cd674d86c1e970bfc1d8056827737c9a8260cfeda1476fff3	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	vvNPdI3hFrwuYBlFK4R6wpKF77mLHhlY4CLL0+AqPc8SBkgTbpgdeSf2++U=
-fa355c22-2e91-4dc3-a2d0-3e9a4839f34f	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	7	nt0g4eP2Lbqg5ZX/DJpkyrkaWWSwnuu7xD77GBSHhtYabZ2epdDY3fFH1mc=	N***n	paOSNb+TBh/tbr2nbAxWA9WC5Btfn/DaOZk2R0y0TeKANjGP4lQ=	\N	\N	7ec84ce4608942d7ed87c59765dac7b0f765d572d6c37c0a07c814f22341806e	1B	1b	UXNgHQ6RcMhkvpKvx/pUT9hvTwSFWNKpF3Yv84Im8YAtY5b8PUyPmtSnE7QB+Q==	Ep8+9xDPWD4AURGYeUVxMGRWtxcIlyidYKWj1R55rPS7eDwFZCs=	******0001	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251225+00	2026-08-21 09:15:32.809336+00	\N	\N	\N	\N	\N	16ee7bf07085b32b817229c9778a85d72cd20abb14a9e4f6d869db75ee9929b3	c2cb2b7b899b3921a0d4d7f0a5ee4b4f1b0ebc512eabdf0d3f0191f3bd461606	169996865e37e3f8efd2868b05579ed14260887db993f6a8b2c113deef216531	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	teq7kgzQsCnvMalxXgTx48OJHOo351Ku72YKyxHcAGRyMCCP585blHu22sM=
-0636d565-fa36-45ef-a6af-2d39632f3c7e	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	6	iNWUbDZIbiwTa8twEsLGCfvsTbPWrxNCcabqNGw6ISu/efCe/zdst2lVuVWHNCRVULA=	C***t	6EfGWxpdPWvVP9KY6Tv5Yh0q7StIOSOEuZNchFKCdMxIrpt09gs=	\N	\N	a8b03f30da7b19f3e07fca39ff3e446a4a90f66a04e9855a7e729c2711e821b0	1A	1a	51P27+9Wc27wr2sDXTLxFht60CWmzSVhR4fCiZpB6fLFckAdPcbZut8egQFTtPY=	p1KOESMLm8F4x9jSL3vMHcvuUe4v21HSA9DkwghKCM34iOa2xtM=	******9417	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251148+00	2026-08-21 09:15:32.809336+00	\N	\N	\N	\N	\N	6fe05f0d91a95ff8a17d2725b47e68834ae0f5030e3c01266e05d6763dba2965	\N	75efcc1965c1d2e55f631f76380c038cd004f8393789342c6adec76077429438	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	5f2+JImT08+1C8GJ6a3r185S4EZrWVcnx3MB22k9tyZGxDaD2M9FRFNmt4DEZxHPX1K6Kg==
-507658c9-f897-43a7-a54d-4b87b88e3bc8	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	5	TQ/B3ZN0Qs9Kyc9parcH0f2YY+hJkeyosNMTiFns6Q1W2+ojZ1yCGl8XIz+7RDUamnaw6Sk=	Đ***g	AO9NOEG2bFRwf8KxJDyuq+oLa8JxsrPp/ls4ZKEGUnd94aAhdMU=	\N	\N	14a3df8e4500b324b98423cd7bc3e78e8eac53942287945cb357a6d9deb90a12	1A	1a	bdl6uzF8j0y1cYDYUZXelhBxsqk6ny6KZfqwnJptoANu873f/hRTQRwQxxCiGQ==	k4YpbMKeBR0IIZcGW2+rg3pjoQ17QqzY+REVS99mdj9rLAayuGU=	******9648	OBxZ3M8YmmvXG3pDPQDMiRyYpQhDwy3swUOK9yxlN6604pvbDqGFyR+EjOdMkH1fNts=	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251066+00	2026-08-21 09:15:32.809336+00	\N	\N	\N	\N	\N	5d3536e301f32336552acf1ccbf0db91315fa8f79930ba9d7edebd13a2b8c5b4	\N	6b1d4356176d136853b49f3e84bcf0aa9e45075874186435f3e1e7d0984fbd39	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	BwmH3p+vxJAEU1JBtYURRg8L62MkO26fE+rOv0Whk8oblyIgk/F/wP1mS3BOmXMPMCw=
-20589db6-3328-4305-8d24-682c7e82dd1c	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	4	NGqPQ9rZdO1r8cy4njryaO69q10CJGSTi7P6dXm5ySShjCcL1gXy+pn25jo=	P***g	5dvGmtn8XVJCzfH8mwyhKgRXmsZEJZPlTwx3Q72YiEm7op130x0=	\N	\N	504a6ad257ec1f3e56df6f499a1e0ca71bfc604b712f6dc00879dd0f2e31b7ad	1A	1a	jzLAf7rmWLyYptHS2B4Iv9c/MqbX1QbQ5k8OztACS5P7tQ+zJIn+6Ro04BM=	1Fcfx1Y0LlX8zfIBw/ihP1BhthLiS2oHAeY6P2FgomlLFTuwBtw=	******9621	sLtqEpEHgzcqMluDT5iPriJe6+yLmEB5CiRJehREbvqJwAJ3mRcCxXJtZU3I/mvL5MfPZi0=	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.250985+00	2026-08-21 09:15:32.809336+00	\N	\N	\N	\N	\N	0a094b5d722f810ba04599977fc6455558ef4ebc9923930833e289e2d742dae7	\N	aa78ef6e8e48af99c7fb394edf40faea79aaf259ef284497f0a7b3f0e2a8ec49	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	hubVDGSDgV/wZL7n469vE9yI+YCB8RRK2MeVAvQIADU/y75HR/LqDPL/U+VHBy0PYg==
+7a7155c7-9d84-44fb-8b5c-601a8a2e80e6	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	9	wmJ0Tvrvm1Qnbz7N2ft+0edNV+p87q+PQyI6M7jZgd6FbwIE/ftJs6aT	L***m	0QQyybTvypYh12JB9jehIZ1aXgp68JSavTxJevqe/zT5CCHkJak=	\N	\N	2a17858e22972ded9a1870d46285ecc6c132b2c35194051d1164f991ff4ea223	1B	1b	/BnoVwtzMX8aNVfQNxVDzOIG2eWPVitv5+jkFYJBd31lSbdXYgHfFtA=	cOFneQlE44coimnuwPksgfAMMmHAT+gwx7Ur9J/F2W5Z8QPmJXU=	******0003	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251374+00	2026-08-22 02:15:33.159627+00	\N	\N	\N	\N	\N	dc47bcb5177e9ea7883e3f0925ace3fec351508ca99f41d65fbfb37a714302cc	76e14a4a143182ff54b2c153fef9245f362beadbae1eca7ef83b1172a41b898e	65c6c3631e7a3c578a29e3868572c0c0382c9398b5dcc0f534eb29c5b7767e08	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	wIJetwy90gM6zglLXd3LOd3eRgml4GWpTEwMEzwCiRXvke6C0K21+uqpCnY=
+af8f4609-30ec-4947-ab2f-eb88c183bce7	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	8	F3vqK+/THWE5HpDzcmcrB7nr+icxmiiLmeO7pYUagsw0KKbucN9ohd4lAEYpCK4=	T***c	HKSKrvQ/Dksvf8HSkLh5rQwWmssQ+wgEZIJBN/TsuW6nINkZ7yY=	\N	\N	19be9c5720f9fb4995de46f811d104a06b083b3ad0752151009bf81edabf0d54	1B	1b	b86DCinXITuCYUdLeOXm6hc2FO5CMBqqHME5CNCEAsF884pfzmH/taki9zoR	5fKZvMKWXOs5DFv9/zdt5nbVEr1dQCQOcbPIjptUiCx3GdYiOe4=	******0002	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251301+00	2026-08-22 02:15:33.159627+00	\N	\N	\N	\N	\N	3414934b0b50d4cdbf04a098257a49fd1a801d154d9bc31daab8c2cbcd0b9f69	604c5b9d18ce0fa2d279f554dde13913ec433040fc27a75d4b8967dcbe4b9b8e	f3585293c8384ea982493d3f189c520a22f87d742328fbea5ef940cd5fd53306	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	l+XpjBf2244a2sDX3sBPKRVkHl4NfSCqgDQTy0KLYitcaFdaTIC0ANre6IVI
+e507134d-654e-43d2-b655-208cd427a283	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	11	yhR6xM/KLfyyH8bacsKIdhht4Z6pETlun1zNF15Hhfe7Gl0X7kASQdLysA==	V***a	/jLi52osLUzEpHn1TmxX+/AYfwynUrvvAopvrAmMLNwOHzy16dA=	\N	\N	7da0af63134f24cf14cfaf94b90bed378b0de0fbd32763d134b36b7f4df305af	1B	1b	hlbcv5PhjFUSe9RwtHeUQaJbddJ0HZOYvytZXa9CGKexh7rFuX2bbGA=	U4tdZbTOsCw46xSwq/BPMvWmASo7uOUkUu9UhxwXRoCv2lDHJ7c=	******0005	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251527+00	2026-08-22 02:15:33.159627+00	\N	\N	\N	\N	\N	5fcbd4745592818644765cbc4ab38dbc7f4d4674fc4fa60728530b647089267d	e061f8403cfe82b9fbbf119d9f153e7987f3d57dcacac00a41f81a73690b866a	2ff3fb7adf91fe3cd674d86c1e970bfc1d8056827737c9a8260cfeda1476fff3	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	vvNPdI3hFrwuYBlFK4R6wpKF77mLHhlY4CLL0+AqPc8SBkgTbpgdeSf2++U=
+0636d565-fa36-45ef-a6af-2d39632f3c7e	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	6	iNWUbDZIbiwTa8twEsLGCfvsTbPWrxNCcabqNGw6ISu/efCe/zdst2lVuVWHNCRVULA=	C***t	6EfGWxpdPWvVP9KY6Tv5Yh0q7StIOSOEuZNchFKCdMxIrpt09gs=	\N	\N	a8b03f30da7b19f3e07fca39ff3e446a4a90f66a04e9855a7e729c2711e821b0	1A	1a	51P27+9Wc27wr2sDXTLxFht60CWmzSVhR4fCiZpB6fLFckAdPcbZut8egQFTtPY=	p1KOESMLm8F4x9jSL3vMHcvuUe4v21HSA9DkwghKCM34iOa2xtM=	******9417	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251148+00	2026-08-22 02:15:33.159627+00	\N	\N	\N	\N	\N	6fe05f0d91a95ff8a17d2725b47e68834ae0f5030e3c01266e05d6763dba2965	\N	75efcc1965c1d2e55f631f76380c038cd004f8393789342c6adec76077429438	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	5f2+JImT08+1C8GJ6a3r185S4EZrWVcnx3MB22k9tyZGxDaD2M9FRFNmt4DEZxHPX1K6Kg==
+fa355c22-2e91-4dc3-a2d0-3e9a4839f34f	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	7	nt0g4eP2Lbqg5ZX/DJpkyrkaWWSwnuu7xD77GBSHhtYabZ2epdDY3fFH1mc=	N***n	paOSNb+TBh/tbr2nbAxWA9WC5Btfn/DaOZk2R0y0TeKANjGP4lQ=	\N	\N	7ec84ce4608942d7ed87c59765dac7b0f765d572d6c37c0a07c814f22341806e	1B	1b	UXNgHQ6RcMhkvpKvx/pUT9hvTwSFWNKpF3Yv84Im8YAtY5b8PUyPmtSnE7QB+Q==	Ep8+9xDPWD4AURGYeUVxMGRWtxcIlyidYKWj1R55rPS7eDwFZCs=	******0001	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251225+00	2026-08-22 02:15:33.159627+00	\N	\N	\N	\N	\N	16ee7bf07085b32b817229c9778a85d72cd20abb14a9e4f6d869db75ee9929b3	c2cb2b7b899b3921a0d4d7f0a5ee4b4f1b0ebc512eabdf0d3f0191f3bd461606	169996865e37e3f8efd2868b05579ed14260887db993f6a8b2c113deef216531	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	teq7kgzQsCnvMalxXgTx48OJHOo351Ku72YKyxHcAGRyMCCP585blHu22sM=
+507658c9-f897-43a7-a54d-4b87b88e3bc8	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	5	TQ/B3ZN0Qs9Kyc9parcH0f2YY+hJkeyosNMTiFns6Q1W2+ojZ1yCGl8XIz+7RDUamnaw6Sk=	Đ***g	AO9NOEG2bFRwf8KxJDyuq+oLa8JxsrPp/ls4ZKEGUnd94aAhdMU=	\N	\N	14a3df8e4500b324b98423cd7bc3e78e8eac53942287945cb357a6d9deb90a12	1A	1a	bdl6uzF8j0y1cYDYUZXelhBxsqk6ny6KZfqwnJptoANu873f/hRTQRwQxxCiGQ==	k4YpbMKeBR0IIZcGW2+rg3pjoQ17QqzY+REVS99mdj9rLAayuGU=	******9648	OBxZ3M8YmmvXG3pDPQDMiRyYpQhDwy3swUOK9yxlN6604pvbDqGFyR+EjOdMkH1fNts=	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251066+00	2026-08-22 02:15:33.159627+00	\N	\N	\N	\N	\N	5d3536e301f32336552acf1ccbf0db91315fa8f79930ba9d7edebd13a2b8c5b4	\N	6b1d4356176d136853b49f3e84bcf0aa9e45075874186435f3e1e7d0984fbd39	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	BwmH3p+vxJAEU1JBtYURRg8L62MkO26fE+rOv0Whk8oblyIgk/F/wP1mS3BOmXMPMCw=
+20589db6-3328-4305-8d24-682c7e82dd1c	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	4	NGqPQ9rZdO1r8cy4njryaO69q10CJGSTi7P6dXm5ySShjCcL1gXy+pn25jo=	P***g	5dvGmtn8XVJCzfH8mwyhKgRXmsZEJZPlTwx3Q72YiEm7op130x0=	\N	\N	504a6ad257ec1f3e56df6f499a1e0ca71bfc604b712f6dc00879dd0f2e31b7ad	1A	1a	jzLAf7rmWLyYptHS2B4Iv9c/MqbX1QbQ5k8OztACS5P7tQ+zJIn+6Ro04BM=	1Fcfx1Y0LlX8zfIBw/ihP1BhthLiS2oHAeY6P2FgomlLFTuwBtw=	******9621	sLtqEpEHgzcqMluDT5iPriJe6+yLmEB5CiRJehREbvqJwAJ3mRcCxXJtZU3I/mvL5MfPZi0=	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.250985+00	2026-08-22 02:15:33.159627+00	\N	\N	\N	\N	\N	0a094b5d722f810ba04599977fc6455558ef4ebc9923930833e289e2d742dae7	\N	aa78ef6e8e48af99c7fb394edf40faea79aaf259ef284497f0a7b3f0e2a8ec49	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	hubVDGSDgV/wZL7n469vE9yI+YCB8RRK2MeVAvQIADU/y75HR/LqDPL/U+VHBy0PYg==
 3a2cd94e-4b3f-47eb-911d-04fbfcabcebd	15937bf8-79fe-47fc-acc4-75c520766371	e244bdd4-3af4-48dd-aae7-2fcd42dd7f23	2	/Fe6YhyFep7nM6rBMNRqGbznMs6zSAkmv2eCRRDvyVReWGsnZZrZ4ildzg6omO0A	H***c	4JIzWTQbEjsLXEq+75jBAbnj7Tag7pgJQro2iQshQ+ciidgT9rQ=	\N	\N	5e4b1b162bf679d5900a54b970641d70fef1dfb2d9dfad38b84daba7e195af1f	1A	1a	iD4rWRf7aPzZ9yJPu6mtqeSuehNgGMt8sdRBUI34CMpYa5SWfY5vN8Bgyw==	Trewg9d4XLWx+CMdMl2/y7u2D+Wu8tJwXG55acin9mLSRTtSelg=	******8534	\N	ACTIVE	2026-09-26 00:00:00+00	\N	2026-08-19 03:52:57.688002+00	2026-08-19 03:52:57.688002+00	\N	\N	\N	\N	\N	34d1d9658b6cab605c2b93198b54fd381fa8f82ad90b795400de7928e5758929	\N	a0d47ade470330d0423f074269c93c633123a94d7fe69db1954a19430ce8707a	5500fe6c-780a-4df5-9dcb-433450d04a89	[]	sVghwAVbRZ+9AU3HfsTQAIdlENFihrEqATiFlO99IsRLo6Ar/pHOPOwgQAZ2McBRMJwD
 87d7405c-7c37-49ab-9f24-aafd7466a61f	15937bf8-79fe-47fc-acc4-75c520766371	e244bdd4-3af4-48dd-aae7-2fcd42dd7f23	3	IS71UBmgT/FrRegkCtjz/v5RuSlhysNldwi19negLXvNu0kV6CqcpGQX99k7Jqc=	T***n	0RAlPQOOPMWRUk3Rui+CiEbG9mGUWGJhaa8K180ZI6VcbXqYX+4=	\N	\N	7b36f05bcd59022af5ebca7ce91ad1c5c036f0645090171a4d6fcd7121235070	1A	1a	wit41w+ULi3xTOT9zAVyRddlGEwjLVjD8aIZT72bSG6Pr5Yd3xYS0z8FVHTrt6kK	U1hPDIi1l40e+KDYMY5CTOyXa7ZGtouA+awThahnqSjxPWql4SY=	******5193	\N	ACTIVE	2026-09-26 00:00:00+00	\N	2026-08-19 03:52:57.689012+00	2026-08-19 03:52:57.689012+00	\N	\N	\N	\N	\N	6b45783dc94ef2b20ee22566c2702faa21a5030ded38eace9ba0ed603c0bf10b	\N	8f83658d8166a971b081358bfaf1e02eb34a0a96c2b7d9a09fc2fecdfe38dfd4	5500fe6c-780a-4df5-9dcb-433450d04a89	[]	Xti5IrkviF2Vr4pR2dau+8wzpqLQs0DyAtyAplT0gLl/WsEYFylbpEmFhmiB8gqwweY16mV4
 fdf262e2-caf5-4a61-9341-47d1b9a3aeee	15937bf8-79fe-47fc-acc4-75c520766371	e244bdd4-3af4-48dd-aae7-2fcd42dd7f23	4	eaRMEL/Ns2HBKd6eRoMTdnmkN9bAnlhyjZhw4TdgIc4RmqivAG8ydtWQnSg=	P***g	UvVgybsM3bmk+FDPxx5EsarOIJ248GZmfX6S8wp9JJhEgGyQVng=	\N	\N	a9bd7b6c291c88e103acc9373698ec94f00df912f4cf94c5f28025ae7f6516c1	1A	1a	473r+ISwRF8oLjjaKG7NYyBT4a4PNWc+FkrlFZ7vHjnZO3RX/vNLS1aT5Xc=	4LDeZ1FhgO0tRhuc56GuJaGKkU3jOmuMYg3yE9hsHop5bhTb7Hs=	******9621	\N	ACTIVE	2026-09-26 00:00:00+00	\N	2026-08-19 03:52:57.689012+00	2026-08-19 03:52:57.689012+00	\N	\N	\N	\N	\N	0a094b5d722f810ba04599977fc6455558ef4ebc9923930833e289e2d742dae7	\N	c78819990d9f776459df80dbd96c749ec68893f68774eee4b6e6f7b947e0b43b	5500fe6c-780a-4df5-9dcb-433450d04a89	[]	I5BRWRMFY19ZgNZ/VS3SUdqvYXdyxy/PSSrc81gUpUZcD6/Wxw1PamKu7vprzYi8hQ==
@@ -4229,8 +4337,8 @@ f73ad50d-55ef-47f4-ab36-efbfd8b2c701	15937bf8-79fe-47fc-acc4-75c520766371	e244bd
 38fa49b2-aa1c-44ef-b6df-b258ec7cc8e0	15937bf8-79fe-47fc-acc4-75c520766371	e244bdd4-3af4-48dd-aae7-2fcd42dd7f23	9	Rj9Uj/h139X88Rvg7DkUwKMfjYvXU1BLBJpVecAkSjdFS6GncS+N5dl6	L***m	Ftx7RbFNODli/aVqprng5RRM/pVJdk466zIM7dZUT4rnWGuMWYw=	\N	\N	7d20ee26bbde326130b8f0cfb117493009fc076af7b5ec00d7b0175b58f79743	1B	1b	ggtPOE9P7kuCFNJvxwrRVd1CfwefWhl9zPNOXH2hjRBV+cz6Xvm30HY=	JmFBrJEGsA7dlgBOBajuowkpmxF85kdtkiqncC66b27y+o23er4=	******0003	\N	ACTIVE	2026-09-26 00:00:00+00	\N	2026-08-19 03:52:57.690011+00	2026-08-19 03:52:57.690011+00	\N	\N	\N	\N	\N	dc47bcb5177e9ea7883e3f0925ace3fec351508ca99f41d65fbfb37a714302cc	76e14a4a143182ff54b2c153fef9245f362beadbae1eca7ef83b1172a41b898e	b7094449e690dd9d6ca4c71e692348fc55985c0dc97e6c89a80f2e345379ac7d	5500fe6c-780a-4df5-9dcb-433450d04a89	[]	oRZytRKzsdcvL+4Ge3nj1i7zMbys13zofBTCaivk+tFcwJCS53jk2itDM30=
 3b9d287e-95d4-4957-8522-f7396030f83e	15937bf8-79fe-47fc-acc4-75c520766371	e244bdd4-3af4-48dd-aae7-2fcd42dd7f23	10	IfeQfY/sEfbvDPF8ka57jBuNYOVHN+GN7biGbd/ibNoqEkAImTpA35L+	P***à	aJuZESwyYq6LyBfZ8hW9o8GTGf15VOzsCanlxDu2jLRew2MsRVI=	\N	\N	8272530f73ea64df4a7b64f53fe7833cd1c8f3e38b73fb4f4817860b08d64c31	1B	1b	NigVHPdxYMRI2xnd+231crAZandlGak8hz7jdQQ1z9mcdVk8xuIQV2Wuhkk/cgqg	0MdKMSgXMMMnWsoGXEh2DagRAlT6hVNZyCMp9dDm1+zL+w5o5Ik=	******0004	\N	ACTIVE	2026-09-26 00:00:00+00	\N	2026-08-19 03:52:57.690011+00	2026-08-19 03:52:57.690011+00	\N	\N	\N	\N	\N	8e6324785e29870e94cd582f8e544fcae7e18e2b09ad6b031c1eea4c9ae507b6	3147504790169bde89b4747eaff14707191b2d190e5aea488669a27242f154a5	b9c9889a7ec756394b55042fce1fc871d752eb77bca7205bd0c9c789d83c12dc	5500fe6c-780a-4df5-9dcb-433450d04a89	[]	Yu8/3jHsBkWF9ylWhMv9iOeU6LlzL2HuIiN+cfCaxHCofK6cep2fOjxrHeph
 17f75012-9f30-4da0-a53a-c40d3d41b947	15937bf8-79fe-47fc-acc4-75c520766371	e244bdd4-3af4-48dd-aae7-2fcd42dd7f23	11	6gjzjWiWpj2P9lRmylECopm6Mtp+ITZpKKwAUeJIsFb6OqYe7yvU/WzAxQ==	V***a	LZoDjWCH6fkw4SWWzh8Z55DhFj+6cbPkknqT3Ygc+7/MeyMvAII=	\N	\N	1a0a82ce462bb51d35281ae0dfe1afbf56919e930795bb81ce89a369ba60dc6e	1B	1b	u9DhDPkEGig9YjGltspoYTmMVARsqVsH/r3ikhc799Gay5HXhwCDXXs=	kvREO+Hkre6v71O5edG18jV03rHcC7nvDWzhKXfEDmgDxpFAtdc=	******0005	\N	ACTIVE	2026-09-26 00:00:00+00	\N	2026-08-19 03:52:57.690011+00	2026-08-19 03:52:57.690011+00	\N	\N	\N	\N	\N	5fcbd4745592818644765cbc4ab38dbc7f4d4674fc4fa60728530b647089267d	e061f8403cfe82b9fbbf119d9f153e7987f3d57dcacac00a41f81a73690b866a	c87aaddd3142daba4053f7ba7369189b94ea242bd4ff4f04095651713f59aed5	5500fe6c-780a-4df5-9dcb-433450d04a89	[]	d/gH3wQYaZWtE+g3QKtkKll7ajdHpsJ3vedJbrkmWEqjK1sTyxX3IJaZRsI=
-6495a508-e461-4866-8dd9-a17bc70313f3	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	3	rJOlOfDDu8u7vtpiKWw2dJajZ719RKbkJyEXNTLN2K60q9PrQSstptsoRKPG0W0=	T***n	jkWOXRbZMRQpnE+5SyhPwu5A/9BbxlzUSAgLZa92h1PXl+zJ3/c=	\N	\N	31e1f8acf2fd7c5aaa724170d7d9fe4cf3ea7892172059eba0ca63ab943dd73d	1A	1a	In69/ij9h7CtXl4HNnU0O96BkIssDATjF5LPL25BUHi1Xwgmyvw96Q9fxuAXsWoE	aBeMd1hvL03sNgRp53C4gi2hSI4EXo2Q90kYI/4dydpdk7icHHY=	******5193	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.250893+00	2026-08-21 09:15:32.809336+00	\N	\N	\N	\N	\N	6b45783dc94ef2b20ee22566c2702faa21a5030ded38eace9ba0ed603c0bf10b	\N	4eb9ad984b2b6f9a506cc1313d1ac0c62a89a86e97142bc5b517c90fe2b608e4	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	npD0dGwUbmIxsq8x4rCckqcJifv62L8n72sMQPthBt9ArS6ZJTZTbUA1Rx+jbZeXyuUKqAJn
-e2da24cb-7841-4f04-8bb5-202d8b566073	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	10	AbpiM7qtiVmrceDKpjSDpQjjX2maaDIRTLVhOUl9VVejFMSCzngzNKim	P***à	giaQz6WYofFk8P75UwV1wD3wzk/L4jULqg/jfYwsljNgmLz0h34=	\N	\N	645d04b7fefba1e0b3b7973d5814f1de6c84d97e3ed29ca87feb9007f8707c8c	1B	1b	ZjBQ/urn1pNBO4NgNc1GcROSlSbnI0VWRsbKd7Dkh/XqEUfURWk/aKiNIiTjNgMS	DdawgvPkQYSJr9y0XKBJXXnKplhP7y9+8wO0yIlKet0zYMi4wvU=	******0004	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251451+00	2026-08-21 09:15:32.809336+00	\N	\N	\N	\N	\N	8e6324785e29870e94cd582f8e544fcae7e18e2b09ad6b031c1eea4c9ae507b6	3147504790169bde89b4747eaff14707191b2d190e5aea488669a27242f154a5	24a1ae28bbdbeef01023c058258017f62fd44e5d3890de05ef3cbf633507e39e	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	KqICgjmuJz8H+SpH9wUIJZP1c2mTgPV9e4+KNFEqmXL7XO4UEEAhHBsqZbJc
+6495a508-e461-4866-8dd9-a17bc70313f3	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	3	rJOlOfDDu8u7vtpiKWw2dJajZ719RKbkJyEXNTLN2K60q9PrQSstptsoRKPG0W0=	T***n	jkWOXRbZMRQpnE+5SyhPwu5A/9BbxlzUSAgLZa92h1PXl+zJ3/c=	\N	\N	31e1f8acf2fd7c5aaa724170d7d9fe4cf3ea7892172059eba0ca63ab943dd73d	1A	1a	In69/ij9h7CtXl4HNnU0O96BkIssDATjF5LPL25BUHi1Xwgmyvw96Q9fxuAXsWoE	aBeMd1hvL03sNgRp53C4gi2hSI4EXo2Q90kYI/4dydpdk7icHHY=	******5193	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.250893+00	2026-08-22 02:15:33.159627+00	\N	\N	\N	\N	\N	6b45783dc94ef2b20ee22566c2702faa21a5030ded38eace9ba0ed603c0bf10b	\N	4eb9ad984b2b6f9a506cc1313d1ac0c62a89a86e97142bc5b517c90fe2b608e4	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	npD0dGwUbmIxsq8x4rCckqcJifv62L8n72sMQPthBt9ArS6ZJTZTbUA1Rx+jbZeXyuUKqAJn
+e2da24cb-7841-4f04-8bb5-202d8b566073	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	10	AbpiM7qtiVmrceDKpjSDpQjjX2maaDIRTLVhOUl9VVejFMSCzngzNKim	P***à	giaQz6WYofFk8P75UwV1wD3wzk/L4jULqg/jfYwsljNgmLz0h34=	\N	\N	645d04b7fefba1e0b3b7973d5814f1de6c84d97e3ed29ca87feb9007f8707c8c	1B	1b	ZjBQ/urn1pNBO4NgNc1GcROSlSbnI0VWRsbKd7Dkh/XqEUfURWk/aKiNIiTjNgMS	DdawgvPkQYSJr9y0XKBJXXnKplhP7y9+8wO0yIlKet0zYMi4wvU=	******0004	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.251451+00	2026-08-22 02:15:33.159627+00	\N	\N	\N	\N	\N	8e6324785e29870e94cd582f8e544fcae7e18e2b09ad6b031c1eea4c9ae507b6	3147504790169bde89b4747eaff14707191b2d190e5aea488669a27242f154a5	24a1ae28bbdbeef01023c058258017f62fd44e5d3890de05ef3cbf633507e39e	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	KqICgjmuJz8H+SpH9wUIJZP1c2mTgPV9e4+KNFEqmXL7XO4UEEAhHBsqZbJc
 8f21b230-40c6-46b2-9578-0662f243343c	15937bf8-79fe-47fc-acc4-75c520766371	84fd5dbc-7110-45a4-8e99-9f1da0ba79d4	2	tQzjc8QlJYYl5QjRWdddsx3wV/FG1DRds4ZMZqUX+/2aKE4v+VGf9HC6fBcxkYUG	H***c	LTBKjSh7856I9bS6XNWpAa/z9Pr+SXLIqgjQ04H5I94gxSEv4ek=	\N	\N	2de3ad89b393373fe87cb4f15b8950e85a8c3ee41669b0cd6df37c00cc17e70e	1A	1a	gyd/Rw/Jt+dLfMt+98bUHYbOlsElVY9Kv88xl0WOwfFobqpxJ03QU2D9/Q==	ThvWaWpyIBP4goGnZp+bwg0O0GOoqSI6YCYoVNQcW5zjw5nfUA8=	******8534	\N	ACTIVE	2026-09-28 00:00:00+00	\N	2026-08-19 04:18:55.870431+00	2026-08-19 04:18:55.870431+00	\N	\N	\N	\N	\N	34d1d9658b6cab605c2b93198b54fd381fa8f82ad90b795400de7928e5758929	\N	ff337999335b193f855d17cdecfa0e8e6693783adc819600879e1e866ade7fbc	896c5b32-7228-4955-9a42-b9627c09885e	[]	mJOyLJdQtle390XZ72aNBLXJaUHez7Cun2rXZRIIcFvPAYphocQLDIioIf8r1QEVViRo
 ab7f22dc-f4fb-4bb3-9414-28b620b26418	15937bf8-79fe-47fc-acc4-75c520766371	84fd5dbc-7110-45a4-8e99-9f1da0ba79d4	3	WIeX8eXTSLCHITO8KjyS02j3RB1mmwJoakQRfuUnRNBwxZ1MkB4p0+UL6QBNkiU=	T***n	ARWZo0JyWzhT1WMUmLOBDohbOmdx+qh+qzmJzhTSCgtFPHvvCnc=	\N	\N	e1e80a689abcd171130f8a72a299bd1128a5e19e579340da763ea73fb1d48433	1A	1a	7K58Zvh2yHsDD3Zxd88bhRjyxcE2N3S2c+ViFfLmwuXPXVGaKv6Q95HJL0ivnxQt	bKI5IQKdpSCjqT9RcY0b4lfAwrVAmOlErl8Xw8nO163ohYPjyOE=	******5193	\N	ACTIVE	2026-09-28 00:00:00+00	\N	2026-08-19 04:18:55.870431+00	2026-08-19 04:18:55.870431+00	\N	\N	\N	\N	\N	6b45783dc94ef2b20ee22566c2702faa21a5030ded38eace9ba0ed603c0bf10b	\N	4326bfe5edaa987dbd82720bfefb7744a2abe0fcdfed353248976ea64c5533d4	896c5b32-7228-4955-9a42-b9627c09885e	[]	OHX37GqSnepLiXsvWigE1SXVeNlMIcJWIOXXKeCTg/zwOkMiBZR9VTTf4lz7zbtXjPCY3+cZ
 37cff03e-0451-43d3-b81a-aaccbb6c7ed0	15937bf8-79fe-47fc-acc4-75c520766371	84fd5dbc-7110-45a4-8e99-9f1da0ba79d4	4	5+hW6c9f2w1M8AMeRw/chZDPNTMJLejtGQAjYmTKz5SipbJyHB7nPoFmDd0=	P***g	MZQAu7682HsIr5CojnGTFkbtXCRrzNbEkMSxjdqSqVM1qVaHWjY=	\N	\N	b7d9ae5f7075108eaab4f3f178fa81a2a7bb84328bbec01a6305edac9c95f5f5	1A	1a	MMs385pRGto/XH6xp/BoVtEz96kfE4J6gfv0x4OqNVBgl98nmHN3e3uNhCw=	9gDu277Y3cAqlutWiqrfht5qN1GKXoGYGGM5QWplfj348CI1mqU=	******9621	\N	ACTIVE	2026-09-28 00:00:00+00	\N	2026-08-19 04:18:55.870431+00	2026-08-19 04:18:55.870431+00	\N	\N	\N	\N	\N	0a094b5d722f810ba04599977fc6455558ef4ebc9923930833e289e2d742dae7	\N	23de5920cbe04bf1768be6639a3c067b1261f9839d4a71643fae3898c3a92827	896c5b32-7228-4955-9a42-b9627c09885e	[]	km7/gKNbcrV0wWCAVjjHDcLWzHywugvcKybDBt5RoOiB5phvIJnLeKeqnIY0JaUPQw==
@@ -4241,20 +4349,24 @@ d868168a-c192-492f-bebf-893c108cb15e	15937bf8-79fe-47fc-acc4-75c520766371	84fd5d
 e8252c72-dfb4-4fb2-92a7-82af6c66a6e5	15937bf8-79fe-47fc-acc4-75c520766371	84fd5dbc-7110-45a4-8e99-9f1da0ba79d4	9	hMk/F6vXLdDehZ+WYL27t/yoA224LWuiR1xius8p9IXlTwHpy/NF0jyQ	L***m	RTQWlnV0VuLyKKp+2fs48us1O5SmuWgZUkgqpwAvpWiQuwWfTOQ=	\N	\N	4661c6b2348295b5b444065b4d996e8d1f452c9885dfbe93067b9704723c19a9	1B	1b	aH0wIJIOkrhC07xE4tu/Tatmu6et4FABv1aVfnhY+jTR4mbzPo9RHeg=	kCl0J97mKLVX/l783GM1BeU+i/wBSiFBuu4QqAWfWFJYRJI9vQQ=	******0003	\N	ACTIVE	2026-09-28 00:00:00+00	\N	2026-08-19 04:18:55.87143+00	2026-08-19 04:18:55.87143+00	\N	\N	\N	\N	\N	dc47bcb5177e9ea7883e3f0925ace3fec351508ca99f41d65fbfb37a714302cc	76e14a4a143182ff54b2c153fef9245f362beadbae1eca7ef83b1172a41b898e	4c98a1789ac70f27a67074b07bedc4661c3275bb8d407f193021a753764bb2a4	896c5b32-7228-4955-9a42-b9627c09885e	[]	Fv/OJpjncVwftrCqUfNHigPW9WhsHKxp2OJ6AL4vTeX9MqyJeV4E1c1YQRs=
 ef8df3a2-073b-41e1-a40c-6e57fd776584	15937bf8-79fe-47fc-acc4-75c520766371	84fd5dbc-7110-45a4-8e99-9f1da0ba79d4	10	F7bh+vxHvnCZCCkAim/2H57/bBwnoqVFoHCJ6fmpfBYG/Ux0TKDuUjZf	P***à	aXN9NQQ6NBtHwlC9cBI+oX1XlvjJyFWuoO5mrsES3XnyE1e7kwI=	\N	\N	9ab342dd70239c9898591f800a031392f6a280336b97c2accd1deda516a47e3f	1B	1b	nY7aUbzSh896e5k9WJwxSsWRQTaL3Wi7UGmpU5aE1KBWscCvr1QOVHNm7o8TCmCu	lo2KaXxg9X7qjpDYf2tn/RklQWAqMW2mImBBmAWg2CYs/ioVEbs=	******0004	\N	ACTIVE	2026-09-28 00:00:00+00	\N	2026-08-19 04:18:55.87143+00	2026-08-19 04:18:55.87143+00	\N	\N	\N	\N	\N	8e6324785e29870e94cd582f8e544fcae7e18e2b09ad6b031c1eea4c9ae507b6	3147504790169bde89b4747eaff14707191b2d190e5aea488669a27242f154a5	ca09e388fc7ce00409036a63e1cd8f6178ede8f6bf014f4878a75c4b866fef93	896c5b32-7228-4955-9a42-b9627c09885e	[]	LYAbaEFWIfpRe1JRuW7mg34jaD9DrslozZHB5TAPyvzHob036XL1+F0fUZa7
 706165d4-8638-4f83-9302-7ab32b160e02	15937bf8-79fe-47fc-acc4-75c520766371	84fd5dbc-7110-45a4-8e99-9f1da0ba79d4	11	GgWrTYyEn69/F0hylZdtdsjCPyHbg6/BPwrjlOum21s+XUaJLsBSUu12Qg==	V***a	yO0O6+TR/CiknHaR8hZ43Ld8nWQj50ryG9w32fulCcQkqVk2Yf8=	\N	\N	1c7cffc819d5b59c7e15ff183fd10139a59464ab22cfd115d296be3902f264d6	1B	1b	qAJOggl4o8t/cqb2kwK89nDp0G/24hu7chNywaoR4vK/VGRTUMUYOOk=	gYzyN9Sx7XBD5D++4IeSC/VKDo8eBeujVvREaQET8ISfYaRiqcM=	******0005	\N	ACTIVE	2026-09-28 00:00:00+00	\N	2026-08-19 04:18:55.87143+00	2026-08-19 04:18:55.87143+00	\N	\N	\N	\N	\N	5fcbd4745592818644765cbc4ab38dbc7f4d4674fc4fa60728530b647089267d	e061f8403cfe82b9fbbf119d9f153e7987f3d57dcacac00a41f81a73690b866a	9509664326cd694b6c31a96586cdf32d5cd2c50371eb5152cd728b4f6bba3f29	896c5b32-7228-4955-9a42-b9627c09885e	[]	I7okqJUlNsmPK+3wkpmfsHm+6qVJPhq7i/+xh0IJ1CpaMGGbNwBvduiaTOg=
-6c4b34b4-b8a1-4cdc-a863-d3a72eeb7f25	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	2	E5Vm0yTvWJFLK/Mc2rBXhUGLlwWNEdt4H7QLqr8scLhptv7HpR0JeFyQ1BCDnBs5	H***c	tDP+1IaA5Rj373ewE1g6bunwy8Qe9l+YkrLJ0JpyplbhcdPYt50=	\N	\N	50149a53b1557192839acb3d91979ffdecaba5b31692662412854ab824239b1b	1A	1a	I0VVAwghaYjn/UOM2tuupvskrVra1Udvojjph/wiVPi7SK0NfyvsLQ3sVg==	Cl04TQpuypVRSK5um+No7HVs/aTzm4nV1Xo6d5nDjhlIme7HpSE=	******8534	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.250183+00	2026-08-21 09:15:32.809336+00	\N	\N	\N	\N	\N	34d1d9658b6cab605c2b93198b54fd381fa8f82ad90b795400de7928e5758929	\N	4c913132c357d13ccd779edf58b5200926f0fd38c56160687ce5c957f158b9ab	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	GWiOpS9YJ/DwYUoKQuoi6NCEtKwTJwNWG88YlqJi/aoknOPZGuz/Yebha4fxLkHRAVFA
+6c4b34b4-b8a1-4cdc-a863-d3a72eeb7f25	15937bf8-79fe-47fc-acc4-75c520766371	ca29a55b-7db0-4abf-ada2-b893af1d2676	2	E5Vm0yTvWJFLK/Mc2rBXhUGLlwWNEdt4H7QLqr8scLhptv7HpR0JeFyQ1BCDnBs5	H***c	tDP+1IaA5Rj373ewE1g6bunwy8Qe9l+YkrLJ0JpyplbhcdPYt50=	\N	\N	50149a53b1557192839acb3d91979ffdecaba5b31692662412854ab824239b1b	1A	1a	I0VVAwghaYjn/UOM2tuupvskrVra1Udvojjph/wiVPi7SK0NfyvsLQ3sVg==	Cl04TQpuypVRSK5um+No7HVs/aTzm4nV1Xo6d5nDjhlIme7HpSE=	******8534	\N	ACTIVE	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:09.250183+00	2026-08-22 02:15:33.159627+00	\N	\N	\N	\N	\N	34d1d9658b6cab605c2b93198b54fd381fa8f82ad90b795400de7928e5758929	\N	4c913132c357d13ccd779edf58b5200926f0fd38c56160687ce5c957f158b9ab	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	[]	GWiOpS9YJ/DwYUoKQuoi6NCEtKwTJwNWG88YlqJi/aoknOPZGuz/Yebha4fxLkHRAVFA
 \.
+
 
 --
 -- Data for Name: booking_transfer_histories; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.booking_transfer_histories (id, booking_id, from_sales_profile_id, to_sales_profile_id, assignment_type, triggered_by_account_id, reason, created_at) FROM stdin;
 c869a5ea-8690-4882-bd1a-3b29d0d9b537	58298828-9b03-4a72-a2db-26f1aaab2a3f	\N	779eb566-5b81-59d9-b0e1-6a725eb0b951	AUTO_ASSIGN	\N	\N	2026-08-20 07:22:02.235138+00
 1f2ebb2a-b80b-4131-b6b8-704340e6b182	58298828-9b03-4a72-a2db-26f1aaab2a3f	779eb566-5b81-59d9-b0e1-6a725eb0b951	58830783-0c8e-4a36-be57-3af76be0610e	SALE_DECLINE	ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2	\N	2026-08-20 07:35:37.472554+00
 \.
 
+
 --
 -- Data for Name: booking_versions; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.booking_versions (id, created_at, deposit_amount, number_of_students, position_title, price_per_student, representative_full_name, representative_gender, status, updated_at, version_no, booking_id, deposit_percent, other_info, decision_source, decision_note, decided_at, vehicles, additional_items, itinerary, number_of_teachers, number_of_parents) FROM stdin;
 2d56692a-596e-49e9-aa1e-13f4a4e0ce4c	2026-08-18 14:17:31.142221+00	47880000.00	456	Hiệu phó	350000.00	Test School Representative	\N	ACCEPTED	2026-08-19 14:46:24.392569+00	1	0c8b2d4f-2b66-4e39-81f2-cf48b98801af	30.00		SCHOOL_ONLINE	\N	2026-08-18 14:19:29.487224+00	[]	[]	[{"id": "3d23d9a9-f742-4673-9079-c09e67b771ce", "kind": "PICKUP", "title": "Đón học sinh tại trường", "createdAt": null, "sortOrder": 0, "updatedAt": null, "activityId": null, "description": null, "startDatetime": 1787443200.000000000, "bookingVersion": null}, {"id": "0ac38044-5b2b-4e7f-87e1-8c3a0de2315c", "kind": "NORMAL", "title": "Bao tang Dan toc hoc Viet Nam", "createdAt": null, "sortOrder": 1, "updatedAt": null, "activityId": "b98edcd3-3000-4000-8000-00000000a101", "description": "Tham quan co huong dan va hoat dong hoc tap theo nhom ve da dang van hoa Viet Nam.", "startDatetime": 1787448600.000000000, "bookingVersion": null}, {"id": "62133188-1ad6-46b2-9b36-0cf8b7edcd61", "kind": "NORMAL", "title": "An trua va nghi giua ngay", "createdAt": null, "sortOrder": 2, "updatedAt": null, "activityId": "b98edcd3-3000-4000-8000-00000000a104", "description": "Dung bua trua theo suat dat truoc, nghi ngoi va kiem tra si so truoc khi di chuyen.", "startDatetime": 1787459400.000000000, "bookingVersion": null}, {"id": "21ba99c1-2753-4c76-a63d-010b2aa1e20b", "kind": "NORMAL", "title": "Van Mieu - Quoc Tu Giam", "createdAt": null, "sortOrder": 3, "updatedAt": null, "activityId": "b98edcd3-3000-4000-8000-00000000a102", "description": "Tim hieu khong gian truong dai hoc dau tien cua Viet Nam va truyen thong khoa bang.", "startDatetime": 1787464800.000000000, "bookingVersion": null}, {"id": "e3f2621c-b38d-4a42-9720-8de53ff95ed9", "kind": "NORMAL", "title": "Ho Hoan Kiem va Den Ngoc Son", "createdAt": null, "sortOrder": 4, "updatedAt": null, "activityId": "b98edcd3-3000-4000-8000-00000000a103", "description": "Hoat dong tong ket hanh trinh, quan sat khong gian di san trung tam Ha Noi va chup anh lop.", "startDatetime": 1787472000.000000000, "bookingVersion": null}, {"id": "e586893a-d40b-4784-b72f-ec969573fe1b", "kind": "DROPOFF", "title": "Trả học sinh tại trường", "createdAt": null, "sortOrder": 5, "updatedAt": null, "activityId": null, "description": null, "startDatetime": 1787477400.000000000, "bookingVersion": null}]	4	4
 d184170b-d413-4b95-9f66-5b11ae0b4d87	2026-08-19 04:15:34.642928+00	750000.00	10	Hiệu Phó	250000.00	Hoàng Thị Ngân	\N	ACCEPTED	2026-08-19 04:18:56.328094+00	1	4d88436e-319c-4a74-b79b-d77f19582bd1	30.00		CONTRACT_SIGNED	\N	2026-08-19 04:17:11.417921+00	[]	[]	[{"id": "d5fa45d9-4e7d-45a7-a567-77839c816013", "kind": "PICKUP", "title": "Don hoc sinh tai truong", "createdAt": null, "sortOrder": 0, "updatedAt": null, "activityId": null, "description": "Tap trung, diem danh va khoi hanh toi Bat Trang.", "startDatetime": 1787990400.000000000, "bookingVersion": null}, {"id": "834341d8-f61a-4cd4-92fe-f2ac48bc9e69", "kind": "NORMAL", "title": "Tham quan xuong gom", "createdAt": null, "sortOrder": 1, "updatedAt": null, "activityId": "a1000000-3000-4000-8000-00000000a208", "description": "Tim hieu quy trinh lam gom tu nguyen lieu den thanh pham.", "startDatetime": 1787995800.000000000, "bookingVersion": null}, {"id": "e21d7d91-1755-4729-a932-7cdf740f2456", "kind": "NORMAL", "title": "Thuc hanh lam gom", "createdAt": null, "sortOrder": 2, "updatedAt": null, "activityId": "a1000000-3000-4000-8000-00000000a209", "description": "Nan / trang tri san pham nho cung nghe nhan.", "startDatetime": 1787999400.000000000, "bookingVersion": null}, {"id": "3de8b379-c8f4-492e-b0d9-e423b91a1cab", "kind": "DROPOFF", "title": "Tra hoc sinh ve truong", "createdAt": null, "sortOrder": 3, "updatedAt": null, "activityId": null, "description": "Ban giao hoc sinh va gui thong bao tong ket.", "startDatetime": 1788003000.000000000, "bookingVersion": null}]	2	2
@@ -4268,9 +4380,11 @@ a22ff821-2e3f-40b7-8ed6-962b255c45b7	2026-08-18 13:57:12.655744+00	24300000.00	3
 e71ba461-7b6e-4610-ad19-eda91d20df36	2026-08-18 22:58:15.754339+00	300000.00	10	Hiệu Phó	100000.00	Hoàng Thị Ngân	\N	ACCEPTED	2026-08-19 03:52:58.238322+00	1	1be7cecb-8546-45fb-af6b-53641f598a98	30.00		CONTRACT_SIGNED	\N	2026-08-19 02:51:41.45673+00	[]	[]	[{"id": "97e043b7-1591-413f-b1b4-b64cd0550a44", "kind": "PICKUP", "title": "Đón học sinh tại trường", "createdAt": null, "sortOrder": 0, "updatedAt": null, "activityId": null, "description": null, "startDatetime": 1787846400.000000000, "bookingVersion": null}, {"id": "104b191c-23ad-464d-b096-f1f3c3d6097c", "kind": "NORMAL", "title": "Tham quan trường đại học FPT", "createdAt": null, "sortOrder": 1, "updatedAt": null, "activityId": "d296e21a-2583-44cc-a4cd-69bb6f42cf5f", "description": null, "startDatetime": 1787763600.000000000, "bookingVersion": null}, {"id": "cf6c8b49-3514-4b90-a023-1ce4f5ba13f0", "kind": "NORMAL", "title": "Tham quan môi trường doanh nghiệp FPT", "createdAt": null, "sortOrder": 2, "updatedAt": null, "activityId": "f138072e-9096-4205-bf58-1170a445fbbb", "description": null, "startDatetime": 1787767200.000000000, "bookingVersion": null}, {"id": "f7474f34-c66a-4c0e-8221-b359a439b854", "kind": "NORMAL", "title": "Ăn trưa tại doanh nghiệp FPT", "createdAt": null, "sortOrder": 3, "updatedAt": null, "activityId": "f138072e-9096-4205-bf58-1170a445fbbb", "description": null, "startDatetime": 1787770800.000000000, "bookingVersion": null}, {"id": "5f7ef821-07ce-41fe-b94f-285768b17f8a", "kind": "DROPOFF", "title": "Trả học sinh tại trường", "createdAt": null, "sortOrder": 4, "updatedAt": null, "activityId": null, "description": null, "startDatetime": 1787774400.000000000, "bookingVersion": null}]	2	2
 \.
 
+
 --
 -- Data for Name: bookings; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.bookings (id, confirmed_by_profile_id, status, confirmed_at, created_at, updated_at, desired_tour_date, expected_student_count, sales_staff_profile_id, school_representative_profile_id, special_requirements, target_grade, tour_package_id, version, academic_year, school_id, tour_request_id, channel, expected_teacher_count, expected_parent_count, declined_by_sales_ids, created_by_sales_profile_id) FROM stdin;
 6e3c0c85-d11a-4be7-a29a-758fa5e60e45	\N	IN_CONSULTATION	\N	2026-08-19 03:12:32.224236+00	2026-08-19 03:13:06.503564+00	2026-08-20	56	b0000000-0000-4000-8000-000000000002	b0000000-0000-4000-8000-000000000008	aaaa	Khối 3	ebf372a6-357a-4aef-8a52-91cc34ab3d4c	2	\N	a0000000-0000-4000-8000-0000000000ff	\N	ONLINE	12	12	[]	\N
 12b6dfa4-92eb-438a-a8e8-7e1df640c6a4	\N	CANCELLED	\N	2026-08-19 03:18:51.463468+00	2026-08-19 14:47:20.963871+00	2026-08-20	123	b0000000-0000-4000-8000-000000000002	b0000000-0000-4000-8000-000000000008	\N	Khối 3	a1000000-1000-4000-8000-00000000c206	3	\N	a0000000-0000-4000-8000-0000000000ff	\N	ONLINE	6	5	[]	\N
@@ -4291,9 +4405,11 @@ f3280e1c-8429-4aa8-a611-1d5fe7441ee9	\N	IN_CONSULTATION	\N	2026-08-17 14:08:14.7
 e30222ea-3340-4f83-b962-a3b5f64b5b2e	\N	PROPOSAL_SENT	\N	2026-08-18 14:38:18.138475+00	2026-08-18 15:50:23.961451+00	2026-08-25	435	d0eedadf-546c-4cfd-9684-5495b49755ed	b0000000-0000-4000-8000-000000000008		4	a1000000-1000-4000-8000-00000000c203	3	\N	a0000000-0000-4000-8000-0000000000ff	\N	ONLINE	4	4	[]	\N
 \.
 
+
 --
 -- Data for Name: contract_templates; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.contract_templates (id, content, name, version, status, created_at, updated_at, clauses) FROM stdin;
 d221f280-5859-4d5d-b19c-fce22fb9090d	<h1>HỢP ĐỒNG DỊCH VỤ TỔ CHỨC CHUYẾN THAM QUAN</h1>\n<p style="text-align:center"><em>Số: ……/HĐDV-VTK</em></p>\n<p>Hôm nay, ngày …… tháng …… năm ……, hai bên gồm:</p>\n<table><tbody><tr><td><strong>BÊN A — NHÀ TRƯỜNG</strong><br>Đơn vị: {{ten_truong}}<br>Đại diện: {{nguoi_lien_he}}</td><td><strong>BÊN B — VENTOURKIDS</strong><br>Đại diện: {{dai_dien_b}}<br>Điện thoại: {{dien_thoai_b}}</td></tr></tbody></table>\n<h2>ĐIỀU 1. NỘI DUNG CHUYẾN ĐI</h2><p>Khối lớp: {{khoi_lop}}; số học sinh: {{so_hoc_sinh}}; giáo viên đi cùng: {{so_giao_vien}}; phụ huynh đi cùng: {{so_phu_huynh}}; ngày tham quan: {{ngay_tham_quan}}.</p><p>Hoạt động: {{danh_sach_hoat_dong}}</p>\n<h2>ĐIỀU 2. GIÁ TRỊ VÀ THANH TOÁN</h2><p>Đơn giá: {{don_gia}}. Tổng giá trị dự kiến: {{tong_gia_tri}}. Đặt cọc: {{tien_coc}}.</p>\n<h2>ĐIỀU 3. HIỆU LỰC</h2><p>Hợp đồng được lập thành 02 bản có giá trị pháp lý như nhau, mỗi bên giữ 01 bản.</p>\n<table><tbody><tr><td style="text-align:center"><strong>ĐẠI DIỆN BÊN A</strong><br><em>(Ký, ghi rõ họ tên)</em></td><td style="text-align:center"><strong>ĐẠI DIỆN BÊN B</strong><br><em>(Ký, ghi rõ họ tên)</em></td></tr></tbody></table>	Hợp đồng dịch vụ tổ chức chuyến tham quan — Mặc định	1	RETIRED	2026-07-13 07:40:02.584882+00	2026-08-19 00:45:48.055521+00	[{"id": "43bc4c24-d83e-4886-9f6a-9e9b1368d74d", "body": "- Khối lớp tham gia: {{khoi_lop}}\\n- Số học sinh dự kiến: {{so_hoc_sinh}}\\n- Số giáo viên đi cùng: {{so_giao_vien}}\\n- Số phụ huynh đi cùng: {{so_phu_huynh}}\\n- Ngày dự kiến: {{ngay_tham_quan}}\\n- Hoạt động trong chuyến đi: {{danh_sach_hoat_dong}}", "heading": "NỘI DUNG CHUYẾN THAM QUAN", "editable": false, "required": true, "template": null, "sortOrder": 0}, {"id": "0abae9c8-543d-4980-a598-96693fd75af8", "body": "- Đơn giá: {{don_gia}} VNĐ/học sinh.\\n- Tổng giá trị hợp đồng (dự kiến): {{tong_gia_tri}} VNĐ.\\n- Đặt cọc: {{phan_tram_coc}}% tổng giá trị = {{tien_coc}} VNĐ, thanh toán khi ký hợp đồng.\\n- Phần còn lại thanh toán trước ngày khởi hành theo thỏa thuận bằng văn bản giữa hai bên.", "heading": "GIÁ TRỊ HỢP ĐỒNG VÀ PHƯƠNG THỨC THANH TOÁN", "editable": false, "required": true, "template": null, "sortOrder": 0}, {"id": "25eff23f-b141-4126-844e-4444926d018d", "body": "- Tổ chức chuyến tham quan an toàn, đúng lịch trình đã thống nhất tại Điều 1.\\n- Bố trí nhân sự và phương tiện phù hợp để tổ chức chuyến đi an toàn.\\n- Mua bảo hiểm cho học sinh trong suốt hành trình.", "heading": "TRÁCH NHIỆM CỦA BÊN B", "editable": false, "required": true, "template": null, "sortOrder": 0}, {"id": "f38e3a38-e615-4b9b-a7b9-f980d792c867", "body": "- Cung cấp danh sách học sinh và thông tin cần thiết đúng thời hạn.\\n- Thanh toán đầy đủ, đúng hạn theo Điều 2.\\n- Phối hợp quản lý học sinh trong suốt chuyến đi.", "heading": "TRÁCH NHIỆM CỦA BÊN A", "editable": false, "required": true, "template": null, "sortOrder": 0}, {"id": "0490a8c0-ba31-4347-8561-be403f2557f0", "body": "{{thong_tin_khac}}", "heading": "ĐIỀU KHOẢN KHÁC", "editable": true, "required": true, "template": null, "sortOrder": 0}, {"id": "c1c74831-c05d-4a32-afc2-29dd5315f36f", "body": "Hợp đồng có hiệu lực kể từ ngày ký, được lập thành 02 bản có giá trị pháp lý như nhau,\\nmỗi bên giữ 01 bản.", "heading": "HIỆU LỰC HỢP ĐỒNG", "editable": false, "required": true, "template": null, "sortOrder": 0}]
 9601a45a-8aee-498d-8cb4-b4ae8bdbb13c	<h1>HỢP ĐỒNG DỊCH VỤ TỔ CHỨC CHUYẾN THAM QUAN</h1>\n<p style="text-align: center;"><em>Số: &hellip;&hellip;/HĐDV-VTK</em></p>\n<p>H&ocirc;m nay, ng&agrave;y &hellip;&hellip; th&aacute;ng &hellip;&hellip; năm &hellip;&hellip;, hai b&ecirc;n gồm:</p>\n<table>\n<tbody>\n<tr>\n<td><strong>B&Ecirc;N A &mdash; NH&Agrave; TRƯỜNG</strong><br>Đơn vị: {{ten_truong}}<br>Đại diện: {{nguoi_lien_he}}</td>\n<td><strong>B&Ecirc;N B &mdash; VENTOURKIDS</strong><br>Đại diện: {{dai_dien_b}}<br>Điện thoại: {{dien_thoai_b}}</td>\n</tr>\n</tbody>\n</table>\n<h2>ĐIỀU 1. NỘI DUNG CHUYẾN ĐI</h2>\n<p>Khối lớp: {{khoi_lop}}; số học sinh: {{so_hoc_sinh}}; gi&aacute;o vi&ecirc;n đi c&ugrave;ng: {{so_giao_vien}}; phụ huynh đi c&ugrave;ng: {{so_phu_huynh}}; ng&agrave;y tham quan: {{ngay_tham_quan}}.</p>\n<p>Hoạt động: {{danh_sach_hoat_dong}}</p>\n<h2>ĐIỀU 2. GI&Aacute; TRỊ V&Agrave; THANH TO&Aacute;N</h2>\n<p>Đơn gi&aacute;: {{don_gia}}. Tổng gi&aacute; trị dự kiến: {{tong_gia_tri}}. Đặt cọc: {{tien_coc}}.</p>\n<h2>ĐIỀU 3. HIỆU LỰC</h2>\n<p>Hợp đồng được lập th&agrave;nh 02 bản c&oacute; gi&aacute; trị ph&aacute;p l&yacute; như nhau, mỗi b&ecirc;n giữ 01 bản.</p>\n<table>\n<tbody>\n<tr>\n<td style="text-align: center;"><strong>ĐẠI DIỆN B&Ecirc;N A</strong><br><em>(K&yacute;, ghi r&otilde; họ t&ecirc;n)</em></td>\n<td style="text-align: center;"><strong>ĐẠI DIỆN B&Ecirc;N B</strong><br><em>(K&yacute;, ghi r&otilde; họ t&ecirc;n)</em></td>\n</tr>\n</tbody>\n</table>	Hợp đồng dịch vụ tổ chức chuyến tham quan — Mặc định	2	RETIRED	2026-08-19 00:45:48.047642+00	2026-08-19 01:03:59.936245+00	[]
@@ -4301,9 +4417,11 @@ c3f77054-e764-49e4-a601-6ab8db367da0	<h1>CỘNG H&Ograve;A X&Atilde; HỘI CHỦ
 9a6d83b2-cb1c-4a30-a4a8-4878f7f42e67	<p style="text-align: center;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 20px;">CỘNG H&Ograve;A X&Atilde; HỘI CHỦ NGHĨA VIỆT NAM</span></strong></p>\n<p style="text-align: center;"><span style="font-size: 20px; font-family: 'times new roman', times, serif;"><strong><span style="text-decoration: underline;">Độc lập - Tự do - Hạnh ph&uacute;c</span></strong></span></p>\n<p style="text-align: center;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 20px;">HỢP ĐỒNG DỊCH VỤ TỔ CHỨC CHUYẾN THAM QUAN</span></strong></p>\n<p style="text-align: center;"><span style="font-family: 'times new roman', times, serif;"><em>Số: &hellip;&hellip;/HĐDV-VTK</em></span></p>\n<p><span style="font-family: 'times new roman', times, serif;">H&ocirc;m nay, ng&agrave;y &hellip;&hellip; th&aacute;ng &hellip;&hellip; năm &hellip;&hellip;, hai b&ecirc;n gồm:</span></p>\n<table>\n<tbody>\n<tr>\n<td><span style="font-family: 'times new roman', times, serif;"><strong>B&Ecirc;N A &mdash; NH&Agrave; TRƯỜNG</strong></span><br><span style="font-family: 'times new roman', times, serif;">Đơn vị: {{ten_truong}}</span><br><span style="font-family: 'times new roman', times, serif;">Đại diện: {{nguoi_lien_he}}</span></td>\n<td><span style="font-family: 'times new roman', times, serif;"><strong>B&Ecirc;N B &mdash; VENTOURKIDS</strong></span><br><span style="font-family: 'times new roman', times, serif;">Đại diện: {{dai_dien_b}}</span><br><span style="font-family: 'times new roman', times, serif;">Điện thoại: {{dien_thoai_b}}</span></td>\n</tr>\n</tbody>\n</table>\n<h2><span style="font-family: 'times new roman', times, serif;">ĐIỀU 1. NỘI DUNG CHUYẾN ĐI</span></h2>\n<ol>\n<li><span style="font-family: 'times new roman', times, serif;">Khối lớp: {{khoi_lop}}</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Số học sinh: {{so_hoc_sinh}}</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Gi&aacute;o vi&ecirc;n đi c&ugrave;ng: {{so_giao_vien}}</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Phụ huynh đi c&ugrave;ng: {{so_phu_huynh}}</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Ng&agrave;y tham quan: {{ngay_tham_quan}}.</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Hoạt động: {{danh_sach_hoat_dong}}</span></li>\n</ol>\n<h2><span style="font-family: 'times new roman', times, serif;">ĐIỀU 2. GI&Aacute; TRỊ V&Agrave; THANH TO&Aacute;N</span></h2>\n<ol>\n<li><span style="font-family: 'times new roman', times, serif;">Đơn gi&aacute;: {{don_gia}}. </span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Tổng gi&aacute; trị dự kiến: {{tong_gia_tri}}. </span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Đặt cọc: {{tien_coc}}.</span></li>\n</ol>\n<h2><span style="font-family: 'times new roman', times, serif;">ĐIỀU 3. HIỆU LỰC</span></h2>\n<p><span style="font-family: 'times new roman', times, serif;">Hợp đồng được lập th&agrave;nh 02 bản c&oacute; gi&aacute; trị ph&aacute;p l&yacute; như nhau, mỗi b&ecirc;n giữ 01 bản.</span></p>\n<table>\n<tbody>\n<tr>\n<td style="text-align: center;"><span style="font-family: 'times new roman', times, serif;"><strong>ĐẠI DIỆN B&Ecirc;N A</strong></span><br><span style="font-family: 'times new roman', times, serif;"><em>(K&yacute;, ghi r&otilde; họ t&ecirc;n)</em></span></td>\n<td style="text-align: center;"><span style="font-family: 'times new roman', times, serif;"><strong>ĐẠI DIỆN B&Ecirc;N B</strong></span><br><span style="font-family: 'times new roman', times, serif;"><em>(K&yacute;, ghi r&otilde; họ t&ecirc;n)</em></span></td>\n</tr>\n</tbody>\n</table>	Hợp đồng dịch vụ tổ chức chuyến tham quan — v4	1	ACTIVE	2026-08-19 02:15:04.448461+00	2026-08-19 02:15:04.448461+00	[]
 \.
 
+
 --
 -- Data for Name: contracts; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.contracts (id, status, signed_file_id, signed_file_name, signed_file_url, signed_at, created_at, updated_at, content, rejection_reason, reviewed_at, reviewed_by_tour_manager_profile_id, signed_document_id, submitted_at, booking_version_id, contract_template_id, template_version, clauses, variables, ocr_total_amount, ocr_deposit_amount, ocr_currency, ocr_confidence, ocr_raw_json, ocr_extracted_at, confirmed_total_amount, confirmed_deposit_amount, confirmed_currency, amounts_confirmed_at, amounts_confirmed_by, revenue_recognized_at) FROM stdin;
 fe2a470e-a111-4c71-b19c-5530af7a7d45	SIGNED	\N	\N	\N	\N	2026-08-18 22:58:45.807252+00	2026-08-19 02:51:47.700767+00	<p style="text-align: center;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 20px;">CỘNG H&Ograve;A X&Atilde; HỘI CHỦ NGHĨA VIỆT NAM</span></strong></p>\n<p style="text-align: center;"><span style="font-size: 20px; font-family: 'times new roman', times, serif;"><strong><span style="text-decoration: underline;">Độc lập - Tự do - Hạnh ph&uacute;c</span></strong></span></p>\n<p style="text-align: center;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 20px;">HỢP ĐỒNG DỊCH VỤ TỔ CHỨC CHUYẾN THAM QUAN</span></strong></p>\n<p style="text-align: center;"><span style="font-family: 'times new roman', times, serif;"><em>Số: &hellip;&hellip;/HĐDV-VTK</em></span></p>\n<p><span style="font-family: 'times new roman', times, serif;">H&ocirc;m nay, ng&agrave;y &hellip;&hellip; th&aacute;ng &hellip;&hellip; năm &hellip;&hellip;, hai b&ecirc;n gồm:</span></p>\n<table>\n<tbody>\n<tr>\n<td><span style="font-family: 'times new roman', times, serif;"><strong>B&Ecirc;N A &mdash; NH&Agrave; TRƯỜNG</strong></span><br><span style="font-family: 'times new roman', times, serif;">Đơn vị: Tiểu Học Ứng Hòe</span><br><span style="font-family: 'times new roman', times, serif;">Đại diện: Hoàng Thị Ngân</span></td>\n<td><span style="font-family: 'times new roman', times, serif;"><strong>B&Ecirc;N B &mdash; VENTOURKIDS</strong></span><br><span style="font-family: 'times new roman', times, serif;">Đại diện: [Chưa cấu hình]</span><br><span style="font-family: 'times new roman', times, serif;">Điện thoại: [Chưa cấu hình]</span></td>\n</tr>\n</tbody>\n</table>\n<h2><span style="font-family: 'times new roman', times, serif;">ĐIỀU 1. NỘI DUNG CHUYẾN ĐI</span></h2>\n<ol>\n<li><span style="font-family: 'times new roman', times, serif;">Khối lớp: Khối 1</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Số học sinh: 10</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Gi&aacute;o vi&ecirc;n đi c&ugrave;ng: 2</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Phụ huynh đi c&ugrave;ng: 2</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Ng&agrave;y tham quan: 27/08/2026.</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Hoạt động: Tham quan trường đại học FPT (Trường Đại Học FPT); Tham quan môi trường doanh nghiệp FPT (FPT Software); Ăn trưa tại doanh nghiệp FPT (FPT Software)</span></li>\n</ol>\n<h2><span style="font-family: 'times new roman', times, serif;">ĐIỀU 2. GI&Aacute; TRỊ V&Agrave; THANH TO&Aacute;N</span></h2>\n<ol>\n<li><span style="font-family: 'times new roman', times, serif;">Đơn gi&aacute;: 100.000 VND. </span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Tổng gi&aacute; trị dự kiến: 1.000.000 VND. </span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Đặt cọc: 300.000 VND.</span></li>\n</ol>\n<h2><span style="font-family: 'times new roman', times, serif;">ĐIỀU 3. HIỆU LỰC</span></h2>\n<p><span style="font-family: 'times new roman', times, serif;">Hợp đồng được lập th&agrave;nh 02 bản c&oacute; gi&aacute; trị ph&aacute;p l&yacute; như nhau, mỗi b&ecirc;n giữ 01 bản.</span></p>\n<table>\n<tbody>\n<tr>\n<td style="text-align: center;"><span style="font-family: 'times new roman', times, serif;"><strong>ĐẠI DIỆN B&Ecirc;N A</strong></span><br><span style="font-family: 'times new roman', times, serif;"><em>(K&yacute;, ghi r&otilde; họ t&ecirc;n)</em></span></td>\n<td style="text-align: center;"><span style="font-family: 'times new roman', times, serif;"><strong>ĐẠI DIỆN B&Ecirc;N B</strong></span><br><span style="font-family: 'times new roman', times, serif;"><em>(K&yacute;, ghi r&otilde; họ t&ecirc;n)</em></span></td>\n</tr>\n</tbody>\n</table>	\N	\N	\N	0697f754-e297-4594-a7e4-f0d4b4ecb1de	\N	e71ba461-7b6e-4610-ad19-eda91d20df36	9a6d83b2-cb1c-4a30-a4a8-4878f7f42e67	1	[]	{"mst_b": "[Chưa cấu hình]", "don_gia": "100.000 VND", "khoi_lop": "Khối 1", "tien_coc": "300.000 VND", "chuc_vu_a": "Hiệu Phó", "chuc_vu_b": "[Chưa cấu hình]", "dia_chi_b": "[Chưa cấu hình]", "dai_dien_b": "[Chưa cấu hình]", "ten_truong": "Tiểu Học Ứng Hòe", "so_hoc_sinh": "10", "ten_cong_ty": "CÔNG TY VENTOURKIDS", "dien_thoai_a": "03824587895", "dien_thoai_b": "[Chưa cấu hình]", "so_giao_vien": "2", "so_phu_huynh": "2", "tong_gia_tri": "1.000.000 VND", "nguoi_lien_he": "Hoàng Thị Ngân", "phan_tram_coc": "30", "ngay_tham_quan": "27/08/2026", "danh_sach_hoat_dong": "Tham quan trường đại học FPT (Trường Đại Học FPT); Tham quan môi trường doanh nghiệp FPT (FPT Software); Ăn trưa tại doanh nghiệp FPT (FPT Software)"}	\N	\N	\N	\N	\N	\N	1000000.00	300000.00	VND	2026-08-19 02:51:32.0065+00	d0eedadf-546c-4cfd-9684-5495b49755ed	2026-08-19 02:51:46.932015+00
 6461f9d6-e4eb-4b2c-8d13-e74a5c4ff50d	SIGNED	\N	\N	\N	\N	2026-08-15 18:31:33.923424+00	2026-08-15 18:31:48.625357+00		\N	\N	\N	969a0225-1fd6-4e79-985e-ec2e86589849	\N	c7adafb3-95f8-4e5f-8f0f-12a4384007bf	\N	\N	\N	\N	1000000.00	300000.00	VND	0.9000	{"mode": "TEXT", "engine": "vietocr", "rawText": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM \\nĐộc lập – Tự do – Hạnh phúc \\n--------------- \\nHỢP ĐỒNG DỊCH VỤ TỔ CHỨC CHUYẾN THAM QUAN \\nSố: HĐ-VTK/2026/0813 \\nNgày ký: 05/08/2026 \\nHôm nay, ngày 05 tháng 08 năm 2026, tại trụ sở Công ty VentourKids, chúng tôi gồm: \\nBÊN A (Bên thuê dịch vụ): \\n● Tên đơn vị: Trường Tiểu học Ứng Hòe \\n● Địa chỉ: Ứng Hòe, Vĩnh Lại, Hải Phòng \\n● Điện thoại: 0382458795 \\n● Người đại diện: Hoàng Thị Ngân – Chức vụ: Hiệu Phó \\n● Email: duyfa93@gmail.com \\nBÊN B (Bên cung cấp dịch vụ): \\n● Tên đơn vị: Công ty TNHH VentourKids \\n● Địa chỉ: Hà Nội, Việt Nam \\n● Đại diện: Giám đốc Kinh doanh \\nHai bên thỏa thuận ký kết hợp đồng với các điều khoản sau: \\nĐIỀU 1. NỘI DUNG CHUYẾN THAM QUAN \\n● Số học sinh tham gia: 10 học sinh \\n● Ngày tham quan: 16/08/2026 \\n● Điểm đến chính: Trường Đại học FPT, FPT Software \\n● Đơn giá: 100.000 VNĐ/học sinh \\nLịch trình hoạt động: \\n● 07:00 – Đón học sinh tại trường · Ứng Hòe, Vĩnh Lại, Hải Phòng \\n● 08:00 – Tham quan Trường Đại học FPT \\n● 09:00 – Tham quan môi trường doanh nghiệp FPT Software \\n● 10:00 – Ăn trưa tại doanh nghiệp FPT Software \\n● 11:00 – Trả học sinh tại trường · Ứng Hòe, Vĩnh Lại, Hải Phòng \\nĐIỀU 2. GIÁ TRỊ HỢP ĐỒNG VÀ PHƯƠNG THỨC THANH TOÁN \\nTổng giá trị hợp đồng: 1.000.000 VNĐ \\n(Bằng chữ: Năm trăm nghìn đồng chẵn.) \\nĐặt cọc: 300.000 VNĐ (tương đương 30% tổng giá trị), thanh toán khi ký hợp đồng. \\nSố tiền còn lại: 700.000 VNĐ, thanh toán trước ngày khởi hành 16/08/2026. \\nThành tiền đã bao gồm chi phí tổ chức theo đề xuất phiên bản #1 ngày 05/08/2026. \\nĐIỀU 3. TRÁCH NHIỆM CỦA BÊN B \\n● Tổ chức chuyến tham quan an toàn, đúng lịch trình Điều 1. \\n● Bố trí nhân sự, phương tiện phù hợp quy mô 5 học sinh. \\n● Mua bảo hiểm cho học sinh trong suốt hành trình. \\nĐIỀU 4. TRÁCH NHIỆM CỦA BÊN A \\n● Cung cấp danh sách học sinh đúng thời hạn. \\n● Thanh toán đầy đủ theo Điều 2. \\n● Phối hợp quản lý học sinh trong chuyến đi. \\nĐIỀU 5. HIỆU LỰC HỢP ĐỒNG \\nHợp đồng có hiệu lực kể từ ngày ký, được lập thành 02 bản có giá trị pháp lý như nhau, mỗi bên giữ 01 \\nbản. \\nĐẠI DIỆN BÊN A ĐẠI DIỆN BÊN B \\n(Ký, ghi rõ họ tên) (Ký, ghi rõ họ tên) \\nHoàng Thị Ngân VentourKids", "pageCount": 0, "parseNotes": ["total_keyword:tổng giá trị", "deposit_keyword:đặt cọc"], "proposalHints": {"proposalTotal": null, "proposalDeposit": null}}	2026-08-15 18:31:39.162451+00	1000000.00	300000.00	VND	2026-08-15 18:31:42.612083+00	d0eedadf-546c-4cfd-9684-5495b49755ed	2026-08-15 18:31:48.401579+00
@@ -4316,15 +4434,19 @@ e30225de-e1af-42ad-a707-9d4d7a561cf6	SIGNED	\N	\N	\N	\N	2026-08-18 14:20:16.8194
 8b2c1ba5-61b4-4bc3-b062-01465da0eb6d	SIGNED	\N	\N	\N	\N	2026-08-21 02:32:27.629988+00	2026-08-21 02:35:36.257448+00	<p style="text-align: center;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 20px;">CỘNG H&Ograve;A X&Atilde; HỘI CHỦ NGHĨA VIỆT NAM</span></strong></p>\n<p style="text-align: center;"><span style="font-size: 20px; font-family: 'times new roman', times, serif;"><strong><span style="text-decoration: underline;">Độc lập - Tự do - Hạnh ph&uacute;c</span></strong></span></p>\n<p style="text-align: center;"><strong><span style="font-family: 'times new roman', times, serif; font-size: 20px;">HỢP ĐỒNG DỊCH VỤ TỔ CHỨC CHUYẾN THAM QUAN</span></strong></p>\n<p style="text-align: center;"><span style="font-family: 'times new roman', times, serif;"><em>Số: &hellip;&hellip;/HĐDV-VTK</em></span></p>\n<p><span style="font-family: 'times new roman', times, serif;">H&ocirc;m nay, ng&agrave;y &hellip;&hellip; th&aacute;ng &hellip;&hellip; năm &hellip;&hellip;, hai b&ecirc;n gồm:</span></p>\n<table>\n<tbody>\n<tr>\n<td><span style="font-family: 'times new roman', times, serif;"><strong>B&Ecirc;N A &mdash; NH&Agrave; TRƯỜNG</strong></span><br><span style="font-family: 'times new roman', times, serif;">Đơn vị: Trường Tiểu học Nguyễn Seed</span><br><span style="font-family: 'times new roman', times, serif;">Đại diện: Phạm Hiệu Phó Seed</span></td>\n<td><span style="font-family: 'times new roman', times, serif;"><strong>B&Ecirc;N B &mdash; VENTOURKIDS</strong></span><br><span style="font-family: 'times new roman', times, serif;">Đại diện: [Chưa cấu hình]</span><br><span style="font-family: 'times new roman', times, serif;">Điện thoại: [Chưa cấu hình]</span></td>\n</tr>\n</tbody>\n</table>\n<h2><span style="font-family: 'times new roman', times, serif;">ĐIỀU 1. NỘI DUNG CHUYẾN ĐI</span></h2>\n<ol>\n<li><span style="font-family: 'times new roman', times, serif;">Khối lớp: 4</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Số học sinh: 300</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Gi&aacute;o vi&ecirc;n đi c&ugrave;ng: 2</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Phụ huynh đi c&ugrave;ng: 2</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Ng&agrave;y tham quan: 19/08/2026.</span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Hoạt động: Thuyet minh di tich (Côn Sơn-Kiếp Bạc); Hoat dong hoc tap tai di tich (Côn Sơn-Kiếp Bạc)</span></li>\n</ol>\n<h2><span style="font-family: 'times new roman', times, serif;">ĐIỀU 2. GI&Aacute; TRỊ V&Agrave; THANH TO&Aacute;N</span></h2>\n<ol>\n<li><span style="font-family: 'times new roman', times, serif;">Đơn gi&aacute;: 270.000 VND. </span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Tổng gi&aacute; trị dự kiến: 81.000.000 VND. </span></li>\n<li><span style="font-family: 'times new roman', times, serif;">Đặt cọc: 24.300.000 VND.</span></li>\n</ol>\n<h2><span style="font-family: 'times new roman', times, serif;">ĐIỀU 3. HIỆU LỰC</span></h2>\n<p><span style="font-family: 'times new roman', times, serif;">Hợp đồng được lập th&agrave;nh 02 bản c&oacute; gi&aacute; trị ph&aacute;p l&yacute; như nhau, mỗi b&ecirc;n giữ 01 bản.</span></p>\n<table>\n<tbody>\n<tr>\n<td style="text-align: center;"><span style="font-family: 'times new roman', times, serif;"><strong>ĐẠI DIỆN B&Ecirc;N A</strong></span><br><span style="font-family: 'times new roman', times, serif;"><em>(K&yacute;, ghi r&otilde; họ t&ecirc;n)</em></span></td>\n<td style="text-align: center;"><span style="font-family: 'times new roman', times, serif;"><strong>ĐẠI DIỆN B&Ecirc;N B</strong></span><br><span style="font-family: 'times new roman', times, serif;"><em>(K&yacute;, ghi r&otilde; họ t&ecirc;n)</em></span></td>\n</tr>\n</tbody>\n</table>	\N	\N	\N	d3d3878e-2ae8-4c59-9ffc-1de52ed5644f	\N	a22ff821-2e3f-40b7-8ed6-962b255c45b7	9a6d83b2-cb1c-4a30-a4a8-4878f7f42e67	1	[]	{"mst_b": "[Chưa cấu hình]", "don_gia": "270.000 VND", "khoi_lop": "4", "tien_coc": "24.300.000 VND", "chuc_vu_a": "Hiệu phó", "chuc_vu_b": "[Chưa cấu hình]", "dia_chi_b": "[Chưa cấu hình]", "dai_dien_b": "[Chưa cấu hình]", "ten_truong": "Trường Tiểu học Nguyễn Seed", "so_hoc_sinh": "300", "ten_cong_ty": "CÔNG TY VENTOURKIDS", "dien_thoai_a": "+84931000004", "dien_thoai_b": "[Chưa cấu hình]", "so_giao_vien": "2", "so_phu_huynh": "2", "tong_gia_tri": "81.000.000 VND", "nguoi_lien_he": "Phạm Hiệu Phó Seed", "phan_tram_coc": "30", "ngay_tham_quan": "19/08/2026", "danh_sach_hoat_dong": "Thuyet minh di tich (Côn Sơn-Kiếp Bạc); Hoat dong hoc tap tai di tich (Côn Sơn-Kiếp Bạc)"}	\N	\N	\N	\N	\N	\N	81000000.00	24300000.00	VND	2026-08-21 02:35:15.888515+00	a0000000-0000-4000-8000-000000000002	2026-08-21 02:35:35.942703+00
 \.
 
+
 --
 -- Data for Name: data_anonymization_requests; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.data_anonymization_requests (id, requester_account_id, target_account_id, status, reason, resolved_by, resolved_at, created_at) FROM stdin;
 \.
+
 
 --
 -- Data for Name: destinations; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.destinations (id, address, contact_full_name, created_at, email, last_updated_price, latitude, longitude, destination_name, phone, status, updated_at, name_i18n, address_i18n) FROM stdin;
 4dc6faf5-c085-4cc4-8778-c20cd854baea	Côn Sơn-Kiếp Bạc, Phường Trần Hưng Đạo, Thành phố Hải Phòng	\N	2026-07-14 20:29:59.373638+00	\N	\N	21.146459	106.358583	Côn Sơn-Kiếp Bạc	\N	ACTIVE	2026-07-14 20:29:59.373638+00	{"en": "Côn Sơn-Kiếp Bạc", "ko": "Côn Sơn-Kiếp Bạc", "vi": "Côn Sơn-Kiếp Bạc"}	{"en": "Côn Sơn-Kiếp Bạc, Phường Trần Hưng Đạo, Thành phố Hải Phòng", "ko": "Côn Sơn-Kiếp Bạc, Phường Trần Hưng Đạo, Thành phố Hải Phòng", "vi": "Côn Sơn-Kiếp Bạc, Phường Trần Hưng Đạo, Thành phố Hải Phòng"}
 b98edcd3-2000-4000-8000-00000000d101	Duong Nguyen Van Huyen, phuong Nghia Do, Ha Noi	Phong Giao duc - Bao tang Dan toc hoc Viet Nam	2026-07-16 20:11:23.820652+00	information@vme.org.vn	40000.00	21.0406	105.7987	Bao tang Dan toc hoc Viet Nam	+842437562193	ACTIVE	2026-07-16 20:11:23.820652+00	{"en": "Bao tang Dan toc hoc Viet Nam", "ko": "Bao tang Dan toc hoc Viet Nam", "vi": "Bao tang Dan toc hoc Viet Nam"}	{"en": "Duong Nguyen Van Huyen, phuong Nghia Do, Ha Noi", "ko": "Duong Nguyen Van Huyen, phuong Nghia Do, Ha Noi", "vi": "Duong Nguyen Van Huyen, phuong Nghia Do, Ha Noi"}
@@ -4348,9 +4470,11 @@ e3565071-c883-42b5-99fb-a7dfdea38073	FPT Software, Xã Hòa Lạc, Thành phố 
 27be8245-6896-51f2-82f1-b581d09a38e5	1 Nguyễn Văn Huyên, Cầu Giấy, Hà Nội	\N	2026-08-05 01:00:00+00	\N	\N	21.0409	105.7988	Bảo tàng Dân tộc học	+84243756000	ACTIVE	2026-08-05 01:00:00+00	{"en": "Bảo tàng Dân tộc học", "ko": "Bảo tàng Dân tộc học", "vi": "Bảo tàng Dân tộc học"}	{"en": "1 Nguyễn Văn Huyên, Cầu Giấy, Hà Nội", "ko": "1 Nguyễn Văn Huyên, Cầu Giấy, Hà Nội", "vi": "1 Nguyễn Văn Huyên, Cầu Giấy, Hà Nội"}
 \.
 
+
 --
 -- Data for Name: device_tokens; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.device_tokens (id, account_id, token, platform, device_id, created_at, updated_at) FROM stdin;
 5cba2b96-ae24-43ec-86fb-550d07e1a15e	908c6ed8-c3d1-49a6-89aa-44845b8a407c	e7OTbb2QS1qrQGdq-y5jZx:APA91bEwflOE7wEb974GrET-nYJJlIfL55ZiA0hGP6nm369Sn673cq4sjyr1C6gOsOjQjBeOeseIN8LBTvjLHTtVYbq711MA8imLMpu8ZGnFn0NfQ_Bsm2g	ANDROID	mobile-wdqhf9xODaeoJFovkPvzvFhD5W72VbyJ	2026-08-14 12:58:39.485748+00	2026-08-16 02:50:38.158026+00
 1dafc9b8-6d29-42b5-8a76-a3c7dc8bd267	5a23056a-db18-40de-a2b3-8777bc81d290	eZwdYw-STHKCuu1OpSbSXg:APA91bG4ZA26ntfdRuTcoNxBsq18O5WrGB0WOdT-UeywUPjGFbYt8KtSXUSTi_6VNtwGJ3sSW8qZ-5ReK7vZlYDGKfymQcFcOVWa7V1rvLWMcldCdT3zUCE	ANDROID	mobile-xld2MzSYTeUWdfNa-bDXkLZ1NetvvrIy	2026-08-15 16:01:04.542985+00	2026-08-15 17:02:57.393683+00
@@ -4380,9 +4504,11 @@ a4beac75-a55a-4eb7-8f5d-8684af5f21f1	9f19b19f-9228-5c0c-8de8-e0d0a15e10c1	cr49oC
 f9b52031-fc5f-4369-a1d1-939b978dc4fd	3ad1820c-b61f-5078-acda-d83a8fc673a6	e9r4qlmmSLK9Jb47za_H_K:APA91bGSkekHITRnZ8iuxabxJjDd99LrA6YMWeIJCknE6at-JatQgLhS4VEnH-re86_w0twcTJrMJLPBaw1uhlvp7p19SCWhnKCFWxgTKU3RDVpuyA9Eta4	ANDROID	mobile-3mhNJ0Ym99IC8aou7DEyPQK1KrTlBz5h	2026-08-03 12:20:28.657784+00	2026-08-06 10:01:45.586732+00
 \.
 
+
 --
 -- Data for Name: document_metadata; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.document_metadata (id, bucket_name, checksum_sha256, created_at, etag, mime_type, object_key, original_filename, size_bytes, storage_provider, version_id, visibility) FROM stdin;
 e3bc7f1e-218d-45ac-991f-1117d42662c0	ventourkids-330201062977-ap-southeast-1-an	\N	2026-06-27 20:38:04.739091+00	\N	image/png	school-proofs/b68101d9-e3fc-46b8-9ba0-4966b1b5c775-fresher.png	fresher.png	85645	S3	\N	PRIVATE
 55c3e91d-29f5-4fbc-8770-33533f50a5c2	ventourkids-330201062977-ap-southeast-1-an	\N	2026-07-05 16:53:40.051446+00	\N	image/png	school-proofs/82045e45-1ced-45b7-bdc6-3905db1a447b-Screenshot 2026-05-29 104823.png	Screenshot 2026-05-29 104823.png	252495	S3	\N	PRIVATE
@@ -4842,9 +4968,11 @@ b2ac18f9-81d9-49f7-ae4c-48ad141afaaa	amzn-s3-ventourkids-bucket	38bc80d83146f824
 104d81a2-9e6b-41c6-8f44-a59f9dcce4f9	amzn-s3-ventourkids-bucket	69be9b8c410cf8d2100cbe277a2e4813316f697baeab32a2142c53da5c60f48b	2026-08-21 07:43:20.349383+00	"0717553b8f243821d844ae5118a52b99"	image/jpeg	face-enrollment/roster-students/a1bfcb7d-f86c-431b-a374-d93616c20b9b/down-957567b0-bcd9-44ef-896a-c780cd65ffa6-down.jpg	down.jpg	98868	S3	\N	PRIVATE
 \.
 
+
 --
 -- Data for Name: face_embedding; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.face_embedding (id, roster_student_id, embedding, quality_score, is_primary, status, created_at, model_name, model_version, embedding_source) FROM stdin;
 bc632d48-bcc2-495c-8cb1-4a0b496acc4b	4853124c-33bf-494b-809b-3dcec2334ebb	[0.016038213,0.05549913,-0.032536745,-0.0005418062,0.01773998,0.026435556,0.07037918,0.04482551,0.016455399,0.058184527,-0.034927513,0.036634132,0.035598557,0.029977385,0.021332685,0.045211498,0.021971906,-0.0184522,0.059646245,0.12934509,-0.075646825,0.036521416,-0.04142276,0.03766213,-0.0046634534,0.032765917,-0.043530058,-0.05657751,-0.024005802,0.036231726,-0.04542821,-0.009238469,-0.048718687,0.048841357,-0.0688861,-0.02993046,-0.02504561,-0.09108818,0.01558779,0.023745647,-0.045245346,-0.039678503,-0.017624948,-0.035993814,-0.052854635,-0.03996695,-0.032008763,0.0061740177,0.022719016,-0.083395824,0.035413504,0.056968328,-0.0013374935,-0.0070191226,-0.011870967,0.052994397,0.040449906,0.007106291,0.13951941,-0.002912275,-0.04811579,-0.056907747,0.017279973,0.0025678747,0.05763525,0.0047365697,0.06485907,-0.026046693,0.007118738,-0.059459846,0.079113126,-0.021822844,0.018191664,0.023862742,-0.051816683,0.056728065,0.021502426,0.005709684,0.020066673,-0.06414129,-0.0067440225,0.017112823,-0.06581605,-0.045618854,0.017575689,0.020639878,0.019438637,-0.009792233,-0.055736087,0.008156957,-0.063145645,0.016475342,-0.05245272,-0.028919235,0.009591791,-0.020667875,0.010741731,0.030414836,-0.002277188,0.05527653,0.017474959,0.027043968,0.08087558,0.051162668,0.0072951796,-0.055338234,0.07390133,-0.015951399,-0.04667942,0.0030813932,-0.037641734,-0.016621875,0.035467353,0.08463962,-0.05270116,-0.053031806,-0.0038378509,0.08728837,-0.04015412,-0.025913613,-0.027418956,-0.026837885,-0.0004460322,0.027849434,0.014147804,-0.119795166,-0.0013674973,-0.025545662,-0.044699,0.01950064,-0.004082078,0.013941368,-0.025245449,-0.032896142,0.012173376,0.040574424,-0.019800007,-0.052628852,-0.044277415,0.008593325,0.06566462,-0.033678137,-0.0011933355,0.056764647,-0.0592882,-0.014085935,0.02456663,-0.029273935,-0.016069783,0.008149631,0.018236017,-0.033062663,-0.010102648,0.0019538153,-0.016474564,-0.14901051,-0.039684415,-0.005335797,0.03058364,0.030344075,0.058421917,0.05353058,0.07350381,-0.036738697,-0.009270627,0.047990855,0.04905999,0.011001982,0.009633393,0.05705161,0.033334702,0.0066390666,0.002489003,-0.041374557,-0.012060795,0.023656366,-0.029855428,-0.011857721,-0.06416865,-0.013051081,-0.036410123,0.052593246,0.018199433,0.0020227255,0.1376873,-0.0022740164,-0.03176019,-0.02090133,-0.02293419,0.030154595,-0.023182292,-0.026503034,0.05094742,-0.0004078928,-0.060346294,-0.07305717,-0.08309214,-0.028094037,0.027992912,-0.065491535,-0.02908974,0.028031185,0.004063913,-0.05206611,0.057502303,0.009880484,0.006867262,0.04741253,0.06858624,-0.031358056,-0.06920783,-0.08122393,-0.003703673,-0.02069143,-0.04134205,-0.053663157,-0.047942255,-0.02279899,-0.014934459,0.0037086494,-0.004422292,-0.033249784,0.020649742,0.021612987,0.012690265,0.03148024,0.039270423,-0.046172578,0.06404222,-0.0032828588,-0.050147105,-0.017552096,-0.018661113,0.057311226,0.029245911,-0.03077568,0.012523534,-0.010622773,0.009544048,0.0700744,0.012202921,-0.032369994,-0.011477044,0.0636827,-0.008827501,-0.108968236,0.013035185,-0.033446305,0.011251032,-0.002237045,-0.014638725,0.03179651,0.07327479,0.0119754365,-0.034415968,0.012637445,0.019232932,-0.03446703,0.008361666,-0.078647375,-0.04646109,0.09043126,0.08898838,0.106328934,0.0154250935,0.039428473,0.014910181,-0.047474477,0.0011752225,0.056899745,0.025563812,-0.081013605,-0.096154265,0.014593261,-0.013088935,-0.02624431,-0.023908155,0.034291025,0.027707374,0.05294877,0.031768378,-0.058746014,-0.052869212,0.027518243,-0.0020560476,0.0021562655,0.039369043,0.050600402,0.05919071,-0.08020863,0.051705375,0.018684937,-0.0001514095,-0.0065774084,0.12192831,0.023171151,-0.056199983,-0.02345833,0.027493577,0.022699615,0.042380918,0.057239674,-0.100644626,-0.04504561,0.0122028375,-0.017393371,0.054074377,-0.03373071,0.012289904,0.048979677,0.018199725,0.025051387,-0.010823807,0.03159541,0.025426941,0.031884383,-0.041021597,-0.023218688,0.006852063,0.043840747,-0.058524646,0.052270606,0.026407354,0.019617002,-0.0004385168,0.008640274,-0.025826547,0.017817188,0.023218704,-0.047061477,-0.03281995,-0.023681326,-0.027413774,0.0593211,-0.009809976,-0.008649025,0.08120727,-0.04771756,0.0034226219,0.047827926,-0.013106239,-0.0640083,0.055866595,0.06076053,-0.054506492,-0.02549101,-0.014658248,-0.06725,0.01462489,-0.008732403,0.028777512,0.012808623,0.07644125,-0.021056429,-0.029862257,0.049300414,0.098576754,-0.03775121,0.02306633,0.050254222,0.014628178,-0.009310118,0.10906078,0.10440943,0.025084017,-0.026424758,0.06865899,-0.05240196,-0.038216453,-0.04419151,0.037911467,0.03614305,0.036362365,-0.031233301,-0.054485608,0.068652704,0.011984378,0.008448549,-0.05322048,0.05946854,0.0021975085,0.020234937,0.037163462,-0.051719874,0.041605156,-0.005751955,0.06252041,0.057687476,0.0042742495,-0.05760846,-0.0067194337,-0.048230324,0.08454217,-0.028735144,0.026168332,-0.042556312,-0.018550199,0.046784684,-0.0072610737,0.01329192,-0.010863277,0.049908288,-0.004432154,-0.020000542,-0.01489559,-0.002944282,0.04231601,0.0265148,-0.061346818,-0.030358775,-0.024952345,0.020345386,-0.009386128,0.022952218,-0.06723949,-0.014598195,0.011780656,0.034788217,0.06633771,-0.049120624,0.055796884,0.047662128,-0.0011937014,0.013872051,-0.04217849,0.012244503,0.05364584,0.020316288,0.041799206,0.06706229,-0.027822798,-0.061814364,0.022477793,0.0683479,-0.013432539,0.04838795,0.12668407,-0.04817591,0.002684584,0.041361544,-0.03788141,0.06510384,-0.004132332,-0.06813907,-0.08269162,-0.0056028445,-0.05190659,-0.018484036,-0.094313055,-0.003951055,-0.03137366,-0.013667631,0.05200871,-0.010729327,0.05064873,0.018418262,0.058988772,-0.07460077,0.01616119,0.019394249,-0.055273578,-0.1164225,-0.07507765,-0.005180433,0.004790479,0.001920662,-0.0021247554,0.003412408,-0.022114668,-0.018069418,-0.0002230047,0.049759723,0.028158335,-0.054993436,0.025616802,0.0060208617,-0.020688439,-0.02943977,-0.022972358,0.034369215,-0.030828875,-0.019567516,0.020859234,0.087258585,-0.025529917,-0.02570292,0.02885298,0.09078306,-0.0824303,0.035001397,0.0148934955,0.091901764,0.0004945554,-0.026878206,-0.034680326,-0.012172954,-0.013051358,-0.032787472,0.043856774,0.022347072,-0.011924565,0.08975293,0.012126216,-0.027839141,-0.0748172,-0.037727837,-0.002220662,-0.009275125,0.046277028,0.001051983,0.05767433,-0.012113023]	\N	f	REVOKED	2026-08-16 00:25:55.309867	InsightFace	buffalo_l	SERVER_INSIGHTFACE
 c2ec84f6-781e-4a46-882a-472eb2cbd1d4	4853124c-33bf-494b-809b-3dcec2334ebb	[0.027328093,0.071634024,-0.046909496,0.022895237,-0.0033863755,0.010716116,0.057734046,0.0354168,0.02067903,0.05525658,-0.039320085,0.03299538,0.056418456,0.029899139,0.008960017,0.06737227,0.020885283,-0.029266357,0.062350996,0.09675675,-0.075443074,0.027495323,-0.055699743,0.034815222,-0.02662529,0.03157298,-0.035646092,-0.055848975,-0.0341541,0.03050745,-0.04548448,-0.0251737,-0.06943397,0.04324972,-0.0820482,-0.028463695,-0.0016036909,-0.08836497,0.013802492,0.01639308,-0.037569445,-0.030202491,-0.020686323,-0.023503501,-0.05502846,-0.027681524,-0.004109285,0.009231148,0.010333217,-0.062957436,0.016656836,0.078311235,0.0070278086,-0.012554974,-0.0002914648,0.052541494,0.04553472,-0.0021285305,0.13602473,-0.013041717,-0.065656416,-0.0790638,0.02694287,-0.019160064,0.058121,-0.017721811,0.038344223,-0.045412276,0.006014356,-0.04928969,0.061625257,0.005570821,0.03190346,-0.0019810705,-0.036938164,0.056424648,0.032501537,0.0028755676,0.031821303,-0.06483787,-0.0038011642,0.021024613,-0.082117595,-0.04918643,0.018207164,0.0043325005,0.0076836916,-0.02717443,-0.043147493,-0.006552701,-0.058886174,0.034539755,-0.055113222,-0.038231842,0.02220748,-0.014057017,-0.008076991,0.02686685,-0.025909131,0.05858189,0.020835072,0.025168745,0.0935453,0.065245286,0.026024755,-0.0524673,0.033398386,0.010094354,-0.043281853,-0.0077247648,-0.024523497,-0.00776888,0.006128785,0.07697809,-0.060669765,-0.07695676,-0.015836203,0.11487189,-0.038884927,-0.012384258,-0.026315859,-0.02494326,0.0179376,0.041964613,0.013177816,-0.124677055,-0.0057619237,-0.011413783,-0.023251468,0.010450118,-0.002246024,0.026312994,-0.018108534,-0.027390862,0.029594418,0.010001627,-0.0046843477,-0.044373386,-0.032574628,0.0125686135,0.0654163,-0.017552389,0.013076247,0.054822624,-0.050324254,-6.4769e-06,0.015666978,-0.028415123,-0.0014196741,0.0019216705,0.03158112,-0.023306455,0.009482588,0.0039288867,-0.012880751,-0.12593281,-0.03985148,-0.013803221,0.022852592,0.052306708,0.058039203,0.03924428,0.10130279,-0.05352143,-0.015173475,0.042990077,0.05108526,0.024947535,-0.015055015,0.03752481,0.041383527,-0.010307782,-0.02670604,-0.04745407,-0.0023507145,0.035460267,-0.04227341,-0.015557304,-0.06783841,-0.015240296,-0.029018998,0.044757433,0.023931894,-0.0008518212,0.14037032,-0.010282165,-0.045486204,-0.028328784,-0.012141497,0.032379206,-0.010329741,-0.047732696,0.077896975,-0.022241088,-0.048554726,-0.058109112,-0.06352151,0.007106631,0.0093201175,-0.053568404,-0.019688098,0.011445047,0.009933573,-0.05363851,0.03343949,-0.0015913042,0.022953883,0.03850561,0.062730245,-0.016674204,-0.10140153,-0.08513275,-0.0055930503,-0.015807234,-0.02234776,-0.042813208,-0.034064356,-0.022459257,-0.013192983,0.00904407,-0.007684619,-0.041764505,0.019221237,0.039292097,0.027820194,0.04686202,0.03585443,-0.045256894,0.06627751,-0.019152682,-0.04009742,0.0022653171,-0.04111178,0.042762257,0.023799457,-0.03235066,0.006235415,-0.004865445,0.024548259,0.04601468,0.007936837,-0.040563386,-0.0008785897,0.0562181,-0.008769525,-0.11187932,0.008731293,-0.04233085,0.0058178664,-0.00648053,-0.024166359,0.049832903,0.05723995,0.02312196,-0.010383269,0.0002382868,0.02562232,-0.017125238,-0.010050722,-0.08615931,-0.063801505,0.09367888,0.05861458,0.12940747,0.024886707,0.046652667,0.011090212,-0.05726508,0.011702932,0.045173924,0.016003648,-0.077913195,-0.07950315,0.00780456,0.0008423511,-0.039549626,-0.04223688,0.04271532,0.021780044,0.028314605,0.03925625,-0.08047382,-0.04900652,0.014631538,-0.010082314,-0.0058498313,0.040953934,0.06513216,0.06867502,-0.064658366,0.044695973,0.019344913,0.011470751,-0.017604018,0.12515251,0.004943907,-0.05712775,-0.011936805,0.020166358,0.008906372,0.038474616,0.07073464,-0.10086118,-0.06734208,0.012574025,-0.0054659774,0.06897455,-0.017237939,-0.0016718603,0.052218772,0.018286807,0.024473857,-0.04018308,0.02263901,0.029733371,0.02676621,-0.058219742,-0.009810458,0.018362168,0.030765757,-0.047816828,0.030053914,0.025960097,0.007857209,-0.0087560965,0.0052227634,-0.024795713,0.023248527,0.022480331,-0.02523791,-0.033028785,-0.065652534,-0.022733182,0.039507467,0.0003257637,-0.014926128,0.09081923,-0.045026552,-0.0029976137,0.027538994,0.009270339,-0.081614815,0.058356557,0.031031,-0.054370362,-0.015593835,-0.015592392,-0.05279922,0.012395417,0.0023860757,0.038617365,0.004597833,0.0500557,-0.023013085,-0.037342753,0.049883753,0.09245245,-0.023201361,0.021324063,0.037236582,0.024911506,-0.023144426,0.11411482,0.09859354,0.013200786,-0.036559053,0.06400197,-0.07428069,-0.014682753,-0.033548895,0.01485724,0.026613895,0.021463033,-0.0303958,-0.064347304,0.0629249,0.0055707716,0.017428728,-0.07202554,0.078614555,-0.009120897,0.013830755,0.027874995,-0.053762846,0.018632982,0.00917986,0.0762072,0.034100484,-0.0047664624,-0.045259014,0.02006341,-0.046682924,0.07230342,-0.01474062,0.0058621406,-0.06836756,-0.03873971,0.056391437,-0.013935586,-0.002593585,-0.009106324,0.036911167,-0.011403243,-0.019976964,-0.0075713173,-0.017729754,0.06824969,0.021757465,-0.0436379,-0.034126174,-0.013953085,0.008377587,-0.0067073973,0.005850656,-0.06429405,-0.025973229,0.03005268,0.04761711,0.04598184,-0.056679342,0.043824855,0.047852788,-0.013214411,0.004070423,-0.05048804,-0.0031705252,0.050425738,0.02301417,0.038136292,0.05272094,-0.032560367,-0.042638283,0.017987555,0.04389081,0.01247626,0.048311695,0.13758758,-0.04761538,-0.0018266072,0.055485044,-0.060176454,0.07333869,-0.010116006,-0.07776637,-0.043287143,-0.012783194,-0.062288404,-0.029145457,-0.09666021,0.012787085,-0.025075812,0.0027757105,0.064074434,-0.014031864,0.041167445,0.012137796,0.07238605,-0.08155844,0.025400281,-3.98327e-05,-0.060540974,-0.12484397,-0.060401622,0.01699369,-0.005044904,0.01437922,-0.01923204,0.0053497697,-0.054027963,-0.019663664,-0.010306403,0.043025043,0.024044495,-0.05049614,0.024980238,0.0003075374,-0.026325203,-0.029140998,-0.044551205,0.03495388,-0.028016847,-0.017218867,0.043314226,0.087298125,-0.008863399,-0.037957642,0.039030667,0.06964132,-0.08383624,0.024560146,0.020104775,0.08761125,-0.0004734097,-0.018901162,-0.01572573,-0.019292599,-0.029624581,-0.024697961,0.040166236,0.037646938,-0.0013929051,0.07436929,0.002433834,-0.022524634,-0.07797103,-0.035022248,0.030937294,0.0038003516,0.06309823,0.0066066785,0.031109719,0.011595223]	\N	t	ACTIVE	2026-08-16 00:27:12.068173	InsightFace	buffalo_l	SERVER_INSIGHTFACE
@@ -4858,15 +4986,19 @@ f32dbfea-459b-473d-af50-e5ce77e3301b	a1bfcb7d-f86c-431b-a374-d93616c20b9b	[0.005
 9c908135-1bfb-4a3c-8ee8-1994f9e38430	a1bfcb7d-f86c-431b-a374-d93616c20b9b	[0.029417308,0.038759597,-0.07200576,-0.056369122,0.04809465,-0.08959804,0.01731467,-0.024183951,-0.018568408,0.049615756,0.023827596,0.05222862,0.037305266,-0.020672973,0.02769526,0.043363426,0.05048406,-0.014792368,0.07649204,0.0066585424,-0.010132205,0.04140201,-0.02566494,0.004285465,-0.04261984,0.017643636,0.0015949077,-0.014868236,0.015627831,0.047639057,-0.033743937,0.006052384,-0.037221983,0.09131734,-0.07154004,-0.017722586,0.060583867,-0.0152565325,-0.009329271,0.06680487,-0.03556287,0.0021631364,0.014518858,0.02827468,-0.037662692,-0.047243822,0.02193312,0.07072886,-0.037191696,0.011443528,0.0006495816,-0.0350893,-0.03617641,0.06226597,0.013928441,-0.08395059,-0.03208899,0.01788409,0.049300164,-0.012245333,0.015199961,-0.06253071,0.0001503998,0.0068826224,0.0038560848,0.007871992,-0.011541283,0.026660306,-0.01979955,-0.03835142,0.022928096,-0.0158541,0.029616553,0.0077740164,-0.012955259,0.023215337,0.025977489,-0.037504245,-0.016175069,0.024610335,-0.031859,-0.010079905,-0.07372647,0.0063066413,-0.02812408,0.06955829,-0.057434347,0.018663758,-0.009988169,-0.009096926,0.053016044,0.04092139,-0.024342198,-0.07129319,-0.00750251,-0.050580613,-0.03142993,0.090415835,-0.0016151435,0.048311137,-0.0028499637,0.0020309268,0.01706688,0.000993746,-0.036940273,-0.019233828,0.008745431,-0.0011249637,-0.029180259,0.06682995,0.027334709,0.046104684,0.0387353,0.06849586,-0.017806169,-0.11635199,-0.0013574081,-0.07238809,0.015347121,0.044708807,-0.075366855,-0.053881444,0.016013063,0.06409414,0.035812326,-0.05985774,-0.043597408,0.12835954,0.012209089,-0.031188043,-0.0005669008,0.014685294,-0.04585125,-0.012035355,0.07625361,-0.0098854555,0.048771337,-0.0233144,0.006201138,0.04228636,0.02281864,0.020208817,0.05670824,0.019201117,0.012605926,0.026299365,-0.017631618,-0.07550868,0.016918566,-0.0922447,-0.002444776,0.022861138,-0.084410705,-0.067608275,0.002796201,-0.065447,-0.054850414,-0.016220205,0.06751861,0.060191665,0.056091733,0.045111477,0.023500858,-0.015218233,0.0019850726,-0.010300097,-0.028176634,-0.018720822,-8.55252e-05,-0.040469047,0.022823295,0.0023992562,0.032340508,-0.01486789,0.024920838,0.0017428269,-0.0004849345,-0.052517876,-0.016535513,0.019194959,-0.02768359,-0.021721795,0.02058773,0.0006054548,-0.009741489,0.029485261,0.038374033,0.0002114127,0.03397901,-0.10753455,0.07414105,0.04295463,-0.017512746,-0.007814369,0.056071803,-0.06303488,-0.057807904,-0.08043546,0.0046193246,-0.026244905,-0.017648509,-0.029047139,-0.10301582,-0.046911392,0.040169213,0.021543683,0.017590703,0.018619455,-0.05022389,-0.03922765,-0.08872297,0.021862151,-0.02860052,0.017800784,-0.09866168,-0.019567452,0.022589264,-0.08840959,-0.06607562,-0.09455619,-0.05984254,-0.0006840173,0.002295313,0.0005062325,0.01242668,0.09448383,-0.040051516,0.07723366,0.014984027,-0.034020703,-0.03289976,-0.021949565,-0.0059411917,0.091231756,0.0033538048,0.032811917,0.020888062,-0.0059180725,-0.05416318,-0.042394,0.0041667935,-0.024584176,-0.020683074,0.016575858,-0.015231451,-0.06879065,-0.009342893,-0.011504273,0.027776057,0.009674525,-0.014267134,0.031273272,0.08908395,-0.01720436,0.036320023,-0.0005566022,-0.106063806,-0.036369782,-0.015756862,-0.013754336,-0.041162338,0.051329803,0.017796103,0.027264068,0.0059010386,0.09695378,-0.014327743,-0.014872799,-0.005735363,-0.02848475,0.08303096,0.006934947,0.0039735474,-0.029396202,-0.0037420648,0.021049844,0.02770323,-0.02755342,0.014584462,0.03139613,0.01041135,-0.006729055,-0.0133338375,-0.033962198,0.04559233,-0.035801645,0.096844785,0.014025669,-0.03971538,0.041720763,-0.01113759,-0.056635074,0.010078862,0.034531698,0.06986888,-0.027412305,-0.12135005,-0.085391395,0.011572753,0.06317939,-0.010763137,0.07975379,-0.009983925,0.027670817,-0.06554328,-0.04180946,-0.0027686006,0.003196074,0.03051258,-0.013455341,-0.06417552,0.008395661,-0.017701939,0.018835053,0.0114303185,0.03242997,0.0042634625,0.0046581514,0.037487026,-0.018218515,-0.030768814,0.005769157,-0.07046703,0.0018612457,0.06002996,-0.0003221805,-0.028859824,-0.023768112,0.030660095,0.07117694,0.048251368,-0.101856604,-0.0030105726,-0.024117423,-0.08632523,-0.027079362,-0.054821696,-0.080027595,0.010138392,-0.06601489,0.02460613,0.002835391,0.06789772,0.034244705,-0.010565265,0.005254607,-0.10962634,-0.03750945,-0.038260527,0.039036628,0.07619756,0.023833577,0.009752558,-0.023178123,-0.049384996,0.030690404,-0.07411144,0.011418969,-0.021692373,-0.056076575,-0.06598224,-0.03968585,-0.0011524427,0.037971776,0.0572594,-0.01045742,0.016372122,0.07781207,-0.07179321,0.09248067,0.024336364,0.030629253,-0.03418747,-0.053032357,0.014073935,-0.03876396,0.085705884,-0.008987607,-0.032673184,-0.030012216,-0.008607664,0.03691054,0.08045244,0.009671507,0.023683742,0.0016042223,0.011958993,0.015756145,-0.094272986,0.03524674,0.024803955,0.082169846,-0.014237294,0.03446932,-0.0025555545,-0.02485396,-0.041546516,-0.029037995,-0.058865447,0.012006789,-0.037731446,-0.03843143,0.04303467,0.05135205,0.03334679,0.031205663,-0.010010534,-0.054586343,-0.10016857,0.0022203352,0.009644695,0.059505925,-0.025526544,0.01762064,0.054032844,6.15146e-05,0.024627939,0.015206046,-0.024943752,-0.02888432,-0.035830423,-0.022728462,-0.010466019,0.020373613,0.003806949,0.03188153,-0.041919854,0.05538474,0.001714929,-0.009518247,-0.013688163,-0.029949116,-0.016809385,0.069714956,-0.027579734,0.006162537,0.03615419,0.02832294,0.014758946,0.013190516,-0.015730947,-0.0071256636,-0.024284286,-0.06987515,-0.16278793,0.048500568,-0.005351796,-0.039361015,0.025831267,0.061291147,0.011005131,0.03700871,0.031404518,-0.042440835,0.0003427894,0.014456657,-0.0430313,0.03377655,0.058035668,0.08870203,-0.053550567,-0.07419186,0.014661122,-0.052198805,0.106850445,-0.010725376,-0.06515175,0.01897637,-0.018577958,-0.049879994,-0.07594016,-0.0060346853,0.0962094,0.045019235,0.006569528,-0.012730518,-0.042071063,-0.011961432,0.040032625,0.08261981,0.039565194,0.006029926,-0.05671278,0.056830984,0.11043922,0.059423447,0.026528053,-0.038191285,-0.027941229,0.0025101814,-0.015116978,0.006046203,0.03247021,0.107368365,0.06152463,0.065682314,0.048226323,-0.011352816,0.059411515,-0.030995712,0.033343002,-0.017135365,0.05726163,-0.020999681,-0.05584926,0.001166384,-0.033795632,0.04303017,-0.04051738,-0.0032742608,-0.0049988288,0.061621808]	\N	t	ACTIVE	2026-08-21 07:44:08.977099	InsightFace	buffalo_l-mobile-onnx-v1	MOBILE_ONNX
 \.
 
+
 --
 -- Data for Name: incident_reports; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.incident_reports (id, tour_id, tour_instance_id, reporter_id, reporter_role, incident_type, severity, status, title, description, incident_time, location_text, latitude, longitude, affected_student_ids, last_checkpoint_id, last_tracker_snapshot, acknowledged_by, acknowledged_at, resolved_by, resolved_at, resolution_note, is_offline_created, created_at, updated_at, operation_plan_id, idempotency_key, affected_roster_student_ids, tracking_snapshots, evidences, operational_context_snapshot) FROM stdin;
 \.
+
 
 --
 -- Data for Name: media_face_matches; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.media_face_matches (id, media_id, student_id, student_display_name, confidence, bounding_box, provider, provider_face_id, match_status, created_at) FROM stdin;
 39db9927-043e-4005-b096-7b4009f5d2e3	d5271438-f5ba-4902-b9a5-25d6fc6f4bff	\N	\N	0	{"x1": 392.23, "y1": 617.81, "x2": 616.94, "y2": 861.55}	InsightFace	insightface:0780e1f91653dc980f026d3ddd54018d	UNKNOWN	2026-08-15 19:36:38.228852+00
 daffd71e-13c7-46f9-9bc1-699437134fbd	0fe18da1-d32c-4ea9-9bce-76667c42a055	\N	\N	0	{"x1": 1152.64, "y1": 663.63, "x2": 1285.22, "y2": 828.27}	InsightFace	insightface:2a5c5495b85e2a5b8cb1eb3479f41d22	UNKNOWN	2026-08-15 19:44:36.881249+00
@@ -4880,9 +5012,11 @@ eb2f036b-2ca3-4e8a-b686-39c0de87f3fd	0b440bc9-9d36-4904-8e5c-e3d8237a9655	\N	\N	
 3705edca-9383-4169-83ff-2e591cdb789e	fcae551f-09c1-4184-8b66-c0c9b2c27be8	\N	\N	0	{"x1": 980.62, "y1": 1011.53, "x2": 1397.75, "y2": 1341.48}	InsightFace	insightface:5c319564fabf7dd29857049c6ce7f2a8	UNKNOWN	2026-08-15 20:55:53.188185+00
 \.
 
+
 --
 -- Data for Name: notification_recipients; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.notification_recipients (id, notification_id, account_id, delivery_status, read_at, delivered_at, created_at) FROM stdin;
 e1d80ec2-2a97-425a-904a-24e292f7fe82	62d108b3-2ca8-4e55-bbeb-3ec8dd699005	7b29bf58-0a1b-4741-adbf-a1c595f37b33	DELIVERED	\N	2026-08-17 14:08:15.197892+00	2026-08-17 14:08:15.197892+00
 e96e9015-e3b5-4b44-a5a7-7f7fbb4be142	649ec982-4628-4952-8ea3-36984e12b22f	04f3ced9-8084-40f9-81d2-402e4ceed0b2	DELIVERED	2026-07-26 09:05:11.452365+00	2026-07-26 09:04:22.64143+00	2026-07-26 09:04:22.64143+00
@@ -4910,20 +5044,16 @@ c9e09771-5b0c-4bd2-99e9-71649ca1fd00	d87ca960-3f80-4cf6-86c8-316574676cb0	a00000
 cb785054-9372-420b-aa92-d7e3217c0248	930c5d6b-20dc-4b47-88b2-a08858625e4c	f51d20c3-0652-4a55-80f5-ddc5c57ec740	DELIVERED	2026-08-01 08:26:38.262372+00	2026-08-01 08:23:24.725226+00	2026-08-01 08:23:24.725226+00
 fae9e116-cbd3-4c27-8af9-93489ea2cca0	27fe3e89-54a7-4784-a540-d5d161d6fc56	a0000000-0000-4000-8000-000000000002	DELIVERED	2026-08-17 13:24:23.501863+00	2026-08-03 08:34:27.353078+00	2026-08-03 08:34:27.353078+00
 52a91824-cb2c-4141-aa5b-f7f646892162	91d56249-9c3d-44a0-9c38-27e12788c212	a0000000-0000-4000-8000-000000000002	DELIVERED	2026-08-17 13:24:23.501863+00	2026-08-03 08:35:16.489009+00	2026-08-03 08:35:16.489009+00
-f1a10c73-00eb-4935-8bec-9538f5d60b2f	a8a66a9c-ad12-49ca-bdf0-debbad5ded44	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 11:03:03.442309+00	2026-08-15 11:03:03.442309+00
-6f1837cc-6a9d-4b24-963f-030df91753ca	79b5d536-464a-49e7-9fc9-bdeb59b62ab8	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 11:03:04.464182+00	2026-08-15 11:03:04.464182+00
 f3dc1a32-46af-4942-b956-697842c3b954	2dc8343e-a261-4303-8d25-8cba5f525424	64b93dc2-7b31-4b77-9590-3ccdada940fd	DELIVERED	\N	2026-08-02 16:52:41.547573+00	2026-08-02 16:52:41.547573+00
 e787267d-6975-434d-89fe-bbc266b28135	aad92267-f6bd-4eb4-a46f-7b6832b8d889	a0000000-0000-4000-8000-000000000002	DELIVERED	2026-08-17 13:24:23.501863+00	2026-08-03 08:35:16.811477+00	2026-08-03 08:35:16.811477+00
 bada807f-d8af-4cac-9620-1145b04eb34e	ec228e7e-2b3f-4d53-a7b6-5d548d4be46f	a0000000-0000-4000-8000-000000000005	DELIVERED	\N	2026-08-02 19:57:12.81083+00	2026-08-02 19:57:12.81083+00
 dd6993f5-e65b-4207-9912-917b20611555	d1b0bec1-de21-4d7a-8a31-07aec27b9fdb	a0000000-0000-4000-8000-000000000005	DELIVERED	\N	2026-08-02 19:57:14.03804+00	2026-08-02 19:57:14.03804+00
 cfa324c5-8a7c-4139-a1a4-1d93f07cd6a8	59bb2204-fee3-49f1-81a6-212f25f6d1ab	a0000000-0000-4000-8000-000000000005	DELIVERED	\N	2026-08-02 19:57:15.679798+00	2026-08-02 19:57:15.679798+00
-6a01a3f4-0e0a-4f62-9f9a-874267bba487	77f0ef74-c6da-4bdb-9202-726887e4beec	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 11:03:11.568944+00	2026-08-15 11:03:11.568944+00
 acbe3a40-37d6-4a48-a32b-001c9afd4ec6	f7f27560-6f6e-4ac2-81b8-34ab0ab40324	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 17:49:41.210743+00	2026-08-15 17:49:41.210743+00
 402deca0-8d3a-45e4-9844-25420f5acc19	fa1f5b72-708d-4617-b06c-e955870c4fdb	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 18:31:49.534424+00	2026-08-15 18:31:49.534424+00
 f8616802-bae0-4df0-9df7-68aeabaacd56	61640bcc-3ccd-4a6b-8eb1-5645259b3ac0	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 20:16:03.57767+00	2026-08-15 20:16:03.57767+00
 c3bc6231-a8c1-4407-84a8-51bd7b87bb6b	859f7e8d-975c-4940-b55a-addd439bb3f6	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 22:48:25.170228+00	2026-08-15 22:48:25.170228+00
 8a2b73ad-e4c1-4888-8058-dab0986e7d76	bcf5e623-52cd-49d7-8e0b-93606dda78be	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-16 02:17:32.735126+00	2026-08-16 02:17:32.735126+00
-31da9874-b38e-4a00-bd12-5f2711f543aa	8e47b4ba-e5c2-44c8-80c8-dbf7422d54a3	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-16 04:10:58.511451+00	2026-08-16 04:10:58.511451+00
 b3f5ae4b-3d90-459e-b5f5-b09d6a60f7fb	4aaaa1cf-5cad-4b79-a588-1ba86363826f	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-03 08:51:55.284818+00	2026-08-03 08:51:55.284818+00
 7725b24d-f7b1-438e-971a-ee620a272737	4aaaa1cf-5cad-4b79-a588-1ba86363826f	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-03 08:51:55.283816+00	2026-08-03 08:51:55.283816+00
 27af5669-b2a3-4045-8fd8-84789ad34932	f60a56cc-c149-48c7-8669-c89e05a7478b	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-03 08:57:13.406029+00	2026-08-03 08:57:13.406029+00
@@ -4958,7 +5088,6 @@ ab513fec-9d71-4906-9d33-3de25e8b4d46	861dd94b-13a4-40e6-aa28-2b7d731eaa28	b98edc
 400a101b-c2ca-476b-a091-e202495d2dc8	f5ea1846-75d2-40d3-9316-5496514962cb	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-03 12:44:42.919719+00	2026-08-03 12:44:42.919719+00
 cf5be448-d49f-4d53-a34e-407e498240b2	60a5cd4d-1a7f-4c1e-a019-73fea7a65b48	a0000000-0000-4000-8000-000000000008	DELIVERED	2026-08-19 02:36:47.625926+00	2026-08-18 15:50:24.465157+00	2026-08-18 15:50:24.465157+00
 069f5f80-a527-4323-ba5e-d9c8c0aa6607	8d0287ae-8331-4d0e-8a45-aa8ba96fa21a	ed826f02-6d03-3c69-a400-88a107bcbd55	DELIVERED	2026-08-03 13:33:31.787498+00	2026-08-03 12:28:36.429283+00	2026-08-03 12:28:36.429283+00
-a155c871-7a4a-4296-a48e-01b61d67c9d8	7866c9e1-df41-407b-9a48-a7d1e0cf5044	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-13 20:47:13.466054+00	2026-08-11 21:37:59.886806+00	2026-08-11 21:37:59.886806+00
 742c9847-8946-48ae-8af9-1f280f1763d8	7dfacd9f-26e3-4d51-a0ea-694a120fcb1d	ed826f02-6d03-3c69-a400-88a107bcbd55	DELIVERED	\N	2026-08-03 14:29:34.77348+00	2026-08-03 14:29:34.77348+00
 f5aa01ad-b087-46e9-b934-f996d8776328	cd83fa3c-07f0-433b-a86f-c077183598fd	b98edcd3-8bb8-48fe-a6ec-d5c41b7240b4	DELIVERED	\N	2026-08-03 14:30:06.51684+00	2026-08-03 14:30:06.51684+00
 2393654c-e37c-4144-ba88-3f9617ae9051	60a5cd4d-1a7f-4c1e-a019-73fea7a65b48	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-19 02:40:58.584398+00	2026-08-18 15:50:24.465363+00	2026-08-18 15:50:24.465363+00
@@ -5050,13 +5179,11 @@ a05010c2-492a-42e6-814f-3e5112910d71	e9de7677-6a65-49c8-b9f7-754566b701d2	584580
 242bf801-25a1-4b3a-8510-1cf3d58c8dcd	f37ce931-563e-4442-8755-41a7baac4f1b	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-07 10:38:36.610992+00	2026-08-07 10:38:36.610992+00
 c0af1986-ed64-49ab-8105-0cde96ea62f6	e9de7677-6a65-49c8-b9f7-754566b701d2	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-13 20:47:13.466054+00	2026-08-12 12:35:49.545409+00	2026-08-12 12:35:49.545409+00
 0456b6b3-c74d-4817-a761-77257b979425	e9de7677-6a65-49c8-b9f7-754566b701d2	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-12 12:35:49.545409+00	2026-08-12 12:35:49.545409+00
-9fc52ea3-30eb-41ae-bbdc-c4c712b9714c	0d3626b8-19e3-4424-ab66-7dbe8553a240	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-13 22:29:00.188296+00	2026-08-13 22:29:00.188296+00
 53d38687-d1fe-475b-a147-7ef82bdaa380	0ee6fe64-b66d-444e-b0aa-ab75a4c09cd0	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	2026-08-07 16:44:03.238933+00	2026-08-07 15:42:03.052005+00	2026-08-07 15:42:03.052005+00
 2f4dec09-db47-4130-b4c6-cfef1b0c8712	4e3dd2d0-cb5e-4eb2-9610-f59f35246d55	9f19b19f-9228-5c0c-8de8-e0d0a15e10c1	DELIVERED	2026-08-15 21:07:54.716612+00	2026-08-08 11:20:58.322727+00	2026-08-08 11:20:58.322727+00
 b41fa233-45e8-47a8-b992-cce997a8401b	d15c1bd4-4412-42c1-95b2-25d6dad6e69a	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-08 09:09:13.949213+00	2026-08-08 09:09:13.949213+00
 baaaa643-f33a-4417-9546-4f553e7bc409	d15c1bd4-4412-42c1-95b2-25d6dad6e69a	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-08 09:09:13.949213+00	2026-08-08 09:09:13.949213+00
 334f1f9f-995e-4b69-91c1-09e3f25bd190	d15c1bd4-4412-42c1-95b2-25d6dad6e69a	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-08 09:09:13.949213+00	2026-08-08 09:09:13.949213+00
-e748103b-e9c4-47b1-97de-b2f2c4139670	0d3626b8-19e3-4424-ab66-7dbe8553a240	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-13 22:29:00.187041+00	2026-08-13 22:29:00.187041+00
 9df8931e-2ab2-45eb-9640-86beb98e42b1	52f5ab7f-b174-4744-9fab-3b15786ff572	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-15 23:37:29.502281+00	2026-08-12 12:35:48.654247+00	2026-08-12 12:35:48.654247+00
 0652a985-ad26-40eb-9805-d2ff32a28d80	d15c1bd4-4412-42c1-95b2-25d6dad6e69a	ed826f02-6d03-3c69-a400-88a107bcbd55	DELIVERED	\N	2026-08-08 09:09:13.949213+00	2026-08-08 09:09:13.949213+00
 e004e291-d1f0-4e66-89b4-63be9e765799	d15c1bd4-4412-42c1-95b2-25d6dad6e69a	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-08 09:23:48.947626+00	2026-08-08 09:09:13.949213+00	2026-08-08 09:09:13.949213+00
@@ -5097,20 +5224,16 @@ edb912f4-0fa1-4d98-9172-fd142a02964c	ab4ec887-627c-49e1-88c6-59bfef4bc0b0	584580
 443be3f6-8f28-4ae6-9945-935f38c781d0	39affeb3-2a77-4c3c-9539-d300c2b52093	32ab9e96-e2a1-5422-a997-ac42de8d87c0	DELIVERED	2026-08-19 02:37:08.948823+00	2026-08-08 19:17:09.540404+00	2026-08-08 19:17:09.540404+00
 d570a6fe-d886-4ed9-9789-2e6578b88113	fa9b9a16-6709-4e5d-95e7-14941eb67e51	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-19 02:40:58.584398+00	2026-08-18 22:56:44.078597+00	2026-08-18 22:56:44.078597+00
 2c3b4a4b-5488-4dd4-a73b-7d8ed6e4f46b	7b6af253-0756-4e48-82eb-6abc543bad6c	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-13 09:10:55.472108+00	2026-08-13 09:06:56.265401+00	2026-08-13 09:06:56.265401+00
-38284578-4c63-4bd7-a32c-5eb175756f09	0d3626b8-19e3-4424-ab66-7dbe8553a240	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-13 22:29:00.188426+00	2026-08-13 22:29:00.188426+00
-d39acd9e-e74e-499f-b504-9123fc1590a9	0d3626b8-19e3-4424-ab66-7dbe8553a240	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-13 22:29:00.188548+00	2026-08-13 22:29:00.188548+00
 1ab1c06b-9ce2-4e4b-8851-507bc7babb02	ab4ec887-627c-49e1-88c6-59bfef4bc0b0	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-08 17:46:11.094997+00	2026-08-08 17:46:11.094997+00
 a8f8ebe2-8c3d-4f53-84fa-2564b3e62563	528710e9-3a1e-41bb-a04a-d9620fdf1ec2	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-08 18:18:43.569822+00	2026-08-08 18:18:43.569822+00
 d3a026e1-c1cd-41d2-9cd6-55efc239de57	528710e9-3a1e-41bb-a04a-d9620fdf1ec2	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-08 18:18:43.56989+00	2026-08-08 18:18:43.56989+00
 e2c98579-4380-4b5b-82a5-ed0fd1cbb49f	528710e9-3a1e-41bb-a04a-d9620fdf1ec2	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-08 18:18:43.569953+00	2026-08-08 18:18:43.569953+00
-95f1a362-b985-467a-ba8f-4b56dfb4e8e2	0d3626b8-19e3-4424-ab66-7dbe8553a240	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-13 22:29:00.188808+00	2026-08-13 22:29:00.188808+00
 4bba85af-dd29-4d9f-824c-34d0a4c91d34	39affeb3-2a77-4c3c-9539-d300c2b52093	7b29bf58-0a1b-4741-adbf-a1c595f37b33	DELIVERED	\N	2026-08-08 19:17:09.540619+00	2026-08-08 19:17:09.540619+00
 0fa566de-c8d7-49a4-91ea-27edd2e71557	528710e9-3a1e-41bb-a04a-d9620fdf1ec2	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-08 18:18:43.570072+00	2026-08-08 18:18:43.570072+00
 8c9e778d-de7a-448d-a06a-347374329ec3	99ddc7e7-1bcd-48a0-a205-219fbd5f5edd	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-08 19:18:59.084166+00	2026-08-08 19:18:59.084166+00
 7b6c3455-8ff5-44bc-b501-d41d1b4dc360	99ddc7e7-1bcd-48a0-a205-219fbd5f5edd	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-08 19:18:59.084215+00	2026-08-08 19:18:59.084215+00
 72228a60-e9bf-4645-9aa5-fa03c81174b6	99ddc7e7-1bcd-48a0-a205-219fbd5f5edd	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-08 19:18:59.084253+00	2026-08-08 19:18:59.084253+00
 9dcfaa39-93f7-4b08-9333-7a0d0e8a0a56	19f35e89-ccb3-4469-af50-315d1905c90b	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-13 23:07:29.885345+00	2026-08-13 23:07:29.885345+00
-c07a50b2-28f1-4b60-8d04-81ceb2dfcd8c	0d3626b8-19e3-4424-ab66-7dbe8553a240	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 17:21:41.163556+00	2026-08-13 22:29:00.188893+00	2026-08-13 22:29:00.188893+00
 f667dea1-4011-4f96-80b0-8f4c18f2dead	19f35e89-ccb3-4469-af50-315d1905c90b	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-13 23:07:29.885055+00	2026-08-13 23:07:29.885055+00
 60e06592-3daf-477a-a41d-067cdb495244	4866ac06-1bbe-46fc-9160-7b850ea46c4c	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-10 08:00:00.979006+00	2026-08-10 08:00:00.979006+00
 a72d5014-9265-4ab2-84ee-1a7de53ebb01	4866ac06-1bbe-46fc-9160-7b850ea46c4c	acf3b91f-c96a-5080-ac9c-e9c955421499	DELIVERED	\N	2026-08-10 08:00:00.979095+00	2026-08-10 08:00:00.979095+00
@@ -5203,9 +5326,6 @@ d5e16abf-00f9-4cab-8b1d-3dcc4d977bd5	b906004c-26b3-4969-84b6-844a78073861	64d1cc
 01dba0c2-7ba5-4851-8560-a81a4554d3f9	907f3c6e-8f87-4e1f-9a35-bb0699aaf307	9f19b19f-9228-5c0c-8de8-e0d0a15e10c1	DELIVERED	2026-08-15 21:07:30.730341+00	2026-08-11 21:28:33.759944+00	2026-08-11 21:28:33.759944+00
 177d8c2c-3346-4922-a671-4de773693aab	907f3c6e-8f87-4e1f-9a35-bb0699aaf307	3ad1820c-b61f-5078-acda-d83a8fc673a6	DELIVERED	\N	2026-08-11 21:28:33.758259+00	2026-08-11 21:28:33.758259+00
 7350979c-796c-44e5-b731-1e3a2b61c630	907f3c6e-8f87-4e1f-9a35-bb0699aaf307	77c6a4d3-f714-5411-93d0-c14e937f6837	DELIVERED	\N	2026-08-11 21:28:33.758259+00	2026-08-11 21:28:33.758259+00
-29063893-8a85-410e-b519-5241629db39e	7866c9e1-df41-407b-9a48-a7d1e0cf5044	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-11 21:37:59.886806+00	2026-08-11 21:37:59.886806+00
-966885f0-b8ac-480b-82b7-6dae85e447dc	7866c9e1-df41-407b-9a48-a7d1e0cf5044	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-11 21:37:59.886806+00	2026-08-11 21:37:59.886806+00
-f30bf41a-3f4e-4bbc-a78a-443d5e179cab	7866c9e1-df41-407b-9a48-a7d1e0cf5044	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-11 21:37:59.886806+00	2026-08-11 21:37:59.886806+00
 2bf15cc5-bf3d-45fe-9e2a-0e6996044404	b906004c-26b3-4969-84b6-844a78073861	9f19b19f-9228-5c0c-8de8-e0d0a15e10c1	DELIVERED	2026-08-15 21:07:32.547461+00	2026-08-11 21:27:07.428966+00	2026-08-11 21:27:07.428966+00
 065b0c68-1c1a-4caf-bee4-4e4487e6b92d	23d3812a-e786-44e0-8603-0521d97c62d4	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-11 22:26:47.404292+00	2026-08-11 16:04:06.446077+00	2026-08-11 16:04:06.446077+00
 4f29d3a2-b999-4471-875b-40ef97f7df7d	55b49d0b-d77d-4c8a-81b5-243a4c33fe1a	ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2	DELIVERED	2026-08-12 07:47:51.888485+00	2026-08-11 19:37:35.4417+00	2026-08-11 19:37:35.4417+00
@@ -5215,7 +5335,6 @@ bf149ce1-d46e-48bc-8dc3-6752804631d4	856d565c-75a5-4aa5-bfd6-56dd428e5cbc	a00000
 0f939a70-d7ac-402f-b07c-9a1ee01359ab	36506c6b-bd50-4657-b46d-3f7ec4c195f1	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-11 16:00:13.281384+00	2026-08-11 16:00:13.281384+00
 16085033-2aae-4f20-8e2e-42a49e7147d4	5b0ac8df-5215-4420-a45a-93175b0eaf1e	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-13 11:23:02.21443+00	2026-08-13 11:23:02.21443+00
 75bddfe2-5b14-43a4-aea5-db6642ec0623	23d3812a-e786-44e0-8603-0521d97c62d4	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-11 16:04:06.447106+00	2026-08-11 16:04:06.447106+00
-1e5355a8-7d04-42ac-95e0-0ccc734f5faa	7866c9e1-df41-407b-9a48-a7d1e0cf5044	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-11 22:26:33.187214+00	2026-08-11 21:37:59.886806+00	2026-08-11 21:37:59.886806+00
 5c6c512b-1398-450b-9e5c-1f32d32c73cd	f58393b9-03de-4f4c-b2ba-a5e9dc7c63eb	ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2	DELIVERED	\N	2026-08-18 03:01:37.678086+00	2026-08-18 03:01:37.678086+00
 89faea5b-0d04-4944-839c-e0cdbc8e75b1	a8869bb0-52ce-43cd-bd59-26c5c7e7011f	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	\N	2026-08-18 22:58:16.310916+00	2026-08-18 22:58:16.310916+00
 50f02ce3-1117-4666-a591-c59eeb29d353	026f30ad-f2b8-4a8a-9a53-761e09782607	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	\N	2026-08-18 22:58:16.699527+00	2026-08-18 22:58:16.699527+00
@@ -5273,14 +5392,9 @@ ff5f74aa-befe-4af6-bf44-429be685c60c	7e145e0b-932e-44ee-ad18-72c0862523c7	ed4f2e
 f687dc9d-984e-404c-abe2-84f4afa50381	857c0bee-eb1e-4739-a741-e9f35f29b67d	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-13 20:47:13.466054+00	2026-08-12 04:25:15.114413+00	2026-08-12 04:25:15.114413+00
 828ca035-bb25-4e4b-9e5b-b89595f00fde	5526c0de-43f7-4567-8c0a-0605f487f433	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-13 22:36:10.953396+00	2026-08-13 22:36:10.953396+00
 80a1e8f8-6bf7-43ba-8405-8886d779ff64	5526c0de-43f7-4567-8c0a-0605f487f433	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-13 22:36:10.954028+00	2026-08-13 22:36:10.954028+00
-97082557-8d69-4fe7-bcaf-9756261cf400	aef1bacb-90f1-4597-b2ec-929801e98067	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-13 22:41:12.39772+00	2026-08-13 22:41:12.39772+00
-cddc4cb2-58fe-4cb0-9e4b-42cb021073f1	aef1bacb-90f1-4597-b2ec-929801e98067	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-13 22:41:12.398903+00	2026-08-13 22:41:12.398903+00
-f9a7ccca-c051-443d-9f11-e0b53f50d2dc	aef1bacb-90f1-4597-b2ec-929801e98067	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-13 22:41:12.399158+00	2026-08-13 22:41:12.399158+00
 719ba999-470b-4373-86f3-8aa137676c5b	f62c1eb9-cbda-4767-9a69-2341eb54994a	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 17:21:41.163556+00	2026-08-13 11:24:19.983341+00	2026-08-13 11:24:19.983341+00
-0007ad22-c7a0-402d-84a8-a0cefbea447f	7866c9e1-df41-407b-9a48-a7d1e0cf5044	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-11 21:37:59.886806+00	2026-08-11 21:37:59.886806+00
 d22043c8-2c3e-42bf-b595-b90ded6a4bb3	f62c1eb9-cbda-4767-9a69-2341eb54994a	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-13 11:24:19.983341+00	2026-08-13 11:24:19.983341+00
 ee0e20b5-649a-4c76-af28-93552b3a34fd	32338f54-8065-420a-8930-93e602156de8	5a23056a-db18-40de-a2b3-8777bc81d290	DELIVERED	2026-08-15 17:18:25.229729+00	2026-08-12 10:48:23.914541+00	2026-08-12 10:48:23.914541+00
-7bba65ac-eba4-4e9a-93db-818b05a865df	aef1bacb-90f1-4597-b2ec-929801e98067	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-13 22:41:12.397352+00	2026-08-13 22:41:12.397352+00
 7b26ac84-88db-43cc-90ce-ae9df877eac2	857c0bee-eb1e-4739-a741-e9f35f29b67d	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-12 04:25:15.115356+00	2026-08-12 04:25:15.115356+00
 ce96e78d-85d5-4948-8f69-fb628a5a1640	f62c1eb9-cbda-4767-9a69-2341eb54994a	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-13 11:24:19.983878+00	2026-08-13 11:24:19.983878+00
 ba58607f-3e7b-4441-9454-bb2b643ba22f	5526c0de-43f7-4567-8c0a-0605f487f433	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-13 22:36:10.954353+00	2026-08-13 22:36:10.954353+00
@@ -5291,25 +5405,9 @@ c804bbe2-1004-4502-b3ad-c09b4337d67c	8d2e6353-a05f-4d83-8a83-4f4ac8cb5e46	14d3d3
 500f41de-b1b4-4ca4-8a8c-d19e025773f6	d9e03e3b-da81-4092-9c89-a96c67545d85	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 01:00:00.958761+00	2026-08-14 01:00:00.958761+00
 8b77bd2f-b5cc-4d08-a751-104a01e20f30	19f35e89-ccb3-4469-af50-315d1905c90b	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 08:24:12.170391+00	2026-08-13 23:07:29.885892+00	2026-08-13 23:07:29.885892+00
 6586c67f-e6db-46d8-9d4b-5060a7d1a60b	fa0bc067-55b4-4ca9-9a8b-3499508aaf6b	5a23056a-db18-40de-a2b3-8777bc81d290	DELIVERED	2026-08-14 08:31:44.747916+00	2026-08-13 23:07:28.368852+00	2026-08-13 23:07:28.368852+00
-c1e7460c-945e-4b85-94d0-11490c10ea81	550e3a86-a646-428c-9277-2cbdecb1d0c7	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 11:41:15.180142+00	2026-08-14 11:41:15.180142+00
-b562f085-0c85-418c-94a9-bfab4bf84f4f	550e3a86-a646-428c-9277-2cbdecb1d0c7	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-14 11:41:15.180302+00	2026-08-14 11:41:15.180302+00
-69dc7131-d5bc-45bb-8ffd-9b36a811d5e0	550e3a86-a646-428c-9277-2cbdecb1d0c7	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 11:41:15.180389+00	2026-08-14 11:41:15.180389+00
 1da42474-96bd-45e3-80e9-e8217be7291f	b38c6e02-9e2a-4e02-8d94-44bde7a46b06	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-19 02:40:58.584398+00	2026-08-18 03:33:36.469838+00	2026-08-18 03:33:36.469838+00
 f98d05a3-754c-427d-9f06-9f1c8b6848cb	026f30ad-f2b8-4a8a-9a53-761e09782607	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-19 02:40:58.584398+00	2026-08-18 22:58:16.699635+00	2026-08-18 22:58:16.699635+00
-2538c2fd-88a2-4600-9a82-9952c11aff97	550e3a86-a646-428c-9277-2cbdecb1d0c7	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 11:41:15.180572+00	2026-08-14 11:41:15.180572+00
-acdbc7f9-79f1-4f55-9a06-916be3708887	560abf11-6349-490d-a659-7172622e2e14	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 11:54:32.286114+00	2026-08-14 11:54:32.286114+00
-0dbbc43e-a8df-4c06-b2e5-104591f29055	560abf11-6349-490d-a659-7172622e2e14	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 11:54:32.28588+00	2026-08-14 11:54:32.28588+00
-689b8f6f-f14e-4242-a4c6-08869388a54d	560abf11-6349-490d-a659-7172622e2e14	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-14 11:54:32.285952+00	2026-08-14 11:54:32.285952+00
-44779392-67ed-4f1f-b5a2-cb12683c1223	560abf11-6349-490d-a659-7172622e2e14	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 11:54:32.285996+00	2026-08-14 11:54:32.285996+00
-4c4358a1-a875-445e-a0ca-114201ade3ae	5c766979-4718-48bb-a05f-7f1749a36934	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 11:54:35.073068+00	2026-08-14 11:54:35.073068+00
-23f723ae-b6d2-44a8-8923-be2039509f30	3fa974df-178d-4cc7-9956-a5f9879fad8e	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 11:54:36.802604+00	2026-08-14 11:54:36.802604+00
 960bcc84-8c9c-4e1c-b2d2-cf81344b583f	d481c031-7844-43a3-a756-9dc05bbb200a	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 13:35:00.115681+00	2026-08-14 13:35:00.115681+00
-0aa24cc7-c2f1-47ae-a5ce-8b75c774c771	5c766979-4718-48bb-a05f-7f1749a36934	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 11:54:35.072842+00	2026-08-14 11:54:35.072842+00
-2654640c-bf2b-4d68-9890-e6c5c16d45a2	5c766979-4718-48bb-a05f-7f1749a36934	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-14 11:54:35.07289+00	2026-08-14 11:54:35.07289+00
-ae4905b1-b2b6-42db-b489-abd9d8ff5532	5c766979-4718-48bb-a05f-7f1749a36934	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 11:54:35.072935+00	2026-08-14 11:54:35.072935+00
-d34cfec7-8323-41cc-bbeb-43669665e5ca	3fa974df-178d-4cc7-9956-a5f9879fad8e	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 11:54:36.802323+00	2026-08-14 11:54:36.802323+00
-914c7aee-c849-4178-8c24-07400eee6bd6	3fa974df-178d-4cc7-9956-a5f9879fad8e	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-14 11:54:36.802411+00	2026-08-14 11:54:36.802411+00
-d62cbd71-bf0d-4fb8-821c-33447cfadb4c	3fa974df-178d-4cc7-9956-a5f9879fad8e	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 11:54:36.802461+00	2026-08-14 11:54:36.802461+00
 511e9674-d945-4686-a1e1-826023933933	cc782944-63d0-4b8b-83f2-608759f82136	f51d20c3-0652-4a55-80f5-ddc5c57ec740	DELIVERED	2026-08-14 13:06:06.407654+00	2026-08-12 09:54:51.37548+00	2026-08-12 09:54:51.37548+00
 4c8d0d31-e90a-4a3c-8873-2020093db32a	942bfa7c-ec1c-4c84-bc84-d5a566528887	f51d20c3-0652-4a55-80f5-ddc5c57ec740	DELIVERED	2026-08-14 13:06:06.407654+00	2026-08-12 09:56:57.635256+00	2026-08-12 09:56:57.635256+00
 3aaecde1-1ead-48a0-a63d-68c00455deb3	c23ff65b-ea31-4a4f-828e-d7e51a5a759d	f51d20c3-0652-4a55-80f5-ddc5c57ec740	DELIVERED	2026-08-14 13:06:06.407654+00	2026-08-12 11:25:57.149424+00	2026-08-12 11:25:57.149424+00
@@ -5319,54 +5417,16 @@ f68d00c4-f1ba-4c3e-81d8-9ed15b57bb5c	d481c031-7844-43a3-a756-9dc05bbb200a	14d3d3
 72807344-88de-48e4-998e-ded843f9c576	d481c031-7844-43a3-a756-9dc05bbb200a	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-14 13:35:00.11556+00	2026-08-14 13:35:00.11556+00
 1731e7fe-d3f6-4d30-a440-d03e422ee1c2	d481c031-7844-43a3-a756-9dc05bbb200a	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 13:35:00.115599+00	2026-08-14 13:35:00.115599+00
 77f2c252-2fe5-4866-acc2-25eee1eaedd4	b2fb8975-5bda-4e89-86e6-d79e07506d6b	5a23056a-db18-40de-a2b3-8777bc81d290	DELIVERED	2026-08-14 13:36:12.022857+00	2026-08-14 13:34:58.551259+00	2026-08-14 13:34:58.551259+00
-774d9355-a049-48ec-a61c-6de1e67fc3f4	c93f1869-4e55-469d-8924-d2519acd6a63	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 13:43:10.548147+00	2026-08-14 13:43:10.548147+00
-771784d1-4e77-48fa-b4b5-ff63decb005c	c93f1869-4e55-469d-8924-d2519acd6a63	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-14 13:43:10.548195+00	2026-08-14 13:43:10.548195+00
-94502164-4784-475f-99b5-11690f416327	c93f1869-4e55-469d-8924-d2519acd6a63	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 13:43:10.54828+00	2026-08-14 13:43:10.54828+00
-13b2662d-a122-45e4-b619-8e1e087a608d	5a0ab658-ae38-47b1-84be-5dc33b885d2c	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 13:43:13.13945+00	2026-08-14 13:43:13.13945+00
-c3218ef9-ba51-49fb-b4c3-1014e760b77b	5a0ab658-ae38-47b1-84be-5dc33b885d2c	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-14 13:43:13.139492+00	2026-08-14 13:43:13.139492+00
-810467d9-964a-426d-bab4-2227b0731034	5a0ab658-ae38-47b1-84be-5dc33b885d2c	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 13:43:13.13953+00	2026-08-14 13:43:13.13953+00
-60bbdc84-c3bc-4405-bd1c-e57edd513bba	58b92984-c0bc-42d7-9d72-2032f7940fe3	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 13:42:46.177763+00	2026-08-14 13:42:46.177763+00
-4274591f-c2d2-48f3-aead-8e63ec8ac602	58b92984-c0bc-42d7-9d72-2032f7940fe3	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-14 13:42:46.177807+00	2026-08-14 13:42:46.177807+00
-7d72e049-2af1-4e3a-9e8f-2c7251e36763	58b92984-c0bc-42d7-9d72-2032f7940fe3	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 13:42:46.177844+00	2026-08-14 13:42:46.177844+00
-a760d20a-df1c-460e-ac17-7486f9f2cced	2b8da029-9e00-4463-864d-eb73d3721016	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 13:43:15.075934+00	2026-08-14 13:43:15.075934+00
-28ec81af-2b58-4244-8cfe-9b11f6ad878d	c93f1869-4e55-469d-8924-d2519acd6a63	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 15:23:06.631749+00	2026-08-14 13:43:10.548396+00	2026-08-14 13:43:10.548396+00
 2ff2fa49-9ad3-4a6d-8f7f-25f7e6321a84	d481c031-7844-43a3-a756-9dc05bbb200a	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 15:23:12.810275+00	2026-08-14 13:35:00.117311+00	2026-08-14 13:35:00.117311+00
-722342f9-732e-4543-827f-285abaaa4057	550e3a86-a646-428c-9277-2cbdecb1d0c7	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 17:21:41.163556+00	2026-08-14 11:41:15.181401+00	2026-08-14 11:41:15.181401+00
-dbddf011-804c-4e53-a2a0-c7ed4469857d	2b8da029-9e00-4463-864d-eb73d3721016	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	2026-08-14 17:34:46.825064+00	2026-08-14 13:43:15.07598+00	2026-08-14 13:43:15.07598+00
 1136ee86-a6ef-4b8e-b55e-45b70565877d	19f35e89-ccb3-4469-af50-315d1905c90b	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-13 23:07:29.886016+00	2026-08-13 23:07:29.886016+00
-2f9805b5-0b2e-4bfc-9b5d-92f946985c90	550e3a86-a646-428c-9277-2cbdecb1d0c7	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-14 11:41:15.181548+00	2026-08-14 11:41:15.181548+00
-742a43a3-9616-4601-a6d7-d1561e5e5f5f	3fa974df-178d-4cc7-9956-a5f9879fad8e	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-14 11:54:36.802656+00	2026-08-14 11:54:36.802656+00
 b3b1d7ff-eb31-43e1-b7e6-82edc7964b79	d481c031-7844-43a3-a756-9dc05bbb200a	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-14 13:35:00.117516+00	2026-08-14 13:35:00.117516+00
-24142895-7328-4563-aee6-3c7b614565b8	550e3a86-a646-428c-9277-2cbdecb1d0c7	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 11:41:15.17864+00	2026-08-14 11:41:15.17864+00
-63fc3b23-5545-4f99-a456-ece9e4981938	560abf11-6349-490d-a659-7172622e2e14	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 11:54:32.284786+00	2026-08-14 11:54:32.284786+00
-46fc6f3d-76e8-446e-8e27-9c3ac893e085	5c766979-4718-48bb-a05f-7f1749a36934	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 11:54:35.072735+00	2026-08-14 11:54:35.072735+00
-84f63f99-2c52-4ea1-af72-1263ca331236	550e3a86-a646-428c-9277-2cbdecb1d0c7	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 11:41:15.180499+00	2026-08-14 11:41:15.180499+00
-7531fad1-124a-4987-b545-28cd3bd9511a	560abf11-6349-490d-a659-7172622e2e14	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 11:54:32.286059+00	2026-08-14 11:54:32.286059+00
-19170acd-840e-4afa-9bd7-8a7ffcbb8b7a	5c766979-4718-48bb-a05f-7f1749a36934	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 11:54:35.072978+00	2026-08-14 11:54:35.072978+00
-1d81e177-f8c7-4a2e-b9ea-7c502ec8cca7	3fa974df-178d-4cc7-9956-a5f9879fad8e	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 11:54:36.802508+00	2026-08-14 11:54:36.802508+00
 42b13946-4719-4a24-8b44-69f17c0812f0	d481c031-7844-43a3-a756-9dc05bbb200a	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 13:35:00.115643+00	2026-08-14 13:35:00.115643+00
-b675cff2-8f42-4680-9222-f6332391dd0a	c93f1869-4e55-469d-8924-d2519acd6a63	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 13:43:10.548322+00	2026-08-14 13:43:10.548322+00
-e7bdb75f-2842-489b-a8b9-a0429c536bab	5a0ab658-ae38-47b1-84be-5dc33b885d2c	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 13:43:13.139616+00	2026-08-14 13:43:13.139616+00
-e3fda539-681f-43d8-aa1b-fe893119d356	58b92984-c0bc-42d7-9d72-2032f7940fe3	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 13:42:46.177918+00	2026-08-14 13:42:46.177918+00
-e6aae262-331c-41d0-9f77-16a448815155	2b8da029-9e00-4463-864d-eb73d3721016	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 13:43:15.076017+00	2026-08-14 13:43:15.076017+00
 122158f1-643c-4647-bda8-ceafa39ebbc4	cd0e425d-7c6c-4a84-a471-33e563513e64	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	2026-08-18 02:59:11.262954+00	2026-08-15 10:17:26.469772+00	2026-08-15 10:17:26.469772+00
 18705013-cc13-474c-a9be-4544a1e26ded	56be18f4-8b1e-46a1-b61f-f41019b04b92	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	2026-08-18 02:59:11.262954+00	2026-08-15 10:17:26.922552+00	2026-08-15 10:17:26.922552+00
 62f49c48-1ecd-41a3-8320-fb28159f820c	52c73dda-434e-42fe-9ea7-15e6dba75997	7b29bf58-0a1b-4741-adbf-a1c595f37b33	DELIVERED	\N	2026-08-18 03:45:36.617327+00	2026-08-18 03:45:36.617327+00
-897a8f59-6964-4d93-8f95-5d6fc16a76e0	c5660c61-6237-4237-bb3d-5c7dab5fefa5	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 13:42:47.619762+00	2026-08-14 13:42:47.619762+00
-da509136-786d-4939-b9e9-ed30692558b3	c5660c61-6237-4237-bb3d-5c7dab5fefa5	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-14 13:42:47.619853+00	2026-08-14 13:42:47.619853+00
-9a00f947-c112-4bce-96c9-7eb6a42b9efe	c5660c61-6237-4237-bb3d-5c7dab5fefa5	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 13:42:47.619961+00	2026-08-14 13:42:47.619961+00
-4fbb0db6-3737-4e18-92f3-dfceff91df43	47f17114-0224-449e-b9b2-a2c2ed4153aa	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 13:42:49.227862+00	2026-08-14 13:42:49.227862+00
-9e2e5c9e-7d83-47f4-8d80-607dff09dc9b	47f17114-0224-449e-b9b2-a2c2ed4153aa	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-14 13:42:49.227923+00	2026-08-14 13:42:49.227923+00
-aec71d5a-b661-4313-a19d-ec0d21d760aa	47f17114-0224-449e-b9b2-a2c2ed4153aa	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 13:42:49.227974+00	2026-08-14 13:42:49.227974+00
 bedca9da-c892-43fe-ba08-7c1dde06cefb	52c73dda-434e-42fe-9ea7-15e6dba75997	a0000000-0000-4000-8000-000000000002	DELIVERED	2026-08-18 13:53:57.227396+00	2026-08-18 03:45:36.617969+00	2026-08-18 03:45:36.617969+00
 52c68715-c8c2-483f-aff6-cb95d0e1b734	e5b1402a-0c74-49f7-8591-4f2bb6b4cc53	a0000000-0000-4000-8000-000000000002	DELIVERED	2026-08-19 02:36:14.864086+00	2026-08-17 16:32:41.802168+00	2026-08-17 16:32:41.802168+00
-e2a87ba8-0766-413c-8a1f-91740504f0e1	5a0ab658-ae38-47b1-84be-5dc33b885d2c	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 15:22:46.239961+00	2026-08-14 13:43:13.13986+00	2026-08-14 13:43:13.13986+00
 3df3fc7f-4a4c-40d3-ba4e-c030bf6c46e2	5526c0de-43f7-4567-8c0a-0605f487f433	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 17:21:41.163556+00	2026-08-13 22:36:10.949853+00	2026-08-13 22:36:10.949853+00
-15169386-838b-4b4a-b3c3-3c9cbf550d9b	aef1bacb-90f1-4597-b2ec-929801e98067	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 17:21:41.163556+00	2026-08-13 22:41:12.399536+00	2026-08-13 22:41:12.399536+00
-a222beb4-e477-40fa-9f21-5f61f9705f28	560abf11-6349-490d-a659-7172622e2e14	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 17:21:41.163556+00	2026-08-14 11:54:32.286157+00	2026-08-14 11:54:32.286157+00
-c76f2408-e4e6-4938-9995-f4c120a4c6f7	5c766979-4718-48bb-a05f-7f1749a36934	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 17:21:41.163556+00	2026-08-14 11:54:35.074235+00	2026-08-14 11:54:35.074235+00
-643d6f61-042a-47fd-9022-c0dd4e919fc0	58b92984-c0bc-42d7-9d72-2032f7940fe3	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 17:21:41.163556+00	2026-08-14 13:42:46.177991+00	2026-08-14 13:42:46.177991+00
-83a22ada-1a78-4eaf-bf98-bf7846eab474	c5660c61-6237-4237-bb3d-5c7dab5fefa5	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-14 17:21:41.163556+00	2026-08-14 13:42:47.620128+00	2026-08-14 13:42:47.620128+00
 408aa02c-1ccb-408f-bc55-34c25f4bcdbf	827b2608-0881-4566-b4a2-3c29feea3a31	ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2	DELIVERED	\N	2026-08-14 19:11:39.25328+00	2026-08-14 19:11:39.25328+00
 5901b4ec-f8ca-429c-84f4-b5e013db25ba	1b1ecf34-74ed-40c5-981a-1bf4c6a66273	ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2	DELIVERED	\N	2026-08-14 19:18:19.754941+00	2026-08-14 19:18:19.754941+00
 f4519f3b-9b68-4112-bb01-9f532d6b9e9e	72e93369-14b6-4158-a995-760b4a8d219b	ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2	DELIVERED	\N	2026-08-14 19:18:20.138445+00	2026-08-14 19:18:20.138445+00
@@ -5377,16 +5437,12 @@ b1356761-1be1-4888-a66b-5695b528a34c	52c73dda-434e-42fe-9ea7-15e6dba75997	d0eeda
 53bbe7f7-b025-4274-b5b1-064b9721e296	e1a8bb07-a06c-4db8-a117-ca2d1fac437e	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-14 19:20:40.924013+00	2026-08-14 19:20:40.924013+00
 fb984f00-7dec-4612-86f9-55e09bed9e21	e1a8bb07-a06c-4db8-a117-ca2d1fac437e	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-14 19:20:40.924105+00	2026-08-14 19:20:40.924105+00
 354ad1f9-5985-45b2-8f35-4be8b39c918d	e1a8bb07-a06c-4db8-a117-ca2d1fac437e	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-14 19:20:40.924189+00	2026-08-14 19:20:40.924189+00
-bdd50e05-03f4-47a5-bc37-cdbbd822c471	2b8da029-9e00-4463-864d-eb73d3721016	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 13:43:15.076087+00	2026-08-14 13:43:15.076087+00
 124890ef-56e5-4095-a717-f708cc5ed12c	452d058a-66cd-42d0-9acb-4a01119448a3	75f5d759-5435-4eb6-865a-097b02ffcd7a	DELIVERED	\N	2026-08-14 20:20:19.008813+00	2026-08-14 20:20:19.008813+00
 0ac940d4-20ed-405a-9a63-59b50b09463b	9d6d6f5d-d445-447d-bf1e-e2babe7b5fc4	ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2	DELIVERED	\N	2026-08-14 20:20:27.242845+00	2026-08-14 20:20:27.242845+00
 7111dbf3-ee8b-457b-ad6e-6fc00be3b3b0	d3cd6fe3-acc5-4a86-a4e9-c1012098b98e	75f5d759-5435-4eb6-865a-097b02ffcd7a	DELIVERED	\N	2026-08-14 20:20:27.722827+00	2026-08-14 20:20:27.722827+00
 947f0d7d-b9ab-44ad-91e0-a2a8ab3fe930	98f2739d-0674-4d9e-aa39-491a0d589398	ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2	DELIVERED	\N	2026-08-15 01:00:00.965734+00	2026-08-15 01:00:00.965734+00
 cca97cf9-d5c4-4094-b27a-18f893280fb8	98f2739d-0674-4d9e-aa39-491a0d589398	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 01:00:00.966754+00	2026-08-15 01:00:00.966754+00
-2ec709c3-8021-4549-88ea-5f951f125dc0	2b8da029-9e00-4463-864d-eb73d3721016	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:09:00.793088+00	2026-08-14 13:43:15.076121+00	2026-08-14 13:43:15.076121+00
-6b33b5c5-d122-47a4-98df-33e75492cfc4	aef1bacb-90f1-4597-b2ec-929801e98067	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-13 22:41:12.399634+00	2026-08-13 22:41:12.399634+00
 717fd975-1d39-4453-a141-309027ec1ff5	7b6af253-0756-4e48-82eb-6abc543bad6c	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-13 09:06:56.265401+00	2026-08-13 09:06:56.265401+00
-601e108f-63a3-4a42-ad6e-44a37ad0cc38	0d3626b8-19e3-4424-ab66-7dbe8553a240	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-13 22:29:00.188985+00	2026-08-13 22:29:00.188985+00
 279ad916-2768-415e-89ca-4171df68bc01	5ba1ee2f-c081-41d6-8850-75767de01660	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-10 23:05:10.144916+00	2026-08-10 23:05:10.144916+00
 7d47df29-4179-4431-bff3-c5bd8e55a6fa	5f26372e-c798-49a8-9dd9-031f6e2529be	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-11 03:03:21.143663+00	2026-08-11 03:03:21.143663+00
 fdea7a81-0c8b-439d-a2e1-d72608a795c5	5b0ac8df-5215-4420-a45a-93175b0eaf1e	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-13 11:23:02.213431+00	2026-08-13 11:23:02.213431+00
@@ -5394,117 +5450,41 @@ fdea7a81-0c8b-439d-a2e1-d72608a795c5	5b0ac8df-5215-4420-a45a-93175b0eaf1e	5a23ed
 df23245b-ec07-4718-9f31-2e5be656cc7c	36506c6b-bd50-4657-b46d-3f7ec4c195f1	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-11 16:00:13.281064+00	2026-08-11 16:00:13.281064+00
 8308e3ef-20f9-46b4-b2ad-8a89ba27d8c7	23d3812a-e786-44e0-8603-0521d97c62d4	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-11 16:04:06.446328+00	2026-08-11 16:04:06.446328+00
 b13c5b77-9610-43ad-b4b5-6cf163aa29f2	5526c0de-43f7-4567-8c0a-0605f487f433	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-13 22:36:10.950446+00	2026-08-13 22:36:10.950446+00
-b2169986-ff56-462e-8649-9b985e2336bb	47f17114-0224-449e-b9b2-a2c2ed4153aa	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	2026-08-15 10:10:01.642169+00	2026-08-14 13:42:49.22818+00	2026-08-14 13:42:49.22818+00
 327254dd-8940-43dd-a083-b905eae55a09	8cb16bbc-63dc-40bd-9944-f12d87239da8	170a9ac8-2b59-4851-ae0c-2c9af2dc087d	DELIVERED	\N	2026-08-15 10:12:39.189833+00	2026-08-15 10:12:39.189833+00
-068652cd-abee-4ab5-b283-13a784a8258d	c5660c61-6237-4237-bb3d-5c7dab5fefa5	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 13:42:47.620074+00	2026-08-14 13:42:47.620074+00
-94914b85-c6fe-48d0-a746-8df8f9d13cc3	47f17114-0224-449e-b9b2-a2c2ed4153aa	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 13:42:49.228122+00	2026-08-14 13:42:49.228122+00
 6d7439c8-540a-45b4-baef-281c4f10e4c1	10c68522-71a0-4200-bae8-8f179f2945eb	27281913-9f97-4a5e-8b37-af036422f02b	DELIVERED	\N	2026-08-15 10:12:52.769808+00	2026-08-15 10:12:52.769808+00
 87b77a30-3904-437a-958a-09b65b251ca4	e1a8bb07-a06c-4db8-a117-ca2d1fac437e	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 19:20:40.924829+00	2026-08-14 19:20:40.924829+00
 4b0951fe-0d2b-4e0e-9350-bed240ae53f7	56be18f4-8b1e-46a1-b61f-f41019b04b92	170a9ac8-2b59-4851-ae0c-2c9af2dc087d	DELIVERED	\N	2026-08-15 10:17:26.922135+00	2026-08-15 10:17:26.922135+00
 a1c7d70f-9559-4978-b090-bc894439a2fd	56be18f4-8b1e-46a1-b61f-f41019b04b92	27281913-9f97-4a5e-8b37-af036422f02b	DELIVERED	\N	2026-08-15 10:17:26.922381+00	2026-08-15 10:17:26.922381+00
 48719d37-bf58-49fd-aacc-808e1b37f354	66347aca-86c6-469a-96ac-aa1c4f362886	170a9ac8-2b59-4851-ae0c-2c9af2dc087d	DELIVERED	\N	2026-08-15 10:27:28.128331+00	2026-08-15 10:27:28.128331+00
 19ffe153-4f80-4ee4-9a09-159ad7cdb3d5	66347aca-86c6-469a-96ac-aa1c4f362886	27281913-9f97-4a5e-8b37-af036422f02b	DELIVERED	\N	2026-08-15 10:27:28.128621+00	2026-08-15 10:27:28.128621+00
-59a0ed6e-9091-4d32-b0b9-536513823c3b	98abb4da-e12e-48fa-8e4b-6baafaaff67a	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 10:29:50.224422+00	2026-08-15 10:29:50.224422+00
 2e302c72-0120-4616-8a76-146eac531b18	fc6792e7-93dd-4817-bc5d-641bf159d924	f51d20c3-0652-4a55-80f5-ddc5c57ec740	DELIVERED	2026-08-15 17:10:24.36792+00	2026-08-15 10:12:49.644002+00	2026-08-15 10:12:49.644002+00
 4fadd746-8cf9-4af5-9dc6-70c1eb495b72	83984803-7099-4dd3-ba66-0e6ca37a769a	5a23056a-db18-40de-a2b3-8777bc81d290	DELIVERED	2026-08-15 17:18:25.229729+00	2026-08-15 10:12:47.801154+00	2026-08-15 10:12:47.801154+00
 4718a4a8-4aa5-42e6-8d26-28d7240c6ebe	56be18f4-8b1e-46a1-b61f-f41019b04b92	5a23056a-db18-40de-a2b3-8777bc81d290	DELIVERED	2026-08-15 17:18:25.229729+00	2026-08-15 10:17:26.922462+00	2026-08-15 10:17:26.922462+00
 0ff5a165-84db-4eb8-bc35-2a3d490c0ccb	66347aca-86c6-469a-96ac-aa1c4f362886	5a23056a-db18-40de-a2b3-8777bc81d290	DELIVERED	2026-08-15 17:18:25.229729+00	2026-08-15 10:27:28.129394+00	2026-08-15 10:27:28.129394+00
-c8305473-f237-4dbd-9d00-323d1e6de9dc	c5660c61-6237-4237-bb3d-5c7dab5fefa5	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 13:42:47.619497+00	2026-08-14 13:42:47.619497+00
-40e038ab-48cf-44e5-9d7b-4e33c761c5bd	47f17114-0224-449e-b9b2-a2c2ed4153aa	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 13:42:49.227588+00	2026-08-14 13:42:49.227588+00
 c712fc7f-8a62-4431-9fda-cfc94f37f786	e1a8bb07-a06c-4db8-a117-ca2d1fac437e	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 19:20:40.923828+00	2026-08-14 19:20:40.923828+00
 6e3ceef5-3d8f-4588-97c9-50b94b928de5	cd0e425d-7c6c-4a84-a471-33e563513e64	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-15 23:37:29.502281+00	2026-08-15 10:17:26.470062+00	2026-08-15 10:17:26.470062+00
-db06e44b-dfba-4429-930b-112b5cb52b4c	2b8da029-9e00-4463-864d-eb73d3721016	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 13:43:15.076052+00	2026-08-14 13:43:15.076052+00
-e548558f-818c-4dfb-871b-95a528f5643a	c5660c61-6237-4237-bb3d-5c7dab5fefa5	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 13:42:47.620018+00	2026-08-14 13:42:47.620018+00
-7180b5bd-88d1-4025-9855-fdce35b53b43	47f17114-0224-449e-b9b2-a2c2ed4153aa	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 13:42:49.228074+00	2026-08-14 13:42:49.228074+00
-05e6fd99-0ac3-40c2-b99b-2f050e574618	98abb4da-e12e-48fa-8e4b-6baafaaff67a	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 10:29:50.224422+00	2026-08-15 10:29:50.224422+00
-f6647775-05ac-4031-aa62-e9d802f0054e	98abb4da-e12e-48fa-8e4b-6baafaaff67a	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 10:29:50.224422+00	2026-08-15 10:29:50.224422+00
 7b58a7f8-a2e9-45a9-89f1-200b48ef29c8	52c73dda-434e-42fe-9ea7-15e6dba75997	ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2	DELIVERED	2026-08-18 03:46:00.512016+00	2026-08-18 03:45:36.618438+00	2026-08-18 03:45:36.618438+00
 ea89cbd3-c6c0-43b8-b22c-d74d94d41cbc	f58393b9-03de-4f4c-b2ba-a5e9dc7c63eb	a0000000-0000-4000-8000-000000000002	DELIVERED	2026-08-19 02:36:14.864086+00	2026-08-18 03:01:37.678086+00	2026-08-18 03:01:37.678086+00
-e2bc4be2-86aa-4021-9912-44bff3f7271f	98abb4da-e12e-48fa-8e4b-6baafaaff67a	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 10:29:50.224422+00	2026-08-15 10:29:50.224422+00
-0249f35c-95bf-464a-a1a2-3018b89bc397	738fcec0-385b-4d07-a589-c83ac6c0ff0b	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 10:29:54.068146+00	2026-08-15 10:29:54.068146+00
-6232be65-ad89-4161-bb0b-96d2f93b1e5d	738fcec0-385b-4d07-a589-c83ac6c0ff0b	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 10:29:54.068146+00	2026-08-15 10:29:54.068146+00
-b9e6e751-d24b-4b0c-af2d-f754362f440a	738fcec0-385b-4d07-a589-c83ac6c0ff0b	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 10:29:54.068146+00	2026-08-15 10:29:54.068146+00
-e067134f-c744-459b-87bb-3c7da5642c88	738fcec0-385b-4d07-a589-c83ac6c0ff0b	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 10:29:54.068146+00	2026-08-15 10:29:54.068146+00
-efd8866f-5d13-4b1c-a1b6-2ccd55e579ec	a96e5b86-cb9c-446c-9e58-acba8fdef42e	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 10:29:58.189653+00	2026-08-15 10:29:58.189653+00
-8219209e-3fb5-42a6-9851-1b3cb96471f4	a8306d26-d7a7-43ca-8e47-bd1a9faeb708	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 10:29:58.058552+00	2026-08-15 10:29:58.058552+00
-425efcdd-0f22-476a-8d5e-e06eef2568d7	a96e5b86-cb9c-446c-9e58-acba8fdef42e	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 10:29:58.189214+00	2026-08-15 10:29:58.189214+00
-0c60b47e-bf5f-4a73-b353-19a661026834	a96e5b86-cb9c-446c-9e58-acba8fdef42e	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 10:29:58.189397+00	2026-08-15 10:29:58.189397+00
-887493a8-9093-487a-82bb-a27fbe3cb3f3	a96e5b86-cb9c-446c-9e58-acba8fdef42e	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 10:29:58.189525+00	2026-08-15 10:29:58.189525+00
-785cdc3c-778b-4e37-9c7e-c83f75407538	8a974d2d-0354-43d6-91d6-bcd951aaefe8	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 10:30:03.556408+00	2026-08-15 10:30:03.556408+00
-6b6125d7-b9f4-42f6-9956-2be29188b93a	6b92414e-aa43-4820-810b-1b06376a786c	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 10:30:05.449919+00	2026-08-15 10:30:05.449919+00
 562b4cad-d7d7-4f17-bbcc-730826a75115	0b29d1b5-bf58-4896-bf91-6f4641eb5468	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 10:52:30.690236+00	2026-08-15 10:52:30.690236+00
-94dda362-3fac-43fa-9d1a-9c75855a0dc6	a8306d26-d7a7-43ca-8e47-bd1a9faeb708	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 10:29:58.058552+00	2026-08-15 10:29:58.058552+00
-508d220a-3b6c-42d7-8976-091b8595af88	a8306d26-d7a7-43ca-8e47-bd1a9faeb708	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 10:29:58.058552+00	2026-08-15 10:29:58.058552+00
-436d88e3-72f7-418f-ac24-80f59921a905	a8306d26-d7a7-43ca-8e47-bd1a9faeb708	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 10:29:58.058552+00	2026-08-15 10:29:58.058552+00
-67abe161-0307-4dd5-8b4b-98f453a41eb1	8b26c350-b1ab-497f-bf25-9ca4e235b04f	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 11:02:54.754279+00	2026-08-15 11:02:54.754279+00
-5ccfd059-8299-4e86-b588-2a3efc7507aa	8a974d2d-0354-43d6-91d6-bcd951aaefe8	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 10:30:03.556012+00	2026-08-15 10:30:03.556012+00
-b37fde01-53ad-4cb2-af7f-fd13cea98547	8a974d2d-0354-43d6-91d6-bcd951aaefe8	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 10:30:03.556078+00	2026-08-15 10:30:03.556078+00
-4b1f40c3-9994-423c-bf67-15f44cb5d953	8a974d2d-0354-43d6-91d6-bcd951aaefe8	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 10:30:03.556179+00	2026-08-15 10:30:03.556179+00
-990f8231-e780-4748-b5d9-62f6b22f59b6	6b92414e-aa43-4820-810b-1b06376a786c	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 10:30:05.44955+00	2026-08-15 10:30:05.44955+00
-72d0269c-7ca3-49de-afc6-af19e0cfd157	6b92414e-aa43-4820-810b-1b06376a786c	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 10:30:05.449602+00	2026-08-15 10:30:05.449602+00
-93ffe5ad-0137-425f-b6a1-ef6e89017934	6b92414e-aa43-4820-810b-1b06376a786c	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 10:30:05.449675+00	2026-08-15 10:30:05.449675+00
 181dcbbe-cc7d-4a77-bbc9-d0ebb478e950	0b29d1b5-bf58-4896-bf91-6f4641eb5468	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 10:52:30.690046+00	2026-08-15 10:52:30.690046+00
 72a36df5-735d-4be9-84bf-b737b7b2edce	0b29d1b5-bf58-4896-bf91-6f4641eb5468	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 10:52:30.690097+00	2026-08-15 10:52:30.690097+00
 3686350f-bb28-47ee-b130-dbd46e118259	0b29d1b5-bf58-4896-bf91-6f4641eb5468	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 10:52:30.690141+00	2026-08-15 10:52:30.690141+00
-85cae444-bb78-44b5-a362-b0928956d4d3	8b26c350-b1ab-497f-bf25-9ca4e235b04f	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 11:02:54.754279+00	2026-08-15 11:02:54.754279+00
-6f24b137-d9d9-4f04-a7c3-60c71ff22fc0	8b26c350-b1ab-497f-bf25-9ca4e235b04f	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 11:02:54.754279+00	2026-08-15 11:02:54.754279+00
-1089bd23-0b1c-48e1-9679-b08e2c23d851	8b26c350-b1ab-497f-bf25-9ca4e235b04f	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 11:02:54.754279+00	2026-08-15 11:02:54.754279+00
-31df546d-31d7-4fe5-bcaf-77eef0558491	28d4c62d-483f-48e0-9d67-a339d9fd9c76	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 11:03:00.939765+00	2026-08-15 11:03:00.939765+00
-c3c07c83-7bb0-456c-9bea-bdaf14803e84	28d4c62d-483f-48e0-9d67-a339d9fd9c76	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 11:03:00.939765+00	2026-08-15 11:03:00.939765+00
-3c88e15d-1131-4c30-a332-511944f70c7b	28d4c62d-483f-48e0-9d67-a339d9fd9c76	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 11:03:00.939765+00	2026-08-15 11:03:00.939765+00
-81b18997-2eb0-4898-8bca-ea925a5a1c7c	a8a66a9c-ad12-49ca-bdf0-debbad5ded44	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 11:03:03.442309+00	2026-08-15 11:03:03.442309+00
-ae378662-72df-423e-84bf-ab9bbc74ef77	a8a66a9c-ad12-49ca-bdf0-debbad5ded44	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 11:03:03.442309+00	2026-08-15 11:03:03.442309+00
-465edaaa-38cb-4d97-8616-fa2b03c45954	a8a66a9c-ad12-49ca-bdf0-debbad5ded44	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 11:03:03.442309+00	2026-08-15 11:03:03.442309+00
-7b302991-add1-4d56-9253-679a52f0c1ff	79b5d536-464a-49e7-9fc9-bdeb59b62ab8	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 11:03:04.463111+00	2026-08-15 11:03:04.463111+00
-334b2295-2535-4844-937c-061a9a6a0fb7	79b5d536-464a-49e7-9fc9-bdeb59b62ab8	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 11:03:04.463239+00	2026-08-15 11:03:04.463239+00
-ceeb6625-a305-4509-ba60-e8505a89ba56	79b5d536-464a-49e7-9fc9-bdeb59b62ab8	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 11:03:04.463341+00	2026-08-15 11:03:04.463341+00
 b066fadc-bad4-42e0-b541-bd7990b631d7	c191118e-9dad-4168-a761-da60088d5461	170a9ac8-2b59-4851-ae0c-2c9af2dc087d	DELIVERED	\N	2026-08-15 11:12:04.432856+00	2026-08-15 11:12:04.432856+00
 7f139d09-7a21-42a6-8daa-4da31e5c8c9a	c191118e-9dad-4168-a761-da60088d5461	27281913-9f97-4a5e-8b37-af036422f02b	DELIVERED	\N	2026-08-15 11:12:04.433794+00	2026-08-15 11:12:04.433794+00
 518e0799-4eb8-4006-94c1-44056f454a74	c191118e-9dad-4168-a761-da60088d5461	f51d20c3-0652-4a55-80f5-ddc5c57ec740	DELIVERED	2026-08-15 17:10:24.36792+00	2026-08-15 11:12:04.433794+00	2026-08-15 11:12:04.433794+00
 a452d236-a231-4c68-bcaa-743815307089	83d2f63e-a2a7-4253-be26-0ea340d23497	5a23056a-db18-40de-a2b3-8777bc81d290	DELIVERED	2026-08-15 17:18:25.229729+00	2026-08-15 10:52:29.251617+00	2026-08-15 10:52:29.251617+00
 094fc9f7-57fe-415e-9860-6e41d64ecab4	c191118e-9dad-4168-a761-da60088d5461	5a23056a-db18-40de-a2b3-8777bc81d290	DELIVERED	2026-08-15 17:18:25.229729+00	2026-08-15 11:12:04.433794+00	2026-08-15 11:12:04.433794+00
-4814365e-a30d-4dfa-8f41-4b6f2244733f	738fcec0-385b-4d07-a589-c83ac6c0ff0b	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 10:29:54.068146+00	2026-08-15 10:29:54.068146+00
-fcf6abf1-ec03-47a1-9220-6654516dd84e	a96e5b86-cb9c-446c-9e58-acba8fdef42e	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 10:29:58.181893+00	2026-08-15 10:29:58.181893+00
-8239b998-b0b3-4d55-aee0-04841685ad4a	a8306d26-d7a7-43ca-8e47-bd1a9faeb708	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 10:29:58.057619+00	2026-08-15 10:29:58.057619+00
-7f50d5b8-07d3-456b-98be-96b4b95c1843	8a974d2d-0354-43d6-91d6-bcd951aaefe8	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 10:30:03.555869+00	2026-08-15 10:30:03.555869+00
-8176f7cf-2cef-40d2-9667-02ed27afab89	6b92414e-aa43-4820-810b-1b06376a786c	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 10:30:05.449438+00	2026-08-15 10:30:05.449438+00
-a457a6dc-4352-4f5a-8bb0-d57959bb5e2c	98abb4da-e12e-48fa-8e4b-6baafaaff67a	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 10:29:50.224422+00	2026-08-15 10:29:50.224422+00
-7f873324-3fa1-4f18-8d52-51b4654cdccc	738fcec0-385b-4d07-a589-c83ac6c0ff0b	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 10:29:54.068146+00	2026-08-15 10:29:54.068146+00
-e3b8b69a-25f7-487b-9af3-d729b7fe5450	a96e5b86-cb9c-446c-9e58-acba8fdef42e	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 10:29:58.189572+00	2026-08-15 10:29:58.189572+00
-4cca2920-2ddb-4fe4-8bb0-4d5ab17ca72e	a8306d26-d7a7-43ca-8e47-bd1a9faeb708	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 10:29:58.058552+00	2026-08-15 10:29:58.058552+00
-6ae0dc17-b438-4e15-a63e-a9b4788e571b	8a974d2d-0354-43d6-91d6-bcd951aaefe8	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 10:30:03.556328+00	2026-08-15 10:30:03.556328+00
-de2c714f-4b7d-42ff-aa23-5830cfc47df5	6b92414e-aa43-4820-810b-1b06376a786c	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 10:30:05.449861+00	2026-08-15 10:30:05.449861+00
 589fa04c-39c6-4c1d-99e7-7d08c88e0946	0b29d1b5-bf58-4896-bf91-6f4641eb5468	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 10:52:30.690194+00	2026-08-15 10:52:30.690194+00
-9cc1f88f-bc50-4a01-a673-dcf25fcc7a0d	8b26c350-b1ab-497f-bf25-9ca4e235b04f	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 11:02:54.754279+00	2026-08-15 11:02:54.754279+00
-ca02880b-15df-4858-b0fe-16a45c523877	28d4c62d-483f-48e0-9d67-a339d9fd9c76	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 11:03:00.939765+00	2026-08-15 11:03:00.939765+00
 762bb8e6-e96d-43f8-aac6-6f320d60afa8	7c561c18-2ede-46d5-8c42-4b47a54a2847	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	2026-08-18 02:59:11.262954+00	2026-08-15 17:42:00.364505+00	2026-08-15 17:42:00.364505+00
 8132cebf-b35a-43c7-af89-d3521d84a99e	ced97e4a-98d2-4558-abf2-05d9f5b143d1	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	2026-08-18 02:59:11.262954+00	2026-08-15 17:42:40.627022+00	2026-08-15 17:42:40.627022+00
-9222345a-9c28-4f94-801c-526413e9bc17	d4514737-516d-4143-968c-4e8b387cfbc7	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 11:03:07.08729+00	2026-08-15 11:03:07.08729+00
-9872d993-9e15-4172-b843-3747af7ddd4c	d4514737-516d-4143-968c-4e8b387cfbc7	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 11:03:07.087413+00	2026-08-15 11:03:07.087413+00
-f46d9a52-2b68-474b-ac81-a8adc3126f5b	d4514737-516d-4143-968c-4e8b387cfbc7	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 11:03:07.087502+00	2026-08-15 11:03:07.087502+00
 3d4844f0-14f3-4f83-89cc-81fd822823e5	a07b7b58-fad5-4e5c-bece-0e66557a69b5	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	2026-08-18 02:59:11.262954+00	2026-08-15 17:42:40.94665+00	2026-08-15 17:42:40.94665+00
 28492c6c-d726-4826-bfce-69749f635af3	1c17f952-ee6c-4641-90a5-cb49ad0cf8bf	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	2026-08-18 02:59:11.262954+00	2026-08-15 17:49:40.562467+00	2026-08-15 17:49:40.562467+00
 aeeedf40-2188-48ea-afb6-f09b5114af4c	2188aac6-d3eb-4ef2-a62f-aaf8b86befae	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	2026-08-18 02:59:11.262954+00	2026-08-15 17:49:40.868718+00	2026-08-15 17:49:40.868718+00
-a6f8905b-de2c-4bf7-bfc6-c84c2376c8ee	77f0ef74-c6da-4bdb-9202-726887e4beec	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 11:03:11.568762+00	2026-08-15 11:03:11.568762+00
-63603e31-2cfe-4c6a-bfce-cd4d589adc5a	77f0ef74-c6da-4bdb-9202-726887e4beec	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 11:03:11.568801+00	2026-08-15 11:03:11.568801+00
-1b19cf58-0978-4748-985b-5177b6dce42d	77f0ef74-c6da-4bdb-9202-726887e4beec	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 11:03:11.568871+00	2026-08-15 11:03:11.568871+00
 1b473d50-57a7-4fef-aa95-3b63a750dee6	685f2552-fe67-45cb-91db-ccb70aca0374	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	2026-08-18 02:59:11.262954+00	2026-08-15 18:29:36.887327+00	2026-08-15 18:29:36.887327+00
 5d7bf3d0-cbc2-4f86-a43f-2084fa6af02f	72180179-02b0-49f9-81ce-e5dca9cfce83	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	2026-08-18 02:59:11.262954+00	2026-08-15 18:31:16.965711+00	2026-08-15 18:31:16.965711+00
 6f6acf31-bb8b-4be0-868b-76c9069ccf2f	9a1f8dec-dc10-4b59-aa9d-4dc8ef7088a6	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 10:17:12.770448+00	2026-08-15 10:17:12.770448+00
 dc23b8ff-2ece-422b-ba5b-9a3f42f821e2	56be18f4-8b1e-46a1-b61f-f41019b04b92	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 10:17:26.92262+00	2026-08-15 10:17:26.92262+00
-8d667ae0-fc9e-499e-b155-e6b1413035a8	98abb4da-e12e-48fa-8e4b-6baafaaff67a	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 10:29:50.225422+00	2026-08-15 10:29:50.225422+00
-7f6d9e34-36e9-4561-ba4b-6c52a0d384c0	738fcec0-385b-4d07-a589-c83ac6c0ff0b	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 10:29:54.068146+00	2026-08-15 10:29:54.068146+00
-7aae861a-6fcd-469e-9fe2-d1cd76244406	a96e5b86-cb9c-446c-9e58-acba8fdef42e	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 10:29:58.189701+00	2026-08-15 10:29:58.189701+00
-ad39b02c-6d71-4423-af39-9b44d577bfc0	a8306d26-d7a7-43ca-8e47-bd1a9faeb708	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 10:29:58.058552+00	2026-08-15 10:29:58.058552+00
-3dedb0e8-87d8-4382-9263-78d651f612bf	8a974d2d-0354-43d6-91d6-bcd951aaefe8	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 10:30:03.557712+00	2026-08-15 10:30:03.557712+00
-9f7e535e-e9e7-4a64-aa21-2d8ed7c22efb	6b92414e-aa43-4820-810b-1b06376a786c	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 10:30:05.449969+00	2026-08-15 10:30:05.449969+00
 a31c5fa1-12b5-4d11-9b6c-c7547e6ac266	0b29d1b5-bf58-4896-bf91-6f4641eb5468	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 10:52:30.690322+00	2026-08-15 10:52:30.690322+00
-c6fed574-9866-4ff2-ba1d-dcab3be2aed9	8b26c350-b1ab-497f-bf25-9ca4e235b04f	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 11:02:54.754279+00	2026-08-15 11:02:54.754279+00
-90c66a5e-eb6b-4cc6-bdcd-97df601ed8a6	28d4c62d-483f-48e0-9d67-a339d9fd9c76	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 11:03:00.939765+00	2026-08-15 11:03:00.939765+00
-7cd249de-5f1b-4d61-9bec-0e5035937999	a8a66a9c-ad12-49ca-bdf0-debbad5ded44	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 11:03:03.442309+00	2026-08-15 11:03:03.442309+00
-8bd55ce8-89d8-4e7c-bc78-52f700a23205	79b5d536-464a-49e7-9fc9-bdeb59b62ab8	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 11:03:04.464288+00	2026-08-15 11:03:04.464288+00
-77fcb6ba-773c-4052-b534-e56893e0d329	d4514737-516d-4143-968c-4e8b387cfbc7	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 11:03:07.087741+00	2026-08-15 11:03:07.087741+00
-35012b21-8895-4c79-af80-9fc67d2ec72c	77f0ef74-c6da-4bdb-9202-726887e4beec	a0000000-0000-4000-8000-000000000099	DELIVERED	2026-08-15 11:10:44.275996+00	2026-08-15 11:03:11.569017+00	2026-08-15 11:03:11.569017+00
 50a7a328-ba9c-45cc-97c4-4f9b4ea377f9	56be18f4-8b1e-46a1-b61f-f41019b04b92	f51d20c3-0652-4a55-80f5-ddc5c57ec740	DELIVERED	2026-08-15 17:10:24.36792+00	2026-08-15 10:17:26.922509+00	2026-08-15 10:17:26.922509+00
 834d4e8a-9d1a-4165-ae7a-369e6b80a6ae	66347aca-86c6-469a-96ac-aa1c4f362886	f51d20c3-0652-4a55-80f5-ddc5c57ec740	DELIVERED	2026-08-15 17:10:24.36792+00	2026-08-15 10:27:28.129586+00	2026-08-15 10:27:28.129586+00
 14f7c9dd-8ccb-4dc2-a0f5-0bf4c24ac73f	aedf9ed9-d3d7-4f19-9073-8766bebea692	7b29bf58-0a1b-4741-adbf-a1c595f37b33	DELIVERED	\N	2026-08-15 17:37:52.990616+00	2026-08-15 17:37:52.990616+00
@@ -5529,46 +5509,30 @@ c12ddb44-6ff7-4bee-8172-2140b830ea20	8b8f7d73-593c-4c66-9d9e-38bf711f81b3	32ab9e
 6f238f3a-fd4a-4d22-b27e-300e7de89cd1	fa1f5b72-708d-4617-b06c-e955870c4fdb	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 18:31:49.534154+00	2026-08-15 18:31:49.534154+00
 7cafc0ca-0c62-4548-bdae-69ff7db051bc	fa1f5b72-708d-4617-b06c-e955870c4fdb	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 18:31:49.534226+00	2026-08-15 18:31:49.534226+00
 43ef155e-8fba-44a4-affa-c92f68756550	fa1f5b72-708d-4617-b06c-e955870c4fdb	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 18:31:49.534295+00	2026-08-15 18:31:49.534295+00
-ca965571-2d05-4dce-b6b8-403894356506	d4514737-516d-4143-968c-4e8b387cfbc7	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 11:03:07.087684+00	2026-08-15 11:03:07.087684+00
 dc068bd4-8fdb-429a-9659-52ee1dcae5f4	5e788eb4-c38f-43e2-be1d-87c3362d15b8	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	\N	2026-08-15 19:37:48.313672+00	2026-08-15 19:37:48.313672+00
 770cb755-3554-4b6d-9c0c-0c62ff7960ff	26ea9ae1-fa2e-4f6d-a150-8bbc25926c11	170a9ac8-2b59-4851-ae0c-2c9af2dc087d	DELIVERED	2026-08-15 19:38:33.922837+00	2026-08-15 19:38:09.949539+00	2026-08-15 19:38:09.949539+00
 d5829377-b2f3-49d5-a131-fe18b676c567	26ea9ae1-fa2e-4f6d-a150-8bbc25926c11	5a23056a-db18-40de-a2b3-8777bc81d290	DELIVERED	2026-08-15 19:38:36.204165+00	2026-08-15 19:38:09.950024+00	2026-08-15 19:38:09.950024+00
-d8eece49-3c85-442a-bd54-7f61a8f6b028	d4514737-516d-4143-968c-4e8b387cfbc7	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 11:03:07.087084+00	2026-08-15 11:03:07.087084+00
 1d63e8d3-bea7-49a4-94ea-b3f64971c028	5e788eb4-c38f-43e2-be1d-87c3362d15b8	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-15 22:10:10.941885+00	2026-08-15 19:37:48.312464+00	2026-08-15 19:37:48.312464+00
 3dd26fe0-ae38-4add-aebd-24295f870b27	7c561c18-2ede-46d5-8c42-4b47a54a2847	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-15 23:37:29.502281+00	2026-08-15 17:42:00.364717+00	2026-08-15 17:42:00.364717+00
 c361cfd8-bafb-45b5-9a7f-fd50d4ba4f63	ced97e4a-98d2-4558-abf2-05d9f5b143d1	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-15 23:37:29.502281+00	2026-08-15 17:42:40.627249+00	2026-08-15 17:42:40.627249+00
 4a1e2d5c-b50d-4733-a5fe-282ba9a9df98	a07b7b58-fad5-4e5c-bece-0e66557a69b5	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-15 23:37:29.502281+00	2026-08-15 17:42:40.946952+00	2026-08-15 17:42:40.946952+00
 51f8a24d-5d89-40b4-876e-df86b9fb282c	1c17f952-ee6c-4641-90a5-cb49ad0cf8bf	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-15 23:37:29.502281+00	2026-08-15 17:49:40.562872+00	2026-08-15 17:49:40.562872+00
 c7fb986b-79ad-4301-b8ba-ec8dc081c198	2188aac6-d3eb-4ef2-a62f-aaf8b86befae	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-15 23:37:29.502281+00	2026-08-15 17:49:40.868933+00	2026-08-15 17:49:40.868933+00
-a0015dd0-4527-418d-aac9-33ff2997eb92	d4514737-516d-4143-968c-4e8b387cfbc7	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 11:03:07.087615+00	2026-08-15 11:03:07.087615+00
-d2c3ca97-b295-4fdc-9b57-6e81c350dbec	77f0ef74-c6da-4bdb-9202-726887e4beec	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 11:03:11.56891+00	2026-08-15 11:03:11.56891+00
 ebe0b168-8aad-4346-b7b1-494e7b165654	f7f27560-6f6e-4ac2-81b8-34ab0ab40324	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 17:49:41.210626+00	2026-08-15 17:49:41.210626+00
 85f23883-b6c7-49da-b7b3-a8118e5c945c	fa1f5b72-708d-4617-b06c-e955870c4fdb	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 18:31:49.534361+00	2026-08-15 18:31:49.534361+00
 a250de7b-01b6-4f2a-97d0-96e79a9302b0	26ea9ae1-fa2e-4f6d-a150-8bbc25926c11	a15937bf-79fe-47fc-acc4-75c520766371	DELIVERED	2026-08-18 02:59:11.262954+00	2026-08-15 19:38:09.9501+00	2026-08-15 19:38:09.9501+00
 596b6485-55b4-4abd-ab18-780553b2b0ac	26ea9ae1-fa2e-4f6d-a150-8bbc25926c11	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	\N	2026-08-15 19:38:09.95024+00	2026-08-15 19:38:09.95024+00
 86cc72ab-24fc-4e88-8ef5-d3a01f9bab99	26ea9ae1-fa2e-4f6d-a150-8bbc25926c11	f51d20c3-0652-4a55-80f5-ddc5c57ec740	DELIVERED	2026-08-15 19:38:26.47847+00	2026-08-15 19:38:09.949958+00	2026-08-15 19:38:09.949958+00
 7d22f547-dde7-462a-ae0e-f1a7e3512c81	26ea9ae1-fa2e-4f6d-a150-8bbc25926c11	c6bfcc21-633e-4a10-822a-4e69ab76b680	DELIVERED	2026-08-15 19:50:59.388955+00	2026-08-15 19:38:09.949776+00	2026-08-15 19:38:09.949776+00
-66e120ed-62fe-4df4-aa77-78928002f149	2ac02c86-4073-4e93-8cb4-a60db324f635	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 19:55:53.854655+00	2026-08-15 19:55:53.854655+00
-d228c4f5-fe2e-41af-87a3-62bfbc3b5ce6	2ac02c86-4073-4e93-8cb4-a60db324f635	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 19:55:53.854722+00	2026-08-15 19:55:53.854722+00
-c9957009-8140-44ff-939f-8609cd5f131c	2ac02c86-4073-4e93-8cb4-a60db324f635	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 19:55:53.854775+00	2026-08-15 19:55:53.854775+00
 01c47e99-d67d-4268-9f09-16c410888435	48c7b121-6a11-45d5-91ae-d9543605d88b	7b29bf58-0a1b-4741-adbf-a1c595f37b33	DELIVERED	\N	2026-08-18 14:38:18.776686+00	2026-08-18 14:38:18.776686+00
-bcece8ec-c775-4780-b6b9-c722a190ac00	e6ae2a5b-a7df-4a20-8ef2-146acdd9a1ad	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-15 19:55:54.631659+00	2026-08-15 19:55:54.631659+00
-740c6d9d-8069-4d9a-a635-ca3ebd53c36f	e6ae2a5b-a7df-4a20-8ef2-146acdd9a1ad	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-15 19:55:54.631783+00	2026-08-15 19:55:54.631783+00
-4dee4b38-e8ec-40ec-bf42-777c442cedb5	e6ae2a5b-a7df-4a20-8ef2-146acdd9a1ad	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-15 19:55:54.631837+00	2026-08-15 19:55:54.631837+00
-699594a9-c06e-42df-8026-faae0c29ba11	e6ae2a5b-a7df-4a20-8ef2-146acdd9a1ad	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	\N	2026-08-15 19:55:54.631983+00	2026-08-15 19:55:54.631983+00
 bafb6e69-ab63-4c2d-8413-1f311d6e621d	eb32e76f-386c-451c-9b60-6a44e288db64	170a9ac8-2b59-4851-ae0c-2c9af2dc087d	DELIVERED	\N	2026-08-15 20:04:29.880207+00	2026-08-15 20:04:29.880207+00
 b0c2c844-f590-45d1-b4ef-31e235bebb8d	eb32e76f-386c-451c-9b60-6a44e288db64	5a23056a-db18-40de-a2b3-8777bc81d290	DELIVERED	\N	2026-08-15 20:04:29.880371+00	2026-08-15 20:04:29.880371+00
 92562869-10f3-4c6b-8add-1437bc7b1fcd	48c7b121-6a11-45d5-91ae-d9543605d88b	ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2	DELIVERED	\N	2026-08-18 14:38:18.778085+00	2026-08-18 14:38:18.778085+00
 3e3e6324-9064-4258-b3ce-d9c0e38eb0e0	652b2e9d-d9cd-4190-b185-655bfaa5e910	a0000000-0000-4000-8000-000000000002	DELIVERED	2026-08-19 02:36:14.864086+00	2026-08-18 14:17:31.792378+00	2026-08-18 14:17:31.792378+00
 579601d0-93b8-4c6f-892d-7dbd6722df88	eb32e76f-386c-451c-9b60-6a44e288db64	f51d20c3-0652-4a55-80f5-ddc5c57ec740	DELIVERED	2026-08-15 20:05:14.081384+00	2026-08-15 20:04:29.882142+00	2026-08-15 20:04:29.882142+00
-f6eb9625-3bbc-445f-b41a-12ca7277ce84	2ac02c86-4073-4e93-8cb4-a60db324f635	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-15 20:47:58.743727+00	2026-08-15 19:55:53.85493+00	2026-08-15 19:55:53.85493+00
 830ddf23-71a1-4787-8715-5ac60f439854	eb32e76f-386c-451c-9b60-6a44e288db64	01dc4f11-ebd6-4615-8e46-8ad9547fd6dd	DELIVERED	2026-08-15 22:07:04.648348+00	2026-08-15 20:04:29.87979+00	2026-08-15 20:04:29.87979+00
-4b2cbb40-5f45-4ec8-a7b2-f0f6c9245edd	2ac02c86-4073-4e93-8cb4-a60db324f635	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 19:55:53.853312+00	2026-08-15 19:55:53.853312+00
-261f8360-f844-4d7e-81f1-22f3d007999d	e6ae2a5b-a7df-4a20-8ef2-146acdd9a1ad	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 19:55:54.626739+00	2026-08-15 19:55:54.626739+00
 cbe1c5f3-2d91-4e0d-a8ec-58b5f7aa7dda	26ea9ae1-fa2e-4f6d-a150-8bbc25926c11	a0000000-0000-4000-8000-000000000006	DELIVERED	2026-08-15 22:10:10.941885+00	2026-08-15 19:38:09.950175+00	2026-08-15 19:38:09.950175+00
 1113cb5d-6c51-4248-99be-95689f66ee67	eb32e76f-386c-451c-9b60-6a44e288db64	c6bfcc21-633e-4a10-822a-4e69ab76b680	DELIVERED	2026-08-16 00:33:36.790114+00	2026-08-15 20:04:29.881812+00	2026-08-15 20:04:29.881812+00
-67c6e139-0bf3-4b96-b9e1-aae3d1c9f91e	2ac02c86-4073-4e93-8cb4-a60db324f635	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 19:55:53.854826+00	2026-08-15 19:55:53.854826+00
-4159c060-655d-4c0c-88c0-f970fc7814a8	e6ae2a5b-a7df-4a20-8ef2-146acdd9a1ad	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 19:55:54.631888+00	2026-08-15 19:55:54.631888+00
 ff0d2c66-ca2f-4dfb-bf74-faf316ccaf36	48c7b121-6a11-45d5-91ae-d9543605d88b	a0000000-0000-4000-8000-000000000002	DELIVERED	2026-08-19 02:36:14.864086+00	2026-08-18 14:38:18.777716+00	2026-08-18 14:38:18.777716+00
 69ed5e61-b0d5-4760-be00-3dfe3c4b58af	652b2e9d-d9cd-4190-b185-655bfaa5e910	a0000000-0000-4000-8000-000000000008	DELIVERED	2026-08-19 02:36:47.625926+00	2026-08-18 14:17:31.792807+00	2026-08-18 14:17:31.792807+00
 ea2aeb8e-71e1-4f00-b96d-4af1df449c8a	9b2511d4-a627-406a-aba7-cf2198bc9b2d	32ab9e96-e2a1-5422-a997-ac42de8d87c0	DELIVERED	2026-08-19 02:37:08.948823+00	2026-08-11 21:28:33.255839+00	2026-08-11 21:28:33.255839+00
@@ -5579,11 +5543,6 @@ ccf95e7a-aedb-4f3d-8d80-fcafa462e2d4	1b1ecf34-74ed-40c5-981a-1bf4c6a66273	32ab9e
 bed75268-3568-47c6-a4d8-6043bb2ebc02	b4f0775c-89b6-4797-984c-78c821929759	32ab9e96-e2a1-5422-a997-ac42de8d87c0	DELIVERED	2026-08-19 02:37:08.948823+00	2026-08-14 19:19:41.716469+00	2026-08-14 19:19:41.716469+00
 9eb01f0f-caad-4bc7-b47b-0e3e711e4ddc	077cb5f0-fe00-4231-8384-9fe1dc6fd2a7	32ab9e96-e2a1-5422-a997-ac42de8d87c0	DELIVERED	2026-08-19 02:37:08.948823+00	2026-08-18 13:54:05.57809+00	2026-08-18 13:54:05.57809+00
 abdc2bfd-c2fe-41b6-94cf-b52a2428d0ca	48c7b121-6a11-45d5-91ae-d9543605d88b	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-19 02:40:58.584398+00	2026-08-18 14:38:18.777916+00	2026-08-18 14:38:18.777916+00
-4cac74d0-9331-453c-a30b-4edfb172e90a	2ac02c86-4073-4e93-8cb4-a60db324f635	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 19:55:53.854876+00	2026-08-15 19:55:53.854876+00
-bc4120a8-9389-4e25-96db-ab1d4e5f1e71	e6ae2a5b-a7df-4a20-8ef2-146acdd9a1ad	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 19:55:54.631936+00	2026-08-15 19:55:54.631936+00
-6c0579ac-1065-4290-b5be-9eaea9e6dcbf	c8e580d0-035c-45a3-ba1e-4bf3027dc846	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-16 04:10:59.405394+00	2026-08-16 04:10:59.405394+00
-34d5ce20-685f-4e23-83db-a2985200a805	016c0c3c-cc05-4f80-8740-11f6db135860	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-16 04:11:01.287421+00	2026-08-16 04:11:01.287421+00
-624a64e5-8a8b-4272-8ab5-bbc96ba79de9	0767de1a-a789-47c4-8115-0df7405a48c1	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-16 04:11:02.612595+00	2026-08-16 04:11:02.612595+00
 552c661a-59f1-481e-9332-f0b9a5bf3a8b	342454db-c589-4ec8-aca7-95b79619a2b1	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-16 04:20:41.911828+00	2026-08-16 04:20:41.911828+00
 9585355c-80fe-44cd-8f85-36e24b5c9bdf	21c2d910-b682-47b2-b9fe-3fa7f444fcb4	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-18 14:23:39.093213+00	2026-08-18 14:23:39.093213+00
 56c3f7e5-801b-447e-8ed1-fccdfff8de99	c79fa3ac-6f59-473b-80f5-8b5aa8da36c4	a0000000-0000-4000-8000-000000000008	DELIVERED	2026-08-19 03:18:22.386549+00	2026-08-19 03:13:06.865918+00	2026-08-19 03:13:06.865918+00
@@ -5630,19 +5589,8 @@ e5fb2cac-7e31-46d5-9a69-3cff8a3de996	42c35c95-7a9a-4850-ac91-037ff08f2c8b	5a2305
 2ddfce1f-23c4-4042-97e4-e555918bab84	42c35c95-7a9a-4850-ac91-037ff08f2c8b	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	\N	2026-08-15 21:52:27.206133+00	2026-08-15 21:52:27.206133+00
 c6d8d685-b510-4ad3-8591-bb0b8c17c61d	26ea9ae1-fa2e-4f6d-a150-8bbc25926c11	01dc4f11-ebd6-4615-8e46-8ad9547fd6dd	DELIVERED	2026-08-15 22:07:04.648348+00	2026-08-15 19:38:09.949885+00	2026-08-15 19:38:09.949885+00
 94209efa-a1f9-4e1f-9cd8-5d6ccbe5572c	42c35c95-7a9a-4850-ac91-037ff08f2c8b	01dc4f11-ebd6-4615-8e46-8ad9547fd6dd	DELIVERED	2026-08-15 22:07:04.648348+00	2026-08-15 21:52:27.205135+00	2026-08-15 21:52:27.205135+00
-34980800-6bdb-43d2-a794-42223ecaaff5	3fa974df-178d-4cc7-9956-a5f9879fad8e	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 11:54:36.801885+00	2026-08-14 11:54:36.801885+00
 8d87d257-a252-4a0a-8e71-e680f5e93dbe	d481c031-7844-43a3-a756-9dc05bbb200a	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 13:35:00.115333+00	2026-08-14 13:35:00.115333+00
-88c8a7e3-eef0-4a45-b962-3cda226b781a	c93f1869-4e55-469d-8924-d2519acd6a63	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 13:43:10.547985+00	2026-08-14 13:43:10.547985+00
-adfa44cf-183b-4f79-a079-8ab95c55875b	5a0ab658-ae38-47b1-84be-5dc33b885d2c	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 13:43:13.139351+00	2026-08-14 13:43:13.139351+00
-1793d455-53d9-4bac-b7c0-32459905988c	58b92984-c0bc-42d7-9d72-2032f7940fe3	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 13:42:46.177517+00	2026-08-14 13:42:46.177517+00
-0b3e5e6c-ea1f-4dc7-b2be-925cb26d13a6	2b8da029-9e00-4463-864d-eb73d3721016	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-14 13:43:15.075806+00	2026-08-14 13:43:15.075806+00
-9318337a-150c-4a04-aa46-8c9112c0f63d	98abb4da-e12e-48fa-8e4b-6baafaaff67a	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 10:29:50.22342+00	2026-08-15 10:29:50.22342+00
 fa9bbd78-094f-4f39-b866-c19cf4a260ad	0b29d1b5-bf58-4896-bf91-6f4641eb5468	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 10:52:30.689838+00	2026-08-15 10:52:30.689838+00
-61d0f1aa-7d73-4302-987d-8e8bbb8f4e79	8b26c350-b1ab-497f-bf25-9ca4e235b04f	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 11:02:54.753725+00	2026-08-15 11:02:54.753725+00
-47c6b67f-0787-441e-88d2-54a67d167d93	28d4c62d-483f-48e0-9d67-a339d9fd9c76	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 11:03:00.939765+00	2026-08-15 11:03:00.939765+00
-cb0cbd5c-f686-4139-becd-95f032ac6104	a8a66a9c-ad12-49ca-bdf0-debbad5ded44	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 11:03:03.442309+00	2026-08-15 11:03:03.442309+00
-470b6df4-2542-4e86-bf83-660d1ea3dd7b	79b5d536-464a-49e7-9fc9-bdeb59b62ab8	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 11:03:04.462572+00	2026-08-15 11:03:04.462572+00
-20ac67d3-2dfd-418f-b19b-c64f5e426278	77f0ef74-c6da-4bdb-9202-726887e4beec	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 11:03:11.568643+00	2026-08-15 11:03:11.568643+00
 c37bb8ac-bf3e-459c-8478-0cea676cb411	f7f27560-6f6e-4ac2-81b8-34ab0ab40324	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 17:49:41.209295+00	2026-08-15 17:49:41.209295+00
 57e702fe-4978-4efa-8478-e09e13f83f50	fa1f5b72-708d-4617-b06c-e955870c4fdb	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 18:31:49.533954+00	2026-08-15 18:31:49.533954+00
 cb69abf1-bf1c-49f1-897e-d3e640505985	61640bcc-3ccd-4a6b-8eb1-5645259b3ac0	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	2026-08-15 22:09:20.601984+00	2026-08-15 20:16:03.577155+00	2026-08-15 20:16:03.577155+00
@@ -5757,40 +5705,11 @@ f1bf0a44-f970-409c-888e-2e453da5e6d8	9655feeb-d487-46aa-ad53-b0ddda74f163	a15937
 6b57df81-94ff-44ff-adbe-2326c55ab328	027232f7-ae21-4cfe-a19d-63c9632ba39a	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-05 15:27:53.108294+00	2026-08-05 15:27:53.108294+00
 e23767a6-0157-4609-9570-5ff72c496d3f	c73e5768-b02d-4b80-8f18-de7d6b810587	7b29bf58-0a1b-4741-adbf-a1c595f37b33	DELIVERED	\N	2026-08-16 04:04:16.648105+00	2026-08-16 04:04:16.648105+00
 1d696ac0-77d1-4238-a143-b5d04e88de2f	c73e5768-b02d-4b80-8f18-de7d6b810587	b98edcd3-8bb8-48fe-a6ec-d5c41b7240b4	DELIVERED	\N	2026-08-16 04:04:16.648381+00	2026-08-16 04:04:16.648381+00
-99e5bdc8-8245-4af1-83d2-9d434b256fce	8e47b4ba-e5c2-44c8-80c8-dbf7422d54a3	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	\N	2026-08-16 04:10:58.511225+00	2026-08-16 04:10:58.511225+00
-25e44f4e-e2a8-457f-bdba-2721870b0088	8e47b4ba-e5c2-44c8-80c8-dbf7422d54a3	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-16 04:10:58.511396+00	2026-08-16 04:10:58.511396+00
-db0bc70b-1a89-48e9-8709-951e0a1faa65	8e47b4ba-e5c2-44c8-80c8-dbf7422d54a3	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-16 04:10:58.511415+00	2026-08-16 04:10:58.511415+00
-a6d3d8ef-f25d-40ce-83b9-a6c3b979b973	8e47b4ba-e5c2-44c8-80c8-dbf7422d54a3	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-16 04:10:58.511427+00	2026-08-16 04:10:58.511427+00
 9aaecd43-376f-476f-8fa5-cd494f752e03	778add3b-7cee-49fa-952c-c9df20d5f9f9	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-05 16:54:29.987625+00	2026-08-05 16:54:29.987625+00
-7ed8fc3e-141f-45e8-8e44-65deec510dba	8e47b4ba-e5c2-44c8-80c8-dbf7422d54a3	c0000000-0000-4000-8000-000000000102	DELIVERED	\N	2026-08-16 04:10:58.511463+00	2026-08-16 04:10:58.511463+00
-ec467b93-13d7-4f8b-afce-3758de41d01b	c8e580d0-035c-45a3-ba1e-4bf3027dc846	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	\N	2026-08-16 04:10:59.405265+00	2026-08-16 04:10:59.405265+00
-21b5213e-feba-4848-994b-d42d903af26a	c8e580d0-035c-45a3-ba1e-4bf3027dc846	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-16 04:10:59.40534+00	2026-08-16 04:10:59.40534+00
-b0dcfa82-7d77-405c-b80e-9c5643daa3e2	c8e580d0-035c-45a3-ba1e-4bf3027dc846	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-16 04:10:59.405354+00	2026-08-16 04:10:59.405354+00
-46d2f9dd-3ea5-4600-80c3-126a98cc15f4	c8e580d0-035c-45a3-ba1e-4bf3027dc846	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-16 04:10:59.405366+00	2026-08-16 04:10:59.405366+00
 b1dff2bc-a03d-488f-87ff-9d628f797de3	99ddc7e7-1bcd-48a0-a205-219fbd5f5edd	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-08 19:18:59.084327+00	2026-08-08 19:18:59.084327+00
-546268f7-e77d-4bf6-8310-daf388e48002	c8e580d0-035c-45a3-ba1e-4bf3027dc846	9f19b19f-9228-5c0c-8de8-e0d0a15e10c1	DELIVERED	\N	2026-08-16 04:10:59.405407+00	2026-08-16 04:10:59.405407+00
-98655a7e-4237-42e9-b87f-6d743ff47d55	016c0c3c-cc05-4f80-8740-11f6db135860	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	\N	2026-08-16 04:11:01.287264+00	2026-08-16 04:11:01.287264+00
-20ec7204-c544-4216-b797-f2ab346d8ff2	016c0c3c-cc05-4f80-8740-11f6db135860	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-16 04:11:01.28734+00	2026-08-16 04:11:01.28734+00
-3464ecea-79bc-4188-9d14-517d270b17e3	016c0c3c-cc05-4f80-8740-11f6db135860	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-16 04:11:01.287354+00	2026-08-16 04:11:01.287354+00
-d963e9bf-f6fb-4a17-9c9a-d43b706676ae	016c0c3c-cc05-4f80-8740-11f6db135860	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-16 04:11:01.28737+00	2026-08-16 04:11:01.28737+00
-e40807bb-b3ef-471d-bc57-dc351b649f8d	7866c9e1-df41-407b-9a48-a7d1e0cf5044	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-11 21:37:59.886806+00	2026-08-11 21:37:59.886806+00
-f16b3ade-eb17-4d73-934a-e12ecd9d6b1f	016c0c3c-cc05-4f80-8740-11f6db135860	9f19b19f-9228-5c0c-8de8-e0d0a15e10c1	DELIVERED	\N	2026-08-16 04:11:01.287436+00	2026-08-16 04:11:01.287436+00
-917a9665-7e55-4436-839d-d7b93011836f	0767de1a-a789-47c4-8115-0df7405a48c1	11247b78-9d51-4b81-b817-19d478245f8f	DELIVERED	\N	2026-08-16 04:11:02.61246+00	2026-08-16 04:11:02.61246+00
-ae54a166-1c1a-4dfb-b71a-7be03c477f3c	0767de1a-a789-47c4-8115-0df7405a48c1	14d3d340-c7e8-5ea0-9244-06cb9fe4fdd2	DELIVERED	\N	2026-08-16 04:11:02.612537+00	2026-08-16 04:11:02.612537+00
-0f40034c-bd38-4413-819a-63a2d7a3ae9f	0767de1a-a789-47c4-8115-0df7405a48c1	584580c1-c732-5c25-9b71-2811062d9916	DELIVERED	\N	2026-08-16 04:11:02.612558+00	2026-08-16 04:11:02.612558+00
-01ac5049-663b-4a98-a77a-53c29460d435	0767de1a-a789-47c4-8115-0df7405a48c1	64d1cc97-980d-447e-89ef-81cb8007b89a	DELIVERED	\N	2026-08-16 04:11:02.612571+00	2026-08-16 04:11:02.612571+00
-24f554ee-c2f1-4c51-838b-0c1db982fce3	aef1bacb-90f1-4597-b2ec-929801e98067	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-13 22:41:12.399454+00	2026-08-13 22:41:12.399454+00
-d6a5cf31-7915-4770-86e9-289b0f6fabdf	0767de1a-a789-47c4-8115-0df7405a48c1	5a23ed8e-2cc0-5bbb-be18-474479719fe0	DELIVERED	\N	2026-08-16 04:11:02.612616+00	2026-08-16 04:11:02.612616+00
 aea10b63-8636-47f1-8622-009718224e6b	f9aaaef0-6ef3-4f1d-bf17-f0ad72e4b54b	b98edcd3-8bb8-48fe-a6ec-d5c41b7240b4	DELIVERED	\N	2026-08-16 04:16:00.377499+00	2026-08-16 04:16:00.377499+00
 1bfc94d0-6699-4ed7-a99d-c40e07ee7f91	2d8af1a7-27dc-4602-86ec-700e8dfea12a	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 23:47:16.051379+00	2026-08-15 23:47:16.051379+00
 232993b0-0ffb-4abd-87fa-dc96fc54de47	bcf5e623-52cd-49d7-8e0b-93606dda78be	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-16 02:17:32.735071+00	2026-08-16 02:17:32.735071+00
-6aa56efa-d0b8-42b1-aa80-4106a12a3abf	8e47b4ba-e5c2-44c8-80c8-dbf7422d54a3	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-16 04:10:58.511439+00	2026-08-16 04:10:58.511439+00
-f1d21334-a5f1-45a3-86f0-82a7855b0c83	c8e580d0-035c-45a3-ba1e-4bf3027dc846	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-16 04:10:59.405382+00	2026-08-16 04:10:59.405382+00
-6855f98c-d8de-4540-bb3b-95d2aa5d81d8	016c0c3c-cc05-4f80-8740-11f6db135860	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-16 04:11:01.287404+00	2026-08-16 04:11:01.287404+00
-1b74aff6-32c1-4f7f-922f-e0d099828711	0767de1a-a789-47c4-8115-0df7405a48c1	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-16 04:11:02.612583+00	2026-08-16 04:11:02.612583+00
-4589a6e6-d11a-4f2b-8a75-156e2d618e88	c93f1869-4e55-469d-8924-d2519acd6a63	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 13:43:10.548359+00	2026-08-14 13:43:10.548359+00
-fdf53041-9617-409b-aab1-d84077e5e044	5a0ab658-ae38-47b1-84be-5dc33b885d2c	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 13:43:13.139656+00	2026-08-14 13:43:13.139656+00
-83cc17bb-6c69-4f8b-80b7-04adc2a27126	58b92984-c0bc-42d7-9d72-2032f7940fe3	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-14 13:42:46.177957+00	2026-08-14 13:42:46.177957+00
 76102b44-c082-4421-a352-2cd156fe6fdc	2d8af1a7-27dc-4602-86ec-700e8dfea12a	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 23:47:16.051442+00	2026-08-15 23:47:16.051442+00
 88e6ce3c-13d3-4917-80a2-405333845608	5553f157-1140-471e-a88e-3062aa5d532e	b98edcd3-8bb8-48fe-a6ec-d5c41b7240b4	DELIVERED	\N	2026-08-16 04:16:00.677475+00	2026-08-16 04:16:00.677475+00
 d7be7c3b-8c83-4991-966e-1f6103cdaaa8	171da0cc-e704-48af-b2cd-a2654f2f35ba	b98edcd3-8bb8-48fe-a6ec-d5c41b7240b4	DELIVERED	\N	2026-08-16 04:17:31.987019+00	2026-08-16 04:17:31.987019+00
@@ -5840,16 +5759,11 @@ b9f5078e-5934-4a68-afe3-af082c9d75cc	60e3f9ff-750a-42c2-8076-f2d78872e5ce	a00000
 d60f75d8-fbd0-480f-8d50-c7a276d47fed	0ee6fe64-b66d-444e-b0aa-ab75a4c09cd0	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-07 15:42:03.054313+00	2026-08-07 15:42:03.054313+00
 0b9df090-7a32-4ed2-870c-1ca3a33c36d7	4e3dd2d0-cb5e-4eb2-9610-f59f35246d55	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-08 11:20:58.324724+00	2026-08-08 11:20:58.324724+00
 20e88aa8-28a6-4ca8-8333-03efd0568f90	13d7d993-203b-4496-b740-a6a62e247c22	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-08 14:14:55.079213+00	2026-08-08 14:14:55.079213+00
-4e0f0cb8-a1ac-434a-9405-57dc4e5decdb	0d3626b8-19e3-4424-ab66-7dbe8553a240	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-13 22:29:00.188707+00	2026-08-13 22:29:00.188707+00
 6bc3318a-39e1-4a3f-8012-530bb264c20f	528710e9-3a1e-41bb-a04a-d9620fdf1ec2	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-08 18:18:43.570014+00	2026-08-08 18:18:43.570014+00
 2b7be080-3c3b-4853-8a2f-636053e10918	99ddc7e7-1bcd-48a0-a205-219fbd5f5edd	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-08 19:18:59.084292+00	2026-08-08 19:18:59.084292+00
 8463d82d-53a7-41d4-8e65-c315d4682e3c	5a5b182d-be17-4a28-a786-76cf23b16f13	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-11 19:48:31.932017+00	2026-08-11 19:48:31.932017+00
 e2c21141-a68d-49e6-bcad-07804bf220fc	b906004c-26b3-4969-84b6-844a78073861	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-11 21:27:07.429967+00	2026-08-11 21:27:07.429967+00
-f22c17e6-6898-40ad-8754-9c8dc98cba0c	7866c9e1-df41-407b-9a48-a7d1e0cf5044	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-11 21:37:59.886806+00	2026-08-11 21:37:59.886806+00
-5fed0ff8-858b-46ed-a238-9109531585af	aef1bacb-90f1-4597-b2ec-929801e98067	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-13 22:41:12.399362+00	2026-08-13 22:41:12.399362+00
 a379d2a6-0a79-493a-8e05-3e6d02cc6247	e1a8bb07-a06c-4db8-a117-ca2d1fac437e	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-14 19:20:40.924271+00	2026-08-14 19:20:40.924271+00
-999ab173-6e62-447a-baf4-d0366c002266	a8a66a9c-ad12-49ca-bdf0-debbad5ded44	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 11:03:03.442309+00	2026-08-15 11:03:03.442309+00
-c214dd3f-9981-435d-a51c-315065b5e1aa	79b5d536-464a-49e7-9fc9-bdeb59b62ab8	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-15 11:03:04.463573+00	2026-08-15 11:03:04.463573+00
 7fb756c3-4ece-4160-ad10-3ed3c0a02cbf	342454db-c589-4ec8-aca7-95b79619a2b1	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-17 13:52:03.251012+00	2026-08-16 04:20:41.911811+00	2026-08-16 04:20:41.911811+00
 a06b4948-74b5-4728-a898-bed4812931ea	171da0cc-e704-48af-b2cd-a2654f2f35ba	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-18 02:36:46.609371+00	2026-08-16 04:17:31.987167+00	2026-08-16 04:17:31.987167+00
 443ac6af-709e-4cfe-b2d3-05708784fed8	b71e536e-384a-496b-a464-89414be629c7	d0eedadf-546c-4cfd-9684-5495b49755ed	DELIVERED	2026-08-18 02:36:46.609371+00	2026-08-16 04:20:41.569168+00	2026-08-16 04:20:41.569168+00
@@ -5860,12 +5774,13 @@ eea855c7-fdba-47f5-b9fe-7e845e3587dc	21c2d910-b682-47b2-b9fe-3fa7f444fcb4	584580
 fb5d5407-4010-4b79-954e-e04d783b7bbb	950b2791-e2c1-41ec-af25-741c1dfb4e91	a0000000-0000-4000-8000-000000000002	DELIVERED	2026-08-19 02:36:14.864086+00	2026-08-18 14:23:38.716147+00	2026-08-18 14:23:38.716147+00
 e48ddac6-196e-4b3b-b0ef-357e20685148	950b2791-e2c1-41ec-af25-741c1dfb4e91	a0000000-0000-4000-8000-000000000008	DELIVERED	2026-08-19 02:36:47.625926+00	2026-08-18 14:23:38.716364+00	2026-08-18 14:23:38.716364+00
 f4c222e4-42ee-44e3-8a13-ba4b274b1297	21c2d910-b682-47b2-b9fe-3fa7f444fcb4	a0000000-0000-4000-8000-000000000003	DELIVERED	2026-08-19 02:40:10.919766+00	2026-08-18 14:23:39.093167+00	2026-08-18 14:23:39.093167+00
-20f4698c-ca03-4513-baea-407a94cc7529	28d4c62d-483f-48e0-9d67-a339d9fd9c76	a0000000-0000-4000-8000-000000000004	DELIVERED	2026-08-19 03:07:02.056118+00	2026-08-15 11:03:00.939765+00	2026-08-15 11:03:00.939765+00
 \.
+
 
 --
 -- Data for Name: notifications; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.notifications (id, type, priority, category, title, body, reference_id, reference_type, payload, source_event, created_at) FROM stdin;
 649ec982-4628-4952-8ea3-36984e12b22f	SYSTEM	HIGH	ACTIVITY	Demo thông báo	Skeleton WebSocket notification — kiểm tra badge realtime.	\N	\N	{"actionPath": "/notifications"}	DEMO	2026-07-26 09:04:22.546152+00
 636dc6af-a73d-4d38-bafc-90980fe63845	SYSTEM	HIGH	ACTIVITY	Demo thông báo	Skeleton WebSocket notification — kiểm tra badge realtime.	\N	\N	{"actionPath": "/notifications"}	DEMO	2026-07-26 09:05:25.622836+00
@@ -6190,9 +6105,11 @@ fdd0721f-d4ac-4a53-b968-175bb6bf166a	BOOKING_UPDATE	HIGH	ACTIVITY	Chuyến tham 
 b43cc8e9-a0f3-4af3-8269-1839769dad56	BOOKING_UPDATE	HIGH	ACTIVITY	Chuyến mới cần lập kế hoạch vận hành	Booking Con Son - Kiep Bac - Hanh trinh lich su (ngày 2026-08-19) đã được Sales xác nhận. Vào hàng đợi kế hoạch vận hành để nhận và lên kế hoạch.	56facbcc-00fe-4fbc-a118-dded805cf307	OPERATION_PLAN	{"tourDate": "2026-08-19", "bookingId": "6050b531-7795-43a7-b650-ca85cc83536b", "actionPath": "/operator/operation-plans", "tourPackageId": "a1000000-1000-4000-8000-00000000c207", "operationPlanId": "56facbcc-00fe-4fbc-a118-dded805cf307", "mobileActionPath": "/notifications"}	booking.confirmed_for_operations	2026-08-21 02:35:36.996627+00
 \.
 
+
 --
 -- Data for Name: operation_checkpoint_events; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.operation_checkpoint_events (id, journey_id, checkpoint_id, telemetry_event_id, actor_account_id, event_type, source, idempotency_key, occurred_at, created_at, manual_reason) FROM stdin;
 dfd61ce3-f988-4992-93c7-b4694cfa89e3	d20871bf-2619-4045-9d77-182ab7829f72	39f2ff3c-3e6d-4790-b39c-7fcb5059e643	\N	908c6ed8-c3d1-49a6-89aa-44845b8a407c	ARRIVAL	GUIDE_MANUAL	d20871bf-2619-4045-9d77-182ab7829f72:39f2ff3c-3e6d-4790-b39c-7fcb5059e643:ARRIVAL:GUIDE_MANUAL	2026-08-09 19:58:50.764837+00	2026-08-15 19:58:50.768229+00	Xe đỗ ngoài vùng geofence
 a18414f7-8756-49cc-a6eb-0781717e80c7	d20871bf-2619-4045-9d77-182ab7829f72	39f2ff3c-3e6d-4790-b39c-7fcb5059e643	\N	a0000000-0000-4000-8000-000000000006	DEPARTURE	GUIDE	d20871bf-2619-4045-9d77-182ab7829f72:39f2ff3c-3e6d-4790-b39c-7fcb5059e643:DEPARTURE:GUIDE	2026-08-09 20:03:47.756369+00	2026-08-15 20:03:47.799102+00	\N
@@ -6226,9 +6143,11 @@ a5e357dc-bdb6-4b6e-a12c-9ce43a01e638	b78e5c66-073e-457c-a7fe-f2186748391f	56b522
 70fe7323-69fa-482f-9b82-1acf9b806451	47510982-4525-42cb-a450-a4512fdc8cdb	0f0a4002-d90b-42d4-9eae-7f65f9afbda9	\N	908c6ed8-c3d1-49a6-89aa-44845b8a407c	ARRIVAL	GUIDE_MANUAL	47510982-4525-42cb-a450-a4512fdc8cdb:0f0a4002-d90b-42d4-9eae-7f65f9afbda9:ARRIVAL:GUIDE_MANUAL	2026-08-21 02:08:36.555327+00	2026-08-21 02:08:36.559839+00	Xe đỗ ngoài vùng geofence
 \.
 
+
 --
 -- Data for Name: operation_checkpoints; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.operation_checkpoints (id, operation_plan_id, sort_order, kind, activity_id, name, description, planned_start, latitude, longitude, created_at, updated_at, meal_allergy_confirmed_at, meal_allergy_confirmed_by) FROM stdin;
 a0d48abd-039f-4154-b2ba-ea290ea2ca24	896c5b32-7228-4955-9a42-b9627c09885e	0	PICKUP	\N	Don hoc sinh tai truong	Tap trung, diem danh va khoi hanh toi Bat Trang.	2026-08-29 08:00:00+00	\N	\N	2026-08-19 04:17:11.594839+00	2026-08-19 04:17:11.594839+00	\N	\N
 1e0b33c4-891a-45f8-afab-640fb9bc4223	7ca37fa7-522e-442a-a243-f326567f7fc1	4	DROPOFF	\N	Trả học sinh tại trường	\N	2026-08-16 07:00:00+00	21.0209445	105.55096669999999	2026-08-15 23:47:14.149509+00	2026-08-16 00:02:36.593012+00	\N	\N
@@ -6276,9 +6195,11 @@ fe51cd16-caae-44bd-b613-1787244849c0	5500fe6c-780a-4df5-9dcb-433450d04a89	3	NORM
 6720ac51-222c-4e30-87c6-76b71db9257f	56facbcc-00fe-4fbc-a118-dded805cf307	3	DROPOFF	\N	Trả học sinh tại trường	\N	2026-08-19 08:00:00+00	21.0025	105.8	2026-08-21 02:35:33.487782+00	2026-08-21 02:35:33.487782+00	\N	\N
 \.
 
+
 --
 -- Data for Name: operation_plan_items; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.operation_plan_items (id, operation_plan_id, item_kind, anchor_checkpoint_id, activity_id, required, title, planned_start, planned_end, sort_order, created_at, updated_at, operation_vehicle_id, attendance_config, livestream_config, vehicle_inspection_config) FROM stdin;
 48848580-27a8-4fb9-b78d-6a94d9ade2f7	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	VEHICLE_INSPECTION	39f2ff3c-3e6d-4790-b39c-7fcb5059e643	\N	t	Giáo viên kiểm tra tình trạng xe	2026-08-04 00:05:00+00	\N	-1	2026-08-15 18:31:48.209558+00	2026-08-15 22:20:42.034996+00	\N	{}	{}	{"actorRole": "TEACHER", "checklist": ["camera", "antiForgetAlarm", "seatBelts", "vehicleManager", "safeCapacity"], "perVehicle": true, "audienceScope": "VEHICLE", "confirmations": {"722c80b8-1693-4a3b-b61b-fbc6a488111c": {"checks": {"camera": true, "seatBelts": true, "safeCapacity": true, "vehicleManager": true, "antiForgetAlarm": true}, "confirmedAt": "2026-08-15T19:57:54.396351985Z", "confirmedBy": "908c6ed8-c3d1-49a6-89aa-44845b8a407c"}, "f1d90fc3-54d1-43ff-9641-2659f9b8785d": {"checks": {"camera": true, "seatBelts": true, "safeCapacity": true, "vehicleManager": true, "antiForgetAlarm": true}, "confirmedAt": "2026-08-15T21:00:50.425888074Z", "confirmedBy": "a1f06ee4-99a4-4d31-99f7-cdcaaf2824c1"}}, "guideVisibility": "WAIT_ONLY", "audienceVehicleIds": []}
 30fee2bc-14b6-4050-a837-4813bf13aec9	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	ATTENDANCE	39f2ff3c-3e6d-4790-b39c-7fcb5059e643	\N	t	Điểm danh lên xe — đón tại trường	2026-08-04 00:10:00+00	\N	0	2026-08-15 18:31:48.20985+00	2026-08-15 22:20:42.034996+00	\N	{"legType": "BOARDING", "perVehicle": true, "attendanceMode": "BOARDING"}	{}	{}
@@ -6336,13 +6257,15 @@ a66ebd84-d963-4797-88f9-8655e1c9af6b	56facbcc-00fe-4fbc-a118-dded805cf307	VEHICL
 478a7b63-0778-420f-836e-0044bd29e349	56facbcc-00fe-4fbc-a118-dded805cf307	ATTENDANCE	6720ac51-222c-4e30-87c6-76b71db9257f	\N	t	Kiểm soát sĩ số xuống xe	2026-08-19 08:00:00+00	\N	2	2026-08-21 02:35:35.033857+00	2026-08-21 02:35:35.033857+00	\N	{"legType": "ALIGHTING", "perVehicle": true, "attendanceMode": "HEADCOUNT", "faceRecognitionRequired": false}	{}	{}
 \.
 
+
 --
 -- Data for Name: operation_plans; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.operation_plans (id, booking_id, booking_version_id, created_at, status, updated_at, planned_date, roster_locked_at, lead_operator_staff_profile_id, tracking_policy, prep_tasks, staff, insurance_documents, school_roster_confirmed_at, school_roster_confirmed_by, school_roster_confirmation_channel, school_roster_confirmation_note, parent_consent_package, pretrip_checklist_confirmed_at, pretrip_checklist_confirmed_by) FROM stdin;
 4066cd69-6b8a-4349-bf8d-b904ba1c71aa	1df91bb0-e4a9-44f3-938d-491f452c33df	c7adafb3-95f8-4e5f-8f0f-12a4384007bf	2026-08-15 18:31:47.423486+00	COMPLETED	2026-08-19 04:23:50.44012+00	2026-08-10	2026-08-15 18:56:56.438496+00	975e0226-2f37-4e91-ae3d-e9f98122930e	{}	[{"id": "87534ff0-b8dd-4abd-a11a-f717ec6e9d7a", "note": null, "title": "Xác nhận sĩ số và chốt danh sách", "source": "SEEDED", "status": "DONE", "category": "STAFF", "quantity": null, "createdAt": 1786818708.292626025, "important": true, "updatedAt": 1786820073.371088750, "description": "Đối chiếu hợp đồng, import roster, xác nhận BR-55 và lock roster.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "a95a9b7b-5ae6-499f-9892-547d758288a2", "note": null, "title": "Phân xe và kiểm tra sức chứa", "source": "SEEDED", "status": "DONE", "category": "STAFF", "quantity": null, "createdAt": 1786818708.292626025, "important": true, "updatedAt": 1786820078.660725221, "description": "Xếp học sinh/người đi kèm đủ chỗ trên từng xe.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "d8f2de5c-459e-47ab-87b8-9bc50f564b07", "note": null, "title": "Gán tracker GPS cho xe đang chở HS", "source": "SEEDED", "status": "DONE", "category": "OTHER", "quantity": null, "createdAt": 1786818708.292626025, "important": true, "updatedAt": 1786820081.623220375, "description": "Mỗi xe có học sinh phải có thiết bị GPS trước READY.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "4fc49e95-9c1c-4f3a-9bfd-d39ee0d568d7", "note": null, "title": "Xếp hướng dẫn viên lên từng xe", "source": "SEEDED", "status": "DONE", "category": "STAFF", "quantity": null, "createdAt": 1786818708.292626025, "important": true, "updatedAt": 1786820084.920552218, "description": "Mỗi xe đang chở học sinh phải có HDV ACTIVE.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "1a40652c-5c0f-4f4f-9b31-718092f4fb8a", "note": null, "title": "Rà soát lịch trình và toạ độ", "source": "SEEDED", "status": "DONE", "category": "EXPERIENCE", "quantity": null, "createdAt": 1786818708.292626025, "important": true, "updatedAt": 1786820088.264017344, "description": "Bổ sung toạ độ checkpoint; xác nhận dị ứng nếu có bữa MEAL.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "c25c0762-6f81-43d9-abc0-93b79549a34e", "note": null, "title": "Theo dõi đồng thuận khuôn mặt", "source": "SEEDED", "status": "DONE", "category": "MEDIA", "quantity": null, "createdAt": 1786818708.292626025, "important": false, "updatedAt": 1786820122.849014348, "description": "Theo dõi PH phản hồi qua link; hết hạn chưa trả lời thì hệ thống tự từ chối khuôn mặt.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "56ad1942-9105-48e7-8a1e-1b4da3f637a3", "note": null, "title": "Hoàn tất đăng ký khuôn mặt còn thiếu", "source": "SEEDED", "status": "DONE", "category": "MEDIA", "quantity": null, "createdAt": 1786818708.292626025, "important": false, "updatedAt": 1786820125.801371337, "description": "Sau khi PH đã đồng thuận: nhắc PH hoặc GV trên xe hỗ trợ enroll HS còn thiếu dữ liệu khuôn mặt (không chặn READY).", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}]	[]	[{"id": "0b2accbb-a351-448e-bde5-e05bcf0b336b", "status": "VERIFIED", "documentId": "bc85735f-9a45-4b10-a88e-5db0fc0eb5a6", "premiumFee": null, "uploadedAt": 1786822519.532936326, "verifiedAt": 1786822629.390435776, "effectiveTo": null, "insurerName": null, "policyNumber": null, "effectiveFrom": null, "originalFilename": "bao-hiem-9b54d09a-thcs-ung-hoe.docx.pdf", "uploadedByAccountId": "11247b78-9d51-4b81-b817-19d478245f8f", "verifiedByAccountId": "64d1cc97-980d-447e-89ef-81cb8007b89a", "coverageAmountPerPerson": null, "coveredParticipantCount": null}]	2026-08-15 18:56:56.438428+00	11247b78-9d51-4b81-b817-19d478245f8f	PHONE_PROXY	\N	{"title": "Đồng thuận dữ liệu chuyến đi", "version": "trip-consent-2026-08-16", "createdAt": "2026-08-15T18:58:45.248747847Z", "deadlineAt": 1786821000, "noticeText": "Vui lòng xác nhận điều khoản vận hành bắt buộc của chuyến đi và lựa chọn đồng ý điểm danh khuôn mặt (tùy chọn).", "scopeDescriptions": {"FACE_ATTENDANCE": "Dùng dữ liệu khuôn mặt để hỗ trợ điểm danh trong chuyến đi. Từ chối thì giáo viên điểm danh thủ công."}, "mandatoryTourTerms": "Tham gia chuyến đi đồng nghĩa với việc chấp nhận xử lý các dữ liệu vận hành bắt buộc sau:\\n1) Định vị GPS của xe trong thời gian diễn ra chuyến đi.\\n2) Chụp, lưu ảnh và video nội bộ phục vụ phụ huynh, nhà trường và đội vận hành — không dùng cho quảng cáo công khai.\\n3) Livestream nội bộ trong chuyến đi với phạm vi người xem được kiểm soát.\\nĐây là điều kiện tham gia dịch vụ, không phải lựa chọn riêng.", "faceEnrollmentReminders": [{"time": "08:00", "daysBefore": 7}, {"time": "08:00", "daysBefore": 3}], "faceEnrollmentReminderDays": [7, 3]}	\N	\N
 c0c0f146-8213-4ef2-853e-2507578914d3	0c8b2d4f-2b66-4e39-81f2-cf48b98801af	2d56692a-596e-49e9-aa1e-13f4a4e0ce4c	2026-08-18 14:23:36.047905+00	PLANNING	2026-08-19 14:46:24.392425+00	2026-08-23	\N	b0000000-0000-4000-8000-000000000004	{}	[{"id": "91e72398-8ed0-4a0e-9623-1058d6031cd6", "note": null, "title": "Xác nhận sĩ số và chốt danh sách", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787063017.673867764, "important": true, "updatedAt": 1787063017.673867764, "description": "Đối chiếu hợp đồng, import roster, xác nhận BR-55 và lock roster.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "c96ba6df-e46d-4ae0-98a2-cdaea5e2ef43", "note": null, "title": "Phân xe và kiểm tra sức chứa", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787063017.673867764, "important": true, "updatedAt": 1787063017.673867764, "description": "Xếp học sinh/người đi kèm đủ chỗ trên từng xe.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "7a48bb10-be34-436b-936f-02ee8aa71671", "note": null, "title": "Gán tracker GPS cho xe đang chở HS", "source": "SEEDED", "status": "TODO", "category": "OTHER", "quantity": null, "createdAt": 1787063017.673867764, "important": true, "updatedAt": 1787063017.673867764, "description": "Mỗi xe có học sinh phải có thiết bị GPS trước READY.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "81e16875-e0ba-44eb-9d8c-49c7cfe5ea1a", "note": null, "title": "Xếp hướng dẫn viên lên từng xe", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787063017.673867764, "important": true, "updatedAt": 1787063017.673867764, "description": "Mỗi xe đang chở học sinh phải có HDV ACTIVE.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "760a11ab-3a34-4534-99da-498d6e1f3788", "note": null, "title": "Rà soát lịch trình và toạ độ", "source": "SEEDED", "status": "TODO", "category": "EXPERIENCE", "quantity": null, "createdAt": 1787063017.673867764, "important": true, "updatedAt": 1787063017.673867764, "description": "Bổ sung toạ độ checkpoint; xác nhận dị ứng nếu có bữa MEAL.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "6e81a752-3d88-452f-8b5b-8933da7b6ff2", "note": null, "title": "Theo dõi đồng thuận khuôn mặt", "source": "SEEDED", "status": "TODO", "category": "MEDIA", "quantity": null, "createdAt": 1787063017.673867764, "important": false, "updatedAt": 1787063017.673867764, "description": "Theo dõi PH phản hồi qua link; hết hạn chưa trả lời thì hệ thống tự từ chối khuôn mặt.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "e0e4c0a1-1c84-4b5d-92da-1dfa22f5938f", "note": null, "title": "Hoàn tất đăng ký khuôn mặt còn thiếu", "source": "SEEDED", "status": "TODO", "category": "MEDIA", "quantity": null, "createdAt": 1787063017.673867764, "important": false, "updatedAt": 1787063017.673867764, "description": "Sau khi PH đã đồng thuận: nhắc PH hoặc GV trên xe hỗ trợ enroll HS còn thiếu dữ liệu khuôn mặt (không chặn READY).", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}]	[]	[]	\N	\N	\N	\N	{}	\N	\N
-5500fe6c-780a-4df5-9dcb-433450d04a89	1be7cecb-8546-45fb-af6b-53641f598a98	e71ba461-7b6e-4610-ad19-eda91d20df36	2026-08-19 02:51:41.803657+00	PLANNING	2026-08-21 07:08:40.747649+00	2026-08-27	\N	b0000000-0000-4000-8000-000000000004	{}	[{"id": "bfd5a0e0-2378-427a-8623-8452ad5b6315", "note": null, "title": "Xác nhận sĩ số và chốt danh sách", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787107906.682791600, "important": true, "updatedAt": 1787107906.682791600, "description": "Đối chiếu hợp đồng, import roster, xác nhận BR-55 và lock roster.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "5c227141-9bf2-4f5d-9af7-4b467f45489e", "note": null, "title": "Phân xe và kiểm tra sức chứa", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787107906.682791600, "important": true, "updatedAt": 1787107906.682791600, "description": "Xếp học sinh/người đi kèm đủ chỗ trên từng xe.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "da19281d-c679-46c9-a8a4-d1d8df75cfc8", "note": null, "title": "Gán tracker GPS cho xe đang chở HS", "source": "SEEDED", "status": "TODO", "category": "OTHER", "quantity": null, "createdAt": 1787107906.682791600, "important": true, "updatedAt": 1787107906.682791600, "description": "Mỗi xe có học sinh phải có thiết bị GPS trước READY.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "60f50f6e-b149-4ff7-be59-7c270bd674b7", "note": null, "title": "Xếp hướng dẫn viên lên từng xe", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787107906.682791600, "important": true, "updatedAt": 1787107906.682791600, "description": "Mỗi xe đang chở học sinh phải có HDV ACTIVE.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "b18d3e68-661e-4015-95e8-91abd179af4c", "note": null, "title": "Rà soát lịch trình và toạ độ", "source": "SEEDED", "status": "TODO", "category": "EXPERIENCE", "quantity": null, "createdAt": 1787107906.682791600, "important": true, "updatedAt": 1787107906.682791600, "description": "Bổ sung toạ độ checkpoint; xác nhận dị ứng nếu có bữa MEAL.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "347eb1bd-eda0-410e-9f77-1efbeb7bc426", "note": null, "title": "Theo dõi đồng thuận khuôn mặt", "source": "SEEDED", "status": "TODO", "category": "MEDIA", "quantity": null, "createdAt": 1787107906.682791600, "important": false, "updatedAt": 1787107906.682791600, "description": "Theo dõi PH phản hồi qua link; hết hạn chưa trả lời thì hệ thống tự từ chối khuôn mặt.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "2eef7711-0cb9-4bba-9126-9c254f691519", "note": null, "title": "Hoàn tất đăng ký khuôn mặt còn thiếu", "source": "SEEDED", "status": "TODO", "category": "MEDIA", "quantity": null, "createdAt": 1787107906.682791600, "important": false, "updatedAt": 1787107906.682791600, "description": "Sau khi PH đã đồng thuận: nhắc PH hoặc GV trên xe hỗ trợ enroll HS còn thiếu dữ liệu khuôn mặt (không chặn READY).", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}]	[]	[]	\N	\N	\N	\N	{}	\N	\N
+5500fe6c-780a-4df5-9dcb-433450d04a89	1be7cecb-8546-45fb-af6b-53641f598a98	e71ba461-7b6e-4610-ad19-eda91d20df36	2026-08-19 02:51:41.803657+00	PLANNING	2026-08-22 02:09:11.458213+00	2026-08-27	\N	b0000000-0000-4000-8000-000000000004	{}	[{"id": "bfd5a0e0-2378-427a-8623-8452ad5b6315", "note": null, "title": "Xác nhận sĩ số và chốt danh sách", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787107906.682791600, "important": true, "updatedAt": 1787107906.682791600, "description": "Đối chiếu hợp đồng, import roster, xác nhận BR-55 và lock roster.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "5c227141-9bf2-4f5d-9af7-4b467f45489e", "note": null, "title": "Phân xe và kiểm tra sức chứa", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787107906.682791600, "important": true, "updatedAt": 1787107906.682791600, "description": "Xếp học sinh/người đi kèm đủ chỗ trên từng xe.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "da19281d-c679-46c9-a8a4-d1d8df75cfc8", "note": null, "title": "Gán tracker GPS cho xe đang chở HS", "source": "SEEDED", "status": "TODO", "category": "OTHER", "quantity": null, "createdAt": 1787107906.682791600, "important": true, "updatedAt": 1787107906.682791600, "description": "Mỗi xe có học sinh phải có thiết bị GPS trước READY.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "60f50f6e-b149-4ff7-be59-7c270bd674b7", "note": null, "title": "Xếp hướng dẫn viên lên từng xe", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787107906.682791600, "important": true, "updatedAt": 1787107906.682791600, "description": "Mỗi xe đang chở học sinh phải có HDV ACTIVE.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "b18d3e68-661e-4015-95e8-91abd179af4c", "note": null, "title": "Rà soát lịch trình và toạ độ", "source": "SEEDED", "status": "TODO", "category": "EXPERIENCE", "quantity": null, "createdAt": 1787107906.682791600, "important": true, "updatedAt": 1787107906.682791600, "description": "Bổ sung toạ độ checkpoint; xác nhận dị ứng nếu có bữa MEAL.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "347eb1bd-eda0-410e-9f77-1efbeb7bc426", "note": null, "title": "Theo dõi đồng thuận khuôn mặt", "source": "SEEDED", "status": "TODO", "category": "MEDIA", "quantity": null, "createdAt": 1787107906.682791600, "important": false, "updatedAt": 1787107906.682791600, "description": "Theo dõi PH phản hồi qua link; hết hạn chưa trả lời thì hệ thống tự từ chối khuôn mặt.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "2eef7711-0cb9-4bba-9126-9c254f691519", "note": null, "title": "Hoàn tất đăng ký khuôn mặt còn thiếu", "source": "SEEDED", "status": "TODO", "category": "MEDIA", "quantity": null, "createdAt": 1787107906.682791600, "important": false, "updatedAt": 1787107906.682791600, "description": "Sau khi PH đã đồng thuận: nhắc PH hoặc GV trên xe hỗ trợ enroll HS còn thiếu dữ liệu khuôn mặt (không chặn READY).", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}]	[]	[]	\N	\N	\N	\N	{}	\N	\N
 78b92479-c07c-4583-8294-ddaf2aa8b662	6658f20d-842d-47b1-ba89-768340ba72a3	1ef85c4c-09dc-4ae5-b8c0-9e9dcabc0988	2026-08-15 22:48:22.95319+00	IN_PROGRESS	2026-08-21 06:53:22.373952+00	2026-08-16	2026-08-15 22:59:54.964559+00	b0000000-0000-4000-8000-000000000004	{}	[{"id": "bdb297a3-eb04-4522-aae0-591b77f31e71", "note": null, "title": "Xác nhận sĩ số và chốt danh sách", "source": "SEEDED", "status": "DONE", "category": "STAFF", "quantity": null, "createdAt": 1786834103.894919567, "important": true, "updatedAt": 1786834568.246867697, "description": "Đối chiếu hợp đồng, import roster, xác nhận BR-55 và lock roster.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "cba673af-20ef-42a6-a93c-52d525169798", "note": null, "title": "Phân xe và kiểm tra sức chứa", "source": "SEEDED", "status": "DONE", "category": "STAFF", "quantity": null, "createdAt": 1786834103.894919567, "important": true, "updatedAt": 1786834562.893899830, "description": "Xếp học sinh/người đi kèm đủ chỗ trên từng xe.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "15a885dc-cc6e-483b-a9f6-d372d8a0b0e7", "note": null, "title": "Gán tracker GPS cho xe đang chở HS", "source": "SEEDED", "status": "DONE", "category": "OTHER", "quantity": null, "createdAt": 1786834103.894919567, "important": true, "updatedAt": 1786834572.726607331, "description": "Mỗi xe có học sinh phải có thiết bị GPS trước READY.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "12eb62bc-9b76-4091-a69f-4396e99a1985", "note": null, "title": "Xếp hướng dẫn viên lên từng xe", "source": "SEEDED", "status": "DONE", "category": "STAFF", "quantity": null, "createdAt": 1786834103.894919567, "important": true, "updatedAt": 1786834578.153814804, "description": "Mỗi xe đang chở học sinh phải có HDV ACTIVE.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "e1e75179-a901-45d9-bcbb-c50225371ecf", "note": null, "title": "Rà soát lịch trình và toạ độ", "source": "SEEDED", "status": "DONE", "category": "EXPERIENCE", "quantity": null, "createdAt": 1786834103.894919567, "important": true, "updatedAt": 1786834588.192810152, "description": "Bổ sung toạ độ checkpoint; xác nhận dị ứng nếu có bữa MEAL.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "174464cf-49ac-4ad7-9382-dfbf310acee4", "note": null, "title": "Theo dõi đồng thuận khuôn mặt", "source": "SEEDED", "status": "DONE", "category": "MEDIA", "quantity": null, "createdAt": 1786834103.894919567, "important": false, "updatedAt": 1786834592.171904395, "description": "Theo dõi PH phản hồi qua link; hết hạn chưa trả lời thì hệ thống tự từ chối khuôn mặt.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "a135a192-6aeb-4e74-8714-0cc42e14cffc", "note": null, "title": "Hoàn tất đăng ký khuôn mặt còn thiếu", "source": "SEEDED", "status": "DONE", "category": "MEDIA", "quantity": null, "createdAt": 1786834103.894919567, "important": false, "updatedAt": 1786834597.192699539, "description": "Sau khi PH đã đồng thuận: nhắc PH hoặc GV trên xe hỗ trợ enroll HS còn thiếu dữ liệu khuôn mặt (không chặn READY).", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}]	[]	[{"id": "14cc249e-3e61-439c-97f5-9c19dee98408", "status": "VERIFIED", "documentId": "3a265bc0-82c8-45db-9325-88e2109028c6", "premiumFee": null, "uploadedAt": 1786835298.850191354, "verifiedAt": 1786836824.500635488, "effectiveTo": null, "insurerName": null, "policyNumber": null, "effectiveFrom": null, "originalFilename": "hop-dong-vietocr-test-ung-hoe.docx (1).pdf", "uploadedByAccountId": "a0000000-0000-4000-8000-000000000004", "verifiedByAccountId": "a0000000-0000-4000-8000-000000000003", "coverageAmountPerPerson": null, "coveredParticipantCount": null}]	2026-08-15 22:59:54.964498+00	a0000000-0000-4000-8000-000000000004	PHONE_PROXY	\N	{"title": "Đồng thuận dữ liệu chuyến đi", "version": "trip-consent-2026-08-16", "createdAt": "2026-08-15T23:10:57.885767889Z", "deadlineAt": 1786835640, "noticeText": "Vui lòng xác nhận điều khoản vận hành bắt buộc của chuyến đi và lựa chọn đồng ý điểm danh khuôn mặt (tùy chọn).", "scopeDescriptions": {"FACE_ATTENDANCE": "Dùng dữ liệu khuôn mặt để hỗ trợ điểm danh trong chuyến đi. Từ chối thì giáo viên điểm danh thủ công."}, "mandatoryTourTerms": "Tham gia chuyến đi đồng nghĩa với việc chấp nhận xử lý các dữ liệu vận hành bắt buộc sau:\\n1) Định vị GPS của xe trong thời gian diễn ra chuyến đi.\\n2) Chụp, lưu ảnh và video nội bộ phục vụ phụ huynh, nhà trường và đội vận hành — không dùng cho quảng cáo công khai.\\n3) Livestream nội bộ trong chuyến đi với phạm vi người xem được kiểm soát.\\nĐây là điều kiện tham gia dịch vụ, không phải lựa chọn riêng.", "faceEnrollmentReminders": [{"time": "08:00", "daysBefore": 7}, {"time": "08:00", "daysBefore": 3}], "faceEnrollmentReminderDays": [7, 3]}	\N	\N
 f340950c-9efa-471d-a833-152cb1856ddf	5e36deff-5a08-466d-aca6-86f11e70950e	d0cef054-63bd-4da5-a10e-f4ee126a27ee	2026-08-16 04:20:40.168183+00	PLANNING	2026-08-19 04:19:42.090624+00	2026-08-23	\N	975e0226-2f37-4e91-ae3d-e9f98122930e	{}	[{"id": "7fe05c5a-670c-4bc6-8c3e-93783005eb61", "note": null, "title": "Xác nhận sĩ số và chốt danh sách", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1786854041.007501488, "important": true, "updatedAt": 1786854041.007501488, "description": "Đối chiếu hợp đồng, import roster, xác nhận BR-55 và lock roster.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "bdc61c9b-ef35-48b9-bcbe-17a09d63f339", "note": null, "title": "Phân xe và kiểm tra sức chứa", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1786854041.007501488, "important": true, "updatedAt": 1786854041.007501488, "description": "Xếp học sinh/người đi kèm đủ chỗ trên từng xe.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "3bdc8686-096d-45fa-ad78-1abd4414c5da", "note": null, "title": "Gán tracker GPS cho xe đang chở HS", "source": "SEEDED", "status": "TODO", "category": "OTHER", "quantity": null, "createdAt": 1786854041.007501488, "important": true, "updatedAt": 1786854041.007501488, "description": "Mỗi xe có học sinh phải có thiết bị GPS trước READY.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "e1402e4c-5279-4b27-82b7-5fb9fdca7bc7", "note": null, "title": "Xếp hướng dẫn viên lên từng xe", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1786854041.007501488, "important": true, "updatedAt": 1786854041.007501488, "description": "Mỗi xe đang chở học sinh phải có HDV ACTIVE.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "f267d967-00b4-4c32-bfd2-e191d3915cbe", "note": null, "title": "Rà soát lịch trình và toạ độ", "source": "SEEDED", "status": "TODO", "category": "EXPERIENCE", "quantity": null, "createdAt": 1786854041.007501488, "important": true, "updatedAt": 1786854041.007501488, "description": "Bổ sung toạ độ checkpoint; xác nhận dị ứng nếu có bữa MEAL.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "c4794a3a-e981-4262-9f58-19c894f36841", "note": null, "title": "Theo dõi đồng thuận khuôn mặt", "source": "SEEDED", "status": "TODO", "category": "MEDIA", "quantity": null, "createdAt": 1786854041.007501488, "important": false, "updatedAt": 1786854041.007501488, "description": "Theo dõi PH phản hồi qua link; hết hạn chưa trả lời thì hệ thống tự từ chối khuôn mặt.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "c73f808b-9840-4a38-9d75-0942c8184025", "note": null, "title": "Hoàn tất đăng ký khuôn mặt còn thiếu", "source": "SEEDED", "status": "TODO", "category": "MEDIA", "quantity": null, "createdAt": 1786854041.007501488, "important": false, "updatedAt": 1786854041.007501488, "description": "Sau khi PH đã đồng thuận: nhắc PH hoặc GV trên xe hỗ trợ enroll HS còn thiếu dữ liệu khuôn mặt (không chặn READY).", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}]	[]	[]	\N	\N	\N	\N	{}	\N	\N
 56facbcc-00fe-4fbc-a118-dded805cf307	6050b531-7795-43a7-b650-ca85cc83536b	a22ff821-2e3f-40b7-8ed6-962b255c45b7	2026-08-21 02:35:32.975082+00	PLANNING	2026-08-21 02:36:46.967389+00	2026-08-19	\N	b0000000-0000-4000-8000-000000000004	{}	[{"id": "e845672a-7f37-4171-871a-d817cfea7295", "note": null, "title": "Xác nhận sĩ số và chốt danh sách", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787279735.227412800, "important": true, "updatedAt": 1787279735.227412800, "description": "Đối chiếu hợp đồng, import roster, xác nhận BR-55 và lock roster.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "72795c58-513f-4410-b06d-2f829ce2bf9d", "note": null, "title": "Phân xe và kiểm tra sức chứa", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787279735.227412800, "important": true, "updatedAt": 1787279735.227412800, "description": "Xếp học sinh/người đi kèm đủ chỗ trên từng xe.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "49d01ec0-d652-4482-b43b-b8dd99cb5cbe", "note": null, "title": "Gán tracker GPS cho xe đang chở HS", "source": "SEEDED", "status": "TODO", "category": "OTHER", "quantity": null, "createdAt": 1787279735.227412800, "important": true, "updatedAt": 1787279735.227412800, "description": "Mỗi xe có học sinh phải có thiết bị GPS trước READY.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "2f4454a9-22a9-432f-94c2-c7a1a39928e1", "note": null, "title": "Xếp hướng dẫn viên lên từng xe", "source": "SEEDED", "status": "TODO", "category": "STAFF", "quantity": null, "createdAt": 1787279735.227412800, "important": true, "updatedAt": 1787279735.227412800, "description": "Mỗi xe đang chở học sinh phải có HDV ACTIVE.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "00fc8b24-f955-42cb-8d7f-13cad6349665", "note": null, "title": "Rà soát lịch trình và toạ độ", "source": "SEEDED", "status": "TODO", "category": "EXPERIENCE", "quantity": null, "createdAt": 1787279735.227412800, "important": true, "updatedAt": 1787279735.227412800, "description": "Bổ sung toạ độ checkpoint; xác nhận dị ứng nếu có bữa MEAL.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "e11218e9-d5e3-460a-a673-f78f4937e461", "note": null, "title": "Theo dõi đồng thuận khuôn mặt", "source": "SEEDED", "status": "TODO", "category": "MEDIA", "quantity": null, "createdAt": 1787279735.227412800, "important": false, "updatedAt": 1787279735.227412800, "description": "Theo dõi PH phản hồi qua link; hết hạn chưa trả lời thì hệ thống tự từ chối khuôn mặt.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "82c57f84-f1e8-4a1b-af61-b75274373625", "note": null, "title": "Hoàn tất đăng ký khuôn mặt còn thiếu", "source": "SEEDED", "status": "TODO", "category": "MEDIA", "quantity": null, "createdAt": 1787279735.227412800, "important": false, "updatedAt": 1787279735.227412800, "description": "Sau khi PH đã đồng thuận: nhắc PH hoặc GV trên xe hỗ trợ enroll HS còn thiếu dữ liệu khuôn mặt (không chặn READY).", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}]	[]	[]	\N	\N	\N	\N	{}	\N	\N
@@ -6351,9 +6274,11 @@ f340950c-9efa-471d-a833-152cb1856ddf	5e36deff-5a08-466d-aca6-86f11e70950e	d0cef0
 139351c5-0b2c-4619-8657-db93e68decc0	e9f28f09-664a-42ed-8352-1e021f1b46e5	b39104d0-36a5-4ea6-9b8b-cf87317b8450	2026-08-16 02:17:30.674721+00	PLANNING	2026-08-21 07:52:34.023373+00	2026-08-17	2026-08-16 02:28:41.435236+00	b0000000-0000-4000-8000-000000000004	{}	[{"id": "bdf9cf67-bb5e-43d0-9bb6-0f18f632690d", "note": null, "title": "Xác nhận sĩ số và chốt danh sách", "source": "SEEDED", "status": "DONE", "category": "STAFF", "quantity": null, "createdAt": 1786846651.520382187, "important": true, "updatedAt": 1786847265.861277125, "description": "Đối chiếu hợp đồng, import roster, xác nhận BR-55 và lock roster.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "045c5d57-02d1-45e3-9b80-faacf6400659", "note": null, "title": "Phân xe và kiểm tra sức chứa", "source": "SEEDED", "status": "DONE", "category": "STAFF", "quantity": null, "createdAt": 1786846651.520382187, "important": true, "updatedAt": 1786847273.243973359, "description": "Xếp học sinh/người đi kèm đủ chỗ trên từng xe.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "e21f18cb-ef06-4194-8d65-9b14c497c458", "note": null, "title": "Gán tracker GPS cho xe đang chở HS", "source": "SEEDED", "status": "DONE", "category": "OTHER", "quantity": null, "createdAt": 1786846651.520382187, "important": true, "updatedAt": 1786847276.934331818, "description": "Mỗi xe có học sinh phải có thiết bị GPS trước READY.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "d50710f4-67d4-4cbc-9ff2-f355145078bf", "note": null, "title": "Xếp hướng dẫn viên lên từng xe", "source": "SEEDED", "status": "DONE", "category": "STAFF", "quantity": null, "createdAt": 1786846651.520382187, "important": true, "updatedAt": 1786847281.203367666, "description": "Mỗi xe đang chở học sinh phải có HDV ACTIVE.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "8a423762-18f4-4de9-9c9d-ce5230a0a14d", "note": null, "title": "Rà soát lịch trình và toạ độ", "source": "SEEDED", "status": "DONE", "category": "EXPERIENCE", "quantity": null, "createdAt": 1786846651.520382187, "important": true, "updatedAt": 1786847284.874566019, "description": "Bổ sung toạ độ checkpoint; xác nhận dị ứng nếu có bữa MEAL.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "5214647f-85d8-403c-a7f3-85d8f19d28a5", "note": null, "title": "Theo dõi đồng thuận khuôn mặt", "source": "SEEDED", "status": "DONE", "category": "MEDIA", "quantity": null, "createdAt": 1786846651.520382187, "important": false, "updatedAt": 1786847288.196929830, "description": "Theo dõi PH phản hồi qua link; hết hạn chưa trả lời thì hệ thống tự từ chối khuôn mặt.", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}, {"id": "7f092148-f1b2-4a71-8098-8d1037a1dff4", "note": null, "title": "Hoàn tất đăng ký khuôn mặt còn thiếu", "source": "SEEDED", "status": "DONE", "category": "MEDIA", "quantity": null, "createdAt": 1786846651.520382187, "important": false, "updatedAt": 1786847291.507916707, "description": "Sau khi PH đã đồng thuận: nhắc PH hoặc GV trên xe hỗ trợ enroll HS còn thiếu dữ liệu khuôn mặt (không chặn READY).", "dueOffsetDays": null, "assigneeAccountId": null, "sourceServiceItemId": null}]	[]	[{"id": "2e16a5bc-b278-4fa7-a841-a3f5338ad505", "status": "PENDING", "documentId": "977f815f-d50b-4ce1-b44f-881b5862591a", "premiumFee": null, "uploadedAt": 1786847333.466262642, "verifiedAt": null, "effectiveTo": null, "insurerName": null, "policyNumber": null, "effectiveFrom": null, "originalFilename": "hop-dong-vietocr-test-ung-hoe.docx (1).pdf", "uploadedByAccountId": "a0000000-0000-4000-8000-000000000004", "verifiedByAccountId": null, "coverageAmountPerPerson": null, "coveredParticipantCount": null}]	2026-08-16 02:28:41.435227+00	a0000000-0000-4000-8000-000000000004	PHONE_PROXY	\N	{"title": "Đồng thuận dữ liệu chuyến đi", "version": "trip-consent-2026-08-17", "createdAt": "2026-08-16T02:40:23.948744069Z", "deadlineAt": 1786848180, "noticeText": "Vui lòng xác nhận điều khoản vận hành bắt buộc của chuyến đi và lựa chọn đồng ý điểm danh khuôn mặt (tùy chọn).", "scopeDescriptions": {"FACE_ATTENDANCE": "Dùng dữ liệu khuôn mặt để hỗ trợ điểm danh trong chuyến đi. Từ chối thì giáo viên điểm danh thủ công."}, "mandatoryTourTerms": "Tham gia chuyến đi đồng nghĩa với việc chấp nhận xử lý các dữ liệu vận hành bắt buộc sau:\\n1) Định vị GPS của xe trong thời gian diễn ra chuyến đi.\\n2) Chụp, lưu ảnh và video nội bộ phục vụ phụ huynh, nhà trường và đội vận hành — không dùng cho quảng cáo công khai.\\n3) Livestream nội bộ trong chuyến đi với phạm vi người xem được kiểm soát.\\nĐây là điều kiện tham gia dịch vụ, không phải lựa chọn riêng.", "faceEnrollmentReminders": [{"time": "08:00", "daysBefore": 7}, {"time": "08:00", "daysBefore": 3}], "faceEnrollmentReminderDays": [7, 3]}	\N	\N
 \.
 
+
 --
 -- Data for Name: operation_vehicle_rosters; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.operation_vehicle_rosters (id, operation_plan_id, operation_vehicle_id, roster_student_id, assigned_by_account_id, active, assigned_at, unassigned_at, created_at, updated_at) FROM stdin;
 1626b914-12ab-47a6-973e-2eed8e679b75	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	722c80b8-1693-4a3b-b61b-fbc6a488111c	6c4b34b4-b8a1-4cdc-a863-d3a72eeb7f25	11247b78-9d51-4b81-b817-19d478245f8f	t	2026-08-15 18:34:09.639411+00	\N	2026-08-15 18:34:09.639411+00	2026-08-15 18:34:09.639412+00
 5a681978-a76e-47be-96ae-99ec15171c84	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	722c80b8-1693-4a3b-b61b-fbc6a488111c	6495a508-e461-4866-8dd9-a17bc70313f3	11247b78-9d51-4b81-b817-19d478245f8f	t	2026-08-15 18:34:09.639527+00	\N	2026-08-15 18:34:09.639527+00	2026-08-15 18:34:09.639527+00
@@ -6477,34 +6402,40 @@ e8df9608-fffc-4ccd-9b2f-4b5f5ebf8b47	896c5b32-7228-4955-9a42-b9627c09885e	c6c2a4
 9c75501e-b9ec-4994-8801-d635441d5566	896c5b32-7228-4955-9a42-b9627c09885e	c6c2a4c1-505d-4683-8a82-15c22411ee59	706165d4-8638-4f83-9302-7ab32b160e02	a0000000-0000-4000-8000-000000000004	t	2026-08-19 04:18:56.278413+00	\N	2026-08-19 04:18:56.278413+00	2026-08-19 04:18:56.278413+00
 \.
 
+
 --
 -- Data for Name: operation_vehicles; Type: TABLE DATA; Schema: public; Owner: -
 --
-COPY public.operation_vehicles (id, operation_plan_id, vehicle_type, vehicle_id, seat_capacity, plate_number, driver_name, driver_phone, created_at, updated_at, tour_guide_profile_id, external_label) FROM stdin;
-722c80b8-1693-4a3b-b61b-fbc6a488111c	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	Xe 16 chỗ	b2000001-0000-4000-8000-000000000001	16	29H-123.45	Hoàng Nam Cường	+84382458632	2026-08-15 18:34:09.601259+00	2026-08-15 18:43:12.971013+00	b0000000-0000-4000-8000-000000000006	Xe số 01
-f1d90fc3-54d1-43ff-9641-2659f9b8785d	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	Xe 16 chỗ	b2000005-0000-4000-8000-000000000005	16	30H-334.56	Phạm Hoàng Long	+84956712345	2026-08-15 18:34:09.601487+00	2026-08-15 18:43:17.398771+00	4662033a-c21f-5552-b789-080237580cef	Xe số 02
-0cab6d9c-a656-4452-9189-fe49c2e01222	896c5b32-7228-4955-9a42-b9627c09885e	Xe 16 chỗ	b2000001-0000-4000-8000-000000000001	16	29H-123.45	Hoàng Nam Cường	+84987645241	2026-08-19 04:18:56.236511+00	2026-08-19 04:19:42.090624+00	\N	Xe số 01
-d6b805d0-fb95-4f47-bff2-e62a8bf69c42	78b92479-c07c-4583-8294-ddaf2aa8b662	Xe 16 chỗ	b2000001-0000-4000-8000-000000000001	16	29H-123.45	Nam	+84349759234	2026-08-15 22:52:49.059112+00	2026-08-15 22:57:37.310119+00	2b5748e5-9319-53f1-9b32-9fbc6f18f511	Xe số 01
-2014b223-f5c1-4c47-a168-4d701d56301a	78b92479-c07c-4583-8294-ddaf2aa8b662	Xe 16 chỗ	b2000005-0000-4000-8000-000000000005	16	30H-334.56	Qúy	+84940134032	2026-08-15 22:52:49.059369+00	2026-08-15 22:57:43.453472+00	4662033a-c21f-5552-b789-080237580cef	Xe số 02
-c6c2a4c1-505d-4683-8a82-15c22411ee59	896c5b32-7228-4955-9a42-b9627c09885e	Xe 16 chỗ	b2000005-0000-4000-8000-000000000005	16	30H-334.56	Phạm Hoàng Long	+84987541235	2026-08-19 04:18:56.236511+00	2026-08-19 04:24:18.866618+00	\N	Xe số 02
-025292ea-27fa-4d64-9b5c-5357c62bf45d	7ca37fa7-522e-442a-a243-f326567f7fc1	Xe 16 chỗ	b2000013-0000-4000-8000-000000000013	29	29A-314.27	Tài 1	+8419201398	2026-08-15 23:48:18.148481+00	2026-08-16 00:01:21.960231+00	c0000000-0000-4000-8000-000000000202	Xe số 01
-a23b9ba1-2d0d-47ed-aa22-3b13d2374170	7ca37fa7-522e-442a-a243-f326567f7fc1	Xe 16 chỗ	b2000002-0000-4000-8000-000000000002	29	29H-456.78	Tài 2	+84834203285	2026-08-15 23:48:18.148792+00	2026-08-16 00:01:27.36205+00	c0000000-0000-4000-8000-000000000201	Xe số 02
-1eecf631-163b-4aba-b959-df8ee0ea16fa	139351c5-0b2c-4619-8657-db93e68decc0	Xe 45 chỗ	b2000014-0000-4000-8000-000000000014	45	29A-315.28	Tài 4	+8419320284	2026-08-16 02:19:39.924028+00	2026-08-16 02:26:21.592697+00	b0000000-0000-4000-8000-000000000006	Xe số 01
-ccfaf138-3f6d-4278-87eb-7e991ad3aff9	139351c5-0b2c-4619-8657-db93e68decc0	Xe 45 chỗ	b2000003-0000-4000-8000-000000000003	45	30F-882.15	Tài 5	+842198091384	2026-08-16 02:19:39.924478+00	2026-08-16 02:26:26.68924+00	c0000000-0000-4000-8000-000000000203	Xe số 02
-3a000bf5-da25-4c33-b710-3551ab6a96a9	f340950c-9efa-471d-a833-152cb1856ddf	Xe 45 chỗ	b2000014-0000-4000-8000-000000000014	45	29A-315.28	Hoàng Nam Cường	+84987654321	2026-08-16 04:23:11.661053+00	2026-08-16 04:24:09.586244+00	\N	Xe số 01
-c635b76f-75b1-4cc3-a158-804b8b58ec6d	5500fe6c-780a-4df5-9dcb-433450d04a89	Xe 16 chỗ	\N	16	\N	\N	\N	2026-08-19 03:52:58.130194+00	2026-08-19 03:52:58.130194+00	\N	Xe số 01
-09f78270-59e7-4f94-8e68-4be6eb5c65e7	5500fe6c-780a-4df5-9dcb-433450d04a89	Xe 16 chỗ	\N	16	\N	\N	\N	2026-08-19 03:52:58.131189+00	2026-08-19 03:52:58.131189+00	\N	Xe số 02
+
+COPY public.operation_vehicles (id, operation_plan_id, vehicle_type, seat_capacity, plate_number, driver_name, driver_phone, created_at, updated_at, tour_guide_profile_id, external_label) FROM stdin;
+722c80b8-1693-4a3b-b61b-fbc6a488111c	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	Xe 16 chỗ	16	29H-123.45	Hoàng Nam Cường	+84382458632	2026-08-15 18:34:09.601259+00	2026-08-15 18:43:12.971013+00	b0000000-0000-4000-8000-000000000006	Xe số 01
+f1d90fc3-54d1-43ff-9641-2659f9b8785d	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	Xe 16 chỗ	16	30H-334.56	Phạm Hoàng Long	+84956712345	2026-08-15 18:34:09.601487+00	2026-08-15 18:43:17.398771+00	4662033a-c21f-5552-b789-080237580cef	Xe số 02
+0cab6d9c-a656-4452-9189-fe49c2e01222	896c5b32-7228-4955-9a42-b9627c09885e	Xe 16 chỗ	16	29H-123.45	Hoàng Nam Cường	+84987645241	2026-08-19 04:18:56.236511+00	2026-08-19 04:19:42.090624+00	\N	Xe số 01
+d6b805d0-fb95-4f47-bff2-e62a8bf69c42	78b92479-c07c-4583-8294-ddaf2aa8b662	Xe 16 chỗ	16	29H-123.45	Nam	+84349759234	2026-08-15 22:52:49.059112+00	2026-08-15 22:57:37.310119+00	2b5748e5-9319-53f1-9b32-9fbc6f18f511	Xe số 01
+2014b223-f5c1-4c47-a168-4d701d56301a	78b92479-c07c-4583-8294-ddaf2aa8b662	Xe 16 chỗ	16	30H-334.56	Qúy	+84940134032	2026-08-15 22:52:49.059369+00	2026-08-15 22:57:43.453472+00	4662033a-c21f-5552-b789-080237580cef	Xe số 02
+c6c2a4c1-505d-4683-8a82-15c22411ee59	896c5b32-7228-4955-9a42-b9627c09885e	Xe 16 chỗ	16	30H-334.56	Phạm Hoàng Long	+84987541235	2026-08-19 04:18:56.236511+00	2026-08-19 04:24:18.866618+00	\N	Xe số 02
+025292ea-27fa-4d64-9b5c-5357c62bf45d	7ca37fa7-522e-442a-a243-f326567f7fc1	Xe 16 chỗ	29	29A-314.27	Tài 1	+8419201398	2026-08-15 23:48:18.148481+00	2026-08-16 00:01:21.960231+00	c0000000-0000-4000-8000-000000000202	Xe số 01
+a23b9ba1-2d0d-47ed-aa22-3b13d2374170	7ca37fa7-522e-442a-a243-f326567f7fc1	Xe 16 chỗ	29	29H-456.78	Tài 2	+84834203285	2026-08-15 23:48:18.148792+00	2026-08-16 00:01:27.36205+00	c0000000-0000-4000-8000-000000000201	Xe số 02
+1eecf631-163b-4aba-b959-df8ee0ea16fa	139351c5-0b2c-4619-8657-db93e68decc0	Xe 45 chỗ	45	29A-315.28	Tài 4	+8419320284	2026-08-16 02:19:39.924028+00	2026-08-16 02:26:21.592697+00	b0000000-0000-4000-8000-000000000006	Xe số 01
+ccfaf138-3f6d-4278-87eb-7e991ad3aff9	139351c5-0b2c-4619-8657-db93e68decc0	Xe 45 chỗ	45	30F-882.15	Tài 5	+842198091384	2026-08-16 02:19:39.924478+00	2026-08-16 02:26:26.68924+00	c0000000-0000-4000-8000-000000000203	Xe số 02
+3a000bf5-da25-4c33-b710-3551ab6a96a9	f340950c-9efa-471d-a833-152cb1856ddf	Xe 45 chỗ	45	29A-315.28	Hoàng Nam Cường	+84987654321	2026-08-16 04:23:11.661053+00	2026-08-16 04:24:09.586244+00	\N	Xe số 01
+c635b76f-75b1-4cc3-a158-804b8b58ec6d	5500fe6c-780a-4df5-9dcb-433450d04a89	Xe 16 chỗ	16	\N	\N	\N	2026-08-19 03:52:58.130194+00	2026-08-19 03:52:58.130194+00	\N	Xe số 01
+09f78270-59e7-4f94-8e68-4be6eb5c65e7	5500fe6c-780a-4df5-9dcb-433450d04a89	Xe 16 chỗ	16	\N	\N	\N	2026-08-19 03:52:58.131189+00	2026-08-19 03:52:58.131189+00	\N	Xe số 02
 \.
+
 
 --
 -- Data for Name: parent_invitations; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.parent_invitations (id, account_id, parent_profile_id, operation_plan_id, invite_kind, token_hash, status, expires_at, used_at, revoked_at, invited_by_account_id, last_sent_at, send_count, created_at, updated_at) FROM stdin;
 \.
+
 
 --
 -- Data for Name: parent_links; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.parent_links (id, link_type, parent_profile_id, parent_user_id, student_id, roster_student_id, operation_plan_id, school_id, status, link_status, student_display_name, guardian_name, relationship, contact_phone, note, linked_at, expires_at, revoked_at, revoked_reason, verified_by_system, attrs, created_at, updated_at, roster_accompanying_id) FROM stdin;
 8726f166-371e-48af-bfe9-ba5543ce724e	TRIP	64755607-86a1-4e22-8608-40da31099df8	\N	\N	8f21b230-40c6-46b2-9578-0662f243343c	896c5b32-7228-4955-9a42-b9627c09885e	\N	ACTIVE	\N	\N	\N	\N	******8534	\N	2026-08-19 09:34:57.935179+00	2026-09-04 17:00:00+00	\N	\N	\N	{}	2026-08-19 09:34:57.935179+00	2026-08-19 09:34:57.935179+00	\N
 3e4512aa-5578-46c3-9748-2c5a34688448	TRIP	\N	\N	\N	6495a508-e461-4866-8dd9-a17bc70313f3	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	15937bf8-79fe-47fc-acc4-75c520766371	ACTIVE	\N	Trần Trung Kiến	\N	\N	\N	\N	2026-08-15 18:59:14.984499+00	\N	\N	\N	f	{"consentSentAt": "2026-08-15T18:58:45.988995043Z", "consentStatus": "CONFIRMED", "consentOpenedAt": "2026-08-15T19:00:44.801146390Z", "consentQueuedAt": "2026-08-15T18:58:45.988978373Z", "consentTokenHash": "e9f62a820edd3b7fbce0a7af05bbb6e9a80d4ded004a51ef3827dab97b921aaf", "consentRespondedAt": "2026-08-15T19:01:01.653529431Z", "consentDeliveryErrors": [], "consentDeliveryStatus": "SENT", "consentPackageSnapshot": {"title": "Đồng thuận dữ liệu chuyến đi", "version": "trip-consent-2026-08-16", "createdAt": "2026-08-15T18:58:45.248747847Z", "deadlineAt": "2026-08-15T19:10:00Z", "noticeText": "Vui lòng xác nhận điều khoản vận hành bắt buộc của chuyến đi và lựa chọn đồng ý điểm danh khuôn mặt (tùy chọn).", "scopeDescriptions": {"FACE_ATTENDANCE": "Dùng dữ liệu khuôn mặt để hỗ trợ điểm danh trong chuyến đi. Từ chối thì giáo viên điểm danh thủ công."}, "mandatoryTourTerms": "Tham gia chuyến đi đồng nghĩa với việc chấp nhận xử lý các dữ liệu vận hành bắt buộc sau:\\n1) Định vị GPS của xe trong thời gian diễn ra chuyến đi.\\n2) Chụp, lưu ảnh và video nội bộ phục vụ phụ huynh, nhà trường và đội vận hành — không dùng cho quảng cáo công khai.\\n3) Livestream nội bộ trong chuyến đi với phạm vi người xem được kiểm soát.\\nĐây là điều kiện tham gia dịch vụ, không phải lựa chọn riêng.", "faceEnrollmentReminders": [{"time": "08:00", "daysBefore": 7}, {"time": "08:00", "daysBefore": 3}], "faceEnrollmentReminderDays": [7, 3]}, "consentDeliveryChannels": ["EMAIL"], "consentDeliveryCompletedAt": "2026-08-15T18:58:54.965471738Z"}	2026-08-15 18:59:14.984499+00	2026-08-15 19:01:31.124457+00	\N
@@ -6571,23 +6502,27 @@ ec4b3ceb-80ff-4f16-b892-dcb54a2dc070	TRIP	\N	\N	\N	7fc1729f-bd43-49b5-9ebf-6d825
 b6f76243-7078-40bb-a639-9a125f38db4e	TRIP	\N	\N	\N	2f55845d-4838-47ca-9408-f45f5e16e11c	139351c5-0b2c-4619-8657-db93e68decc0	15937bf8-79fe-47fc-acc4-75c520766371	ACTIVE	\N	Phạm Thu Hà	\N	\N	\N	\N	2026-08-16 02:30:11.914632+00	\N	\N	\N	f	{"consentSentAt": "2026-08-16T02:40:25.165687355Z", "consentStatus": "PENDING", "consentQueuedAt": "2026-08-16T02:40:25.165659735Z", "consentTokenHash": "d8bf7361a78bf2f3cee062b8dcba03c9200ddb88fe8241cbb20b24a0d341faa5", "consentRespondedAt": null, "consentDeclineReason": "DEADLINE_TIMEOUT", "consentDeliveryErrors": [], "consentDeliveryStatus": "SENT", "consentPackageSnapshot": {"title": "Đồng thuận dữ liệu chuyến đi", "version": "trip-consent-2026-08-17", "createdAt": "2026-08-16T02:40:23.948744069Z", "deadlineAt": "2026-08-16T02:43:00Z", "noticeText": "Vui lòng xác nhận điều khoản vận hành bắt buộc của chuyến đi và lựa chọn đồng ý điểm danh khuôn mặt (tùy chọn).", "scopeDescriptions": {"FACE_ATTENDANCE": "Dùng dữ liệu khuôn mặt để hỗ trợ điểm danh trong chuyến đi. Từ chối thì giáo viên điểm danh thủ công."}, "mandatoryTourTerms": "Tham gia chuyến đi đồng nghĩa với việc chấp nhận xử lý các dữ liệu vận hành bắt buộc sau:\\n1) Định vị GPS của xe trong thời gian diễn ra chuyến đi.\\n2) Chụp, lưu ảnh và video nội bộ phục vụ phụ huynh, nhà trường và đội vận hành — không dùng cho quảng cáo công khai.\\n3) Livestream nội bộ trong chuyến đi với phạm vi người xem được kiểm soát.\\nĐây là điều kiện tham gia dịch vụ, không phải lựa chọn riêng.", "faceEnrollmentReminders": [{"time": "08:00", "daysBefore": 7}, {"time": "08:00", "daysBefore": 3}], "faceEnrollmentReminderDays": [7, 3]}, "consentDeliveryChannels": ["EMAIL"], "consentDeliveryCompletedAt": "2026-08-16T02:40:46.122046387Z"}	2026-08-16 02:30:11.914632+00	2026-08-16 02:41:16.007588+00	\N
 \.
 
+
 --
 -- Data for Name: roles; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.roles (id, code, name, description, is_system_role, created_at, updated_at, permissions) FROM stdin;
 39c9a8fb-2f30-4526-b0cc-f544c6d49b26	TEACHER	Teacher	Teacher role	t	2026-06-26 07:50:28.25559+00	2026-08-20 03:47:58.842967+00	["ATTENDANCE_OPERATE", "DASHBOARD_STAFF_VIEW", "DATA_ANONYMIZATION_REQUEST", "DOCUMENT_REVIEW", "FACE_ENROLLMENT_CAPTURE", "INCIDENT_REPORT", "INCIDENT_VIEW", "MEDIA_SEARCH_ALL_STUDENTS", "MEDIA_UPLOAD", "MEDIA_VIEW", "PROFILE_READ", "PROFILE_UPDATE", "ROSTER_VIEW", "TOUR_VIEW", "TRACKING_VIEW"]
 7961db58-631b-41f8-b530-225ca25efd53	TOUR_GUIDE	Tour Guide	Tour guide role	t	2026-06-26 07:50:28.25559+00	2026-08-20 03:47:58.842967+00	["ATTENDANCE_OPERATE", "DASHBOARD_STAFF_VIEW", "DATA_ANONYMIZATION_REQUEST", "INCIDENT_REPORT", "INCIDENT_VIEW", "MEDIA_MODERATE", "MEDIA_SEARCH_ALL_STUDENTS", "MEDIA_UPLOAD", "MEDIA_VIEW", "PROFILE_READ", "PROFILE_UPDATE", "ROSTER_VIEW", "TOUR_VIEW", "TRACKING_ALERT_MANAGE", "TRACKING_INCIDENT_MANAGE", "TRACKING_VIEW"]
 3cabd595-6bb5-4e42-8efb-5222d00ee3c4	PARENT	Parent	Parent account role	t	2026-06-26 07:50:28.25559+00	2026-08-20 03:47:58.842967+00	["ATTENDANCE_OPERATE", "DATA_ANONYMIZATION_REQUEST", "INCIDENT_VIEW", "INCIDENT_VIEW_CHILD", "MEDIA_UPLOAD", "MEDIA_VIEW", "PROFILE_READ", "PROFILE_UPDATE", "TRACKING_VIEW"]
-4169e714-cddd-4b10-9e71-da732fc8f261	TOUR_MANAGER	Tour Manager	Tour manager role	t	2026-06-26 07:50:28.25559+00	2026-08-21 03:11:48.120706+00	["ACTIVITY_MANAGE", "ACTIVITY_VIEW", "APPROVAL_VIEW", "ATTENDANCE_OPERATE", "BOOKING_CONFIRM", "BOOKING_MANAGE", "BOOKING_VIEW", "CONTRACT_APPROVE", "CONTRACT_MANAGE", "CONTRACT_VIEW", "DASHBOARD_STAFF_VIEW", "DATA_ANONYMIZATION_REQUEST", "DATA_RETENTION_MANAGE", "DESTINATION_MANAGE", "DESTINATION_VIEW", "INCIDENT_MANAGE", "INCIDENT_VIEW", "MEDIA_MODERATE", "MEDIA_SEARCH_ALL_STUDENTS", "MEDIA_VIEW", "OPERATIONPLAN_APPROVE", "OPERATIONPLAN_VIEW", "PROFILE_READ", "PROFILE_UPDATE", "ROSTER_VIEW", "TOUR_REQUEST_REVIEW", "TOUR_REQUEST_VIEW_ASSIGNED", "TOUR_VIEW", "TOURGUIDE_VIEW", "TOURPACKAGE_MANAGE", "TOURPACKAGE_VIEW", "TRACKING_ALERT_MANAGE", "TRACKING_INCIDENT_MANAGE", "TRACKING_POLICY_MANAGE", "TRACKING_STAFF_MANAGE", "TRACKING_VIEW", "TRANSPORT_PROVIDER_VIEW", "VEHICLE_VIEW", "ACCOUNT_MANAGE"]
-b745a0cb-0cc2-48de-8106-0cc6f2b30513	SALES_STAFF	Sales Staff	Sales staff role	t	2026-06-26 07:50:28.25559+00	2026-08-12 07:30:11.195323+00	["CONTRACT_VIEW", "TOUR_VIEW", "BOOKING_VIEW", "TOURPACKAGE_VIEW", "DASHBOARD_STAFF_VIEW", "DATA_ANONYMIZATION_REQUEST", "PROFILE_UPDATE", "PROFILE_READ", "TOUR_REQUEST_VIEW_ASSIGNED", "BOOKING_MANAGE", "DESTINATION_VIEW", "ROSTER_VIEW", "ACTIVITY_VIEW", "CONTRACT_MANAGE", "BLOG_MANAGE"]
-7c413715-7e44-4707-ae44-4fb7fcdcb96a	TOUR_OPERATOR_STAFF	Tour Operator Staff	Tour operator staff role	t	2026-06-26 07:50:28.25559+00	2026-08-20 03:47:58.842967+00	["ACTIVITY_VIEW", "ATTENDANCE_OPERATE", "CONTRACT_MANAGE", "CONTRACT_VIEW", "DASHBOARD_STAFF_VIEW", "DATA_ANONYMIZATION_REQUEST", "DESTINATION_VIEW", "INCIDENT_VIEW", "MEDIA_MODERATE", "MEDIA_SEARCH_ALL_STUDENTS", "MEDIA_VIEW", "OPERATIONPLAN_MANAGE", "OPERATIONPLAN_VIEW", "PROFILE_READ", "PROFILE_UPDATE", "ROSTER_VIEW", "TOUR_VIEW", "TOURGUIDE_MANAGE", "TOURGUIDE_VIEW", "TOURPACKAGE_MANAGE", "TOURPACKAGE_VIEW", "TRACKING_VIEW", "TRANSPORT_PROVIDER_VIEW", "VEHICLE_MANAGE", "VEHICLE_VIEW"]
+4169e714-cddd-4b10-9e71-da732fc8f261	TOUR_MANAGER	Tour Manager	Tour manager role	t	2026-06-26 07:50:28.25559+00	2026-08-21 03:11:48.120706+00	["ACCOUNT_MANAGE", "ACTIVITY_MANAGE", "ACTIVITY_VIEW", "APPROVAL_VIEW", "ATTENDANCE_OPERATE", "BOOKING_CONFIRM", "BOOKING_MANAGE", "BOOKING_VIEW", "CONTRACT_APPROVE", "CONTRACT_MANAGE", "CONTRACT_VIEW", "DASHBOARD_STAFF_VIEW", "DATA_ANONYMIZATION_REQUEST", "DATA_RETENTION_MANAGE", "DESTINATION_MANAGE", "DESTINATION_VIEW", "INCIDENT_MANAGE", "INCIDENT_VIEW", "MEDIA_MODERATE", "MEDIA_SEARCH_ALL_STUDENTS", "MEDIA_VIEW", "OPERATIONPLAN_APPROVE", "OPERATIONPLAN_VIEW", "PROFILE_READ", "PROFILE_UPDATE", "ROSTER_VIEW", "TOUR_REQUEST_REVIEW", "TOUR_REQUEST_VIEW_ASSIGNED", "TOUR_VIEW", "TOURGUIDE_VIEW", "TOURPACKAGE_MANAGE", "TOURPACKAGE_VIEW", "TRACKING_ALERT_MANAGE", "TRACKING_INCIDENT_MANAGE", "TRACKING_POLICY_MANAGE", "TRACKING_STAFF_MANAGE", "TRACKING_VIEW"]
+7c413715-7e44-4707-ae44-4fb7fcdcb96a	TOUR_OPERATOR_STAFF	Tour Operator Staff	Tour operator staff role	t	2026-06-26 07:50:28.25559+00	2026-08-20 03:47:58.842967+00	["ACTIVITY_VIEW", "ATTENDANCE_OPERATE", "CONTRACT_MANAGE", "CONTRACT_VIEW", "DASHBOARD_STAFF_VIEW", "DATA_ANONYMIZATION_REQUEST", "DESTINATION_VIEW", "INCIDENT_VIEW", "MEDIA_MODERATE", "MEDIA_SEARCH_ALL_STUDENTS", "MEDIA_VIEW", "OPERATIONPLAN_MANAGE", "OPERATIONPLAN_VIEW", "PROFILE_READ", "PROFILE_UPDATE", "ROSTER_VIEW", "TOUR_VIEW", "TOURGUIDE_MANAGE", "TOURGUIDE_VIEW", "TOURPACKAGE_MANAGE", "TOURPACKAGE_VIEW", "TRACKING_VIEW"]
 2c36e2f7-467d-445b-838c-5361f771e4cf	SCHOOL_REPRESENTATIVE	School Representative	School representative role	t	2026-06-26 07:50:28.25559+00	2026-08-20 03:47:58.842967+00	["ATTENDANCE_OPERATE", "DASHBOARD_SCHOOL_VIEW", "DATA_ANONYMIZATION_REQUEST", "DOCUMENT_REVIEW", "INCIDENT_VIEW", "MESSAGE_VIEW", "PROFILE_READ", "PROFILE_UPDATE", "ROSTER_VIEW", "TEACHER_VIEW", "TOUR_REQUEST_CREATE", "TOUR_REQUEST_VIEW", "TOUR_REQUEST_VIEW_OWN", "TOUR_VIEW", "TRACKING_VIEW"]
+b745a0cb-0cc2-48de-8106-0cc6f2b30513	SALES_STAFF	Sales Staff	Sales staff role	t	2026-06-26 07:50:28.25559+00	2026-08-12 07:30:11.195323+00	["ACTIVITY_VIEW", "BLOG_MANAGE", "BOOKING_MANAGE", "BOOKING_VIEW", "CONTRACT_MANAGE", "CONTRACT_VIEW", "DASHBOARD_STAFF_VIEW", "DATA_ANONYMIZATION_REQUEST", "DESTINATION_VIEW", "PROFILE_READ", "PROFILE_UPDATE", "ROSTER_VIEW", "TOUR_REQUEST_VIEW_ASSIGNED", "TOUR_VIEW", "TOURPACKAGE_VIEW"]
 a8b5b33b-55da-44f7-b11b-173667434869	ADMIN	Admin	System administrator role	t	2026-06-26 07:50:28.25559+00	2026-08-20 03:47:58.842967+00	["ACCOUNT_MANAGE", "AI_CHATBOT_MANAGE", "APPROVAL_VIEW", "ATTENDANCE_OPERATE", "AUDIT_LOG_VIEW", "BLOG_MANAGE", "DASHBOARD_ADMIN_VIEW", "DATA_ANONYMIZATION_APPROVE", "DATA_ANONYMIZATION_REQUEST", "DATA_RETENTION_MANAGE", "DOCUMENT_REVIEW", "INCIDENT_MANAGE", "INCIDENT_REPORT", "INCIDENT_VIEW", "INCIDENT_VIEW_CHILD", "MEDIA_MANAGE", "MEDIA_MODERATE", "MEDIA_SEARCH_ALL_STUDENTS", "MEDIA_VIEW", "MESSAGE_VIEW", "PROFILE_READ", "PROFILE_UPDATE", "ROLE_MANAGE", "ROSTER_VIEW", "SCHOOL_MANAGE", "SESSION_MANAGE", "SYSTEM_POLICY_MANAGE", "TEACHER_VIEW", "TOURGUIDE_MANAGE", "TOURGUIDE_VIEW", "USER_MANAGE"]
 \.
+
 
 --
 -- Data for Name: roster_import_batches; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.roster_import_batches (id, booking_id, school_id, uploaded_by_account_id, file_name, file_hash, status, total_rows, success_rows, failed_rows, failure_code, retention_expires_at, anonymized_at, started_at, completed_at) FROM stdin;
 ca29a55b-7db0-4abf-ada2-b893af1d2676	1df91bb0-e4a9-44f3-938d-491f452c33df	15937bf8-79fe-47fc-acc4-75c520766371	11247b78-9d51-4b81-b817-19d478245f8f	5person.xlsx	06345a93aa6b99f76321bc3a0e4a32ee64c5b8bd023239fe3bbd272d7cd340c4:ca4c9ecb-c87c-40d6-a463-71852f61562b	SUCCESS	14	14	0	\N	2026-09-15 00:00:00+00	\N	2026-08-15 18:34:08.933731+00	2026-08-15 18:34:09.682044+00
 23a9caa7-7cef-4242-baac-a8a3fe585225	6658f20d-842d-47b1-ba89-768340ba72a3	d0bcfe41-faf0-462f-9598-e31e24641d0e	a0000000-0000-4000-8000-000000000004	5person.xlsx	5ecd109eb06510e096fdb1e96334be16359b0feb1f1d37a4e1e2faba926a6c18:655fef62-93a8-48f8-9b3b-959d88b4d55f	SUCCESS	14	14	0	\N	2026-09-15 00:00:00+00	\N	2026-08-15 22:52:46.513961+00	2026-08-15 22:52:49.180193+00
@@ -6604,9 +6539,11 @@ e244bdd4-3af4-48dd-aae7-2fcd42dd7f23	1be7cecb-8546-45fb-af6b-53641f598a98	15937b
 84fd5dbc-7110-45a4-8e99-9f1da0ba79d4	4d88436e-319c-4a74-b79b-d77f19582bd1	15937bf8-79fe-47fc-acc4-75c520766371	a0000000-0000-4000-8000-000000000004	5person.xlsx	06345a93aa6b99f76321bc3a0e4a32ee64c5b8bd023239fe3bbd272d7cd340c4:bff4c616-e461-4550-86d1-b49e09986058	SUCCESS	14	14	0	\N	2026-09-28 00:00:00+00	\N	2026-08-19 04:18:55.525133+00	2026-08-19 04:18:56.328094+00
 \.
 
+
 --
 -- Data for Name: roster_student_medical; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.roster_student_medical (roster_student_id, has_medical_condition, severity, food_allergies_encrypted, other_allergies_encrypted, chronic_conditions_encrypted, medications_encrypted, dietary_restrictions_encrypted, emergency_note_encrypted, updated_at, updated_by) FROM stdin;
 6c4b34b4-b8a1-4cdc-a863-d3a72eeb7f25	t	MEDIUM	7IZbB+vp/+/VgMe2VFDbTLLNDoymf+RjVf+n/1UW4VHGRRnJ8fL86T0TnQ8cA3a4wOFGU5Y=	\N	\N	\N	\N	\N	2026-08-15 18:34:09.451853+00	11247b78-9d51-4b81-b817-19d478245f8f
 20589db6-3328-4305-8d24-682c7e82dd1c	t	MEDIUM	ZtwdnIyUFX0HDOtEVDZD0mXmnJ8Z1cXkCiUfsvEIfzXrur7W1v5QeUW8fDKDj7KbmHE=	\N	\N	\N	\N	\N	2026-08-15 18:34:09.488128+00	11247b78-9d51-4b81-b817-19d478245f8f
@@ -6646,17 +6583,21 @@ f73ad50d-55ef-47f4-ab36-efbfd8b2c701	t	MEDIUM	WJaShy41qQ5gNIg/tEgZ1R9WEGp+HLmqHw
 ef8df3a2-073b-41e1-a40c-6e57fd776584	t	MEDIUM	IwbdY08pAHhTLFUBRUWTYx/C5LQPAns7zajAF2dcKTHctCq855X/I7RRU0EZSQ==	\N	\N	\N	\N	\N	2026-08-19 04:18:56.19433+00	a0000000-0000-4000-8000-000000000004
 \.
 
+
 --
 -- Data for Name: school_representative_registration_requests; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.school_representative_registration_requests (id, created_at, status, updated_at, version, account_id, profile_id, school_id) FROM stdin;
 5e5ab9e5-38c2-4768-b9f0-5ec73b722485	2026-07-11 09:56:25.586531+00	APPROVED	2026-07-11 15:05:06.766309+00	2	b98edcd3-8bb8-48fe-a6ec-d5c41b7240b4	07c9b2cb-a184-4de6-a346-e36900bac07f	d0bcfe41-faf0-462f-9598-e31e24641d0e
 54630ecb-3a81-4a56-a99a-de44fb98b2f8	2026-08-11 17:54:01.742393+00	PENDING_PHONE_VERIFICATION	2026-08-11 17:54:01.742393+00	0	107834c0-4bb5-4db0-be72-25beb3aba3b4	0155bd96-2b30-43ce-b3fe-7093bcc674d2	36566a18-16f3-4230-90a2-a048115a01eb
 \.
 
+
 --
 -- Data for Name: schools; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.schools (id, address_line, created_at, email, name, phone, status, updated_at, website_url, school_code, latitude, longitude) FROM stdin;
 d0bcfe41-faf0-462f-9598-e31e24641d0e	Vĩnh Lại, Hải Phòng	2026-06-27 20:38:04.837097+00	unghoe@school.edu.vn	THCS Ứng Hòe	0387911232	ACTIVE	2026-06-27 20:38:04.837097+00	\N	\N	\N	\N
 36566a18-16f3-4230-90a2-a048115a01eb	Xa Cao Phong, Tinh Phu Tho	2026-07-05 16:53:40.139988+00	giapphan244@gmail.com	THPT Cao Phong	0855619621	ACTIVE	2026-07-05 16:53:40.139988+00	\N	\N	\N	\N
@@ -6669,9 +6610,11 @@ fdc7e984-05e3-406c-a001-193e2cd6fe01	123 Đường Unichim, Hà Nội	2026-08-08
 a0000000-0000-4000-8000-0000000000ff	Số 1, Test, Hà Nội	2026-08-17 13:47:06.169015+00	school@test.vn	Trường Test (Seed)	+84920000000	ACTIVE	2026-08-17 13:47:06.169015+00	\N	TEST-SCHOOL-01	\N	\N
 \.
 
+
 --
 -- Data for Name: system_policies; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.system_policies (id, category, code, created_at, description, name, updated_at, updated_by, value_text, value_jsonb) FROM stdin;
 20000000-0000-4000-8000-000000000001	SECURITY	SESSION_TIMEOUT_MINUTES	2026-07-06 18:26:45.948132+00	Inactive browser sessions are considered stale after this many minutes.	Session timeout	2026-07-06 18:26:45.948132+00	\N	30	"30"
 20000000-0000-4000-8000-000000000002	TRACKING	TRACKING_STALE_MINUTES	2026-07-06 18:26:45.948132+00	Tracker data older than this threshold is marked stale.	Tracking stale threshold	2026-07-06 18:26:45.948132+00	\N	10	"10"
@@ -6710,9 +6653,11 @@ e3593da1-7910-4f04-9cd7-f65799643e9b	FEATURE	DEVELOPER_MODE	2026-08-14 21:05:41.
 40af14f4-8bf3-4613-92b2-63c48847c651	RETENTION	LIVESTREAM_RECORDINGS	2026-08-20 06:41:11.63972+00	Hard-delete livestream S3 recordings 30 days after tour COMPLETED.	Livestream recordings	2026-08-20 06:41:11.63972+00	\N	30	{"retentionDays": 30, "expirationAction": "HARD_DELETE"}
 \.
 
+
 --
 -- Data for Name: telemetry_events; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.telemetry_events (id, accuracy_meters, battery_level, event_id, ingestion_source, latitude, longitude, received_at, recorded_at, source_type, event_type, heading_degrees, altitude_meters, filtered_latitude, filtered_longitude, quality_status, quality_flags, processed_at, tour_guide_id, operation_plan_id, operation_vehicle_id) FROM stdin;
 d4cec278-b59b-4180-9f1c-1c7339a3a081	42.08	80	da1a3178-0550-461b-b673-d67a0aa39e1d	REST	21.006061	105.516652	2026-08-15 19:44:20.904196+00	2026-08-15 19:44:48.98+00	GPS	POSITION	\N	\N	21.006061	105.516652	ACCEPTED	[]	2026-08-15 19:44:20.904196+00	\N	\N	\N
 e096534d-7a11-49c5-bab8-f5f963af9581	36.65	80	b0a3b506-e93a-437e-8a4c-77ae334f1a44	REST	21.006050	105.516742	2026-08-15 20:10:57.783739+00	2026-08-15 20:11:25.34+00	GPS	POSITION	\N	\N	21.006050	105.516742	ACCEPTED	[]	2026-08-15 20:10:57.783739+00	\N	\N	\N
@@ -8293,17 +8238,21 @@ a78cb545-5f4a-4b92-badf-fa684c41bff2	22.57	80	7b5dee47-63b2-4c41-b83b-5cdd62f4b7
 3e0a3e60-65ac-4834-9358-e6fc21b517fa	22.57	80	d351cf26-d2f0-42d6-96d7-39a5f8af7955	REST	21.013213	105.526889	2026-08-16 03:59:15.818016+00	2026-08-16 03:59:42.321+00	GPS	POSITION	\N	\N	21.013213	105.526889	ACCEPTED	[]	2026-08-16 03:59:15.818016+00	\N	\N	\N
 \.
 
+
 --
 -- Data for Name: tour_closing_checklists; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.tour_closing_checklists (id, operation_plan_id, status, gates, report_snapshot, feedbacks, completed_at, completed_by, created_at, updated_at) FROM stdin;
-f38969c2-d10c-4e34-ab9b-bb0ea2484c0c	78b92479-c07c-4583-8294-ddaf2aa8b662	IN_PROGRESS	{"report":{"ok":false,"approvedAt":null,"approvedBy":null,"rejectionReason":null},"handover":{"ok":false,"byVehicle":[{"label":"Xe số 01: 29H-123.45","confirmed":false,"confirmedAt":null,"confirmedBy":null,"plateNumber":"29H-123.45","confirmedSource":null,"operationVehicleId":"d6b805d0-fb95-4f47-bff2-e62a8bf69c42"},{"label":"Xe số 02: 30H-334.56","confirmed":true,"confirmedAt":1786848145.1558592,"confirmedBy":"a1f06ee4-99a4-4d31-99f7-cdcaaf2824c1","plateNumber":"30H-334.56","confirmedSource":"DROPOFF","operationVehicleId":"2014b223-f5c1-4c47-a168-4d701d56301a"}]},"incidents":{"ok":true,"openCount":0,"refreshedAt":1786849257.2770772,"openIncidentIds":[]},"finalAttendance":{"ok":false,"absent":0,"pending":0,"present":0,"expected":0,"sessionId":null,"confirmedAt":null,"confirmedBy":null,"discrepancies":[]}}	\N	[]	\N	\N	2026-08-16 02:42:25.111909+00	2026-08-16 03:00:57.277304+00
-6901ac7b-01c0-4874-9411-67eb4e9f2485	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	COMPLETED	{"report":{"ok":false,"approvedAt":null,"approvedBy":null,"rejectionReason":null},"handover":{"ok":true,"byVehicle":[{"label":"Xe số 01: 29H-123.45","confirmed":true,"confirmedAt":1786829611.632797,"confirmedBy":"a0000000-0000-4000-8000-000000000006","plateNumber":"29H-123.45","confirmedSource":"DROPOFF","operationVehicleId":"722c80b8-1693-4a3b-b61b-fbc6a488111c"},{"label":"Xe số 02: 30H-334.56","confirmed":true,"confirmedAt":1786827940.3919659,"confirmedBy":"5a23ed8e-2cc0-5bbb-be18-474479719fe0","plateNumber":"30H-334.56","confirmedSource":"DROPOFF","operationVehicleId":"f1d90fc3-54d1-43ff-9641-2659f9b8785d"}]},"incidents":{"ok":true,"openCount":0,"refreshedAt":1786830745.6300876,"openIncidentIds":[]},"finalAttendance":{"ok":true,"absent":0,"pending":0,"present":10,"expected":10,"sessionId":"5a53a9bc-21de-43ba-ba8d-43c21f0a000a","confirmedAt":1786829611.9624348,"confirmedBy":"a0000000-0000-4000-8000-000000000006","discrepancies":[{"note":"All vehicles confirmed handover after DROPOFF attendance (tour-wide)","reason":"AUTO_FROM_DROPOFF"}]}}	{"tour": {"schoolName": "Tiểu Học Ứng Hòe", "plannedDate": "2026-08-10", "totalAmount": 1000000.0, "studentCount": 10, "schoolRepName": "Hoàng Thị Ngân", "schoolRepEmail": "duyfa93@gmail.com", "schoolRepPhone": "03824587895", "schoolRepTitle": "Hiệu Phó", "operationPlanId": "4066cd69-6b8a-4349-bf8d-b904ba1c71aa", "pricePerStudent": 100000.0, "tourPackageName": "Tham quan các cơ sở của FPT", "totalAmountDisplay": "1000000.00"}, "devices": {"ok": true, "deviceCount": 4, "expectedCodes": ["VTK-GPS-01", "VTK-GPS-02"], "returnedCodes": ["VTK-GPS-04", "VTK-GPS-01", "VTK-GPS-02", "VTK-GPS-03"], "returnedCount": 4}, "handover": {"ok": true, "vehicleCount": 2, "confirmedCount": 2}, "hardGates": {"devices": true, "handover": true, "incidents": true, "finalAttendance": true}, "incidents": {"ok": true, "openCount": 0, "openIncidentIds": []}, "checkpoints": [{"id": "39f2ff3c-3e6d-4790-b39c-7fcb5059e643", "kind": "PICKUP", "name": "Đón học sinh tại trường", "arrivedAt": "2026-08-09T19:58:50.764Z", "sortOrder": 0, "confirmedAt": "2026-08-09T20:03:47.756Z", "dwellMinutes": 5, "plannedStart": "2026-08-04T00:00:00.000Z", "vehiclesConfirmed": 2}, {"id": "65e09f0f-985e-4b44-b086-33eaa9eac74c", "kind": "NORMAL", "name": "Tham quan trường đại học FPT", "arrivedAt": "2026-08-09T20:16:30.733Z", "sortOrder": 1, "confirmedAt": "2026-08-09T20:35:50.155Z", "dwellMinutes": 19, "plannedStart": "2026-08-04T01:00:00.000Z", "vehiclesConfirmed": 2}, {"id": "91b057fe-5a9b-4da5-8a83-354ff4be02ee", "kind": "NORMAL", "name": "Tham quan môi trường doanh nghiệp FPT", "arrivedAt": "2026-08-09T20:36:30.782Z", "sortOrder": 2, "confirmedAt": "2026-08-09T21:04:22.402Z", "dwellMinutes": 28, "plannedStart": "2026-08-04T03:00:00.000Z", "vehiclesConfirmed": 2}, {"id": "fc4bed5b-c2a8-4db7-8dae-e905a3ee23c1", "kind": "NORMAL", "name": "Ăn trưa tại doanh nghiệp FPT", "arrivedAt": "2026-08-09T21:32:04.253Z", "sortOrder": 3, "confirmedAt": "2026-08-09T21:05:01.974Z", "dwellMinutes": -27, "plannedStart": "2026-08-04T04:00:00.000Z", "vehiclesConfirmed": 2}, {"id": "0e335632-bef4-4319-a816-8b0c4de5e2af", "kind": "DROPOFF", "name": "Trả học sinh tại trường", "arrivedAt": null, "sortOrder": 4, "confirmedAt": "2026-08-09T21:05:39.904Z", "dwellMinutes": null, "plannedStart": "2026-08-04T06:00:00.000Z", "vehiclesConfirmed": 2}], "generatedAt": "2026-08-09 21:52:25.630088+00", "generatedBy": "a0000000-0000-4000-8000-000000000006", "finalAttendance": {"ok": true, "absent": 0, "pending": 0, "present": 10, "expected": 10, "sessionId": "5a53a9bc-21de-43ba-ba8d-43c21f0a000a"}, "incidentsDetail": [], "operationPlanId": "4066cd69-6b8a-4349-bf8d-b904ba1c71aa", "attendanceSessionCount": 12}	[{"id": "cd8b4d5c-4785-4bd9-8225-27f8fb0b3166", "rating": 5, "comment": "Tôi hài lòng khi có thể theo dõi được hành trình của con mình", "actorRole": "PARENT", "targetType": "TOUR", "submittedAt": "2026-08-15T21:56:14.263069200Z", "submittedByAccountId": "5a23056a-db18-40de-a2b3-8777bc81d290"}, {"id": "6bf46721-0c85-4c03-9cc9-ce33a17a2fe2", "rating": 5, "comment": "Tôi hài lòng khi có thể theo dõi được hành trình của con mình", "actorRole": "PARENT", "targetType": "TOUR", "submittedAt": "2026-08-15T22:06:55.230383879Z", "submittedByAccountId": "01dc4f11-ebd6-4615-8e46-8ad9547fd6dd"}, {"id": "362c1263-e499-4d40-9700-4ba336229c0c", "rating": 5, "comment": "chuyến đi rất niche, tôi rất thích sử dụng các dịch vụ", "actorRole": "SCHOOL_REPRESENTATIVE", "targetType": "TOUR", "submittedAt": "2026-08-15T23:57:47.506942243Z", "submittedByAccountId": "a15937bf-79fe-47fc-acc4-75c520766371"}]	2026-08-10 14:56:14+00	a0000000-0000-4000-8000-000000000006	2026-08-15 21:05:40.332874+00	2026-08-19 02:44:46.323726+00
+f38969c2-d10c-4e34-ab9b-bb0ea2484c0c	78b92479-c07c-4583-8294-ddaf2aa8b662	IN_PROGRESS	{"report": {"ok": false, "approvedAt": null, "approvedBy": null, "rejectionReason": null}, "handover": {"ok": false, "byVehicle": [{"label": "Xe số 01: 29H-123.45", "confirmed": false, "confirmedAt": null, "confirmedBy": null, "plateNumber": "29H-123.45", "confirmedSource": null, "operationVehicleId": "d6b805d0-fb95-4f47-bff2-e62a8bf69c42"}, {"label": "Xe số 02: 30H-334.56", "confirmed": true, "confirmedAt": 1786848145.155859149, "confirmedBy": "a1f06ee4-99a4-4d31-99f7-cdcaaf2824c1", "plateNumber": "30H-334.56", "confirmedSource": "DROPOFF", "operationVehicleId": "2014b223-f5c1-4c47-a168-4d701d56301a"}]}, "incidents": {"ok": true, "openCount": 0, "refreshedAt": 1786849257.277077224, "openIncidentIds": []}, "finalAttendance": {"ok": false, "absent": 0, "pending": 0, "present": 0, "expected": 0, "sessionId": null, "confirmedAt": null, "confirmedBy": null, "discrepancies": []}}	\N	[]	\N	\N	2026-08-16 02:42:25.111909+00	2026-08-16 03:00:57.277304+00
+6901ac7b-01c0-4874-9411-67eb4e9f2485	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	COMPLETED	{"report": {"ok": false, "approvedAt": null, "approvedBy": null, "rejectionReason": null}, "handover": {"ok": true, "byVehicle": [{"label": "Xe số 01: 29H-123.45", "confirmed": true, "confirmedAt": 1786829611.632797080, "confirmedBy": "a0000000-0000-4000-8000-000000000006", "plateNumber": "29H-123.45", "confirmedSource": "DROPOFF", "operationVehicleId": "722c80b8-1693-4a3b-b61b-fbc6a488111c"}, {"label": "Xe số 02: 30H-334.56", "confirmed": true, "confirmedAt": 1786827940.391965813, "confirmedBy": "5a23ed8e-2cc0-5bbb-be18-474479719fe0", "plateNumber": "30H-334.56", "confirmedSource": "DROPOFF", "operationVehicleId": "f1d90fc3-54d1-43ff-9641-2659f9b8785d"}]}, "incidents": {"ok": true, "openCount": 0, "refreshedAt": 1786830745.630087600, "openIncidentIds": []}, "finalAttendance": {"ok": true, "absent": 0, "pending": 0, "present": 10, "expected": 10, "sessionId": "5a53a9bc-21de-43ba-ba8d-43c21f0a000a", "confirmedAt": 1786829611.962434689, "confirmedBy": "a0000000-0000-4000-8000-000000000006", "discrepancies": [{"note": "All vehicles confirmed handover after DROPOFF attendance (tour-wide)", "reason": "AUTO_FROM_DROPOFF"}]}}	{"tour": {"schoolName": "Tiểu Học Ứng Hòe", "plannedDate": "2026-08-10", "totalAmount": 1000000.0, "studentCount": 10, "schoolRepName": "Hoàng Thị Ngân", "schoolRepEmail": "duyfa93@gmail.com", "schoolRepPhone": "03824587895", "schoolRepTitle": "Hiệu Phó", "operationPlanId": "4066cd69-6b8a-4349-bf8d-b904ba1c71aa", "pricePerStudent": 100000.0, "tourPackageName": "Tham quan các cơ sở của FPT", "totalAmountDisplay": "1000000.00"}, "devices": {"ok": true, "deviceCount": 4, "expectedCodes": ["VTK-GPS-01", "VTK-GPS-02"], "returnedCodes": ["VTK-GPS-04", "VTK-GPS-01", "VTK-GPS-02", "VTK-GPS-03"], "returnedCount": 4}, "handover": {"ok": true, "vehicleCount": 2, "confirmedCount": 2}, "hardGates": {"devices": true, "handover": true, "incidents": true, "finalAttendance": true}, "incidents": {"ok": true, "openCount": 0, "openIncidentIds": []}, "checkpoints": [{"id": "39f2ff3c-3e6d-4790-b39c-7fcb5059e643", "kind": "PICKUP", "name": "Đón học sinh tại trường", "arrivedAt": "2026-08-09T19:58:50.764Z", "sortOrder": 0, "confirmedAt": "2026-08-09T20:03:47.756Z", "dwellMinutes": 5, "plannedStart": "2026-08-04T00:00:00.000Z", "vehiclesConfirmed": 2}, {"id": "65e09f0f-985e-4b44-b086-33eaa9eac74c", "kind": "NORMAL", "name": "Tham quan trường đại học FPT", "arrivedAt": "2026-08-09T20:16:30.733Z", "sortOrder": 1, "confirmedAt": "2026-08-09T20:35:50.155Z", "dwellMinutes": 19, "plannedStart": "2026-08-04T01:00:00.000Z", "vehiclesConfirmed": 2}, {"id": "91b057fe-5a9b-4da5-8a83-354ff4be02ee", "kind": "NORMAL", "name": "Tham quan môi trường doanh nghiệp FPT", "arrivedAt": "2026-08-09T20:36:30.782Z", "sortOrder": 2, "confirmedAt": "2026-08-09T21:04:22.402Z", "dwellMinutes": 28, "plannedStart": "2026-08-04T03:00:00.000Z", "vehiclesConfirmed": 2}, {"id": "fc4bed5b-c2a8-4db7-8dae-e905a3ee23c1", "kind": "NORMAL", "name": "Ăn trưa tại doanh nghiệp FPT", "arrivedAt": "2026-08-09T21:32:04.253Z", "sortOrder": 3, "confirmedAt": "2026-08-09T21:05:01.974Z", "dwellMinutes": -27, "plannedStart": "2026-08-04T04:00:00.000Z", "vehiclesConfirmed": 2}, {"id": "0e335632-bef4-4319-a816-8b0c4de5e2af", "kind": "DROPOFF", "name": "Trả học sinh tại trường", "arrivedAt": null, "sortOrder": 4, "confirmedAt": "2026-08-09T21:05:39.904Z", "dwellMinutes": null, "plannedStart": "2026-08-04T06:00:00.000Z", "vehiclesConfirmed": 2}], "generatedAt": "2026-08-09 21:52:25.630088+00", "generatedBy": "a0000000-0000-4000-8000-000000000006", "finalAttendance": {"ok": true, "absent": 0, "pending": 0, "present": 10, "expected": 10, "sessionId": "5a53a9bc-21de-43ba-ba8d-43c21f0a000a"}, "incidentsDetail": [], "operationPlanId": "4066cd69-6b8a-4349-bf8d-b904ba1c71aa", "attendanceSessionCount": 12}	[{"id": "cd8b4d5c-4785-4bd9-8225-27f8fb0b3166", "rating": 5, "comment": "Tôi hài lòng khi có thể theo dõi được hành trình của con mình", "actorRole": "PARENT", "targetType": "TOUR", "submittedAt": "2026-08-15T21:56:14.263069200Z", "submittedByAccountId": "5a23056a-db18-40de-a2b3-8777bc81d290"}, {"id": "6bf46721-0c85-4c03-9cc9-ce33a17a2fe2", "rating": 5, "comment": "Tôi hài lòng khi có thể theo dõi được hành trình của con mình", "actorRole": "PARENT", "targetType": "TOUR", "submittedAt": "2026-08-15T22:06:55.230383879Z", "submittedByAccountId": "01dc4f11-ebd6-4615-8e46-8ad9547fd6dd"}, {"id": "362c1263-e499-4d40-9700-4ba336229c0c", "rating": 5, "comment": "chuyến đi rất niche, tôi rất thích sử dụng các dịch vụ", "actorRole": "SCHOOL_REPRESENTATIVE", "targetType": "TOUR", "submittedAt": "2026-08-15T23:57:47.506942243Z", "submittedByAccountId": "a15937bf-79fe-47fc-acc4-75c520766371"}]	2026-08-10 14:56:14+00	a0000000-0000-4000-8000-000000000006	2026-08-15 21:05:40.332874+00	2026-08-19 02:44:46.323726+00
 \.
+
 
 --
 -- Data for Name: tour_media; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.tour_media (id, activity_id, caption, captured_at, checkpoint_id, created_at, document_metadata_id, face_processing_error, face_processing_status, media_type, rejection_reason, reviewed_at, reviewed_by_account_id, status, tour_id, updated_at, uploader_account_id, uploader_role, face_matches, operation_vehicle_id, group_id, interactions, incident_id) FROM stdin;
 d5271438-f5ba-4902-b9a5-25d6fc6f4bff	\N	\N	\N	\N	2026-08-15 19:36:34.540128+00	76c370e1-1b5f-4eeb-9c68-b8c6e13b9989	\N	COMPLETED	IMAGE	\N	\N	\N	APPROVED	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	2026-08-15 19:36:38.254207+00	f51d20c3-0652-4a55-80f5-ddc5c57ec740	PARENT	[]	\N	b176e9b9-d49d-43fd-ab0f-d8cd7b018363	{}	\N
 ba39dbee-0ad2-4e50-831b-9d67001156fe	\N	\N	\N	\N	2026-08-15 19:36:35.369998+00	4dd1def0-73a3-4a5a-b73f-5932231dc41f	\N	COMPLETED	IMAGE	\N	\N	\N	APPROVED	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	2026-08-15 19:36:40.709245+00	f51d20c3-0652-4a55-80f5-ddc5c57ec740	PARENT	[]	\N	b176e9b9-d49d-43fd-ab0f-d8cd7b018363	{}	\N
@@ -8313,9 +8262,11 @@ cac62949-5e78-4777-8fd9-6c23ff67e1a6	\N	\N	\N	\N	2026-08-15 19:48:51.660572+00	7
 fcae551f-09c1-4184-8b66-c0c9b2c27be8	\N	\N	\N	39f2ff3c-3e6d-4790-b39c-7fcb5059e643	2026-08-15 20:55:48.839264+00	f7e013af-2b3d-4bfb-b484-b1566baff0a3	\N	COMPLETED	IMAGE	\N	\N	\N	APPROVED	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	2026-08-15 20:55:53.192435+00	a0000000-0000-4000-8000-000000000006	TOUR_GUIDE	[]	\N	711f642d-ee6a-4de3-a9b5-55e3ac31f0c0	{}	\N
 \.
 
+
 --
 -- Data for Name: tour_package_images; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.tour_package_images (id, tour_package_id, document_metadata_id, caption, sort_order, is_cover, created_by_account_id, created_at, updated_at) FROM stdin;
 766f24d8-b163-4f70-896c-69a6d5fd0706	7ec52673-2261-4e96-aa21-2cbffeb2e2d8	5bf61dce-5935-4400-893e-dc638c70acc5	\N	2	f	64d1cc97-980d-447e-89ef-81cb8007b89a	2026-07-14 23:43:58.045284+00	2026-07-14 23:43:58.045284+00
 d49c838e-bd7b-4781-98ce-a20530a1aee9	7ec52673-2261-4e96-aa21-2cbffeb2e2d8	a973dfde-6453-4588-8bdb-6ba8a479267b	\N	1	f	64d1cc97-980d-447e-89ef-81cb8007b89a	2026-07-14 23:43:57.886529+00	2026-07-17 07:13:26.169249+00
@@ -8338,9 +8289,11 @@ febea18a-da7f-4edf-869c-0244bd373c84	a1000000-1000-4000-8000-00000000c202	14a112
 954a928f-cf42-4162-9418-4c40824a9912	be4a2ee0-6cf0-4728-98a4-a594a53a622f	c53d6b29-b0e2-4849-92fa-7d78f4fca6eb	hh	3	f	584580c1-c732-5c25-9b71-2811062d9916	2026-08-14 17:25:08.718903+00	2026-08-14 17:25:08.718903+00
 \.
 
+
 --
 -- Data for Name: tour_package_itinerary_item; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.tour_package_itinerary_item (id, created_at, updated_at, activity_id, tour_package_id, kind, title, description, sort_order, day_no, time_of_day) FROM stdin;
 f29203dd-d0c0-4f31-a16e-dbab4b1cc15c	2026-07-14 23:44:19.74161+00	2026-07-14 23:44:19.74161+00	\N	7ec52673-2261-4e96-aa21-2cbffeb2e2d8	PICKUP	\N	\N	0	1	07:00:00
 5e4d8b25-aa9e-485b-8a27-64f6d3f22f8a	2026-07-14 23:45:42.931475+00	2026-07-14 23:45:42.931475+00	4d8c7439-ed90-4110-903a-780752fcd5eb	7ec52673-2261-4e96-aa21-2cbffeb2e2d8	NORMAL	Đến khu di tích Côn Sơn - Kiếp Bạc	\N	1	1	09:00:00
@@ -8402,9 +8355,11 @@ d16e4c8b-71ca-450e-a728-e46f18e25165	2026-08-03 11:12:03.252535+00	2026-08-03 11
 fa7e48f2-fc3b-539c-9e4e-07c59375d25b	2026-08-05 01:00:00+00	2026-08-05 01:00:00+00	\N	0c46d52f-3194-5129-97c4-0bbba0606d91	PICKUP	Đón học sinh tại trường	\N	0	1	07:00:00
 \.
 
+
 --
 -- Data for Name: tour_packages; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.tour_packages (id, base_price, created_at, created_by_staff_profile_id, description, duration_days, max_capacity, min_capacity, name, status, target_grade, updated_at, updated_by_staff_profile_id, tags, name_i18n, target_grade_i18n, description_i18n) FROM stdin;
 7ec52673-2261-4e96-aa21-2cbffeb2e2d8	250000.00	2026-07-14 23:43:56.683393+00	e04d6363-8724-4fae-8b23-6dc7e52064ea	\N	1	200	100	Tham quan di tích quốc gia Côn Sơn Kiếp Bạc	ARCHIVED	Khối 4-5	2026-08-06 06:41:16.198503+00	e04d6363-8724-4fae-8b23-6dc7e52064ea	{}	{"en": "Tham quan di tích quốc gia Côn Sơn Kiếp Bạc", "ko": "Tham quan di tích quốc gia Côn Sơn Kiếp Bạc", "vi": "Tham quan di tích quốc gia Côn Sơn Kiếp Bạc"}	{"en": "Grade 1 - Grade 12", "ko": "1학년 - 12학년", "vi": "Khối 1 - Khối 12"}	{}
 a1000000-1000-4000-8000-00000000c202	320000.00	2026-07-23 15:42:29.073742+00	e04d6363-8724-4fae-8b23-6dc7e52064ea	Tour STEM 1 ngay tai Bao tang Thien nhien Viet Nam: quan sat da dang sinh hoc, ghi chep khoa hoc va workshop thuc hanh.	1	150	25	STEM Bao tang Thien nhien Viet Nam	PUBLISHED	Khoi 6-7	2026-08-14 08:21:37.09201+00	b0000000-0000-4000-8000-000000000003	{stem,khoa-hoc,bao-tang,1-ngay}	{"en": "STEM Bao tang Thien nhien Viet Nam", "ko": "STEM Bao tang Thien nhien Viet Nam", "vi": "STEM Bao tang Thien nhien Viet Nam"}	{"en": "Grade 1 - Grade 12", "ko": "1학년 - 12학년", "vi": "Khối 1 - Khối 12"}	{"en": "Tour STEM 1 ngay tai Bao tang Thien nhien Viet Nam: quan sat da dang sinh hoc, ghi chep khoa hoc va workshop thuc hanh.", "ko": "Tour STEM 1 ngay tai Bao tang Thien nhien Viet Nam: quan sat da dang sinh hoc, ghi chep khoa hoc va workshop thuc hanh.", "vi": "Tour STEM 1 ngay tai Bao tang Thien nhien Viet Nam: quan sat da dang sinh hoc, ghi chep khoa hoc va workshop thuc hanh."}
@@ -8421,34 +8376,28 @@ b98edcd3-1000-4000-8000-00000000d001	350000.00	2026-07-16 20:11:23.820652+00	e04
 be4a2ee0-6cf0-4728-98a4-a594a53a622f	100000.00	2026-08-14 17:24:59.907403+00	6f07d4d6-0f8b-5744-9a10-a26f5943fca9	\N	2	1000	300	Du lịch LGBT	DEACTIVATED	3	2026-08-14 17:48:09.334197+00	\N	{}	{"en": "Du lịch LGBT", "ko": "Du lịch LGBT", "vi": "Du lịch LGBT"}	{"en": "3", "ko": "3", "vi": "3"}	{}
 \.
 
+
 --
 -- Data for Name: tracking_alerts; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.tracking_alerts (id, operation_plan_id, alert_type, severity, status, dedupe_key, title, message, evidence, first_occurred_at, last_occurred_at, acknowledged_by_account_id, acknowledged_at, resolved_by_account_id, resolved_at, resolution_note, escalation_level, next_escalation_at, created_at, updated_at, tour_guide_id) FROM stdin;
 5642011a-1040-4d53-a75a-3c8cf39424e0	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	GEOFENCE_ENTER	INFO	OPEN	GEOFENCE_ENTER:ec05c789-6566-42b2-bd2b-a262ebc03bc9:65e09f0f-985e-4b44-b086-33eaa9eac74c	Xe 29H-123.45 đã đến Tham quan trường đại học FPT	GPS ghi nhận xe 29h-123.45 đã vào phạm vi Tham quan trường đại học FPT.	{}	2026-08-15 20:16:02.939654+00	2026-08-15 20:16:02.939657+00	\N	\N	\N	\N	\N	0	\N	2026-08-15 20:16:02.941462+00	2026-08-15 20:16:02.941463+00	\N
 \.
 
+
 --
 -- Data for Name: transactions; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.transactions (id, amount, created_at, type, contract_id) FROM stdin;
 \.
 
---
--- Data for Name: transport_providers; Type: TABLE DATA; Schema: public; Owner: -
---
-COPY public.transport_providers (id, name, contact_person_full_name, contact_person_gender, contact, address, status, created_at, updated_at) FROM stdin;
-7f5eab39-e9f8-49ce-9cf1-69c1d91e5242	Nha xe Hai An	Anh Back	Nam	0945832341	Số 6, Thôn 3, Xã Thạch Hòa, Huyện Thạch Thất, Hà Nội	ACTIVE	2026-07-19 19:01:31.378709+00	2026-07-29 11:03:39.790917+00
-a1000001-0000-4000-8000-000000000001	Công ty Cổ phần Vận tải Newway	Phòng kinh doanh	Nam	02436288888	Khu Kim Ngưu II, Phường Hoàng Văn Thụ, Quận Hoàng Mai, Hà Nội	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00
-a1000002-0000-4000-8000-000000000002	Công ty TNHH Du lịch Hoa Mai	Phòng kinh doanh	Nữ	0913218772	Số 9 Ngõ 92 Nguyễn Khánh Toàn, Phường Nghĩa Đô, Cầu Giấy, Hà Nội	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00
-a1000003-0000-4000-8000-000000000003	Công ty TNHH Vận tải & Du lịch Đức Vinh	Điều hành tour	Nam	0943707433	Phòng 206, Tòa G3C, Vũ Phạm Hàm, Trung Yên, Cầu Giấy, Hà Nội	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00
-a1000004-0000-4000-8000-000000000004	Công ty TNHH HoaBinhBus	Ms. Hoàng Lan	Nữ	0913311911	Hà Nội (chi nhánh HoaBinh Group)	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00
-a1000005-0000-4000-8000-000000000005	Nhà xe Du Lịch Xanh	Tổng đài	Nam	0989313333	Hà Nội	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00
-\.
 
 --
 -- Data for Name: trip_field_grants; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.trip_field_grants (id, account_id, operation_plan_id, accompanying_id, participant_role, operation_vehicle_id, vehicle_scope, capabilities, status, starts_at, expires_at, invitation_id, created_at, updated_at) FROM stdin;
 fca47c19-280a-41fc-b171-8758efa72686	908c6ed8-c3d1-49a6-89aa-44845b8a407c	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	e68353f5-7d81-4d1c-bf8c-05d98c0967f4	HOMEROOM_TEACHER	722c80b8-1693-4a3b-b61b-fbc6a488111c	ASSIGNED_VEHICLE	["ATTENDANCE_OPERATE", "FACE_ENROLLMENT_CAPTURE", "MEDIA_UPLOAD"]	EXPIRED	2026-08-15 19:56:52.350448+00	2026-08-18 00:00:00+00	\N	2026-08-15 19:56:52.350448+00	2026-08-15 21:52:24.122066+00
 fd90c073-07a4-4d07-a7b3-ae64497ba967	a1f06ee4-99a4-4d31-99f7-cdcaaf2824c1	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	ddfd376f-2573-4573-98bd-b13ccd9b0606	HOMEROOM_TEACHER	f1d90fc3-54d1-43ff-9641-2659f9b8785d	ASSIGNED_VEHICLE	["ATTENDANCE_OPERATE", "FACE_ENROLLMENT_CAPTURE", "MEDIA_UPLOAD"]	EXPIRED	2026-08-15 19:56:52.706571+00	2026-08-18 00:00:00+00	\N	2026-08-15 19:56:52.706571+00	2026-08-15 21:52:24.122066+00
@@ -8473,9 +8422,11 @@ b3a4e0fa-e96f-41d6-a49b-6b894118bcaf	908c6ed8-c3d1-49a6-89aa-44845b8a407c	896c5b
 4a225c56-52b7-4231-9937-32faa958823a	a1f06ee4-99a4-4d31-99f7-cdcaaf2824c1	896c5b32-7228-4955-9a42-b9627c09885e	86282701-8fe4-4554-a7f7-512a2fe4437c	HOMEROOM_TEACHER	c6c2a4c1-505d-4683-8a82-15c22411ee59	ASSIGNED_VEHICLE	["ATTENDANCE_OPERATE", "FACE_ENROLLMENT_CAPTURE", "MEDIA_UPLOAD"]	ACTIVE	2026-08-19 04:46:16.901303+00	2026-08-30 17:00:00+00	\N	2026-08-19 04:46:16.901303+00	2026-08-19 04:46:16.901303+00
 \.
 
+
 --
 -- Data for Name: user_profiles; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.user_profiles (id, account_id, role_type, school_id, contact_email, contact_phone, department, full_name, position_title, participation_reason, created_by_account_id, guide_code, license_url, status, attrs, created_at, updated_at, last_assigned_at) FROM stdin;
 11ca59df-272a-435c-8868-8ef60b70e5d2	f35ad8d0-c91c-43f6-b109-75d06b9fdeb3	ADMIN	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	{}	2026-07-02 09:19:55.681469+00	2026-07-02 09:19:55.681469+00	\N
 b0000000-0000-4000-8000-000000000001	a0000000-0000-4000-8000-000000000001	ADMIN	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	{}	2026-07-18 18:48:35.680387+00	2026-07-18 18:48:35.680387+00	\N
@@ -8548,9 +8499,11 @@ d7d2bc5c-9827-40fc-a596-3f17fb98bac2	183a15bb-79ee-4d6c-b421-7e66a5dbf68a	PARENT
 779eb566-5b81-59d9-b0e1-6a725eb0b951	ed4f2ee2-d84f-55ad-8c68-93ab3b1e29b2	SALES_STAFF	\N	sale.seed@seed.vn	+84931000001	\N	Trần Sale Seed	\N	\N	\N	\N	\N	ACTIVE	{}	2026-08-05 01:00:00+00	2026-08-20 07:22:02.388536+00	2026-08-20 07:22:02.231551+00
 \.
 
+
 --
 -- Data for Name: vehicle_journeys; Type: TABLE DATA; Schema: public; Owner: -
 --
+
 COPY public.vehicle_journeys (id, operation_plan_id, operation_vehicle_id, service_date, status, departed_at, arrived_at, completed_at, started_by_account_id, completed_by_account_id, version, created_at, updated_at) FROM stdin;
 d20871bf-2619-4045-9d77-182ab7829f72	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	722c80b8-1693-4a3b-b61b-fbc6a488111c	2026-08-15	AT_CHECKPOINT	2026-08-15 19:58:50.67662+00	\N	\N	908c6ed8-c3d1-49a6-89aa-44845b8a407c	\N	1	2026-08-15 19:58:50.678627+00	2026-08-15 19:58:50.807869+00
 2a3c8c78-a9bc-48f1-8180-c97edd1a56f0	4066cd69-6b8a-4349-bf8d-b904ba1c71aa	f1d90fc3-54d1-43ff-9641-2659f9b8785d	2026-08-15	AT_CHECKPOINT	2026-08-15 20:16:05.837998+00	\N	\N	\N	\N	1	2026-08-15 20:16:05.838565+00	2026-08-15 20:59:45.20689+00
@@ -8560,1892 +8513,2103 @@ b78e5c66-073e-457c-a7fe-f2186748391f	78b92479-c07c-4583-8294-ddaf2aa8b662	2014b2
 47510982-4525-42cb-a450-a4512fdc8cdb	7ca37fa7-522e-442a-a243-f326567f7fc1	025292ea-27fa-4d64-9b5c-5357c62bf45d	2026-08-16	AT_CHECKPOINT	2026-08-16 02:50:09.288634+00	\N	\N	\N	\N	1	2026-08-16 02:50:09.289713+00	2026-08-21 02:08:36.657608+00
 \.
 
---
--- Data for Name: vehicles; Type: TABLE DATA; Schema: public; Owner: -
---
-COPY public.vehicles (id, plate_number, provider_id, status, created_at, updated_at, type_name, seat_capacity, last_updated_price) FROM stdin;
-b2000001-0000-4000-8000-000000000001	29H-123.45	7f5eab39-e9f8-49ce-9cf1-69c1d91e5242	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 16 chỗ (Ford Transit)	16	1800000.00
-b2000002-0000-4000-8000-000000000002	29H-456.78	7f5eab39-e9f8-49ce-9cf1-69c1d91e5242	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 29 chỗ (Hyundai County)	29	2200000.00
-b2000003-0000-4000-8000-000000000003	30F-882.15	a1000001-0000-4000-8000-000000000001	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 45 chỗ (Hyundai Universe)	45	4500000.00
-b2000004-0000-4000-8000-000000000004	30F-115.20	a1000001-0000-4000-8000-000000000001	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 29 chỗ (Thaco TB120)	29	2800000.00
-b2000005-0000-4000-8000-000000000005	30H-334.56	a1000001-0000-4000-8000-000000000001	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 16 chỗ (Ford Transit)	16	1900000.00
-b2000006-0000-4000-8000-000000000006	30A-221.09	a1000002-0000-4000-8000-000000000002	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 45 chỗ (Thaco Hiệp Phát)	45	4200000.00
-b2000007-0000-4000-8000-000000000007	30A-778.33	a1000002-0000-4000-8000-000000000002	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 29 chỗ (Hyundai County)	29	2500000.00
-b2000008-0000-4000-8000-000000000008	51B-123.45	a1000002-0000-4000-8000-000000000002	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 7 chỗ (Toyota Innova)	7	1200000.00
-b2000009-0000-4000-8000-000000000009	30G-505.18	a1000003-0000-4000-8000-000000000003	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 16 chỗ (Mercedes Sprinter)	16	2100000.00
-b2000010-0000-4000-8000-000000000010	30G-606.19	a1000003-0000-4000-8000-000000000003	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 29 chỗ (Isuzu NPR)	29	2600000.00
-b2000011-0000-4000-8000-000000000011	30K-901.44	a1000004-0000-4000-8000-000000000004	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 45 chỗ (Hyundai Universe)	45	4800000.00
-b2000012-0000-4000-8000-000000000012	30K-902.55	a1000004-0000-4000-8000-000000000004	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 29 chỗ (Thaco TB120)	29	2700000.00
-b2000013-0000-4000-8000-000000000013	29A-314.27	a1000005-0000-4000-8000-000000000005	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 29 chỗ (Hyundai County)	29	2400000.00
-b2000014-0000-4000-8000-000000000014	29A-315.28	a1000005-0000-4000-8000-000000000005	ACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 45 chỗ (Thaco Hiệp Phát)	45	4300000.00
-b2000015-0000-4000-8000-000000000015	29A-316.29	a1000005-0000-4000-8000-000000000005	INACTIVE	2026-07-29 11:03:39.790917+00	2026-07-29 11:03:39.790917+00	Xe 16 chỗ (Ford Transit) — bảo dưỡng	16	1750000.00
-\.
 
 --
-
 -- Name: tour_guide_code_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
+
 SELECT pg_catalog.setval('public.tour_guide_code_seq', 13, true);
 
---
 
+--
 -- Name: account_roles account_roles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.account_roles
     ADD CONSTRAINT account_roles_pkey PRIMARY KEY (account_id, role_id);
 
---
 
+--
 -- Name: accounts accounts_phone_number_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.accounts
     ADD CONSTRAINT accounts_phone_number_key UNIQUE (phone_number);
 
---
 
+--
 -- Name: accounts accounts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.accounts
     ADD CONSTRAINT accounts_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: activity_templates activity_templates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.activity_templates
     ADD CONSTRAINT activity_templates_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: ai_conversation ai_conversation_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.ai_conversation
     ADD CONSTRAINT ai_conversation_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: ai_knowledge_chunk ai_knowledge_chunk_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.ai_knowledge_chunk
     ADD CONSTRAINT ai_knowledge_chunk_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: ai_message ai_message_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.ai_message
     ADD CONSTRAINT ai_message_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: attendance_records attendance_records_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.attendance_records
     ADD CONSTRAINT attendance_records_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: attendance_sessions attendance_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.attendance_sessions
     ADD CONSTRAINT attendance_sessions_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: audit_logs audit_logs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.audit_logs
     ADD CONSTRAINT audit_logs_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: authorization_records authorization_records_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.authorization_records
     ADD CONSTRAINT authorization_records_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: blog_posts blog_posts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.blog_posts
     ADD CONSTRAINT blog_posts_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: booking_roster_accompanying booking_roster_accompanying_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_accompanying
     ADD CONSTRAINT booking_roster_accompanying_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: booking_roster_students booking_roster_students_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_students
     ADD CONSTRAINT booking_roster_students_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: booking_versions booking_versions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_versions
     ADD CONSTRAINT booking_versions_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: bookings bookings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.bookings
     ADD CONSTRAINT bookings_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: face_embedding ck_face_embedding_status; Type: CHECK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE public.face_embedding
     ADD CONSTRAINT ck_face_embedding_status CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'REVOKED'::character varying, 'DELETED'::character varying])::text[]))) NOT VALID;
 
---
 
+--
 -- Name: contract_templates contract_templates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.contract_templates
     ADD CONSTRAINT contract_templates_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: contracts contracts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.contracts
     ADD CONSTRAINT contracts_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: data_anonymization_requests data_anonymization_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.data_anonymization_requests
     ADD CONSTRAINT data_anonymization_requests_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: destinations destinations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.destinations
     ADD CONSTRAINT destinations_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: device_tokens device_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.device_tokens
     ADD CONSTRAINT device_tokens_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: document_metadata document_metadata_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.document_metadata
     ADD CONSTRAINT document_metadata_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: face_embedding face_embedding_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.face_embedding
     ADD CONSTRAINT face_embedding_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: incident_reports incident_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.incident_reports
     ADD CONSTRAINT incident_reports_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: media_face_matches media_face_matches_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.media_face_matches
     ADD CONSTRAINT media_face_matches_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: notification_recipients notification_recipients_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.notification_recipients
     ADD CONSTRAINT notification_recipients_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: notifications notifications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.notifications
     ADD CONSTRAINT notifications_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: operation_checkpoint_events operation_checkpoint_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_checkpoint_events
     ADD CONSTRAINT operation_checkpoint_events_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: operation_checkpoints operation_checkpoints_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_checkpoints
     ADD CONSTRAINT operation_checkpoints_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: operation_plan_items operation_plan_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_plan_items
     ADD CONSTRAINT operation_plan_items_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: operation_plans operation_plans_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_plans
     ADD CONSTRAINT operation_plans_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: operation_vehicle_rosters operation_vehicle_rosters_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_vehicle_rosters
     ADD CONSTRAINT operation_vehicle_rosters_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: operation_vehicles operation_vehicles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_vehicles
     ADD CONSTRAINT operation_vehicles_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: parent_invitations parent_invitations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.parent_invitations
     ADD CONSTRAINT parent_invitations_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: parent_links parent_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.parent_links
     ADD CONSTRAINT parent_links_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: booking_transfer_histories pk_booking_transfer_histories; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_transfer_histories
     ADD CONSTRAINT pk_booking_transfer_histories PRIMARY KEY (id);
 
---
 
+--
 -- Name: roles roles_code_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.roles
     ADD CONSTRAINT roles_code_key UNIQUE (code);
 
---
 
+--
 -- Name: roles roles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.roles
     ADD CONSTRAINT roles_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: roster_import_batches roster_import_batches_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.roster_import_batches
     ADD CONSTRAINT roster_import_batches_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: roster_student_medical roster_student_medical_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.roster_student_medical
     ADD CONSTRAINT roster_student_medical_pkey PRIMARY KEY (roster_student_id);
 
---
 
+--
 -- Name: school_representative_registration_requests school_representative_registration_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.school_representative_registration_requests
     ADD CONSTRAINT school_representative_registration_requests_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: schools schools_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.schools
     ADD CONSTRAINT schools_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: system_policies system_policies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.system_policies
     ADD CONSTRAINT system_policies_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: telemetry_events telemetry_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.telemetry_events
     ADD CONSTRAINT telemetry_events_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: tour_closing_checklists tour_closing_checklists_operation_plan_id_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_closing_checklists
     ADD CONSTRAINT tour_closing_checklists_operation_plan_id_key UNIQUE (operation_plan_id);
 
---
 
+--
 -- Name: tour_closing_checklists tour_closing_checklists_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_closing_checklists
     ADD CONSTRAINT tour_closing_checklists_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: tour_media tour_media_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_media
     ADD CONSTRAINT tour_media_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: tour_package_images tour_package_images_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_package_images
     ADD CONSTRAINT tour_package_images_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: tour_package_itinerary_item tour_package_itinerary_item_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_package_itinerary_item
     ADD CONSTRAINT tour_package_itinerary_item_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: tour_packages tour_packages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_packages
     ADD CONSTRAINT tour_packages_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: tracking_alerts tracking_alerts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tracking_alerts
     ADD CONSTRAINT tracking_alerts_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: transactions transactions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.transactions
     ADD CONSTRAINT transactions_pkey PRIMARY KEY (id);
 
---
-
--- Name: transport_providers transport_providers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-ALTER TABLE ONLY public.transport_providers
-    ADD CONSTRAINT transport_providers_pkey PRIMARY KEY (id);
 
 --
-
 -- Name: trip_field_grants trip_field_grants_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.trip_field_grants
     ADD CONSTRAINT trip_field_grants_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: operation_plans uk9593dchdh4u4ks3xkssm7wxi1; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_plans
     ADD CONSTRAINT uk9593dchdh4u4ks3xkssm7wxi1 UNIQUE (booking_id);
 
---
 
+--
 -- Name: system_policies uk9rdigplmq13424cldfgls5vuh; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.system_policies
     ADD CONSTRAINT uk9rdigplmq13424cldfgls5vuh UNIQUE (code);
 
---
 
+--
 -- Name: device_tokens uk_device_tokens_token; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.device_tokens
     ADD CONSTRAINT uk_device_tokens_token UNIQUE (token);
 
---
 
+--
 -- Name: notification_recipients uk_notification_recipient; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.notification_recipients
     ADD CONSTRAINT uk_notification_recipient UNIQUE (notification_id, account_id);
 
---
 
+--
 -- Name: ai_conversation ukc6bu39n7lmlefdqgmfh015vnv; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.ai_conversation
     ADD CONSTRAINT ukc6bu39n7lmlefdqgmfh015vnv UNIQUE (session_id);
 
---
 
+--
 -- Name: blog_posts ukfmrqlsu8hgt4xyp3ewt66h287; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.blog_posts
     ADD CONSTRAINT ukfmrqlsu8hgt4xyp3ewt66h287 UNIQUE (slug);
 
---
 
+--
 -- Name: ai_knowledge_chunk ukpxio6w12sh9ypf2dt5g6pxlec; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.ai_knowledge_chunk
     ADD CONSTRAINT ukpxio6w12sh9ypf2dt5g6pxlec UNIQUE (chunk_key);
 
---
 
+--
 -- Name: attendance_records uq_attendance_records_session_checkpoint_student_id; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.attendance_records
     ADD CONSTRAINT uq_attendance_records_session_checkpoint_student_id UNIQUE (session_id, checkpoint_id, student_id);
 
---
 
+--
 -- Name: user_profiles uq_user_profiles_account_role; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.user_profiles
     ADD CONSTRAINT uq_user_profiles_account_role UNIQUE (account_id, role_type);
 
---
 
+--
 -- Name: user_profiles user_profiles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.user_profiles
     ADD CONSTRAINT user_profiles_pkey PRIMARY KEY (id);
 
---
 
+--
 -- Name: vehicle_journeys vehicle_journeys_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.vehicle_journeys
     ADD CONSTRAINT vehicle_journeys_pkey PRIMARY KEY (id);
 
---
-
--- Name: vehicles vehicles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-ALTER TABLE ONLY public.vehicles
-    ADD CONSTRAINT vehicles_pkey PRIMARY KEY (id);
 
 --
-
--- Name: vehicles vehicles_plate_number_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-ALTER TABLE ONLY public.vehicles
-    ADD CONSTRAINT vehicles_plate_number_key UNIQUE (plate_number);
-
---
-
 -- Name: idx_accompanying_batch; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_accompanying_batch ON public.booking_roster_accompanying USING btree (import_batch_id);
 
---
 
+--
 -- Name: idx_accompanying_phone_hash; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_accompanying_phone_hash ON public.booking_roster_accompanying USING btree (phone_hash);
 
---
 
+--
 -- Name: idx_accompanying_plan; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_accompanying_plan ON public.booking_roster_accompanying USING btree (operation_plan_id);
 
---
 
+--
 -- Name: idx_accompanying_school; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_accompanying_school ON public.booking_roster_accompanying USING btree (school_id);
 
---
 
+--
 -- Name: idx_accompanying_vehicle; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_accompanying_vehicle ON public.booking_roster_accompanying USING btree (operation_vehicle_id);
 
---
 
+--
 -- Name: idx_accounts_email_lower; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX idx_accounts_email_lower ON public.accounts USING btree (lower((email)::text)) WHERE (email IS NOT NULL);
 
---
 
+--
 -- Name: idx_accounts_username; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX idx_accounts_username ON public.accounts USING btree (username);
 
---
 
+--
 -- Name: idx_ai_knowledge_chunk_document_metadata; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_ai_knowledge_chunk_document_metadata ON public.ai_knowledge_chunk USING btree (document_metadata_id);
 
---
 
+--
 -- Name: idx_ai_knowledge_chunk_embedding_hnsw; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_ai_knowledge_chunk_embedding_hnsw ON public.ai_knowledge_chunk USING hnsw (embedding extensions.vector_cosine_ops) WHERE (embedding IS NOT NULL);
 
---
 
+--
 -- Name: idx_ai_knowledge_chunk_enabled_sort; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_ai_knowledge_chunk_enabled_sort ON public.ai_knowledge_chunk USING btree (enabled, sort_order, section);
 
---
 
+--
 -- Name: idx_ai_message_conversation_created; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_ai_message_conversation_created ON public.ai_message USING btree (conversation_id, created_at);
 
---
 
+--
 -- Name: idx_alert_escalation; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_alert_escalation ON public.tracking_alerts USING btree (next_escalation_at) WHERE ((status)::text = ANY ((ARRAY['OPEN'::character varying, 'ACKNOWLEDGED'::character varying])::text[]));
 
---
 
+--
 -- Name: idx_alert_plan_status; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_alert_plan_status ON public.tracking_alerts USING btree (operation_plan_id, status, last_occurred_at DESC);
 
---
 
+--
 -- Name: idx_attendance_records_session_checkpoint_status; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_attendance_records_session_checkpoint_status ON public.attendance_records USING btree (session_id, checkpoint_id, final_status);
 
---
 
+--
 -- Name: idx_attendance_records_session_status; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_attendance_records_session_status ON public.attendance_records USING btree (session_id, final_status);
 
---
 
+--
 -- Name: idx_attendance_sessions_plan_item_status_vehicle; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_attendance_sessions_plan_item_status_vehicle ON public.attendance_sessions USING btree (operation_plan_item_id, status, operation_vehicle_id);
 
---
 
+--
 -- Name: idx_attendance_sessions_tour; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_attendance_sessions_tour ON public.attendance_sessions USING btree (tour_id, status, started_at DESC);
 
---
 
+--
 -- Name: idx_audit_logs_actor; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_audit_logs_actor ON public.audit_logs USING btree (actor_account_id, created_at DESC);
 
---
 
+--
 -- Name: idx_audit_logs_domain_created; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_audit_logs_domain_created ON public.audit_logs USING btree (domain, created_at DESC);
 
---
 
+--
 -- Name: idx_audit_logs_target; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_audit_logs_target ON public.audit_logs USING btree (target_id, domain);
 
---
 
+--
 -- Name: idx_auth_records_active; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_auth_records_active ON public.authorization_records USING btree (operation_plan_id, roster_student_id, scope) WHERE (superseded_at IS NULL);
 
---
 
+--
 -- Name: idx_auth_records_plan_student; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_auth_records_plan_student ON public.authorization_records USING btree (operation_plan_id, roster_student_id, scope, confirmed_at DESC);
 
---
 
+--
 -- Name: idx_blog_posts_author; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_blog_posts_author ON public.blog_posts USING btree (author_id);
 
---
 
+--
 -- Name: idx_blog_posts_category; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_blog_posts_category ON public.blog_posts USING btree (category, status, published_at DESC);
 
---
 
+--
 -- Name: idx_blog_posts_public; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_blog_posts_public ON public.blog_posts USING btree (status, published_at DESC);
 
---
 
+--
 -- Name: idx_booking_roster_operation_plan_class; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_booking_roster_operation_plan_class ON public.booking_roster_students USING btree (operation_plan_id, normalized_class_name);
 
---
 
+--
 -- Name: idx_booking_roster_operation_plan_parent_phone_hash; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_booking_roster_operation_plan_parent_phone_hash ON public.booking_roster_students USING btree (operation_plan_id, parent_phone_hash) WHERE ((roster_status)::text = 'ACTIVE'::text);
 
---
 
+--
 -- Name: idx_booking_roster_retention; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_booking_roster_retention ON public.booking_roster_students USING btree (retention_expires_at) WHERE (anonymized_at IS NULL);
 
---
 
+--
 -- Name: idx_booking_roster_school; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_booking_roster_school ON public.booking_roster_students USING btree (school_id);
 
---
 
+--
 -- Name: idx_booking_roster_students_fallback_key_hash; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_booking_roster_students_fallback_key_hash ON public.booking_roster_students USING btree (fallback_key_hash) WHERE ((fallback_key_hash IS NOT NULL) AND ((roster_status)::text = 'ACTIVE'::text) AND (anonymized_at IS NULL));
 
---
 
+--
 -- Name: idx_booking_roster_students_identity_number_hash; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_booking_roster_students_identity_number_hash ON public.booking_roster_students USING btree (identity_number_hash) WHERE ((identity_number_hash IS NOT NULL) AND ((roster_status)::text = 'ACTIVE'::text) AND (anonymized_at IS NULL));
 
---
 
+--
 -- Name: idx_booking_roster_students_parent_phone_hash; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_booking_roster_students_parent_phone_hash ON public.booking_roster_students USING btree (parent_phone_hash) WHERE ((parent_phone_hash IS NOT NULL) AND ((roster_status)::text = 'ACTIVE'::text));
 
---
 
+--
 -- Name: idx_booking_roster_students_parent_phone_hash_active; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_booking_roster_students_parent_phone_hash_active ON public.booking_roster_students USING btree (parent_phone_hash) WHERE ((parent_phone_hash IS NOT NULL) AND ((roster_status)::text = 'ACTIVE'::text) AND (anonymized_at IS NULL));
 
---
 
+--
 -- Name: idx_booking_roster_students_profile_image; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_booking_roster_students_profile_image ON public.booking_roster_students USING btree (profile_image_uploaded_at DESC) WHERE (profile_image_url IS NOT NULL);
 
---
 
+--
 -- Name: idx_booking_transfer_histories_booking_id; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_booking_transfer_histories_booking_id ON public.booking_transfer_histories USING btree (booking_id);
 
---
 
+--
 -- Name: idx_bookings_sales_staff_profile_id; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_bookings_sales_staff_profile_id ON public.bookings USING btree (sales_staff_profile_id) WHERE (sales_staff_profile_id IS NOT NULL);
 
---
 
+--
 -- Name: idx_bookings_school_id; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_bookings_school_id ON public.bookings USING btree (school_id);
 
---
 
+--
 -- Name: idx_bookings_status; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_bookings_status ON public.bookings USING btree (status);
 
---
 
+--
 -- Name: idx_checkpoint_event_journey_occurred; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_checkpoint_event_journey_occurred ON public.operation_checkpoint_events USING btree (journey_id, occurred_at DESC);
 
---
 
+--
 -- Name: idx_contracts_one_active_per_version; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX idx_contracts_one_active_per_version ON public.contracts USING btree (booking_version_id) WHERE ((status)::text = ANY (ARRAY[('DRAFT'::character varying)::text, ('PENDING_REVIEW'::character varying)::text, ('APPROVED_FOR_SIGNING'::character varying)::text, ('SIGNED'::character varying)::text]));
 
---
 
+--
 -- Name: idx_data_anonymization_requests_target; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_data_anonymization_requests_target ON public.data_anonymization_requests USING btree (target_account_id, status);
 
---
 
+--
 -- Name: idx_device_tokens_account; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_device_tokens_account ON public.device_tokens USING btree (account_id);
 
---
 
+--
 -- Name: idx_face_embedding_active_roster; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_face_embedding_active_roster ON public.face_embedding USING btree (roster_student_id) WHERE ((status)::text = 'ACTIVE'::text);
 
---
 
+--
 -- Name: idx_face_embedding_status; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_face_embedding_status ON public.face_embedding USING btree (status);
 
---
 
+--
 -- Name: idx_face_embedding_vector; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_face_embedding_vector ON public.face_embedding USING ivfflat (embedding extensions.vector_cosine_ops) WITH (lists='100');
 
---
 
+--
 -- Name: idx_incident_reports_open_created; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_incident_reports_open_created ON public.incident_reports USING btree (status, created_at) WHERE ((status)::text = 'OPEN'::text);
 
---
 
+--
 -- Name: idx_incident_reports_reporter; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_incident_reports_reporter ON public.incident_reports USING btree (reporter_id, created_at DESC);
 
---
 
+--
 -- Name: idx_incident_reports_status; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_incident_reports_status ON public.incident_reports USING btree (status, created_at DESC);
 
---
 
+--
 -- Name: idx_incident_reports_tour_id; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_incident_reports_tour_id ON public.incident_reports USING btree (tour_id, created_at DESC);
 
---
 
+--
 -- Name: idx_media_face_matches_media_id; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_media_face_matches_media_id ON public.media_face_matches USING btree (media_id);
 
---
 
+--
 -- Name: idx_media_face_matches_status_confidence; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_media_face_matches_status_confidence ON public.media_face_matches USING btree (match_status, confidence);
 
---
 
+--
 -- Name: idx_media_face_matches_student_id; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_media_face_matches_student_id ON public.media_face_matches USING btree (student_id);
 
---
 
+--
 -- Name: idx_notification_recipients_account_unread; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_notification_recipients_account_unread ON public.notification_recipients USING btree (account_id, read_at) WHERE (read_at IS NULL);
 
---
 
+--
 -- Name: idx_notifications_created_at; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_notifications_created_at ON public.notifications USING btree (created_at DESC);
 
---
 
+--
 -- Name: idx_oce_journey_checkpoint_type; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_oce_journey_checkpoint_type ON public.operation_checkpoint_events USING btree (journey_id, checkpoint_id, event_type);
 
---
 
+--
 -- Name: idx_operation_checkpoints_plan_sort; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_operation_checkpoints_plan_sort ON public.operation_checkpoints USING btree (operation_plan_id, sort_order);
 
---
 
+--
 -- Name: idx_operation_plan_items_anchor; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_operation_plan_items_anchor ON public.operation_plan_items USING btree (anchor_checkpoint_id);
 
---
 
+--
 -- Name: idx_operation_plan_items_plan; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_operation_plan_items_plan ON public.operation_plan_items USING btree (operation_plan_id, sort_order);
 
---
 
+--
 -- Name: idx_operation_plan_items_vehicle; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_operation_plan_items_vehicle ON public.operation_plan_items USING btree (operation_vehicle_id);
 
---
 
+--
 -- Name: idx_operation_vehicles_plan; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_operation_vehicles_plan ON public.operation_vehicles USING btree (operation_plan_id);
 
---
 
+--
 -- Name: idx_parent_invitations_account; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_parent_invitations_account ON public.parent_invitations USING btree (account_id, status);
 
---
 
+--
 -- Name: idx_parent_invitations_plan; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_parent_invitations_plan ON public.parent_invitations USING btree (operation_plan_id, status);
 
---
 
+--
 -- Name: idx_parent_links_parent_profile; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_parent_links_parent_profile ON public.parent_links USING btree (parent_profile_id);
 
---
 
+--
 -- Name: idx_parent_links_roster_accompanying; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_parent_links_roster_accompanying ON public.parent_links USING btree (roster_accompanying_id);
 
---
 
+--
 -- Name: idx_parent_links_student; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_parent_links_student ON public.parent_links USING btree (student_id) WHERE (student_id IS NOT NULL);
 
---
 
+--
 -- Name: idx_parent_links_trip; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_parent_links_trip ON public.parent_links USING btree (operation_plan_id, roster_student_id) WHERE ((link_type)::text = 'TRIP'::text);
 
---
 
+--
 -- Name: idx_parent_links_type; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_parent_links_type ON public.parent_links USING btree (link_type);
 
---
 
+--
 -- Name: idx_roster_batches_booking_school; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_roster_batches_booking_school ON public.roster_import_batches USING btree (booking_id, school_id);
 
---
 
+--
 -- Name: idx_roster_batches_retention; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_roster_batches_retention ON public.roster_import_batches USING btree (retention_expires_at) WHERE (anonymized_at IS NULL);
 
---
 
+--
 -- Name: idx_roster_student_medical_severity; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_roster_student_medical_severity ON public.roster_student_medical USING btree (severity) WHERE ((severity)::text <> 'NONE'::text);
 
---
 
+--
 -- Name: idx_telemetry_plan_guide_recorded; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_telemetry_plan_guide_recorded ON public.telemetry_events USING btree (operation_plan_id, tour_guide_id, recorded_at DESC);
 
---
 
+--
 -- Name: idx_telemetry_plan_vehicle_recorded; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_telemetry_plan_vehicle_recorded ON public.telemetry_events USING btree (operation_plan_id, operation_vehicle_id, recorded_at DESC);
 
---
 
+--
 -- Name: idx_telemetry_recorded_brin; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_telemetry_recorded_brin ON public.telemetry_events USING brin (recorded_at);
 
---
 
+--
 -- Name: idx_tour_closing_checklists_status; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_tour_closing_checklists_status ON public.tour_closing_checklists USING btree (status);
 
---
 
+--
 -- Name: idx_tour_media_group_id; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_tour_media_group_id ON public.tour_media USING btree (group_id);
 
---
 
+--
 -- Name: idx_tour_media_incident_id; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_tour_media_incident_id ON public.tour_media USING btree (incident_id) WHERE (incident_id IS NOT NULL);
 
---
 
+--
 -- Name: idx_tour_media_interactions_gin; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_tour_media_interactions_gin ON public.tour_media USING gin (interactions);
 
---
 
+--
 -- Name: idx_tour_media_operation_vehicle; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_tour_media_operation_vehicle ON public.tour_media USING btree (operation_vehicle_id);
 
---
 
+--
 -- Name: idx_tour_media_tour_activity; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_tour_media_tour_activity ON public.tour_media USING btree (tour_id, activity_id) WHERE (activity_id IS NOT NULL);
 
---
 
+--
 -- Name: idx_tour_media_tour_checkpoint; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_tour_media_tour_checkpoint ON public.tour_media USING btree (tour_id, checkpoint_id) WHERE (checkpoint_id IS NOT NULL);
 
---
 
+--
 -- Name: idx_tour_media_tour_face_status; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_tour_media_tour_face_status ON public.tour_media USING btree (tour_id, face_processing_status, created_at DESC);
 
---
 
+--
 -- Name: idx_tour_media_tour_id; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_tour_media_tour_id ON public.tour_media USING btree (tour_id);
 
---
 
+--
 -- Name: idx_tour_package_images_package_sort; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_tour_package_images_package_sort ON public.tour_package_images USING btree (tour_package_id, sort_order);
 
---
 
+--
 -- Name: idx_tour_package_itinerary_item_package_sort; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_tour_package_itinerary_item_package_sort ON public.tour_package_itinerary_item USING btree (tour_package_id, sort_order, day_no, time_of_day);
 
---
 
+--
 -- Name: idx_trip_field_grants_account_plan; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_trip_field_grants_account_plan ON public.trip_field_grants USING btree (account_id, operation_plan_id, status);
 
---
 
+--
 -- Name: idx_trip_field_grants_expires; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_trip_field_grants_expires ON public.trip_field_grants USING btree (expires_at) WHERE ((status)::text = 'ACTIVE'::text);
 
---
 
+--
 -- Name: idx_user_profiles_account; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_user_profiles_account ON public.user_profiles USING btree (account_id);
 
---
 
+--
 -- Name: idx_user_profiles_role; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_user_profiles_role ON public.user_profiles USING btree (role_type);
 
---
 
+--
 -- Name: idx_user_profiles_school; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_user_profiles_school ON public.user_profiles USING btree (school_id) WHERE (school_id IS NOT NULL);
 
---
 
+--
 -- Name: idx_vehicle_roster_vehicle_active; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE INDEX idx_vehicle_roster_vehicle_active ON public.operation_vehicle_rosters USING btree (operation_vehicle_id, active);
 
---
-
--- Name: idx_vehicles_provider; Type: INDEX; Schema: public; Owner: -
---
-CREATE INDEX idx_vehicles_provider ON public.vehicles USING btree (provider_id);
 
 --
-
 -- Name: uk_booking_roster_operation_plan_identity; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uk_booking_roster_operation_plan_identity ON public.booking_roster_students USING btree (operation_plan_id, roster_identity_hash) WHERE ((roster_status)::text = 'ACTIVE'::text);
 
---
 
+--
 -- Name: uk_booking_roster_operation_plan_student_code; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uk_booking_roster_operation_plan_student_code ON public.booking_roster_students USING btree (operation_plan_id, student_code_hash) WHERE ((student_code_hash IS NOT NULL) AND ((roster_status)::text = 'ACTIVE'::text));
 
---
 
+--
 -- Name: uk_parent_links_active_trip; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uk_parent_links_active_trip ON public.parent_links USING btree (parent_profile_id, operation_plan_id, roster_student_id) WHERE (((link_type)::text = 'TRIP'::text) AND ((status)::text = 'ACTIVE'::text) AND (parent_profile_id IS NOT NULL) AND (operation_plan_id IS NOT NULL) AND (roster_student_id IS NOT NULL));
 
---
 
+--
 -- Name: uk_roster_import_file; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uk_roster_import_file ON public.roster_import_batches USING btree (booking_id, school_id, file_hash);
 
---
 
+--
 -- Name: uq_accompanying_identity_per_plan; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_accompanying_identity_per_plan ON public.booking_roster_accompanying USING btree (operation_plan_id, accompanying_identity_hash) WHERE ((roster_status)::text = 'ACTIVE'::text);
 
---
 
+--
 -- Name: uq_active_vehicle_journey; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_active_vehicle_journey ON public.vehicle_journeys USING btree (operation_vehicle_id) WHERE ((status)::text <> 'COMPLETED'::text);
 
---
 
+--
 -- Name: uq_active_vehicle_roster_student; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_active_vehicle_roster_student ON public.operation_vehicle_rosters USING btree (operation_plan_id, roster_student_id) WHERE active;
 
---
 
+--
 -- Name: uq_ai_conversation_session_id; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_ai_conversation_session_id ON public.ai_conversation USING btree (session_id);
 
---
 
+--
 -- Name: uq_attendance_open_per_vehicle_checkpoint; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_attendance_open_per_vehicle_checkpoint ON public.attendance_sessions USING btree (tour_id, operation_checkpoint_id, operation_vehicle_id) WHERE (((status)::text = 'OPEN'::text) AND (operation_vehicle_id IS NOT NULL));
 
---
 
+--
 -- Name: uq_booking_roster_operation_plan_student_compat; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_booking_roster_operation_plan_student_compat ON public.booking_roster_students USING btree (operation_plan_id, student_id) WHERE (student_id IS NOT NULL);
 
---
 
+--
 -- Name: uq_booking_roster_student_compat; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_booking_roster_student_compat ON public.booking_roster_students USING btree (operation_plan_id, student_id) WHERE (student_id IS NOT NULL);
 
---
 
+--
 -- Name: uq_checkpoint_event_idempotency; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_checkpoint_event_idempotency ON public.operation_checkpoint_events USING btree (idempotency_key) WHERE (idempotency_key IS NOT NULL);
 
---
 
+--
 -- Name: uq_incident_idempotency; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_incident_idempotency ON public.incident_reports USING btree (idempotency_key) WHERE (idempotency_key IS NOT NULL);
 
---
 
+--
 -- Name: uq_oce_idempotency_key; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_oce_idempotency_key ON public.operation_checkpoint_events USING btree (idempotency_key) WHERE (idempotency_key IS NOT NULL);
 
---
 
+--
 -- Name: uq_open_tracking_alert; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_open_tracking_alert ON public.tracking_alerts USING btree (dedupe_key) WHERE ((status)::text = ANY ((ARRAY['OPEN'::character varying, 'ACKNOWLEDGED'::character varying])::text[]));
 
---
 
+--
 -- Name: uq_operation_vehicles_plan_external_label; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_operation_vehicles_plan_external_label ON public.operation_vehicles USING btree (operation_plan_id, lower((external_label)::text)) WHERE (external_label IS NOT NULL);
 
---
-
--- Name: uq_operation_vehicles_plan_vehicle; Type: INDEX; Schema: public; Owner: -
---
-CREATE UNIQUE INDEX uq_operation_vehicles_plan_vehicle ON public.operation_vehicles USING btree (operation_plan_id, vehicle_id) WHERE (vehicle_id IS NOT NULL);
 
 --
-
 -- Name: uq_parent_invitations_pending_account_plan_kind; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_parent_invitations_pending_account_plan_kind ON public.parent_invitations USING btree (account_id, operation_plan_id, invite_kind) WHERE ((status)::text = 'PENDING'::text);
 
---
 
+--
 -- Name: uq_parent_invitations_token_hash; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_parent_invitations_token_hash ON public.parent_invitations USING btree (token_hash);
 
---
 
+--
 -- Name: uq_schools_school_code; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_schools_school_code ON public.schools USING btree (school_code) WHERE (school_code IS NOT NULL);
 
---
 
+--
 -- Name: uq_trip_field_grants_active_accompanying; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_trip_field_grants_active_accompanying ON public.trip_field_grants USING btree (accompanying_id) WHERE ((status)::text = 'ACTIVE'::text);
 
---
 
+--
 -- Name: uq_user_profiles_guide_code; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX uq_user_profiles_guide_code ON public.user_profiles USING btree (guide_code) WHERE (guide_code IS NOT NULL);
 
---
 
+--
 -- Name: ux_contract_templates_name_version; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX ux_contract_templates_name_version ON public.contract_templates USING btree (name, version);
 
---
 
+--
 -- Name: ux_face_embedding_primary_active_per_source; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX ux_face_embedding_primary_active_per_source ON public.face_embedding USING btree (roster_student_id, embedding_source) WHERE ((is_primary = true) AND ((status)::text = 'ACTIVE'::text));
 
---
 
+--
 -- Name: ux_tour_package_images_one_cover; Type: INDEX; Schema: public; Owner: -
 --
+
 CREATE UNIQUE INDEX ux_tour_package_images_one_cover ON public.tour_package_images USING btree (tour_package_id) WHERE (is_cover = true);
 
---
 
+--
 -- Name: attendance_records attendance_records_overridden_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.attendance_records
     ADD CONSTRAINT attendance_records_overridden_by_fkey FOREIGN KEY (overridden_by) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: attendance_records attendance_records_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.attendance_records
     ADD CONSTRAINT attendance_records_session_id_fkey FOREIGN KEY (session_id) REFERENCES public.attendance_sessions(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: attendance_sessions attendance_sessions_closed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.attendance_sessions
     ADD CONSTRAINT attendance_sessions_closed_by_fkey FOREIGN KEY (closed_by) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: attendance_sessions attendance_sessions_operation_vehicle_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.attendance_sessions
     ADD CONSTRAINT attendance_sessions_operation_vehicle_id_fkey FOREIGN KEY (operation_vehicle_id) REFERENCES public.operation_vehicles(id);
 
---
 
+--
 -- Name: attendance_sessions attendance_sessions_started_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.attendance_sessions
     ADD CONSTRAINT attendance_sessions_started_by_fkey FOREIGN KEY (started_by) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: authorization_records authorization_records_operation_plan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.authorization_records
     ADD CONSTRAINT authorization_records_operation_plan_id_fkey FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: authorization_records authorization_records_roster_student_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.authorization_records
     ADD CONSTRAINT authorization_records_roster_student_id_fkey FOREIGN KEY (roster_student_id) REFERENCES public.booking_roster_students(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: booking_roster_students booking_roster_students_profile_image_document_metadata_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_students
     ADD CONSTRAINT booking_roster_students_profile_image_document_metadata_id_fkey FOREIGN KEY (profile_image_document_metadata_id) REFERENCES public.document_metadata(id);
 
---
 
+--
 -- Name: data_anonymization_requests data_anonymization_requests_requester_account_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.data_anonymization_requests
     ADD CONSTRAINT data_anonymization_requests_requester_account_id_fkey FOREIGN KEY (requester_account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: data_anonymization_requests data_anonymization_requests_target_account_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.data_anonymization_requests
     ADD CONSTRAINT data_anonymization_requests_target_account_id_fkey FOREIGN KEY (target_account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: device_tokens device_tokens_account_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.device_tokens
     ADD CONSTRAINT device_tokens_account_id_fkey FOREIGN KEY (account_id) REFERENCES public.accounts(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: contracts fk2n4r7961qt2d5x0vss2tkjb3d; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.contracts
     ADD CONSTRAINT fk2n4r7961qt2d5x0vss2tkjb3d FOREIGN KEY (booking_version_id) REFERENCES public.booking_versions(id);
 
---
 
+--
 -- Name: booking_versions fk32r93s47gaos67qpqfa8mpnbj; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_versions
     ADD CONSTRAINT fk32r93s47gaos67qpqfa8mpnbj FOREIGN KEY (booking_id) REFERENCES public.bookings(id);
 
---
 
+--
 -- Name: transactions fk8mhtteatdgidlqoxpn7k0i1nf; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.transactions
     ADD CONSTRAINT fk8mhtteatdgidlqoxpn7k0i1nf FOREIGN KEY (contract_id) REFERENCES public.contracts(id);
 
---
 
+--
 -- Name: tour_package_itinerary_item fk9syl94jmcmnmc8nyyvtuixig7; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_package_itinerary_item
     ADD CONSTRAINT fk9syl94jmcmnmc8nyyvtuixig7 FOREIGN KEY (activity_id) REFERENCES public.activity_templates(id);
 
---
 
+--
 -- Name: booking_roster_accompanying fk_accompanying_account; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_accompanying
     ADD CONSTRAINT fk_accompanying_account FOREIGN KEY (account_id) REFERENCES public.accounts(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: booking_roster_accompanying fk_accompanying_import_batch; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_accompanying
     ADD CONSTRAINT fk_accompanying_import_batch FOREIGN KEY (import_batch_id) REFERENCES public.roster_import_batches(id);
 
---
 
+--
 -- Name: booking_roster_accompanying fk_accompanying_plan; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_accompanying
     ADD CONSTRAINT fk_accompanying_plan FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: booking_roster_accompanying fk_accompanying_school; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_accompanying
     ADD CONSTRAINT fk_accompanying_school FOREIGN KEY (school_id) REFERENCES public.schools(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: booking_roster_accompanying fk_accompanying_user_profile; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_accompanying
     ADD CONSTRAINT fk_accompanying_user_profile FOREIGN KEY (user_profile_id) REFERENCES public.user_profiles(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: booking_roster_accompanying fk_accompanying_vehicle; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_accompanying
     ADD CONSTRAINT fk_accompanying_vehicle FOREIGN KEY (operation_vehicle_id) REFERENCES public.operation_vehicles(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: account_roles fk_account_roles_account; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.account_roles
     ADD CONSTRAINT fk_account_roles_account FOREIGN KEY (account_id) REFERENCES public.accounts(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: account_roles fk_account_roles_role; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.account_roles
     ADD CONSTRAINT fk_account_roles_role FOREIGN KEY (role_id) REFERENCES public.roles(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: ai_conversation fk_ai_conversation_account; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.ai_conversation
     ADD CONSTRAINT fk_ai_conversation_account FOREIGN KEY (account_id) REFERENCES public.accounts(id) ON DELETE SET NULL NOT VALID;
 
---
 
+--
 -- Name: ai_knowledge_chunk fk_ai_knowledge_chunk_document_metadata; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.ai_knowledge_chunk
     ADD CONSTRAINT fk_ai_knowledge_chunk_document_metadata FOREIGN KEY (document_metadata_id) REFERENCES public.document_metadata(id);
 
---
 
+--
 -- Name: ai_knowledge_chunk fk_ai_knowledge_chunk_updated_by; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.ai_knowledge_chunk
     ADD CONSTRAINT fk_ai_knowledge_chunk_updated_by FOREIGN KEY (updated_by) REFERENCES public.accounts(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: ai_message fk_ai_message_conversation; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.ai_message
     ADD CONSTRAINT fk_ai_message_conversation FOREIGN KEY (conversation_id) REFERENCES public.ai_conversation(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: attendance_records fk_attendance_records_checkpoint; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.attendance_records
     ADD CONSTRAINT fk_attendance_records_checkpoint FOREIGN KEY (checkpoint_id) REFERENCES public.operation_checkpoints(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: attendance_sessions fk_attendance_sessions_checkpoint; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.attendance_sessions
     ADD CONSTRAINT fk_attendance_sessions_checkpoint FOREIGN KEY (operation_checkpoint_id) REFERENCES public.operation_checkpoints(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: attendance_sessions fk_attendance_sessions_plan_item; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.attendance_sessions
     ADD CONSTRAINT fk_attendance_sessions_plan_item FOREIGN KEY (operation_plan_item_id) REFERENCES public.operation_plan_items(id) ON DELETE RESTRICT;
 
---
 
+--
 -- Name: audit_logs fk_audit_logs_actor; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.audit_logs
     ADD CONSTRAINT fk_audit_logs_actor FOREIGN KEY (actor_account_id) REFERENCES public.accounts(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: blog_posts fk_blog_posts_author; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.blog_posts
     ADD CONSTRAINT fk_blog_posts_author FOREIGN KEY (author_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: booking_roster_students fk_booking_roster_students_import_batch; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_students
     ADD CONSTRAINT fk_booking_roster_students_import_batch FOREIGN KEY (import_batch_id) REFERENCES public.roster_import_batches(id);
 
---
 
+--
 -- Name: booking_roster_students fk_booking_roster_students_operation_plan; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_students
     ADD CONSTRAINT fk_booking_roster_students_operation_plan FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: booking_roster_students fk_booking_roster_students_school; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.booking_roster_students
     ADD CONSTRAINT fk_booking_roster_students_school FOREIGN KEY (school_id) REFERENCES public.schools(id);
 
---
 
+--
 -- Name: operation_checkpoint_events fk_checkpoint_event_actor; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_checkpoint_events
     ADD CONSTRAINT fk_checkpoint_event_actor FOREIGN KEY (actor_account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: operation_checkpoint_events fk_checkpoint_event_checkpoint; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_checkpoint_events
     ADD CONSTRAINT fk_checkpoint_event_checkpoint FOREIGN KEY (checkpoint_id) REFERENCES public.operation_checkpoints(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: operation_checkpoint_events fk_checkpoint_event_journey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_checkpoint_events
     ADD CONSTRAINT fk_checkpoint_event_journey FOREIGN KEY (journey_id) REFERENCES public.vehicle_journeys(id);
 
---
 
+--
 -- Name: operation_checkpoint_events fk_checkpoint_event_telemetry; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_checkpoint_events
     ADD CONSTRAINT fk_checkpoint_event_telemetry FOREIGN KEY (telemetry_event_id) REFERENCES public.telemetry_events(id);
 
---
 
+--
 -- Name: face_embedding fk_face_embedding_roster_student; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.face_embedding
     ADD CONSTRAINT fk_face_embedding_roster_student FOREIGN KEY (roster_student_id) REFERENCES public.booking_roster_students(id) ON DELETE CASCADE NOT VALID;
 
---
 
+--
 -- Name: incident_reports fk_incident_report_operation_plan; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.incident_reports
     ADD CONSTRAINT fk_incident_report_operation_plan FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id);
 
---
 
+--
 -- Name: incident_reports fk_incident_reports_acknowledged_by; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.incident_reports
     ADD CONSTRAINT fk_incident_reports_acknowledged_by FOREIGN KEY (acknowledged_by) REFERENCES public.accounts(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: incident_reports fk_incident_reports_last_checkpoint; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.incident_reports
     ADD CONSTRAINT fk_incident_reports_last_checkpoint FOREIGN KEY (last_checkpoint_id) REFERENCES public.operation_checkpoints(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: incident_reports fk_incident_reports_reporter; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.incident_reports
     ADD CONSTRAINT fk_incident_reports_reporter FOREIGN KEY (reporter_id) REFERENCES public.accounts(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: incident_reports fk_incident_reports_resolved_by; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.incident_reports
     ADD CONSTRAINT fk_incident_reports_resolved_by FOREIGN KEY (resolved_by) REFERENCES public.accounts(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: incident_reports fk_incident_reports_tour; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.incident_reports
     ADD CONSTRAINT fk_incident_reports_tour FOREIGN KEY (tour_id) REFERENCES public.bookings(id) ON DELETE CASCADE NOT VALID;
 
---
 
+--
 -- Name: vehicle_journeys fk_journey_completed_by; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.vehicle_journeys
     ADD CONSTRAINT fk_journey_completed_by FOREIGN KEY (completed_by_account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: vehicle_journeys fk_journey_plan; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.vehicle_journeys
     ADD CONSTRAINT fk_journey_plan FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id);
 
---
 
+--
 -- Name: vehicle_journeys fk_journey_started_by; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.vehicle_journeys
     ADD CONSTRAINT fk_journey_started_by FOREIGN KEY (started_by_account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: operation_checkpoints fk_operation_checkpoints_activity; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_checkpoints
     ADD CONSTRAINT fk_operation_checkpoints_activity FOREIGN KEY (activity_id) REFERENCES public.activity_templates(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: operation_plan_items fk_operation_plan_items_vehicle; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_plan_items
     ADD CONSTRAINT fk_operation_plan_items_vehicle FOREIGN KEY (operation_vehicle_id) REFERENCES public.operation_vehicles(id);
 
---
 
+--
 -- Name: operation_vehicles fk_operation_vehicles_guide; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_vehicles
     ADD CONSTRAINT fk_operation_vehicles_guide FOREIGN KEY (tour_guide_profile_id) REFERENCES public.user_profiles(id) ON DELETE SET NULL;
 
---
-
--- Name: operation_vehicles fk_operation_vehicles_vehicle; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-ALTER TABLE ONLY public.operation_vehicles
-    ADD CONSTRAINT fk_operation_vehicles_vehicle FOREIGN KEY (vehicle_id) REFERENCES public.vehicles(id) ON DELETE SET NULL;
 
 --
-
 -- Name: parent_links fk_parent_links_roster_accompanying; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.parent_links
     ADD CONSTRAINT fk_parent_links_roster_accompanying FOREIGN KEY (roster_accompanying_id) REFERENCES public.booking_roster_accompanying(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: roster_import_batches fk_roster_import_batches_booking; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.roster_import_batches
     ADD CONSTRAINT fk_roster_import_batches_booking FOREIGN KEY (booking_id) REFERENCES public.bookings(id);
 
---
 
+--
 -- Name: roster_import_batches fk_roster_import_batches_school; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.roster_import_batches
     ADD CONSTRAINT fk_roster_import_batches_school FOREIGN KEY (school_id) REFERENCES public.schools(id);
 
---
 
+--
 -- Name: roster_import_batches fk_roster_import_batches_uploaded_by; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.roster_import_batches
     ADD CONSTRAINT fk_roster_import_batches_uploaded_by FOREIGN KEY (uploaded_by_account_id) REFERENCES public.accounts(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: school_representative_registration_requests fk_school_rep_reg_profile; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.school_representative_registration_requests
     ADD CONSTRAINT fk_school_rep_reg_profile FOREIGN KEY (profile_id) REFERENCES public.user_profiles(id);
 
---
 
+--
 -- Name: system_policies fk_system_policies_updated_by; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.system_policies
     ADD CONSTRAINT fk_system_policies_updated_by FOREIGN KEY (updated_by) REFERENCES public.accounts(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: telemetry_events fk_telemetry_operation_vehicle; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.telemetry_events
     ADD CONSTRAINT fk_telemetry_operation_vehicle FOREIGN KEY (operation_vehicle_id) REFERENCES public.operation_vehicles(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: tour_media fk_tour_media_operation_plan; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_media
     ADD CONSTRAINT fk_tour_media_operation_plan FOREIGN KEY (tour_id) REFERENCES public.operation_plans(id);
 
---
 
+--
 -- Name: tour_package_images fk_tour_package_images_created_by; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_package_images
     ADD CONSTRAINT fk_tour_package_images_created_by FOREIGN KEY (created_by_account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: tour_package_images fk_tour_package_images_document; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_package_images
     ADD CONSTRAINT fk_tour_package_images_document FOREIGN KEY (document_metadata_id) REFERENCES public.document_metadata(id);
 
---
 
+--
 -- Name: tour_package_images fk_tour_package_images_package; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_package_images
     ADD CONSTRAINT fk_tour_package_images_package FOREIGN KEY (tour_package_id) REFERENCES public.tour_packages(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: tracking_alerts fk_tracking_alert_ack_account; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tracking_alerts
     ADD CONSTRAINT fk_tracking_alert_ack_account FOREIGN KEY (acknowledged_by_account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: tracking_alerts fk_tracking_alert_plan; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tracking_alerts
     ADD CONSTRAINT fk_tracking_alert_plan FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id);
 
---
 
+--
 -- Name: tracking_alerts fk_tracking_alert_resolve_account; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tracking_alerts
     ADD CONSTRAINT fk_tracking_alert_resolve_account FOREIGN KEY (resolved_by_account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: vehicle_journeys fk_vehicle_journey_operation_vehicle; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.vehicle_journeys
     ADD CONSTRAINT fk_vehicle_journey_operation_vehicle FOREIGN KEY (operation_vehicle_id) REFERENCES public.operation_vehicles(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: operation_vehicle_rosters fk_vehicle_roster_assigned_by; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_vehicle_rosters
     ADD CONSTRAINT fk_vehicle_roster_assigned_by FOREIGN KEY (assigned_by_account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: operation_vehicle_rosters fk_vehicle_roster_plan; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_vehicle_rosters
     ADD CONSTRAINT fk_vehicle_roster_plan FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id);
 
---
 
+--
 -- Name: operation_vehicle_rosters fk_vehicle_roster_student; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_vehicle_rosters
     ADD CONSTRAINT fk_vehicle_roster_student FOREIGN KEY (roster_student_id) REFERENCES public.booking_roster_students(id);
 
---
 
+--
 -- Name: school_representative_registration_requests fkb66u6ilve0nno0kag58csvatt; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.school_representative_registration_requests
     ADD CONSTRAINT fkb66u6ilve0nno0kag58csvatt FOREIGN KEY (school_id) REFERENCES public.schools(id);
 
---
 
+--
 -- Name: tour_package_itinerary_item fkbqe365vvikkhfrawvljfb7mec; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_package_itinerary_item
     ADD CONSTRAINT fkbqe365vvikkhfrawvljfb7mec FOREIGN KEY (tour_package_id) REFERENCES public.tour_packages(id);
 
---
 
+--
 -- Name: school_representative_registration_requests fkdrn5t3ej92dsvdljkihp1rs5h; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.school_representative_registration_requests
     ADD CONSTRAINT fkdrn5t3ej92dsvdljkihp1rs5h FOREIGN KEY (account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: contracts fkedql6jmdb0su517s3bapsn70d; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.contracts
     ADD CONSTRAINT fkedql6jmdb0su517s3bapsn70d FOREIGN KEY (contract_template_id) REFERENCES public.contract_templates(id);
 
---
 
+--
 -- Name: activity_templates fks7pao5nn914nrkh1enyh0pylp; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.activity_templates
     ADD CONSTRAINT fks7pao5nn914nrkh1enyh0pylp FOREIGN KEY (destination_id) REFERENCES public.destinations(id);
 
---
 
+--
 -- Name: media_face_matches media_face_matches_media_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.media_face_matches
     ADD CONSTRAINT media_face_matches_media_id_fkey FOREIGN KEY (media_id) REFERENCES public.tour_media(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: media_face_matches media_face_matches_student_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.media_face_matches
     ADD CONSTRAINT media_face_matches_student_id_fkey FOREIGN KEY (student_id) REFERENCES public.booking_roster_students(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: notification_recipients notification_recipients_account_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.notification_recipients
     ADD CONSTRAINT notification_recipients_account_id_fkey FOREIGN KEY (account_id) REFERENCES public.accounts(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: notification_recipients notification_recipients_notification_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.notification_recipients
     ADD CONSTRAINT notification_recipients_notification_id_fkey FOREIGN KEY (notification_id) REFERENCES public.notifications(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: operation_checkpoints operation_checkpoints_operation_plan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_checkpoints
     ADD CONSTRAINT operation_checkpoints_operation_plan_id_fkey FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: operation_plan_items operation_plan_items_anchor_checkpoint_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_plan_items
     ADD CONSTRAINT operation_plan_items_anchor_checkpoint_id_fkey FOREIGN KEY (anchor_checkpoint_id) REFERENCES public.operation_checkpoints(id) ON DELETE SET NULL;
 
---
 
+--
 -- Name: operation_plan_items operation_plan_items_operation_plan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_plan_items
     ADD CONSTRAINT operation_plan_items_operation_plan_id_fkey FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: operation_vehicles operation_vehicles_operation_plan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.operation_vehicles
     ADD CONSTRAINT operation_vehicles_operation_plan_id_fkey FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: parent_invitations parent_invitations_account_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.parent_invitations
     ADD CONSTRAINT parent_invitations_account_id_fkey FOREIGN KEY (account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: parent_invitations parent_invitations_invited_by_account_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.parent_invitations
     ADD CONSTRAINT parent_invitations_invited_by_account_id_fkey FOREIGN KEY (invited_by_account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: parent_invitations parent_invitations_operation_plan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.parent_invitations
     ADD CONSTRAINT parent_invitations_operation_plan_id_fkey FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id);
 
---
 
+--
 -- Name: parent_invitations parent_invitations_parent_profile_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.parent_invitations
     ADD CONSTRAINT parent_invitations_parent_profile_id_fkey FOREIGN KEY (parent_profile_id) REFERENCES public.user_profiles(id);
 
---
 
+--
 -- Name: parent_links parent_links_parent_profile_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.parent_links
     ADD CONSTRAINT parent_links_parent_profile_id_fkey FOREIGN KEY (parent_profile_id) REFERENCES public.user_profiles(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: roster_student_medical roster_student_medical_roster_student_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.roster_student_medical
     ADD CONSTRAINT roster_student_medical_roster_student_id_fkey FOREIGN KEY (roster_student_id) REFERENCES public.booking_roster_students(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: tour_closing_checklists tour_closing_checklists_operation_plan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.tour_closing_checklists
     ADD CONSTRAINT tour_closing_checklists_operation_plan_id_fkey FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id) ON DELETE CASCADE;
 
---
 
+--
 -- Name: trip_field_grants trip_field_grants_accompanying_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.trip_field_grants
     ADD CONSTRAINT trip_field_grants_accompanying_id_fkey FOREIGN KEY (accompanying_id) REFERENCES public.booking_roster_accompanying(id);
 
---
 
+--
 -- Name: trip_field_grants trip_field_grants_account_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.trip_field_grants
     ADD CONSTRAINT trip_field_grants_account_id_fkey FOREIGN KEY (account_id) REFERENCES public.accounts(id);
 
---
 
+--
 -- Name: trip_field_grants trip_field_grants_invitation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.trip_field_grants
     ADD CONSTRAINT trip_field_grants_invitation_id_fkey FOREIGN KEY (invitation_id) REFERENCES public.parent_invitations(id);
 
---
 
+--
 -- Name: trip_field_grants trip_field_grants_operation_plan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.trip_field_grants
     ADD CONSTRAINT trip_field_grants_operation_plan_id_fkey FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id);
 
---
 
+--
 -- Name: trip_field_grants trip_field_grants_operation_vehicle_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.trip_field_grants
     ADD CONSTRAINT trip_field_grants_operation_vehicle_id_fkey FOREIGN KEY (operation_vehicle_id) REFERENCES public.operation_vehicles(id);
 
---
 
+--
 -- Name: user_profiles user_profiles_account_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
+
 ALTER TABLE ONLY public.user_profiles
     ADD CONSTRAINT user_profiles_account_id_fkey FOREIGN KEY (account_id) REFERENCES public.accounts(id);
 
---
-
--- Name: vehicles vehicles_provider_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-ALTER TABLE ONLY public.vehicles
-    ADD CONSTRAINT vehicles_provider_id_fkey FOREIGN KEY (provider_id) REFERENCES public.transport_providers(id);
 
 --
 -- PostgreSQL database dump complete
 --
-\unrestrict irgFEEfbMyfCF2Whbi4ZN9gDLQCsr1B2ccs9fTDVcR7ZdcLuP4zQdV7aotW2GZk
+
+\unrestrict tRvShzsDZY3ayCxXIpqkyehlZEfegIearFaRmYFslgYPG04mhUzLuXptqZzvXXX
+
