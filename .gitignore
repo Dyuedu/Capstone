@@ -79,3 +79,8 @@ supabase_backup.sql
 
 # .m2
 .m2/
+
+# SRS docx sync-tool backups (large binaries, local working artifacts only — 2026-08-20)
+02-Requirement/Report3_New_Software_Requirement_Specification.docx
+02-Requirement/Report3_New_Software_Requirement_Specification.docx.md
+02-Requirement/Report3_New_Software_Requirement_Specification.docx.pre-*-backup-*

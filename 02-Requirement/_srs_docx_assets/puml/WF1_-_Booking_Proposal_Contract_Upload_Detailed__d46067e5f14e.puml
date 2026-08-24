@@ -29,41 +29,46 @@ note right
   on behalf of the school (same target state)
 end note
 |#FFE699|Sales Staff|
-:2. Claim booking from queue;
-note right: PENDING -> IN_CONSULTATION (CLAIM)
 repeat
-  :3. Create / revise proposal version;
-  :4. Send proposal to school;
+  :2. Create / revise proposal version;
+  note right
+    First proposal auto-claims the booking:
+    PENDING -> IN_CONSULTATION (CLAIM).
+    Legacy: no dedicated FE button for a standalone
+    "claim from queue" step; only reachable directly
+    via API or as this internal side-effect.
+  end note
+  :3. Send proposal to school;
   note right: IN_CONSULTATION -> PROPOSAL_SENT\n(PROPOSAL_CREATED)
   |#BDD7EE|School Rep|
-  :5. Review proposal details;
-  backward:6. Reject / request changes;
+  :4. Review proposal details;
+  backward:5. Reject / request changes;
   note right
     PROPOSAL_SENT -> IN_CONSULTATION
     (PROPOSAL_REJECTED, or PROPOSAL_EXPIRED by SYSTEM)
     Cancelling the booking instead -> CANCELLED
     (allowed only from DRAFT/PENDING/IN_CONSULTATION)
   end note
-repeat while (7. Accept proposal?) is (no) not (yes)
-:8. Accept proposal;
+repeat while (6. Accept proposal?) is (no) not (yes)
+:7. Accept proposal;
 note right: PROPOSAL_SENT -> ACCEPTED (PROPOSAL_ACCEPTED)
 |#FFE699|Sales Staff|
-:9. Create contract shell;
+:8. Upload signed & sealed PDF;
 note right
-  Contract status: APPROVED_FOR_SIGNING (shell)
-  Legacy self-authored path: DRAFT -> submit-review
-  -> Tour Manager approve (skipped in the standard
-  signed-scan path)
+  Uploading auto-creates the contract shell (Contract
+  APPROVED_FOR_SIGNING) if none exists yet, then attaches
+  the signed scan -> Contract SIGNED. Legacy self-authored
+  path (DRAFT -> submit-review -> TM approve) is skipped
+  in the standard signed-scan flow; no separate "build
+  contract" step or Word template on the frontend.
 end note
-:10. Upload signed & sealed PDF;
-note right: Contract -> SIGNED
-:11. Extract amounts (OCR);
-:12. Confirm contract amounts;
-:13. Finalize contract;
+:9. Extract amounts (OCR);
+:10. Confirm contract amounts;
+:11. Finalize contract;
 note right: Requires Contract = SIGNED
 |#F8CBAD|System|
-:14. Set booking CONFIRMED;
+:12. Set booking CONFIRMED;
 note right: ACCEPTED -> CONFIRMED (TOUR_CONFIRMED)
-:15. Seed OperationPlan (PENDING_PLANNING);
+:13. Seed OperationPlan (PENDING_PLANNING);
 stop
 @enduml

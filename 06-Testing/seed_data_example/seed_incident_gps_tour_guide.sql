@@ -1,4 +1,10 @@
 -- =====================================================================
+-- DEPRECATED (2026-08): seed gắn gps_devices / tracker_assignments.
+-- Tracking hiện dùng GPS điện thoại HDV trên operation_vehicles.tour_guide_profile_id.
+-- Giữ file chỉ để tham chiếu lịch sử — không chạy trên schema mới.
+-- =====================================================================
+
+-- =====================================================================
 -- VentourKids — SEED: sự cố + GPS cho guide1 (Tour L)
 -- Schema: scripts/public_backup.sql / public_structure_only.sql
 --

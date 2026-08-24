@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict Kw7yoYR7vpDAj4sV4xFt41Om3DpiIKff7ZKHs7p4liBvO1SaqmMTVQrvNKrNN9d
+\restrict eTpCuFOQaghppEJjhF6daMfhccjKWnpwZmzU2u0z3QLi6eFrHsztANdp43My2r9
 
 -- Dumped from database version 17.6
--- Dumped by pg_dump version 17.10 (Debian 17.10-1.pgdg13+1)
+-- Dumped by pg_dump version 17.6 (Debian 17.6-2.pgdg12+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -414,6 +414,30 @@ CREATE TABLE public.booking_roster_students (
 
 
 --
+-- Name: booking_transfer_histories; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.booking_transfer_histories (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    booking_id uuid NOT NULL,
+    from_sales_profile_id uuid,
+    to_sales_profile_id uuid,
+    assignment_type character varying(30) NOT NULL,
+    triggered_by_account_id uuid,
+    reason character varying(1000),
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT chk_transfer_assignment_type CHECK (((assignment_type)::text = ANY (ARRAY['AUTO_ASSIGN'::text, 'SALE_DECLINE'::text, 'MANAGER_REASSIGN'::text])))
+);
+
+
+--
+-- Name: TABLE booking_transfer_histories; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.booking_transfer_histories IS 'Audit trail for every booking assignment change (auto-assign, sale decline, manager override).';
+
+
+--
 -- Name: booking_versions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -422,8 +446,6 @@ CREATE TABLE public.booking_versions (
     created_at timestamp(6) with time zone NOT NULL,
     deposit_amount numeric(14,2) NOT NULL,
     number_of_students integer NOT NULL,
-    number_of_tour_guides integer,
-    number_of_trackers integer,
     position_title character varying(100),
     price_per_student numeric(14,2) NOT NULL,
     representative_full_name character varying(200),
@@ -433,15 +455,15 @@ CREATE TABLE public.booking_versions (
     version_no integer NOT NULL,
     booking_id uuid NOT NULL,
     deposit_percent numeric(5,2),
-    number_of_vehicles integer DEFAULT 0 NOT NULL,
     other_info character varying(2000),
-    vehicle_type character varying(100),
     decision_source character varying(30),
     decision_note character varying(1000),
     decided_at timestamp with time zone,
     vehicles jsonb DEFAULT '[]'::jsonb NOT NULL,
     additional_items jsonb DEFAULT '[]'::jsonb NOT NULL,
     itinerary jsonb DEFAULT '[]'::jsonb NOT NULL,
+    number_of_teachers integer DEFAULT 0 NOT NULL,
+    number_of_parents integer DEFAULT 0 NOT NULL,
     CONSTRAINT booking_versions_status_check CHECK (((status)::text = ANY (ARRAY[('SENT'::character varying)::text, ('ACCEPTED'::character varying)::text, ('VOID'::character varying)::text])))
 );
 
@@ -468,7 +490,11 @@ CREATE TABLE public.bookings (
     academic_year character varying(20),
     school_id uuid,
     tour_request_id uuid,
-    channel character varying(20) DEFAULT 'ONLINE'::character varying NOT NULL
+    channel character varying(20) DEFAULT 'ONLINE'::character varying NOT NULL,
+    expected_teacher_count integer DEFAULT 0 NOT NULL,
+    expected_parent_count integer DEFAULT 0 NOT NULL,
+    declined_by_sales_ids jsonb DEFAULT '[]'::jsonb NOT NULL,
+    created_by_sales_profile_id uuid
 );
 
 
@@ -477,6 +503,20 @@ CREATE TABLE public.bookings (
 --
 
 COMMENT ON COLUMN public.bookings.status IS 'Booking lifecycle. Contract review/signing uses contracts.status; booking goes ACCEPTED → CONFIRMED on finalize.';
+
+
+--
+-- Name: COLUMN bookings.declined_by_sales_ids; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.bookings.declined_by_sales_ids IS 'Array of sales_staff_profile UUIDs that have declined this booking. Auto-assign skips these.';
+
+
+--
+-- Name: COLUMN bookings.created_by_sales_profile_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.bookings.created_by_sales_profile_id IS 'ID of Sales Staff who originally created an OFFLINE booking. Immutable after creation.';
 
 
 --
@@ -705,73 +745,11 @@ CREATE TABLE public.face_embedding (
     quality_score numeric(5,4),
     is_primary boolean DEFAULT false NOT NULL,
     status character varying(30) DEFAULT 'ACTIVE'::character varying NOT NULL,
-    created_at timestamp without time zone DEFAULT now() NOT NULL
-);
-
-
---
--- Name: gps_device_credentials; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.gps_device_credentials (
-    id uuid NOT NULL,
-    device_id uuid NOT NULL,
-    credential_ref character varying(160) NOT NULL,
-    encrypted_secret text NOT NULL,
-    secret_hash character varying(96) NOT NULL,
-    status character varying(20) NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    rotated_at timestamp with time zone,
-    revoked_at timestamp with time zone,
-    protocol_version integer DEFAULT 1 NOT NULL,
-    key_version character varying(40) DEFAULT 'v1'::character varying NOT NULL,
-    mqtt_client_id character varying(160),
-    mqtt_username character varying(160),
-    encrypted_mqtt_password text,
-    mqtt_password_hash character varying(96),
-    broker_sync_status character varying(30) DEFAULT 'NOT_REQUIRED'::character varying NOT NULL,
-    broker_sync_attempts integer DEFAULT 0 NOT NULL,
-    broker_sync_next_attempt_at timestamp with time zone DEFAULT now(),
-    broker_synced_at timestamp with time zone,
-    grace_expires_at timestamp with time zone,
-    revealed_at timestamp with time zone,
-    CONSTRAINT ck_gps_credential_broker_sync_status CHECK (((broker_sync_status)::text = ANY ((ARRAY['PENDING'::character varying, 'SYNCED'::character varying, 'FAILED'::character varying, 'NOT_REQUIRED'::character varying])::text[]))),
-    CONSTRAINT ck_gps_device_credentials_status CHECK (((status)::text = ANY (ARRAY[('ACTIVE'::character varying)::text, ('ROTATED'::character varying)::text, ('REVOKED'::character varying)::text, ('EXPIRED'::character varying)::text])))
-);
-
-
---
--- Name: gps_devices; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.gps_devices (
-    id uuid NOT NULL,
-    created_at timestamp(6) with time zone,
-    credential_ref character varying(160) NOT NULL,
-    credential_status character varying(20) NOT NULL,
-    device_code character varying(80) NOT NULL,
-    last_authenticated_at timestamp(6) with time zone,
-    last_seen_at timestamp(6) with time zone,
-    signal_status character varying(20) NOT NULL,
-    updated_at timestamp(6) with time zone,
-    provisioning_status character varying(30) DEFAULT 'READY'::character varying NOT NULL,
-    broker_sync_error character varying(1000),
-    last_message_received_at timestamp with time zone,
-    last_position_recorded_at timestamp with time zone,
-    last_heartbeat_at timestamp with time zone,
-    battery_level integer,
-    signal_quality integer,
-    ingestion_boot_id uuid,
-    ingestion_highest_sequence_no bigint,
-    ingestion_highest_recorded_at timestamp with time zone,
-    ingestion_last_received_at timestamp with time zone,
-    ingestion_firmware_version character varying(80),
-    ingestion_sequence_gap_count bigint DEFAULT 0,
-    device_status character varying(20) DEFAULT 'AVAILABLE'::character varying NOT NULL,
-    CONSTRAINT ck_gps_device_provisioning_status CHECK (((provisioning_status)::text = ANY ((ARRAY['PROVISIONING'::character varying, 'READY'::character varying, 'BROKER_SYNC_FAILED'::character varying, 'REVOKED'::character varying])::text[]))),
-    CONSTRAINT gps_devices_credential_status_check CHECK (((credential_status)::text = ANY (ARRAY[('ACTIVE'::character varying)::text, ('ROTATED'::character varying)::text, ('REVOKED'::character varying)::text, ('EXPIRED'::character varying)::text]))),
-    CONSTRAINT gps_devices_device_status_check CHECK (((device_status)::text = ANY ((ARRAY['AVAILABLE'::character varying, 'IN_USE'::character varying, 'MAINTENANCE'::character varying, 'LOST'::character varying, 'RETIRED'::character varying])::text[]))),
-    CONSTRAINT gps_devices_signal_status_check CHECK (((signal_status)::text = ANY ((ARRAY['ONLINE'::character varying, 'STALE'::character varying, 'OFFLINE'::character varying, 'UNKNOWN'::character varying])::text[])))
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    model_name character varying(64),
+    model_version character varying(64),
+    embedding_source character varying(32) NOT NULL,
+    CONSTRAINT ck_face_embedding_source CHECK (((embedding_source)::text = ANY ((ARRAY['MOBILE_ONNX'::character varying, 'SERVER_INSIGHTFACE'::character varying])::text[])))
 );
 
 
@@ -854,108 +832,6 @@ COMMENT ON COLUMN public.incident_reports.evidences IS 'Append-only evidence lis
 --
 
 COMMENT ON COLUMN public.incident_reports.operational_context_snapshot IS 'Immutable v1 operational search snapshot for LOST_STUDENT incidents. Vehicle GPS is explicitly distinct from student GPS.';
-
-
---
--- Name: livestream_session_audiences; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.livestream_session_audiences (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    session_id uuid NOT NULL,
-    operation_vehicle_id uuid NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
-);
-
-
---
--- Name: livestream_sessions; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.livestream_sessions (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    tour_id uuid NOT NULL,
-    guide_id uuid NOT NULL,
-    livekit_room_id character varying(255) NOT NULL,
-    egress_id character varying(255),
-    status character varying(32) DEFAULT 'PENDING'::character varying NOT NULL,
-    s3_url character varying(255),
-    viewer_count integer DEFAULT 0 NOT NULL,
-    started_at timestamp with time zone,
-    ended_at timestamp with time zone,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    title character varying(255),
-    description text,
-    thumbnail_url text,
-    interactions jsonb DEFAULT '[]'::jsonb NOT NULL,
-    operation_vehicle_id uuid,
-    checkpoint_id uuid,
-    audience_scope character varying(32) DEFAULT 'VEHICLE'::character varying NOT NULL,
-    operation_plan_item_id uuid,
-    recording_ready_at timestamp with time zone,
-    recording_retention_expires_at timestamp with time zone,
-    recording_retention_days integer,
-    recording_retention_policy character varying(64),
-    CONSTRAINT ck_ls_audience_scope CHECK (((audience_scope)::text = ANY ((ARRAY['VEHICLE'::character varying, 'SELECTED_VEHICLES'::character varying, 'TOUR'::character varying])::text[]))),
-    CONSTRAINT ck_ls_status CHECK (((status)::text = ANY (ARRAY[('PENDING'::character varying)::text, ('LIVE'::character varying)::text, ('ENDED'::character varying)::text, ('ERROR'::character varying)::text])))
-);
-
-
---
--- Name: COLUMN livestream_sessions.operation_vehicle_id; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.livestream_sessions.operation_vehicle_id IS 'Xe/HDV đang phát sóng';
-
-
---
--- Name: COLUMN livestream_sessions.checkpoint_id; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.livestream_sessions.checkpoint_id IS 'Checkpoint tại thời điểm bắt đầu phiên';
-
-
---
--- Name: COLUMN livestream_sessions.audience_scope; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.livestream_sessions.audience_scope IS 'VEHICLE | SELECTED_VEHICLES | TOUR';
-
-
---
--- Name: COLUMN livestream_sessions.operation_plan_item_id; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.livestream_sessions.operation_plan_item_id IS 'Planned LIVESTREAM item that authorized this runtime session; null only for legacy history';
-
-
---
--- Name: COLUMN livestream_sessions.recording_ready_at; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.livestream_sessions.recording_ready_at IS 'Time when LiveKit confirmed the recording object is available in S3';
-
-
---
--- Name: COLUMN livestream_sessions.recording_retention_expires_at; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.livestream_sessions.recording_retention_expires_at IS 'Time after which replay access must stop and object deletion can be scheduled';
-
-
---
--- Name: COLUMN livestream_sessions.recording_retention_days; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.livestream_sessions.recording_retention_days IS 'Configured retention window in days at the time the recording became ready';
-
-
---
--- Name: COLUMN livestream_sessions.recording_retention_policy; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.livestream_sessions.recording_retention_policy IS 'Retention policy snapshot applied to this recording';
 
 
 --
@@ -1227,7 +1103,6 @@ CREATE TABLE public.operation_vehicles (
     id uuid NOT NULL,
     operation_plan_id uuid NOT NULL,
     vehicle_type character varying(100) NOT NULL,
-    vehicle_id uuid,
     seat_capacity integer,
     plate_number character varying(20),
     driver_name character varying(150),
@@ -1235,7 +1110,6 @@ CREATE TABLE public.operation_vehicles (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     tour_guide_profile_id uuid,
-    tracker_device_code character varying(50),
     external_label character varying(80)
 );
 
@@ -1245,13 +1119,6 @@ CREATE TABLE public.operation_vehicles (
 --
 
 COMMENT ON COLUMN public.operation_vehicles.tour_guide_profile_id IS 'HDV phụ trách xe (user_profiles.id, role_type=TOUR_GUIDE).';
-
-
---
--- Name: COLUMN operation_vehicles.tracker_device_code; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.operation_vehicles.tracker_device_code IS 'Mã thiết bị GPS gắn xe (lookup gps_devices.device_code).';
 
 
 --
@@ -1456,38 +1323,29 @@ CREATE TABLE public.system_policies (
 CREATE TABLE public.telemetry_events (
     id uuid NOT NULL,
     accuracy_meters numeric(38,2),
-    assignment_id uuid,
     battery_level integer,
     event_id uuid,
     ingestion_source character varying(10) NOT NULL,
     latitude numeric(9,6),
     longitude numeric(9,6),
-    nonce_hash character varying(96) NOT NULL,
     received_at timestamp(6) with time zone NOT NULL,
     recorded_at timestamp(6) with time zone NOT NULL,
-    sequence_no bigint,
-    signal_quality integer,
-    signature_hash character varying(96) NOT NULL,
     source_type character varying(20) NOT NULL,
-    device_id uuid NOT NULL,
-    protocol_version integer DEFAULT 1 NOT NULL,
-    credential_id uuid,
-    boot_id uuid,
     event_type character varying(20) DEFAULT 'POSITION'::character varying NOT NULL,
     heading_degrees numeric(6,2),
     altitude_meters numeric(10,2),
-    firmware_version character varying(80),
-    buffered boolean DEFAULT false NOT NULL,
     filtered_latitude numeric(9,6),
     filtered_longitude numeric(9,6),
     quality_status character varying(30) DEFAULT 'UNPROCESSED'::character varying NOT NULL,
     quality_flags jsonb DEFAULT '[]'::jsonb NOT NULL,
     processed_at timestamp with time zone,
-    CONSTRAINT ck_telemetry_event_type CHECK (((event_type)::text = ANY ((ARRAY['POSITION'::character varying, 'HEARTBEAT'::character varying, 'SOS'::character varying])::text[]))),
+    tour_guide_id uuid,
+    operation_plan_id uuid,
+    operation_vehicle_id uuid,
+    CONSTRAINT ck_telemetry_event_type CHECK (((event_type)::text = ANY (ARRAY[('POSITION'::character varying)::text, ('HEARTBEAT'::character varying)::text]))),
     CONSTRAINT ck_telemetry_position_coordinates CHECK ((((event_type)::text <> 'POSITION'::text) OR ((latitude IS NOT NULL) AND (longitude IS NOT NULL)))),
-    CONSTRAINT ck_telemetry_protocol_version CHECK (((protocol_version >= 1) AND (protocol_version <= 2))),
     CONSTRAINT ck_telemetry_quality_status CHECK (((quality_status)::text = ANY ((ARRAY['UNPROCESSED'::character varying, 'ACCEPTED'::character varying, 'DEGRADED'::character varying, 'OUTLIER'::character varying])::text[]))),
-    CONSTRAINT telemetry_events_ingestion_source_check CHECK (((ingestion_source)::text = ANY (ARRAY[('REST'::character varying)::text, ('MQTT'::character varying)::text]))),
+    CONSTRAINT telemetry_events_ingestion_source_check CHECK (((ingestion_source)::text = ('REST'::character varying)::text)),
     CONSTRAINT telemetry_events_source_type_check CHECK (((source_type)::text = ANY (ARRAY[('GPS'::character varying)::text, ('LBS'::character varying)::text])))
 );
 
@@ -1672,57 +1530,12 @@ CREATE TABLE public.tour_packages (
 
 
 --
--- Name: tracker_assignments; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.tracker_assignments (
-    id uuid NOT NULL,
-    active boolean NOT NULL,
-    assigned_at timestamp(6) with time zone,
-    created_at timestamp(6) with time zone,
-    operation_plan_id uuid,
-    replaced boolean NOT NULL,
-    replaced_at timestamp(6) with time zone,
-    selected_tracker_reason character varying(255),
-    target_type character varying(30) NOT NULL,
-    updated_at timestamp(6) with time zone,
-    device_id uuid NOT NULL,
-    operation_vehicle_id uuid,
-    roster_student_id uuid,
-    assigned_by_account_id uuid,
-    version bigint DEFAULT 0 NOT NULL,
-    target_id uuid,
-    school_confirmed_authorization boolean DEFAULT true,
-    geofence_states jsonb DEFAULT '{}'::jsonb NOT NULL,
-    last_location jsonb,
-    CONSTRAINT ck_tracker_assignment_concrete_target CHECK (((((target_type)::text = 'VEHICLE'::text) AND (operation_vehicle_id IS NOT NULL) AND (roster_student_id IS NULL)) OR (((target_type)::text = 'SELECTED_STUDENT'::text) AND (operation_vehicle_id IS NULL) AND (roster_student_id IS NOT NULL)) OR (((target_type)::text = 'GROUP'::text) AND (operation_vehicle_id IS NULL) AND (roster_student_id IS NULL)) OR (((target_type)::text = 'TOUR_GUIDE_BACKUP'::text) AND (operation_plan_id IS NOT NULL) AND (target_id IS NOT NULL) AND (operation_vehicle_id IS NULL) AND (roster_student_id IS NULL)))),
-    CONSTRAINT tracker_assignments_target_type_check CHECK (((target_type)::text = ANY ((ARRAY['VEHICLE'::character varying, 'SELECTED_STUDENT'::character varying, 'GROUP'::character varying, 'TOUR_GUIDE_BACKUP'::character varying])::text[])))
-);
-
-
---
--- Name: COLUMN tracker_assignments.geofence_states; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.tracker_assignments.geofence_states IS 'Trạng thái debounce geofence theo assignment. Key: {fence_type}:{fence_reference_id}.';
-
-
---
--- Name: COLUMN tracker_assignments.last_location; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.tracker_assignments.last_location IS 'Vị trí GPS mới nhất (denormalize từ telemetry_events đã ACCEPTED).';
-
-
---
 -- Name: tracking_alerts; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.tracking_alerts (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     operation_plan_id uuid NOT NULL,
-    assignment_id uuid,
-    device_id uuid,
     alert_type character varying(40) NOT NULL,
     severity character varying(20) NOT NULL,
     status character varying(20) DEFAULT 'OPEN'::character varying NOT NULL,
@@ -1741,9 +1554,10 @@ CREATE TABLE public.tracking_alerts (
     next_escalation_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    tour_guide_id uuid,
     CONSTRAINT ck_tracking_alert_severity CHECK (((severity)::text = ANY ((ARRAY['INFO'::character varying, 'WARNING'::character varying, 'CRITICAL'::character varying])::text[]))),
     CONSTRAINT ck_tracking_alert_status CHECK (((status)::text = ANY ((ARRAY['OPEN'::character varying, 'ACKNOWLEDGED'::character varying, 'RESOLVED'::character varying, 'SUPPRESSED'::character varying])::text[]))),
-    CONSTRAINT ck_tracking_alert_type CHECK (((alert_type)::text = ANY ((ARRAY['OFFLINE'::character varying, 'LOW_BATTERY'::character varying, 'GEOFENCE_ENTER'::character varying, 'GEOFENCE_EXIT'::character varying, 'STUDENT_SEPARATION'::character varying, 'STOP_TOO_LONG'::character varying, 'SPEEDING'::character varying, 'SOS'::character varying, 'ARRIVED'::character varying, 'DEPARTED'::character varying, 'DEVICE_REPLACED'::character varying])::text[])))
+    CONSTRAINT ck_tracking_alert_type CHECK (((alert_type)::text = ANY (ARRAY[('LOW_BATTERY'::character varying)::text, ('GEOFENCE_ENTER'::character varying)::text, ('GEOFENCE_EXIT'::character varying)::text, ('STUDENT_SEPARATION'::character varying)::text, ('STOP_TOO_LONG'::character varying)::text, ('SPEEDING'::character varying)::text, ('ARRIVED'::character varying)::text, ('DEPARTED'::character varying)::text])))
 );
 
 
@@ -1758,24 +1572,6 @@ CREATE TABLE public.transactions (
     type character varying(40) NOT NULL,
     contract_id uuid NOT NULL,
     CONSTRAINT transactions_type_check CHECK (((type)::text = ANY (ARRAY[('DEPOSIT'::character varying)::text, ('BALANCE'::character varying)::text, ('REFUND'::character varying)::text])))
-);
-
-
---
--- Name: transport_providers; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.transport_providers (
-    id uuid NOT NULL,
-    name character varying(200) NOT NULL,
-    contact_person_full_name character varying(200),
-    contact_person_gender character varying(10),
-    contact character varying(200),
-    address character varying(500),
-    status character varying(20) DEFAULT 'ACTIVE'::character varying NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT ck_transport_providers_status CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying])::text[])))
 );
 
 
@@ -1824,8 +1620,16 @@ CREATE TABLE public.user_profiles (
     status character varying(20),
     attrs jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL
+    updated_at timestamp with time zone NOT NULL,
+    last_assigned_at timestamp with time zone
 );
+
+
+--
+-- Name: COLUMN user_profiles.last_assigned_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.user_profiles.last_assigned_at IS 'Timestamp when this Sales Staff was last assigned a booking. Used as tiebreaker in round-robin.';
 
 
 --
@@ -1847,24 +1651,6 @@ CREATE TABLE public.vehicle_journeys (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT ck_vehicle_journey_status CHECK (((status)::text = ANY ((ARRAY['READY'::character varying, 'BOARDING'::character varying, 'IN_TRANSIT'::character varying, 'AT_CHECKPOINT'::character varying, 'ARRIVED'::character varying, 'COMPLETED'::character varying, 'CANCELLED'::character varying])::text[])))
-);
-
-
---
--- Name: vehicles; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.vehicles (
-    id uuid NOT NULL,
-    plate_number character varying(20) NOT NULL,
-    provider_id uuid NOT NULL,
-    status character varying(20) DEFAULT 'ACTIVE'::character varying NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    type_name character varying(100),
-    seat_capacity integer,
-    last_updated_price numeric(14,2),
-    CONSTRAINT ck_vehicles_status CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying])::text[])))
 );
 
 
@@ -2061,59 +1847,11 @@ ALTER TABLE ONLY public.face_embedding
 
 
 --
--- Name: gps_device_credentials gps_device_credentials_credential_ref_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.gps_device_credentials
-    ADD CONSTRAINT gps_device_credentials_credential_ref_key UNIQUE (credential_ref);
-
-
---
--- Name: gps_device_credentials gps_device_credentials_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.gps_device_credentials
-    ADD CONSTRAINT gps_device_credentials_pkey PRIMARY KEY (id);
-
-
---
--- Name: gps_devices gps_devices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.gps_devices
-    ADD CONSTRAINT gps_devices_pkey PRIMARY KEY (id);
-
-
---
 -- Name: incident_reports incident_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.incident_reports
     ADD CONSTRAINT incident_reports_pkey PRIMARY KEY (id);
-
-
---
--- Name: livestream_session_audiences livestream_session_audiences_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.livestream_session_audiences
-    ADD CONSTRAINT livestream_session_audiences_pkey PRIMARY KEY (id);
-
-
---
--- Name: livestream_sessions livestream_sessions_livekit_room_id_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.livestream_sessions
-    ADD CONSTRAINT livestream_sessions_livekit_room_id_key UNIQUE (livekit_room_id);
-
-
---
--- Name: livestream_sessions livestream_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.livestream_sessions
-    ADD CONSTRAINT livestream_sessions_pkey PRIMARY KEY (id);
 
 
 --
@@ -2202,6 +1940,14 @@ ALTER TABLE ONLY public.parent_invitations
 
 ALTER TABLE ONLY public.parent_links
     ADD CONSTRAINT parent_links_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: booking_transfer_histories pk_booking_transfer_histories; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.booking_transfer_histories
+    ADD CONSTRAINT pk_booking_transfer_histories PRIMARY KEY (id);
 
 
 --
@@ -2317,14 +2063,6 @@ ALTER TABLE ONLY public.tour_packages
 
 
 --
--- Name: tracker_assignments tracker_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.tracker_assignments
-    ADD CONSTRAINT tracker_assignments_pkey PRIMARY KEY (id);
-
-
---
 -- Name: tracking_alerts tracking_alerts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2338,14 +2076,6 @@ ALTER TABLE ONLY public.tracking_alerts
 
 ALTER TABLE ONLY public.transactions
     ADD CONSTRAINT transactions_pkey PRIMARY KEY (id);
-
-
---
--- Name: transport_providers transport_providers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.transport_providers
-    ADD CONSTRAINT transport_providers_pkey PRIMARY KEY (id);
 
 
 --
@@ -2405,14 +2135,6 @@ ALTER TABLE ONLY public.blog_posts
 
 
 --
--- Name: gps_devices ukfrncfkpyw3ljxi1llxcn79rjk; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.gps_devices
-    ADD CONSTRAINT ukfrncfkpyw3ljxi1llxcn79rjk UNIQUE (device_code);
-
-
---
 -- Name: ai_knowledge_chunk ukpxio6w12sh9ypf2dt5g6pxlec; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2426,14 +2148,6 @@ ALTER TABLE ONLY public.ai_knowledge_chunk
 
 ALTER TABLE ONLY public.attendance_records
     ADD CONSTRAINT uq_attendance_records_session_checkpoint_student_id UNIQUE (session_id, checkpoint_id, student_id);
-
-
---
--- Name: livestream_session_audiences uq_ls_audience_vehicle; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.livestream_session_audiences
-    ADD CONSTRAINT uq_ls_audience_vehicle UNIQUE (session_id, operation_vehicle_id);
 
 
 --
@@ -2458,22 +2172,6 @@ ALTER TABLE ONLY public.user_profiles
 
 ALTER TABLE ONLY public.vehicle_journeys
     ADD CONSTRAINT vehicle_journeys_pkey PRIMARY KEY (id);
-
-
---
--- Name: vehicles vehicles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.vehicles
-    ADD CONSTRAINT vehicles_pkey PRIMARY KEY (id);
-
-
---
--- Name: vehicles vehicles_plate_number_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.vehicles
-    ADD CONSTRAINT vehicles_plate_number_key UNIQUE (plate_number);
 
 
 --
@@ -2715,6 +2413,20 @@ CREATE INDEX idx_booking_roster_students_profile_image ON public.booking_roster_
 
 
 --
+-- Name: idx_booking_transfer_histories_booking_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_booking_transfer_histories_booking_id ON public.booking_transfer_histories USING btree (booking_id);
+
+
+--
+-- Name: idx_bookings_sales_staff_profile_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_bookings_sales_staff_profile_id ON public.bookings USING btree (sales_staff_profile_id) WHERE (sales_staff_profile_id IS NOT NULL);
+
+
+--
 -- Name: idx_bookings_school_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2778,20 +2490,6 @@ CREATE INDEX idx_face_embedding_vector ON public.face_embedding USING ivfflat (e
 
 
 --
--- Name: idx_gps_credential_broker_retry; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_gps_credential_broker_retry ON public.gps_device_credentials USING btree (broker_sync_status, broker_sync_next_attempt_at, created_at) WHERE ((broker_sync_status)::text = ANY ((ARRAY['PENDING'::character varying, 'FAILED'::character varying])::text[]));
-
-
---
--- Name: idx_gps_device_credentials_device_status; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_gps_device_credentials_device_status ON public.gps_device_credentials USING btree (device_id, status);
-
-
---
 -- Name: idx_incident_reports_open_created; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2817,62 +2515,6 @@ CREATE INDEX idx_incident_reports_status ON public.incident_reports USING btree 
 --
 
 CREATE INDEX idx_incident_reports_tour_id ON public.incident_reports USING btree (tour_id, created_at DESC);
-
-
---
--- Name: idx_livestream_recording_retention; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_livestream_recording_retention ON public.livestream_sessions USING btree (recording_retention_expires_at) WHERE (s3_url IS NOT NULL);
-
-
---
--- Name: idx_livestream_sessions_plan_item_status; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_livestream_sessions_plan_item_status ON public.livestream_sessions USING btree (operation_plan_item_id, status, started_at DESC);
-
-
---
--- Name: idx_livestream_sessions_tour_status; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_livestream_sessions_tour_status ON public.livestream_sessions USING btree (tour_id, status, started_at DESC);
-
-
---
--- Name: idx_livestream_sessions_vehicle; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_livestream_sessions_vehicle ON public.livestream_sessions USING btree (operation_vehicle_id, status);
-
-
---
--- Name: idx_ls_audience_session; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_ls_audience_session ON public.livestream_session_audiences USING btree (session_id);
-
-
---
--- Name: idx_ls_guide_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_ls_guide_id ON public.livestream_sessions USING btree (guide_id);
-
-
---
--- Name: idx_ls_status; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_ls_status ON public.livestream_sessions USING btree (status);
-
-
---
--- Name: idx_ls_tour_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_ls_tour_id ON public.livestream_sessions USING btree (tour_id);
 
 
 --
@@ -3023,31 +2665,17 @@ CREATE INDEX idx_roster_student_medical_severity ON public.roster_student_medica
 
 
 --
--- Name: idx_telemetry_assignment_recorded_at; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_telemetry_plan_guide_recorded; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_telemetry_assignment_recorded_at ON public.telemetry_events USING btree (assignment_id, recorded_at DESC);
-
-
---
--- Name: idx_telemetry_assignment_recorded_v2; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_telemetry_assignment_recorded_v2 ON public.telemetry_events USING btree (assignment_id, recorded_at DESC) WHERE (assignment_id IS NOT NULL);
+CREATE INDEX idx_telemetry_plan_guide_recorded ON public.telemetry_events USING btree (operation_plan_id, tour_guide_id, recorded_at DESC);
 
 
 --
--- Name: idx_telemetry_device_recorded_at; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_telemetry_plan_vehicle_recorded; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_telemetry_device_recorded_at ON public.telemetry_events USING btree (device_id, recorded_at DESC);
-
-
---
--- Name: idx_telemetry_device_recorded_v2; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_telemetry_device_recorded_v2 ON public.telemetry_events USING btree (device_id, recorded_at DESC);
+CREATE INDEX idx_telemetry_plan_vehicle_recorded ON public.telemetry_events USING btree (operation_plan_id, operation_vehicle_id, recorded_at DESC);
 
 
 --
@@ -3135,13 +2763,6 @@ CREATE INDEX idx_tour_package_itinerary_item_package_sort ON public.tour_package
 
 
 --
--- Name: idx_tracker_assignments_plan_active; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_tracker_assignments_plan_active ON public.tracker_assignments USING btree (operation_plan_id, active);
-
-
---
 -- Name: idx_trip_field_grants_account_plan; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -3184,13 +2805,6 @@ CREATE INDEX idx_vehicle_roster_vehicle_active ON public.operation_vehicle_roste
 
 
 --
--- Name: idx_vehicles_provider; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_vehicles_provider ON public.vehicles USING btree (provider_id);
-
-
---
 -- Name: uk_booking_roster_operation_plan_identity; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -3223,20 +2837,6 @@ CREATE UNIQUE INDEX uk_roster_import_file ON public.roster_import_batches USING 
 --
 
 CREATE UNIQUE INDEX uq_accompanying_identity_per_plan ON public.booking_roster_accompanying USING btree (operation_plan_id, accompanying_identity_hash) WHERE ((roster_status)::text = 'ACTIVE'::text);
-
-
---
--- Name: uq_active_assignment_roster_student; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_active_assignment_roster_student ON public.tracker_assignments USING btree (roster_student_id) WHERE (active AND (roster_student_id IS NOT NULL));
-
-
---
--- Name: uq_active_assignment_vehicle; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_active_assignment_vehicle ON public.tracker_assignments USING btree (operation_vehicle_id) WHERE (active AND (operation_vehicle_id IS NOT NULL));
 
 
 --
@@ -3289,45 +2889,10 @@ CREATE UNIQUE INDEX uq_checkpoint_event_idempotency ON public.operation_checkpoi
 
 
 --
--- Name: uq_device_boot_sequence; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_device_boot_sequence ON public.telemetry_events USING btree (device_id, boot_id, sequence_no) WHERE ((boot_id IS NOT NULL) AND (sequence_no IS NOT NULL));
-
-
---
--- Name: uq_gps_credential_mqtt_client_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_gps_credential_mqtt_client_id ON public.gps_device_credentials USING btree (mqtt_client_id) WHERE (mqtt_client_id IS NOT NULL);
-
-
---
--- Name: uq_gps_credential_mqtt_username; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_gps_credential_mqtt_username ON public.gps_device_credentials USING btree (mqtt_username) WHERE (mqtt_username IS NOT NULL);
-
-
---
--- Name: uq_gps_device_credentials_active_device; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_gps_device_credentials_active_device ON public.gps_device_credentials USING btree (device_id) WHERE ((status)::text = 'ACTIVE'::text);
-
-
---
 -- Name: uq_incident_idempotency; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE UNIQUE INDEX uq_incident_idempotency ON public.incident_reports USING btree (idempotency_key) WHERE (idempotency_key IS NOT NULL);
-
-
---
--- Name: uq_livestream_live_per_vehicle; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_livestream_live_per_vehicle ON public.livestream_sessions USING btree (tour_id, operation_vehicle_id) WHERE (((status)::text = 'LIVE'::text) AND (operation_vehicle_id IS NOT NULL));
 
 
 --
@@ -3352,20 +2917,6 @@ CREATE UNIQUE INDEX uq_operation_vehicles_plan_external_label ON public.operatio
 
 
 --
--- Name: uq_operation_vehicles_plan_tracker_code; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_operation_vehicles_plan_tracker_code ON public.operation_vehicles USING btree (operation_plan_id, lower((tracker_device_code)::text)) WHERE ((tracker_device_code IS NOT NULL) AND (btrim((tracker_device_code)::text) <> ''::text));
-
-
---
--- Name: uq_operation_vehicles_plan_vehicle; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_operation_vehicles_plan_vehicle ON public.operation_vehicles USING btree (operation_plan_id, vehicle_id) WHERE (vehicle_id IS NOT NULL);
-
-
---
 -- Name: uq_parent_invitations_pending_account_plan_kind; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -3387,34 +2938,6 @@ CREATE UNIQUE INDEX uq_schools_school_code ON public.schools USING btree (school
 
 
 --
--- Name: uq_telemetry_device_event; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_telemetry_device_event ON public.telemetry_events USING btree (device_id, event_id) WHERE (event_id IS NOT NULL);
-
-
---
--- Name: uq_telemetry_device_nonce; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_telemetry_device_nonce ON public.telemetry_events USING btree (device_id, nonce_hash);
-
-
---
--- Name: uq_telemetry_device_recorded_sequence; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_telemetry_device_recorded_sequence ON public.telemetry_events USING btree (device_id, recorded_at, sequence_no) WHERE (sequence_no IS NOT NULL);
-
-
---
--- Name: uq_tracker_assignments_active_device; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX uq_tracker_assignments_active_device ON public.tracker_assignments USING btree (device_id) WHERE (active = true);
-
-
---
 -- Name: uq_trip_field_grants_active_accompanying; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -3433,6 +2956,13 @@ CREATE UNIQUE INDEX uq_user_profiles_guide_code ON public.user_profiles USING bt
 --
 
 CREATE UNIQUE INDEX ux_contract_templates_name_version ON public.contract_templates USING btree (name, version);
+
+
+--
+-- Name: ux_face_embedding_primary_active_per_source; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX ux_face_embedding_primary_active_per_source ON public.face_embedding USING btree (roster_student_id, embedding_source) WHERE ((is_primary = true) AND ((status)::text = 'ACTIVE'::text));
 
 
 --
@@ -3835,30 +3365,6 @@ ALTER TABLE ONLY public.vehicle_journeys
 
 
 --
--- Name: livestream_sessions fk_livestream_sessions_plan_item; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.livestream_sessions
-    ADD CONSTRAINT fk_livestream_sessions_plan_item FOREIGN KEY (operation_plan_item_id) REFERENCES public.operation_plan_items(id) ON DELETE RESTRICT;
-
-
---
--- Name: livestream_sessions fk_ls_checkpoint; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.livestream_sessions
-    ADD CONSTRAINT fk_ls_checkpoint FOREIGN KEY (checkpoint_id) REFERENCES public.operation_checkpoints(id);
-
-
---
--- Name: livestream_sessions fk_ls_operation_vehicle; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.livestream_sessions
-    ADD CONSTRAINT fk_ls_operation_vehicle FOREIGN KEY (operation_vehicle_id) REFERENCES public.operation_vehicles(id);
-
-
---
 -- Name: operation_checkpoints fk_operation_checkpoints_activity; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3880,14 +3386,6 @@ ALTER TABLE ONLY public.operation_plan_items
 
 ALTER TABLE ONLY public.operation_vehicles
     ADD CONSTRAINT fk_operation_vehicles_guide FOREIGN KEY (tour_guide_profile_id) REFERENCES public.user_profiles(id) ON DELETE SET NULL;
-
-
---
--- Name: operation_vehicles fk_operation_vehicles_vehicle; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.operation_vehicles
-    ADD CONSTRAINT fk_operation_vehicles_vehicle FOREIGN KEY (vehicle_id) REFERENCES public.vehicles(id) ON DELETE SET NULL;
 
 
 --
@@ -3939,19 +3437,11 @@ ALTER TABLE ONLY public.system_policies
 
 
 --
--- Name: telemetry_events fk_telemetry_assignment; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: telemetry_events fk_telemetry_operation_vehicle; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.telemetry_events
-    ADD CONSTRAINT fk_telemetry_assignment FOREIGN KEY (assignment_id) REFERENCES public.tracker_assignments(id);
-
-
---
--- Name: telemetry_events fk_telemetry_credential; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.telemetry_events
-    ADD CONSTRAINT fk_telemetry_credential FOREIGN KEY (credential_id) REFERENCES public.gps_device_credentials(id);
+    ADD CONSTRAINT fk_telemetry_operation_vehicle FOREIGN KEY (operation_vehicle_id) REFERENCES public.operation_vehicles(id) ON DELETE SET NULL;
 
 
 --
@@ -3987,51 +3477,11 @@ ALTER TABLE ONLY public.tour_package_images
 
 
 --
--- Name: tracker_assignments fk_tracker_assignment_assigned_by; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.tracker_assignments
-    ADD CONSTRAINT fk_tracker_assignment_assigned_by FOREIGN KEY (assigned_by_account_id) REFERENCES public.accounts(id);
-
-
---
--- Name: tracker_assignments fk_tracker_assignment_roster_student; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.tracker_assignments
-    ADD CONSTRAINT fk_tracker_assignment_roster_student FOREIGN KEY (roster_student_id) REFERENCES public.booking_roster_students(id);
-
-
---
--- Name: tracker_assignments fk_tracker_assignments_operation_plan; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.tracker_assignments
-    ADD CONSTRAINT fk_tracker_assignments_operation_plan FOREIGN KEY (operation_plan_id) REFERENCES public.operation_plans(id);
-
-
---
 -- Name: tracking_alerts fk_tracking_alert_ack_account; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.tracking_alerts
     ADD CONSTRAINT fk_tracking_alert_ack_account FOREIGN KEY (acknowledged_by_account_id) REFERENCES public.accounts(id);
-
-
---
--- Name: tracking_alerts fk_tracking_alert_assignment; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.tracking_alerts
-    ADD CONSTRAINT fk_tracking_alert_assignment FOREIGN KEY (assignment_id) REFERENCES public.tracker_assignments(id);
-
-
---
--- Name: tracking_alerts fk_tracking_alert_device; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.tracking_alerts
-    ADD CONSTRAINT fk_tracking_alert_device FOREIGN KEY (device_id) REFERENCES public.gps_devices(id);
 
 
 --
@@ -4091,14 +3541,6 @@ ALTER TABLE ONLY public.school_representative_registration_requests
 
 
 --
--- Name: telemetry_events fkbigwu0d0kkwojq0v1s7riu4em; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.telemetry_events
-    ADD CONSTRAINT fkbigwu0d0kkwojq0v1s7riu4em FOREIGN KEY (device_id) REFERENCES public.gps_devices(id);
-
-
---
 -- Name: tour_package_itinerary_item fkbqe365vvikkhfrawvljfb7mec; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4123,51 +3565,11 @@ ALTER TABLE ONLY public.contracts
 
 
 --
--- Name: tracker_assignments fkkxgucuj8ydnqc4egrgn71jwbk; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.tracker_assignments
-    ADD CONSTRAINT fkkxgucuj8ydnqc4egrgn71jwbk FOREIGN KEY (device_id) REFERENCES public.gps_devices(id);
-
-
---
 -- Name: activity_templates fks7pao5nn914nrkh1enyh0pylp; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.activity_templates
     ADD CONSTRAINT fks7pao5nn914nrkh1enyh0pylp FOREIGN KEY (destination_id) REFERENCES public.destinations(id);
-
-
---
--- Name: gps_device_credentials gps_device_credentials_device_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.gps_device_credentials
-    ADD CONSTRAINT gps_device_credentials_device_id_fkey FOREIGN KEY (device_id) REFERENCES public.gps_devices(id);
-
-
---
--- Name: livestream_session_audiences livestream_session_audiences_operation_vehicle_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.livestream_session_audiences
-    ADD CONSTRAINT livestream_session_audiences_operation_vehicle_id_fkey FOREIGN KEY (operation_vehicle_id) REFERENCES public.operation_vehicles(id);
-
-
---
--- Name: livestream_session_audiences livestream_session_audiences_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.livestream_session_audiences
-    ADD CONSTRAINT livestream_session_audiences_session_id_fkey FOREIGN KEY (session_id) REFERENCES public.livestream_sessions(id) ON DELETE CASCADE;
-
-
---
--- Name: livestream_sessions livestream_sessions_guide_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.livestream_sessions
-    ADD CONSTRAINT livestream_sessions_guide_id_fkey FOREIGN KEY (guide_id) REFERENCES public.accounts(id);
 
 
 --
@@ -4339,16 +3741,8 @@ ALTER TABLE ONLY public.user_profiles
 
 
 --
--- Name: vehicles vehicles_provider_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.vehicles
-    ADD CONSTRAINT vehicles_provider_id_fkey FOREIGN KEY (provider_id) REFERENCES public.transport_providers(id);
-
-
---
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Kw7yoYR7vpDAj4sV4xFt41Om3DpiIKff7ZKHs7p4liBvO1SaqmMTVQrvNKrNN9d
+\unrestrict eTpCuFOQaghppEJjhF6daMfhccjKWnpwZmzU2u0z3QLi6eFrHsztANdp43My2r9
 
