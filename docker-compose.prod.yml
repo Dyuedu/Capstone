@@ -7,44 +7,6 @@
 # Local: docker compose up   (docker-compose.yml + .env.example only)
 ###############################################################################
 services:
-  mqtt-init:
-    build:
-      context: ./mosquitto
-      dockerfile: Dockerfile.init
-    restart: "no"
-    environment:
-      MQTT_DYNSEC_ADMIN_USERNAME: ${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}
-      MQTT_DYNSEC_ADMIN_PASSWORD: ${MQTT_DYNSEC_ADMIN_PASSWORD:?Set MQTT_DYNSEC_ADMIN_PASSWORD}
-      MQTT_TLS_TRUSTSTORE_PASSWORD: ${MQTT_TLS_TRUSTSTORE_PASSWORD:?Set MQTT_TLS_TRUSTSTORE_PASSWORD}
-    volumes:
-      - ventourkid_mqtt_certs:/mosquitto/certs
-      - ventourkid_mqtt_dynsec:/mosquitto/dynamic-security
-      - ventourkid_mqtt_data:/mosquitto/data
-
-  mqtt:
-    image: eclipse-mosquitto:2.0.22
-    container_name: ventourkid-mqtt
-    restart: unless-stopped
-    environment:
-      MQTT_DYNSEC_ADMIN_USERNAME: ${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}
-      MQTT_DYNSEC_ADMIN_PASSWORD: ${MQTT_DYNSEC_ADMIN_PASSWORD:?Set MQTT_DYNSEC_ADMIN_PASSWORD}
-    ports:
-      - "${TRACKING_MQTT_TLS_PORT:-8883}:8883"
-    volumes:
-      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-      - ventourkid_mqtt_certs:/mosquitto/certs:ro
-      - ventourkid_mqtt_dynsec:/mosquitto/dynamic-security
-      - ventourkid_mqtt_data:/mosquitto/data
-    depends_on:
-      mqtt-init:
-        condition: service_completed_successfully
-    healthcheck:
-      test: [ "CMD-SHELL", "mosquitto_sub -h localhost -p 8883 --cafile /mosquitto/certs/ca.crt --insecure -u \"$${MQTT_DYNSEC_ADMIN_USERNAME}\" -P \"$${MQTT_DYNSEC_ADMIN_PASSWORD}\" -t '$$SYS/broker/uptime' -C 1 -W 5 >/dev/null" ]
-      interval: 10s
-      timeout: 7s
-      retries: 10
-      start_period: 10s
-
   redis:
     image: redis:7-alpine
     restart: unless-stopped
@@ -229,28 +191,10 @@ services:
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_ENABLED: ${KAFKA_ENABLED:-true}
-      TRACKING_MQTT_ENABLED: ${TRACKING_MQTT_ENABLED:-true}
-      TRACKING_MQTT_BROKER_URL: ssl://mqtt:8883
-      TRACKING_MQTT_PUBLIC_BROKER_URL: ${TRACKING_MQTT_PUBLIC_BROKER_URL:-ssl://mqtt.ventourkids.io.vn:8883}
-      TRACKING_MQTT_TOPIC: ${TRACKING_MQTT_TOPIC:-$$share/ventourkids-ingestors/ventourkids/v1/devices/+/telemetry}
-      TRACKING_MQTT_CLIENT_ID: ${TRACKING_MQTT_CLIENT_ID:-ventourkids-api-tracking-ingestion}
-      TRACKING_MQTT_USERNAME: ${TRACKING_MQTT_USERNAME:-${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}}
-      TRACKING_MQTT_PASSWORD: ${TRACKING_MQTT_PASSWORD:-${MQTT_DYNSEC_ADMIN_PASSWORD:?Set MQTT_DYNSEC_ADMIN_PASSWORD}}
-      TRACKING_MQTT_QOS: ${TRACKING_MQTT_QOS:-1}
-      TRACKING_MQTT_COMPLETION_TIMEOUT_MILLIS: ${TRACKING_MQTT_COMPLETION_TIMEOUT_MILLIS:-5000}
-      TRACKING_GEOFENCE_CHECKPOINT_EVENTS: ${TRACKING_GEOFENCE_CHECKPOINT_EVENTS:-false}
-      TRACKING_MQTT_REQUIRE_TLS: "true"
-      TRACKING_MQTT_TRUST_STORE: /run/mqtt-certs/truststore.p12
-      TRACKING_MQTT_TRUST_STORE_PASSWORD: ${TRACKING_MQTT_TRUST_STORE_PASSWORD:-${MQTT_TLS_TRUSTSTORE_PASSWORD:?Set MQTT_TLS_TRUSTSTORE_PASSWORD}}
-      TRACKING_MQTT_TRUST_STORE_TYPE: PKCS12
-      TRACKING_BROKER_PROVISIONING_ENABLED: ${TRACKING_BROKER_PROVISIONING_ENABLED:-true}
-      MQTT_DYNSEC_ADMIN_USERNAME: ${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}
-      MQTT_DYNSEC_ADMIN_PASSWORD: ${MQTT_DYNSEC_ADMIN_PASSWORD:?Set MQTT_DYNSEC_ADMIN_PASSWORD}
     expose:
       - "8080"
     volumes:
       - ventourkid_api_data:/app/data
-      - ventourkid_mqtt_certs:/run/mqtt-certs:ro
       - ${FIREBASE_CREDENTIALS_FILE:?Set FIREBASE_CREDENTIALS_FILE}:/run/secrets/firebase-service-account.json:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -260,8 +204,6 @@ services:
       kafka:
         condition: service_healthy
       elasticsearch:
-        condition: service_healthy
-      mqtt:
         condition: service_healthy
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP" ]
@@ -435,8 +377,5 @@ volumes:
   ventourkid_insightface_models:
   ventourkid_es_data:
   ventourkid_api_data:
-  ventourkid_mqtt_certs:
-  ventourkid_mqtt_dynsec:
-  ventourkid_mqtt_data:
   ventourkid_prometheus_data:
   ventourkid_grafana_data:

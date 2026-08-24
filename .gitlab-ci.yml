@@ -260,7 +260,7 @@ deploy-vps:
   script:
     - ssh $VPS_USER@$VPS_HOST "mkdir -p ~/ventourkid/data/npm ~/ventourkid/data/letsencrypt ~/ventourkid/secrets"
     - scp docker-compose.prod.yml $VPS_USER@$VPS_HOST:~/ventourkid/
-    - scp -r mosquitto monitoring $VPS_USER@$VPS_HOST:~/ventourkid/
+    - scp -r monitoring $VPS_USER@$VPS_HOST:~/ventourkid/
     - |
       if [ -f "$DEPLOY_ENV_FILE" ]; then
         cp "$DEPLOY_ENV_FILE" .env

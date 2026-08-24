@@ -1,9 +1,0 @@
-FROM eclipse-mosquitto:2.0.22
-
-USER root
-# openjdk provides keytool — openssl pkcs12 -nokeys yields a store Java sees as 0 entries.
-RUN apk add --no-cache openssl openjdk17-jre-headless
-COPY init /init
-RUN sed -i 's/\r$//' /init/init.sh && chmod 0755 /init/init.sh
-
-ENTRYPOINT ["/init/init.sh"]
