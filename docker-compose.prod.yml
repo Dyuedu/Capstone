@@ -29,6 +29,14 @@ services:
       retries: 10
       start_period: 2s
 
+  # Named volumes are root-owned; the Kafka image runs as appuser (uid 1000).
+  kafka-data-init:
+    image: busybox:1.36
+    restart: "no"
+    command: ["sh", "-c", "chown -R 1000:0 /var/lib/kafka/data && chmod -R ug+w /var/lib/kafka/data"]
+    volumes:
+      - ventourkid_kafka_data:/var/lib/kafka/data
+
   kafka:
     image: apache/kafka:3.9.0
     container_name: ventourkid-kafka
@@ -42,6 +50,9 @@ services:
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      # Official image defaults to /tmp/kraft-combined-logs (lost on recreate).
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: ${KAFKA_HEAP_OPTS:--Xms256m -Xmx512m}
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_NUM_PARTITIONS: 3
       KAFKA_DEFAULT_REPLICATION_FACTOR: 1
@@ -54,12 +65,15 @@ services:
       - "9092"
     volumes:
       - ventourkid_kafka_data:/var/lib/kafka/data
+    depends_on:
+      kafka-data-init:
+        condition: service_completed_successfully
     healthcheck:
       test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list" ]
-      interval: 10s
-      timeout: 15s
-      retries: 15
-      start_period: 30s
+      interval: 15s
+      timeout: 20s
+      retries: 20
+      start_period: 90s
 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
