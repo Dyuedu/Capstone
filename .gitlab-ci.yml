@@ -279,6 +279,13 @@ deploy-vps:
       ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && \
         cd ~/ventourkid && \
         docker compose -f docker-compose.prod.yml --profile monitoring pull && \
-        docker compose -f docker-compose.prod.yml --profile monitoring up -d --remove-orphans"
+        docker compose -f docker-compose.prod.yml --profile monitoring up -d --remove-orphans && \
+        docker image prune -f && \
+        docker image prune -a -f && \
+        docker builder prune -f && \
+        docker volume prune -f && \
+        find /var/lib/docker/containers/ -name '*-json.log' -size +50M -exec truncate -s 0 {} \; 2>/dev/null || true && \
+        journalctl --vacuum-size=200M 2>/dev/null || true && \
+        echo '--- disk after cleanup ---' && df -h /"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $DEPLOY_ENV_FILE && $FIREBASE_SERVICE_ACCOUNT_FILE && $VPS_HOST && $VPS_USER && $SSH_PRIVATE_KEY && $REGISTRY_USER && $REGISTRY_PASSWORD'

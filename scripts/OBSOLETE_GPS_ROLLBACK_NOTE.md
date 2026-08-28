@@ -1,4 +1,0 @@
--- OBSOLETE: these rollback scripts mutate gps_devices / tracker_assignments,
--- which were removed in the guide-phone tracking cutover
--- (see scripts/migration_guide_phone_tracking.sql).
--- Do not apply against the current schema.
