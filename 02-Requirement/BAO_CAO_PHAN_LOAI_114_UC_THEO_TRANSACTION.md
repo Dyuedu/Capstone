@@ -1,151 +1,196 @@
-# Bao cao phan loai 114 Use Case theo transaction
+# Báo cáo phân loại Use Case theo transaction
 
-## Ket luan
+Cập nhật từ code `05-Development` sau pull `a30cb8b6` (email async, hủy chuyến muộn, gỡ tag gói tour, GPS điện thoại HDV).
 
-Tai lieu SRS liet ke **114 UC**. Theo evidence trong `Normal Flow`, **114/114 la Medium**, **0 Simple**, **0 Complex**. 113 UC dung normal-flow template co 4 transaction duoc tinh; UC-96 co flow cu the va co 5 transaction. Tong cong co **457 transaction duoc tinh**. Nhu vay, quy mo tai lieu la 114 Medium UC, cao hon 4,56-5,70 lan so voi yeu cau tuong duong 20-25 Medium UC cho nhom 4-5 thanh vien.
+## Kết luận
 
-> Day la ket qua ve quy mo duoc tai lieu hoa, khong phai bang chung 114 UC co effort bang nhau hoac da hoan thanh.
+Một UC = một mục tiêu người dùng trên web hoặc mobile đang chạy. Web + mobile cùng một việc chỉ đếm **một lần**. Transaction = bấm/nhập trên màn hoặc persist/return — **không** dùng template SRS 4 bước.
 
-## Quy tac dem va pham vi
+Ngưỡng: Simple = 1–2 tx; Medium = 3–7; Complex ≥ 8.
 
-- Nguon: `02-Requirement/Report3_Software_Requirement_Specification.docx`, doi chieu voi catalog va UC specifications tai `02-Requirement/_generated/` ma tai lieu lien ket.
-- Mot transaction la thao tac nguoi dung/he thong voi man hinh/chuc nang hoac mot thao tac luu/tra du lieu. Khong dem rieng buoc hien thi validation rules, validation noi bo, hay optional side effects vi SRS khong dac ta chung thanh transaction doc lap.
-- Nguong phan loai: Simple = 1-2; Medium = 3-7 (dung theo de bai); Complex = tu 8. De bai chi quy dinh Medium, nen nguong Simple/Complex la quy uoc doi xung va duoc neu ro.
-- Mau chuan cua 113 UC: T1 mo chuc nang; T2 nhap/gui yeu cau; T3 validate va thuc thi operation; T4 luu ket qua hoac tra view/response. UC-96 duoc dac ta rieng: mo, capture, submit, upload/enrol, insert/return = 5 transaction.
-
-## Tong hop
-
-| Loai | Nguong transaction | So UC | Ty le |
+| Loại | Ngưỡng | Số UC | Tỷ lệ |
 |---|---:|---:|---:|
-| Simple | 1-2 | 0 | 0% |
-| Medium | 3-7 | 114 | 100% |
-| Complex | >= 8 | 0 | 0% |
-| **Tong** |  | **114** | **100%** |
+| **Simple** | 1–2 | **26** | 23% |
+| **Medium** | 3–7 | **88** | 77% |
+| **Complex** | ≥ 8 | **0** | 0% |
+| **Tổng UC đang chạy** |  | **114** | **100%** |
 
-## Danh muc UC va transaction
+Không có Complex vì luồng dài đã tách theo tab/màn và chuyển trạng thái. Sát ngưỡng Medium (6–7 tx): OPS-02 soạn kế hoạch, OPS-12 roster, OPS-14 đóng tour, CAT-03 gói tour, FLD-02 điểm danh, PUB-06 đăng ký trường, PUB-08 consent.
 
-Quy uoc: cac dong chuan co T1 `Open`; T2 `Provide/submit`; T3 `Execute`; T4 `Persist/return`. Cot cuoi cho ten input va operation trich tu `Normal Flow` cua UC.
+Catalog reverse-engineer trong `uc-catalog-from-code.md` có **118** ID. Bản này lấy **114** sau khi loại 4 ID không phải UC người dùng đang chạy: PAR-06 (consent in-app chưa gắn router), PAR-09 (màn sự cố theo con TODO), PAR-11 (trùng TRK-01), SYS-02 (cascade hệ thống).
 
-| UC | Use case | So transaction | Loai | Transaction duoc tinh |
-|---|---|---:|---|---|
-| UC-01 | Login | 4 | Medium | T1 Open; T2 Provide/submit `submit credentials`; T3 Execute `login(username, password)`; T4 Persist/return |
-| UC-02 | Register | 4 | Medium | T1 Open; T2 Provide/submit `submit registration + OTP`; T3 Execute `register(request)`; T4 Persist/return |
-| UC-03 | Google Login | 4 | Medium | T1 Open; T2 Provide/submit `Google ID token`; T3 Execute `googleLogin(idToken)`; T4 Persist/return |
-| UC-04 | Refresh Session | 4 | Medium | T1 Open; T2 Provide/submit `refresh cookie / token`; T3 Execute `refresh(refreshToken)`; T4 Persist/return |
-| UC-05 | Logout | 4 | Medium | T1 Open; T2 Provide/submit `logout`; T3 Execute `logout(refreshToken)`; T4 Persist/return |
-| UC-06 | Reset Password | 4 | Medium | T1 Open; T2 Provide/submit `OTP + new password`; T3 Execute `resetPassword(request)`; T4 Persist/return |
-| UC-07 | Update Profile | 4 | Medium | T1 Open; T2 Provide/submit `update profile fields`; T3 Execute `updateOwnProfile(accountId, request)`; T4 Persist/return |
-| UC-08 | Request Account Anonymization | 4 | Medium | T1 Open; T2 Provide/submit `request anonymization`; T3 Execute `requestOwnAnonymization(accountId)`; T4 Persist/return |
-| UC-09 | Approve Anonymization Request | 4 | Medium | T1 Open; T2 Provide/submit `approve anonymization request`; T3 Execute `approve(requestId, adminId)`; T4 Persist/return |
-| UC-10 | Search Public Schools | 4 | Medium | T1 Open; T2 Provide/submit `search schools by keyword`; T3 Execute `search(query, pageable)`; T4 Persist/return |
-| UC-11 | Submit School Representative Registration | 4 | Medium | T1 Open; T2 Provide/submit `submit school registration form`; T3 Execute `submitRegistration(request)`; T4 Persist/return |
-| UC-12 | Verify School Representative Phone | 4 | Medium | T1 Open; T2 Provide/submit `submit phone OTP`; T3 Execute `verifyPhoneOtp(requestId, otp)`; T4 Persist/return |
-| UC-13 | Create Booking | 4 | Medium | T1 Open; T2 Provide/submit `create booking`; T3 Execute `create(req, actor)`; T4 Persist/return |
-| UC-14 | Claim Booking | 4 | Medium | T1 Open; T2 Provide/submit `claim booking from queue`; T3 Execute `claim(id, actor)`; T4 Persist/return |
-| UC-15 | Decline Booking | 4 | Medium | T1 Open; T2 Provide/submit `decline booking`; T3 Execute `decline(id, actor)`; T4 Persist/return |
-| UC-16 | Cancel Booking | 4 | Medium | T1 Open; T2 Provide/submit `cancel booking with reason`; T3 Execute `cancel(id, reason, actor)`; T4 Persist/return |
-| UC-17 | Create Booking Version Proposal | 4 | Medium | T1 Open; T2 Provide/submit `create version proposal`; T3 Execute `createProposal(bookingId, request, actor)`; T4 Persist/return |
-| UC-18 | Accept Booking Version | 4 | Medium | T1 Open; T2 Provide/submit `accept proposed version`; T3 Execute `accept(id, actor)`; T4 Persist/return |
-| UC-19 | Reject Booking Version | 4 | Medium | T1 Open; T2 Provide/submit `reject proposed version`; T3 Execute `reject(id, reason, actor)`; T4 Persist/return |
-| UC-20 | Create Contract | 4 | Medium | T1 Open; T2 Provide/submit `create contract draft`; T3 Execute `createDraft(bookingVersionId, actor)`; T4 Persist/return |
-| UC-21 | Upload Signed Contract | 4 | Medium | T1 Open; T2 Provide/submit `upload signed PDF`; T3 Execute `attachSignedFile(id, file, actor)`; T4 Persist/return |
-| UC-22 | Extract Contract Amounts | 4 | Medium | T1 Open; T2 Provide/submit `extract amounts from signed contract`; T3 Execute `extractAmounts(id, actor)`; T4 Persist/return |
-| UC-23 | Finalize Contract | 4 | Medium | T1 Open; T2 Provide/submit `finalize signed contract`; T3 Execute `finalizeSignedContract(id, actor)`; T4 Persist/return |
-| UC-24 | Import Roster Spreadsheet | 4 | Medium | T1 Open; T2 Provide/submit `upload roster spreadsheet`; T3 Execute `importRoster(bookingId, file, actor)`; T4 Persist/return |
-| UC-25 | Add Roster Student | 4 | Medium | T1 Open; T2 Provide/submit `add student to roster`; T3 Execute `createStudent(bookingId, request)`; T4 Persist/return |
-| UC-26 | Update Roster Student Medical Info | 4 | Medium | T1 Open; T2 Provide/submit `upsert medical info`; T3 Execute `upsert(studentId, medicalRequest)`; T4 Persist/return |
-| UC-27 | Manage Accompanying Staff | 4 | Medium | T1 Open; T2 Provide/submit `manage accompanying adults`; T3 Execute `create/update/delete accompanying`; T4 Persist/return |
-| UC-28 | Confirm Operation Plan Roster | 4 | Medium | T1 Open; T2 Provide/submit `confirm / lock roster on plan`; T3 Execute `confirmRoster(id, actor)`; T4 Persist/return |
-| UC-29 | Dispatch Parent Consent Package | 4 | Medium | T1 Open; T2 Provide/submit `dispatch consent package`; T3 Execute `dispatch(planId, actor)`; T4 Persist/return |
-| UC-30 | Submit Public Parent Consent | 4 | Medium | T1 Open; T2 Provide/submit `open link + OTP + submit FACE choice`; T3 Execute `submit(token, otp, choices)`; T4 Persist/return |
-| UC-31 | Face Consent Deadline Auto-Decline | 4 | Medium | T1 Open; T2 Provide/submit `scheduled tick`; T3 Execute `autoDeclineExpired()`; T4 Persist/return |
-| UC-32 | Claim Operation Plan | 4 | Medium | T1 Open; T2 Provide/submit `claim operation plan`; T3 Execute `claim(id, actor)`; T4 Persist/return |
-| UC-33 | Submit Operation Plan for Review | 4 | Medium | T1 Open; T2 Provide/submit `submit plan for review`; T3 Execute `submit(id, actor)`; T4 Persist/return |
-| UC-34 | Review Operation Plan | 4 | Medium | T1 Open; T2 Provide/submit `approve or request changes`; T3 Execute `review(id, decision, actor)`; T4 Persist/return |
-| UC-35 | Lock Operation Plan to READY | 4 | Medium | T1 Open; T2 Provide/submit `lock plan to READY`; T3 Execute `lock(id, actor) after readyCheck`; T4 Persist/return |
-| UC-36 | Start Operation Plan | 4 | Medium | T1 Open; T2 Provide/submit `start operation`; T3 Execute `start(id, actor)`; T4 Persist/return |
-| UC-37 | Complete Operation Plan | 4 | Medium | T1 Open; T2 Provide/submit `complete operation`; T3 Execute `complete(id, actor)`; T4 Persist/return |
-| UC-38 | Assign Student to Vehicle | 4 | Medium | T1 Open; T2 Provide/submit `assign student to vehicle`; T3 Execute `assignStudentVehicle(planId, studentId, vehicleId)`; T4 Persist/return |
-| UC-39 | Assign Tour Guide to Vehicle | 4 | Medium | T1 Open; T2 Provide/submit `assign guide to vehicle`; T3 Execute `assignGuide(planId, vehicleRowId, guideId)`; T4 Persist/return |
-| UC-40 | Upload Operation Plan Insurance | 4 | Medium | T1 Open; T2 Provide/submit `upload insurance document`; T3 Execute `upload(planId, file, actor)`; T4 Persist/return |
-| UC-41 | Manage Operation Prep Tasks | 4 | Medium | T1 Open; T2 Provide/submit `create/update prep task`; T3 Execute `create / updateStatus`; T4 Persist/return |
-| UC-42 | Dispatch Parent Invitations | 4 | Medium | T1 Open; T2 Provide/submit `dispatch parent invitations`; T3 Execute `invite(batchRequest)`; T4 Persist/return |
-| UC-43 | Accept Parent Invitation | 4 | Medium | T1 Open; T2 Provide/submit `accept invitation token`; T3 Execute `accept(token) / setPassword`; T4 Persist/return |
-| UC-44 | Link Parent to Child | 4 | Medium | T1 Open; T2 Provide/submit `link parent to child`; T3 Execute `linkChild / linkChildByStudentId`; T4 Persist/return |
-| UC-45 | Verify Parent Trip Link | 4 | Medium | T1 Open; T2 Provide/submit `verify trip link OTP`; T3 Execute `verifyTripLinkOtp(otp)`; T4 Persist/return |
-| UC-46 | Dispatch Accompanying Field Invitations | 4 | Medium | T1 Open; T2 Provide/submit `invite accompanying field staff`; T3 Execute `invite(batch)`; T4 Persist/return |
-| UC-47 | Start Attendance Session | 4 | Medium | T1 Open; T2 Provide/submit `start attendance session`; T3 Execute `startSession(tourId, checkpointId, mode)`; T4 Persist/return |
-| UC-48 | Capture Face Attendance | 4 | Medium | T1 Open; T2 Provide/submit `capture face for attendance`; T3 Execute `captureAttendance(sessionId, image)`; T4 Persist/return |
-| UC-49 | Override Attendance Record | 4 | Medium | T1 Open; T2 Provide/submit `manual override attendance`; T3 Execute `overrideRecord(...)`; T4 Persist/return |
-| UC-50 | Close Attendance Session | 4 | Medium | T1 Open; T2 Provide/submit `close attendance session`; T3 Execute `closeSession(sessionId)`; T4 Persist/return |
-| UC-51 | Confirm Vehicle Inspection | 4 | Medium | T1 Open; T2 Provide/submit `confirm vehicle inspection with OTP`; T3 Execute `confirm(planId, vehicleId, otp, checklist)`; T4 Persist/return |
-| UC-52 | Enroll Student Face Vectors | 4 | Medium | T1 Open; T2 Provide/submit `enroll multi-angle face`; T3 Execute `enrollMultiAngle(studentId, images)`; T4 Persist/return |
-| UC-53 | Assign Tracking Device to Operation | 4 | Medium | T1 Open; T2 Provide/submit `assign tracker to vehicle/student`; T3 Execute `assignTracker / assign(...)`; T4 Persist/return |
-| UC-54 | Ingest Telemetry | 4 | Medium | T1 Open; T2 Provide/submit `POST telemetry payload`; T3 Execute `ingest(request) with HMAC v2`; T4 Persist/return |
-| UC-55 | Stream Realtime Tracking | 4 | Medium | T1 Open; T2 Provide/submit `open realtime tracking stream`; T3 Execute `createTicket + stream(SSE)`; T4 Persist/return |
-| UC-56 | Record Vehicle Departure Journey | 4 | Medium | T1 Open; T2 Provide/submit `confirm vehicle departure`; T3 Execute `confirmDeparture(operationPlanId, vehicleId)`; T4 Persist/return |
-| UC-57 | Record Vehicle Arrival Journey | 4 | Medium | T1 Open; T2 Provide/submit `confirm vehicle arrival`; T3 Execute `confirmArrival(journeyId)`; T4 Persist/return |
-| UC-58 | Replace Tracker by QR Scan | 4 | Medium | T1 Open; T2 Provide/submit `scan QR to replace tracker`; T3 Execute `replaceByQr(...)`; T4 Persist/return |
-| UC-59 | Upload Tour Media | 4 | Medium | T1 Open; T2 Provide/submit `upload tour photo/video`; T3 Execute `upload(tourId, file, tags)`; T4 Persist/return |
-| UC-60 | Moderate Tour Media | 4 | Medium | T1 Open; T2 Provide/submit `approve/hide/delete media`; T3 Execute `moderate / hideByPolicy`; T4 Persist/return |
-| UC-61 | Start Livestream | 4 | Medium | T1 Open; T2 Provide/submit `start livestream`; T3 Execute `startLivestream(tourId, options)`; T4 Persist/return |
-| UC-62 | Watch Livestream | 4 | Medium | T1 Open; T2 Provide/submit `watch active livestream`; T3 Execute `watchLivestream(sessionId)`; T4 Persist/return |
-| UC-63 | Stop Livestream | 4 | Medium | T1 Open; T2 Provide/submit `stop livestream`; T3 Execute `stopLivestream(sessionId)`; T4 Persist/return |
-| UC-64 | Report Incident | 4 | Medium | T1 Open; T2 Provide/submit `report incident`; T3 Execute `create(reportRequest)`; T4 Persist/return |
-| UC-65 | Report Missing Student | 4 | Medium | T1 Open; T2 Provide/submit `report missing student`; T3 Execute `missingStudent(...)`; T4 Persist/return |
-| UC-66 | Escalate Resolve Incident | 4 | Medium | T1 Open; T2 Provide/submit `escalate or resolve incident`; T3 Execute `escalate / resolve`; T4 Persist/return |
-| UC-67 | List Notifications | 4 | Medium | T1 Open; T2 Provide/submit `list notifications`; T3 Execute `list(accountId, page)`; T4 Persist/return |
-| UC-68 | Mark Notification Read | 4 | Medium | T1 Open; T2 Provide/submit `mark notification read`; T3 Execute `markRead(recipientId)`; T4 Persist/return |
-| UC-69 | Publish Blog Post | 4 | Medium | T1 Open; T2 Provide/submit `publish blog post`; T3 Execute `publish(id)`; T4 Persist/return |
-| UC-70 | Tour Closing Complete | 4 | Medium | T1 Open; T2 Provide/submit `complete tour closing checklist`; T3 Execute `completeTour(planId)`; T4 Persist/return |
-| UC-71 | AI Chat Query | 4 | Medium | T1 Open; T2 Provide/submit `ask AI assistant a question`; T3 Execute `query(request, actor)`; T4 Persist/return |
-| UC-72 | Manage AI Knowledge Base | 4 | Medium | T1 Open; T2 Provide/submit `upsert FAQ / knowledge chunk`; T3 Execute `upsertChunk(request, admin)`; T4 Persist/return |
-| UC-73 | View Analytics Dashboard | 4 | Medium | T1 Open; T2 Provide/submit `open analytics dashboard`; T3 Execute `overview(dateRange)`; T4 Persist/return |
-| UC-74 | Publish Tour Package | 4 | Medium | T1 Open; T2 Provide/submit `publish tour package to catalog`; T3 Execute `publish(packageId, actor)`; T4 Persist/return |
-| UC-75 | Manage Destination | 4 | Medium | T1 Open; T2 Provide/submit `create or activate destination`; T3 Execute `create(request) / activate(id)`; T4 Persist/return |
-| UC-76 | Manage Activity Template | 4 | Medium | T1 Open; T2 Provide/submit `create activity template for destination`; T3 Execute `create(request)`; T4 Persist/return |
-| UC-77 | Offline Field Sync | 4 | Medium | T1 Open; T2 Provide/submit `upload offline attendance / field batch`; T3 Execute `sync(batch, actor)`; T4 Persist/return |
-| UC-78 | Tour Closing Confirm Handover | 4 | Medium | T1 Open; T2 Provide/submit `confirm student handover at closing`; T3 Execute `confirmHandover(planId, request, actor)`; T4 Persist/return |
-| UC-79 | Acknowledge Tracking Alert | 4 | Medium | T1 Open; T2 Provide/submit `acknowledge open tracking alert`; T3 Execute `acknowledge(alertId, actor)`; T4 Persist/return |
-| UC-80 | Send Field SOS | 4 | Medium | T1 Open; T2 Provide/submit `press SOS on field app`; T3 Execute `sendSos(request, actor)`; T4 Persist/return |
-| UC-81 | Create Staff Account | 4 | Medium | T1 Open; T2 Provide/submit `provision staff account with role`; T3 Execute `createStaff(request, admin)`; T4 Persist/return |
-| UC-82 | Update Role Permissions | 4 | Medium | T1 Open; T2 Provide/submit `edit RBAC permissions JSON for role`; T3 Execute `updateRolePermissions(roleId, permissions, admin)`; T4 Persist/return |
-| UC-83 | Parent Current Tour Dashboard | 4 | Medium | T1 Open; T2 Provide/submit `open parent current tour screen`; T3 Execute `currentTour(parentProfileId)`; T4 Persist/return |
-| UC-84 | Verify Operation Plan Insurance | 4 | Medium | T1 Open; T2 Provide/submit `verify uploaded insurance document`; T3 Execute `verify(planId, actor)`; T4 Persist/return |
-| UC-85 | Lock Operation Plan Roster | 4 | Medium | T1 Open; T2 Provide/submit `lock roster after school confirmation`; T3 Execute `lockRoster(planId, actor, request)`; T4 Persist/return |
-| UC-86 | Register GPS Tracking Device | 4 | Medium | T1 Open; T2 Provide/submit `register GPS device into inventory`; T3 Execute `register(request, admin)`; T4 Persist/return |
-| UC-87 | Manage Transport Provider | 4 | Medium | T1 Open; T2 Provide/submit `create transport provider`; T3 Execute `create(request)`; T4 Persist/return |
-| UC-88 | Manage Vehicle Fleet | 4 | Medium | T1 Open; T2 Provide/submit `register vehicle under provider`; T3 Execute `create(request)`; T4 Persist/return |
-| UC-89 | Register Tour Guide | 4 | Medium | T1 Open; T2 Provide/submit `register tour guide profile`; T3 Execute `register(request, admin)`; T4 Persist/return |
-| UC-90 | Manage Managed School | 4 | Medium | T1 Open; T2 Provide/submit `create managed school master record`; T3 Execute `create(request, admin)`; T4 Persist/return |
-| UC-91 | Confirm Contract Amounts | 4 | Medium | T1 Open; T2 Provide/submit `confirm OCR/proposal commercial amounts`; T3 Execute `confirmAmounts(id, amounts, actor)`; T4 Persist/return |
-| UC-92 | Submit Contract for Review | 4 | Medium | T1 Open; T2 Provide/submit `submit signed contract for TM review`; T3 Execute `submitReview(id, actor)`; T4 Persist/return |
-| UC-93 | Record School Booking Rejection | 4 | Medium | T1 Open; T2 Provide/submit `school records rejection of booking/proposal`; T3 Execute `recordRejection(id, request, actor)`; T4 Persist/return |
-| UC-94 | Record Staff Authorization | 4 | Medium | T1 Open; T2 Provide/submit `staff records paper/phone authorization for student scope`; T3 Execute `recordByStaff(request, actor)`; T4 Persist/return |
-| UC-95 | Parent Submit Trip Consents | 4 | Medium | T1 Open; T2 Provide/submit `parent submits trip consent scopes in-app`; T3 Execute `submitTripConsents(request, parent)`; T4 Persist/return |
-| UC-96 | Parent Enroll Linked Student Face | 5 | Medium | T1 Open Face Enrol; T2 Capture image; T3 Submit upload; T4 Upload/enrol embedding; T5 Insert `face_sample_submissions` and return response |
-| UC-97 | Tour Closing Return Devices | 4 | Medium | T1 Open; T2 Provide/submit `return GPS devices at tour closing`; T3 Execute `returnDevices(planId, request, actor)`; T4 Persist/return |
-| UC-98 | Tour Closing Generate Report | 4 | Medium | T1 Open; T2 Provide/submit `generate tour closing report`; T3 Execute `generateReport(planId, actor)`; T4 Persist/return |
-| UC-99 | Tour Closing Submit Feedback | 4 | Medium | T1 Open; T2 Provide/submit `submit post-tour feedback`; T3 Execute `submitFeedback(planId, request, actor)`; T4 Persist/return |
-| UC-100 | Complete Attendance Checkpoint | 4 | Medium | T1 Open; T2 Provide/submit `mark itinerary checkpoint completed`; T3 Execute `completeCheckpoint(checkpointId, actor)`; T4 Persist/return |
-| UC-101 | Update Pre Trip Checklist | 4 | Medium | T1 Open; T2 Provide/submit `update pre-trip vehicle checklist`; T3 Execute `updatePreTripChecklist(vehicleId, items, actor)`; T4 Persist/return |
-| UC-102 | Like Tour Media | 4 | Medium | T1 Open; T2 Provide/submit `like an approved tour media item`; T3 Execute `toggleLike(mediaId, actor)`; T4 Persist/return |
-| UC-103 | Get Livestream Replay | 4 | Medium | T1 Open; T2 Provide/submit `open livestream replay URL`; T3 Execute `presignReplay(sessionId, actor)`; T4 Persist/return |
-| UC-104 | Search Students And Media | 4 | Medium | T1 Open; T2 Provide/submit `search students or tour media`; T3 Execute `searchStudents(q) / searchMedia(q)`; T4 Persist/return |
-| UC-105 | Register Notification Device Token | 4 | Medium | T1 Open; T2 Provide/submit `register FCM/APNs device token`; T3 Execute `registerDeviceToken(request, actor)`; T4 Persist/return |
-| UC-106 | View Public Blog Post | 4 | Medium | T1 Open; T2 Provide/submit `open public blog by slug`; T3 Execute `getBySlug(slug)`; T4 Persist/return |
-| UC-107 | Configure Contact Site | 4 | Medium | T1 Open; T2 Provide/submit `update public contact page config`; T3 Execute `update(config, admin)`; T4 Persist/return |
-| UC-108 | Get App Distribution Config | 4 | Medium | T1 Open; T2 Provide/submit `fetch Android/iOS download links`; T3 Execute `getConfiguration()`; T4 Persist/return |
-| UC-109 | Parent Invitation Expiry Job | 4 | Medium | T1 Open; T2 Provide/submit `cron expire overdue parent invitations`; T3 Execute `expireOverdue()`; T4 Persist/return |
-| UC-110 | Face Enrollment Reminder Job | 4 | Medium | T1 Open; T2 Provide/submit `cron remind parents to enroll face`; T3 Execute `remindMissingEnrollments()`; T4 Persist/return |
-| UC-111 | Post Tour Retention Job | 4 | Medium | T1 Open; T2 Provide/submit `cron purge post-tour retained PII/media`; T3 Execute `purgeExpiredFaceAndMedia()`; T4 Persist/return |
-| UC-112 | Update Tracking Policy | 4 | Medium | T1 Open; T2 Provide/submit `update per-tour tracking policy`; T3 Execute `updatePolicy(planId, policy, actor)`; T4 Persist/return |
-| UC-113 | View Tracking Trail Snapshot | 4 | Medium | T1 Open; T2 Provide/submit `load vehicle trail / live snapshot`; T3 Execute `trail(planId, vehicleId, range)`; T4 Persist/return |
-| UC-114 | Assign Operation Plan | 4 | Medium | T1 Open; T2 Provide/submit `admin assigns lead operator to plan`; T3 Execute `assign(planId, operatorId, admin)`; T4 Persist/return |
+Job cron **không** nằm trong 114. Nếu rubric bắt đếm: +3 Simple + 2 Medium → **119**, Complex vẫn 0.
 
-## Nhan xet va gioi han
+## 26 Simple
 
-1. Theo dung tieu chi 3-7 transaction/UC, SRS vuot xa nguong 20-25 Medium UC.
-2. 113 UC dung cung mot template. Vi vay mot nut nho nhu logout, mot read-only query, va mot UC rong `Manage ...` deu co 4 transaction duoc tai lieu hoa. Day la do phu yeu cau, khong phai uoc luong effort.
-3. UC-31 va UC-109--111 la system job, khong co end-user screen. Van dem chung vi de bai cho phep database transaction. Neu rubric chi chap nhan end-user interaction, loai 4 UC nay va dem lai con 110 UC.
-4. SRS khong liet ke nut bam, screen navigation hay DB write tach bach cho tung UC; khong nen suy dien hon 4/5 transaction tu tai lieu. De bao cao thuyet phuc hon, tach cac UC `Manage ...` thanh CRUD UC va dac ta tung nut, DB write va alternative flow co state change.
+AUTH-04 Đăng xuất; AUTH-06 Hộp thư thông báo; PUB-01 Landing/liên hệ/điều khoản; PUB-02 Tìm gói tour; PUB-03 Chi tiết gói; PUB-04 Đọc blog; PUB-07 Cổng tải app; SCH-02 Theo dõi booking; SCH-06 Xem kế hoạch vận hành; SCH-08 Trạng thái consent; SCH-09 Xem media; SCH-10 Xem sự cố; SAL-10 Doanh thu hợp đồng; SAL-11 Analytics sales; TM-04 Workload sales (đọc); TM-09 Analytics TM; TM-11 Xem báo cáo đóng tour; ADM-03 Audit log; ADM-05 Danh sách trường; PAR-03 Dashboard/lịch sử PH; PAR-08 Media đã duyệt; FLD-01 Dashboard/lịch trình hiện trường; FLD-06 Cảnh báo dị ứng; INC-01 Hàng đợi sự cố (đọc); MED-01 Media staff (đọc); SYS-01 HDV phát GPS điện thoại.
+
+## 88 Medium (theo domain)
+
+| Nhóm | Số | Ghi chú |
+|---|---:|---|
+| AUTH | 4 | Đăng ký OTP, login, reset mật khẩu, sửa profile |
+| PUB | 3 | AI chat, đăng ký trường, consent public OTP |
+| SCH | 7 | Tạo booking, accept/reject proposal, hủy sớm, confirm roster, feedback, xin hủy muộn |
+| SAL | 11 | Offline booking, claim/decline, proposal, hợp đồng, hủy sớm/muộn |
+| TM | 9 | Reassign/assign sale, template HĐ, gán operator, duyệt/trả plan, BH, duyệt báo cáo, duyệt hủy muộn |
+| OPS | 14 | Claim → soạn → HDV → seating → BH → submit/lock/start/close, roster, mời PH/accompanying, consent |
+| CAT | 5 | Điểm đến (kèm check trùng), activity, gói tour (không tag), HDV, blog |
+| ADM | 9 | User/role/session, policy, contact CMS, AI KB, S3, duyệt media, retention |
+| PAR | 7 | Invite set password, OTP liên kết con, y tế, FACE grant, enroll face, feedback, upload media đi kèm |
+| FLD | 10 | Điểm danh, headcount, kiểm xe OTP, checkpoint/đến tay, sự cố, media, đóng tour, feedback GV |
+| INC | 3 | Ack / escalate / resolve back-office |
+| MED | 2 | Ẩn/xóa media; search HS/ảnh |
+| TRK | 4 | Bản đồ realtime, claim ca, xử lý alert, báo GPS gap |
+
+## GPS / livestream
+
+- Livestream: **0 UC**
+- GPS còn: 1 Simple (SYS-01 ingest điện thoại HDV) + 4 Medium (TRK-01 bản đồ, TRK-02 claim, TRK-03 alert, TRK-04 GPS gap). FLD-05 đến thủ công là Medium hiện trường, không phải ingest.
+
+## Quy tắc đếm
+
+- Nguồn: `ventourkid-web` router, `ventourkid-mobile` router, REST controller còn gọi được.
+- 1 actor + 1 mục tiêu = 1 UC. GET list/detail, OTP helper, autocomplete không tách UC.
+- CRUD cùng tài nguyên + activate/deactivate = “quản lý”. Chuyển trạng thái (claim/approve/lock/resolve/hủy…) tách UC.
+- Không đếm: DevTools, Map4D helper, reindex, demo notification, job cron, API chết, màn chưa gắn route.
+
+## Danh mục 114 UC
+
+| ID | Actor | Use case | Tx | Loại | Transaction được tính |
+|---|---|---|---:|---|---|
+| AUTH-01 | Guest / Parent | Đăng ký phụ huynh bằng OTP | 5 | Medium | Mở form → điền → gửi OTP → nhập OTP → persist tài khoản |
+| AUTH-02 | User | Đăng nhập (mật khẩu hoặc Google) | 3 | Medium | Mở login → credential / Google token → persist phiên |
+| AUTH-03 | User | Đặt lại mật khẩu bằng OTP | 5 | Medium | Mở forgot → gửi OTP → nhập OTP → mật khẩu mới → persist |
+| AUTH-04 | User | Đăng xuất / kết thúc phiên | 2 | Simple | Bấm đăng xuất → revoke refresh token |
+| AUTH-05 | User | Xem và cập nhật hồ sơ | 3 | Medium | Mở profile → sửa trường → PATCH persist |
+| AUTH-06 | User | Hộp thư thông báo in-app | 2 | Simple | Mở danh sách → xem |
+| PUB-01 | Guest | Xem landing, liên hệ, điều khoản, privacy | 2 | Simple | Mở trang → đọc CMS (contact không gửi form) |
+| PUB-02 | Guest | Tìm / lọc gói tour đã publish | 2 | Simple | Mở catalog → lọc/tìm |
+| PUB-03 | Guest | Xem chi tiết gói tour | 2 | Simple | Mở detail → đọc |
+| PUB-04 | Guest | Đọc blog đã publish | 2 | Simple | Mở list → mở bài |
+| PUB-05 | Guest | Chat trợ lý AI (public) | 4 | Medium | Mở chat → nhập câu hỏi → gửi → nhận câu trả lời RAG |
+| PUB-06 | Guest | Đăng ký đại diện trường | 6 | Medium | Mở form → điền → autocomplete trường → OTP email → xác minh → persist |
+| PUB-07 | Guest | Cổng tải app mobile | 2 | Simple | Mở portal → lấy link APK/store |
+| PUB-08 | Parent (token) | Ký consent công khai bằng OTP | 6 | Medium | Mở link → OTP → chấp nhận GPS/media → FACE tùy chọn → submit |
+| SCH-01 | School Rep | Tạo yêu cầu đặt tour | 5 | Medium | Chọn gói → điền ngày/sĩ số → submit → persist |
+| SCH-02 | School Rep | Theo dõi danh sách / chi tiết booking | 2 | Simple | Mở list → mở detail |
+| SCH-03 | School Rep | Chấp nhận đề xuất | 4 | Medium | Mở proposal → rà soát → accept → persist ACCEPTED |
+| SCH-04 | School Rep | Từ chối đề xuất | 4 | Medium | Mở proposal → lý do → reject → persist |
+| SCH-05 | School Rep | Hủy booking sớm | 4 | Medium | Mở detail → lý do → cancel → persist CANCELLED |
+| SCH-06 | School Rep | Xem kế hoạch vận hành | 2 | Simple | Mở plan → đọc (read-only) |
+| SCH-07 | School Rep | Xác nhận roster | 4 | Medium | Mở roster → đối chiếu sĩ số → confirm → persist |
+| SCH-08 | School Rep | Theo dõi trạng thái consent | 2 | Simple | Mở màn consent → đọc |
+| SCH-09 | School Rep | Xem media tour của trường | 2 | Simple | Mở gallery → xem |
+| SCH-10 | School Rep | Xem sự cố tour của trường | 2 | Simple | Mở list sự cố → xem |
+| SCH-11 | School Rep | Gửi đánh giá sau tour | 4 | Medium | Mở form → chấm/điền → submit → persist |
+| SCH-12 | School Rep | Xin hủy chuyến đã chốt | 5 | Medium | Mở panel → xem quote → lý do → gửi request → persist REQUESTED |
+| SAL-01 | Sales | Tạo booking offline (+ trường quản lý) | 6 | Medium | Mở form → tạo/chọn trường → điền tour → submit → persist |
+| SAL-02 | Sales | Nhận (claim) booking | 3 | Medium | Mở queue → claim → persist IN_CONSULTATION |
+| SAL-03 | Sales | Từ chối nhận booking | 4 | Medium | Mở detail → lý do → decline → persist |
+| SAL-04 | Sales | Ghi nhận trường từ chối đề xuất (offline) | 4 | Medium | Mở detail → lý do → recordRejection → persist |
+| SAL-05 | Sales | Soạn và gửi đề xuất | 6 | Medium | Mở form → điền giá/điều khoản → gửi → persist PROPOSAL_SENT |
+| SAL-06 | Sales | Soạn hợp đồng, đính file đã ký, chốt số tiền | 6 | Medium | Tạo draft → upload PDF → xác nhận số tiền → persist |
+| SAL-07 | Sales | Gửi hợp đồng đi duyệt | 3 | Medium | Mở hợp đồng → submit review → persist PENDING_REVIEW |
+| SAL-08 | Sales | Hoàn tất hợp đồng đã ký (confirm tour) | 3 | Medium | Mở hợp đồng → finalize → persist SIGNED + CONFIRMED |
+| SAL-09 | Sales | Tái tạo hợp đồng từ template / xuất file | 3 | Medium | Chọn template hoặc export → generate → tải file |
+| SAL-10 | Sales | Xem doanh thu hợp đồng | 2 | Simple | Mở revenue → đọc (gồm hủy muộn) |
+| SAL-11 | Sales | Xem analytics kinh doanh | 2 | Simple | Mở dashboard → đọc |
+| SAL-12 | Sales | Hủy booking sớm hộ trường | 4 | Medium | Mở detail → lý do → cancel → persist |
+| SAL-13 | Sales | Xin hủy chuyến đã chốt hộ trường | 5 | Medium | Xem quote → lý do → gửi request → persist REQUESTED |
+| TM-01 | Tour Manager | Chuyển booking sang sale khác | 4 | Medium | Mở workload → chọn booking → chọn sale → reassign |
+| TM-02 | Tour Manager | Gán sale cho booking | 4 | Medium | Mở queue → chọn sale → assign → persist |
+| TM-03 | Tour Manager | Xuất bản template hợp đồng | 4 | Medium | Mở editor → soạn → publish version immut. → persist |
+| TM-04 | Tour Manager | Xem khối lượng việc sales | 2 | Simple | Mở workload → đọc |
+| TM-05 | Tour Manager | Gán operator cho kế hoạch vận hành | 4 | Medium | Mở plan → chọn operator → assign → persist |
+| TM-06 | Tour Manager | Duyệt kế hoạch vận hành | 5 | Medium | Mở review → rà soát tab → approve → persist APPROVED |
+| TM-07 | Tour Manager | Trả kế hoạch về operator | 4 | Medium | Mở review → ghi chú → return → persist PLANNING |
+| TM-08 | Tour Manager | Xác minh chứng từ bảo hiểm | 3 | Medium | Mở chứng từ → verify → persist |
+| TM-09 | Tour Manager | Xem analytics vận hành | 2 | Simple | Mở dashboard TM → đọc |
+| TM-10 | Tour Manager | Duyệt báo cáo sau tour | 4 | Medium | Mở báo cáo → approve hoặc reject+note → persist |
+| TM-11 | Tour Manager | Xem chi tiết / xuất báo cáo đóng tour | 2 | Simple | Mở detail → đọc hoặc export |
+| TM-12 | TM / Admin | Duyệt hàng đợi hủy chuyến đã chốt | 5 | Medium | Mở queue → xem quote → reject hoặc execute → persist |
+| OPS-01 | Operator | Claim kế hoạch vận hành | 3 | Medium | Mở queue → claim → persist PLANNING |
+| OPS-02 | Operator | Soạn kế hoạch (hạng mục, xe, checkpoint, prep) | 6 | Medium | Mở workspace → xe → checkpoint → hạng mục → prep → persist |
+| OPS-03 | Operator | Gán HDV / bảng phân công | 5 | Medium | Mở board → tìm HDV rảnh → gán xe → place/clear → persist |
+| OPS-04 | Operator | Phân học sinh và người đi kèm vào xe | 5 | Medium | Mở seating → chọn HS/accompanying → gán xe → persist |
+| OPS-05 | Operator | Upload chứng từ bảo hiểm | 4 | Medium | Mở tab BH → chọn file → upload → persist |
+| OPS-06 | Operator | Gửi kế hoạch đi duyệt | 3 | Medium | Ready-check → submit → persist IN_REVIEW |
+| OPS-07 | Operator / TM | Khóa kế hoạch (READY) | 3 | Medium | Ready-check → lock → persist READY |
+| OPS-08 | Operator / TM | Khóa roster | 3 | Medium | Xác nhận điều kiện → lockRoster → persist |
+| OPS-09 | Operator / TM | Phát gói consent | 4 | Medium | Mở roster → dispatch → persist lời mời consent |
+| OPS-10 | Operator / School | Mời phụ huynh | 4 | Medium | Chọn phụ huynh → invite/resend → persist |
+| OPS-11 | Operator | Mời người lớn đi kèm hiện trường | 4 | Medium | Chọn accompanying → invite → persist |
+| OPS-12 | Operator / School | Import và CRUD roster | 6 | Medium | Mở roster → import Excel hoặc CRUD HS → y tế → accompanying → persist |
+| OPS-13 | Operator / TM | Bắt đầu tour | 3 | Medium | Confirm start → persist IN_PROGRESS → cascade ONGOING |
+| OPS-14 | Operator / TM | Đóng tour (điểm danh cuối, báo cáo, quyết toán) | 6 | Medium | Điểm danh cuối → checklist → complete → báo cáo → settlement → persist |
+| CAT-01 | Staff | Quản lý điểm đến | 5 | Medium | Mở form → điền → check trùng → lưu → activate/deactivate |
+| CAT-02 | Staff | Quản lý hoạt động | 4 | Medium | Mở form → gắn destination → lưu → activate |
+| CAT-03 | Staff | Quản lý gói tour (CRUD, lịch trình, ảnh, publish) | 7 | Medium | Info → itinerary → ảnh → publish/archive (không còn tag UI) |
+| CAT-04 | Staff | Quản lý danh mục hướng dẫn viên | 4 | Medium | Đăng ký từ account → giấy phép → activate |
+| CAT-05 | Staff | Quản lý bài blog | 5 | Medium | Soạn → cover → publish/archive → persist |
+| ADM-01 | Admin | Tạo / khóa / mở / đổi role tài khoản | 5 | Medium | Mở users → tạo hoặc chọn → đổi role/lock → persist |
+| ADM-02 | Admin | Phân quyền theo role | 4 | Medium | Mở role → sửa permission → lưu → persist |
+| ADM-03 | Admin | Xem audit log | 2 | Simple | Mở log → lọc/đọc |
+| ADM-04 | Admin | Xem và thu hồi phiên đăng nhập | 3 | Medium | Mở sessions → chọn → revoke |
+| ADM-05 | Admin | Xem trường đã đăng ký | 2 | Simple | Mở list → lọc/đọc |
+| ADM-06 | Admin | Sửa chính sách hệ thống | 4 | Medium | Mở policy → sửa (gồm TOUR_CANCELLATION) → lưu |
+| ADM-07 | Admin | Cấu hình trang liên hệ | 4 | Medium | Mở form CMS → sửa → PUT persist |
+| ADM-08 | Admin | Quản lý chatbot AI | 6 | Medium | Config → FAQ → knowledge chunk → reindex |
+| ADM-09 | Admin | Quản lý kho media S3 | 4 | Medium | Upload hoặc xóa object → persist |
+| ADM-10 | Admin | Kiểm duyệt media | 4 | Medium | Mở queue → approve/hide/delete → persist |
+| ADM-11 | Admin | Quản lý chính sách lưu trữ | 4 | Medium | Mở retention → sửa → lưu |
+| PAR-01 | Guest (invite) | Nhận lời mời và đặt mật khẩu | 4 | Medium | Mở token → accept → set password → persist |
+| PAR-02 | Parent | Liên kết con với chuyến đi (OTP) | 5 | Medium | Chọn ứng viên → gửi OTP → nhập OTP → persist trip-link |
+| PAR-03 | Parent | Xem danh sách con, tour hiện tại, lịch sử | 2 | Simple | Mở dashboard → đọc |
+| PAR-04 | Parent | Cập nhật ghi chú y tế của con | 3 | Medium | Mở form → sửa → upsert |
+| PAR-05 | Parent | Ủy quyền điểm danh khuôn mặt | 3 | Medium | Mở grant → xác nhận → persist FACE |
+| PAR-07 | Parent | Đăng ký / cập nhật mẫu khuôn mặt | 5 | Medium | Mở enroll → chụp → upload → embedding → persist |
+| PAR-08 | Parent | Xem media đã duyệt của con | 2 | Simple | Mở timeline/newsfeed → xem |
+| PAR-10 | Parent | Gửi đánh giá sau tour | 4 | Medium | Mở form → điền → submit → persist |
+| PAR-12 | Parent đi kèm | Upload media tour | 4 | Medium | Mở timeline → chọn file → upload → persist |
+| FLD-01 | Guide / Teacher | Xem dashboard và lịch trình hiện trường | 2 | Simple | Mở dashboard/itinerary → đọc |
+| FLD-02 | Guide / Teacher | Điểm danh (mặt / thủ công, online / offline) | 6 | Medium | Mở → start → chấm mặt hoặc tay → override nếu cần → close → sync |
+| FLD-03 | Guide / Teacher | Ghi nhận sĩ số thực tế | 4 | Medium | Mở headcount → nhập/chụp → submit → persist |
+| FLD-04 | Teacher | Xác nhận kiểm xe bằng OTP | 5 | Medium | Mở checklist → điền → gửi OTP → nhập OTP → persist |
+| FLD-05 | Guide / Teacher | Hoàn thành checkpoint / xác nhận tới nơi | 5 | Medium | Mở lịch trình → chọn mốc → complete hoặc lý do đến tay → persist |
+| FLD-06 | Guide / Teacher | Xem cảnh báo dị ứng thực phẩm | 2 | Simple | Mở list → đọc |
+| FLD-07 | Guide / Teacher | Báo cáo sự cố + đính kèm bằng chứng | 5 | Medium | Mở form → điền → submit → đính file |
+| FLD-08 | Guide / Teacher | Báo học sinh thất lạc và bản đồ tìm kiếm | 5 | Medium | Mở missing → chọn HS → submit → mở search-map |
+| FLD-09 | Guide / Teacher | Resolve sự cố tại hiện trường | 3 | Medium | Mở detail → resolve → persist |
+| FLD-10 | Guide / Teacher | Upload / like / comment media | 5 | Medium | Mở timeline → upload → like hoặc comment → persist |
+| FLD-11 | Guide / Teacher | Tham gia đóng tour | 4 | Medium | Mở closing → checklist / điểm danh cuối → confirm |
+| FLD-12 | Teacher | Gửi đánh giá sau tour | 4 | Medium | Mở form → điền → submit → persist |
+| INC-01 | TM / Ops / Admin | Xem hàng đợi sự cố | 2 | Simple | Mở queue → đọc |
+| INC-02 | Tour Manager | Acknowledge sự cố | 3 | Medium | Chọn sự cố → ack → persist ACKNOWLEDGED |
+| INC-03 | Tour Manager | Escalate sự cố | 3 | Medium | Chọn sự cố → escalate → persist ESCALATED |
+| INC-04 | Tour Manager | Resolve sự cố back-office | 4 | Medium | Mở detail → ghi chú → resolve → persist |
+| MED-01 | Staff | Xem media tour phía staff | 2 | Simple | Mở gallery → xem |
+| MED-02 | Staff | Ẩn / xóa media theo policy; retry face | 4 | Medium | Chọn item → hide/delete/retry → persist |
+| MED-03 | Staff | Tìm ảnh học sinh / media | 4 | Medium | Mở search → nhập query → xem kết quả → mở item |
+| TRK-01 | Staff / Guide / Parent | Xem tour đang chạy và snapshot vị trí | 5 | Medium | Mở Theo dõi → chọn chuyến → snapshot → SSE → chọn HDV/xe |
+| TRK-02 | Staff | Claim ca giám sát tracking | 3 | Medium | Mở tracking → claim → persist |
+| TRK-03 | Staff | Acknowledge / resolve cảnh báo GPS | 5 | Medium | Xem alert → chọn → ack hoặc resolve+note → persist |
+| TRK-04 | Guide / Staff | Báo cáo mất tín hiệu GPS | 3 | Medium | GPS gate chặn → chọn lý do → POST gps-gap-reports |
+| SYS-01 | Guide (device) | HDV phát telemetry GPS điện thoại | 2 | Simple | Cho quyền GPS máy → POST /telemetry chạy nền |
+
+## Không đưa vào 114
+
+| ID / hạng mục | Lý do |
+|---|---|
+| PAR-06 Consent in-app OTP | File `TripConsentPage` có, **chưa gắn router**; luồng live là PUB-08 |
+| PAR-09 Xem sự cố theo con | API `by-student` có; màn mobile TODO |
+| PAR-11 Xem GPS của con | Trùng TRK-01 |
+| SYS-02 Cascade booking khi start/complete plan | Hệ thống, không UI |
+| Job cron | Hết hạn invite, nhắc face, auto-decline FACE, retention, GPS watch |
+| DevTools / reindex / demo | Không phải UC nghiệp vụ |
+| Anonymization, livestream, GPS hardware, pre-trip checklist, confirm handover, tracking policy, kho xe/nhà xe, tag gói tour (UI) | Đã gỡ hoặc không còn màn người dùng |
+
+## Thay đổi so với bản đếm 103 (18 Simple / 85 Medium)
+
+- **+ hủy chuyến muộn:** SCH-12, SAL-13, TM-12
+- **+ GPS gap:** TRK-04
+- Tách thêm các màn **chỉ đọc** thành Simple (booking list, plan view, media, sự cố, analytics, audit…)
+- Loại khỏi đếm: anonymization, pre-trip, handover, transport provider, vehicle fleet master, paper consent ghi, like/mark-read/tìm trường như UC riêng (gộp vào UC cha hoặc helper)
+
+Bảng UC-01…UC-114 kiểu SRS **không dùng** để phân loại. ID chuẩn theo code: AUTH/PUB/SCH/SAL/TM/OPS/CAT/ADM/PAR/FLD/INC/MED/TRK/SYS trong `02-Requirement/uc-catalog-from-code.md`.

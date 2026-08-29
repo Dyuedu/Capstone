@@ -1,5 +1,8 @@
 # SRS UC Catalog
 
+> Cập nhật: livestream đã loại; GPS đổi sang điện thoại HDV. Phân loại transaction xem `02-Requirement/BAO_CAO_PHAN_LOAI_114_UC_THEO_TRANSACTION.md` (**102 UC còn lại: 1 Simple, 101 Medium, 0 Complex**).
+
+
 | UC ID | Title | Actor | UI | Controller | Epic |
 |---|---|---|---|---|---|
 | UC-01 | Login | User | WebApp | AuthController | EP02 |
@@ -54,17 +57,11 @@
 | UC-50 | Close Attendance Session | Tour Guide | MobileApp | AttendanceSessionController | EP07 |
 | UC-51 | Confirm Vehicle Inspection | Tour Guide | MobileApp | AttendanceSessionController | EP07 |
 | UC-52 | Enroll Student Face Vectors | Teacher | MobileApp | FaceVectorController | EP07 |
-| UC-53 | Assign Tracking Device to Operation | Tour Operator Staff | WebApp | TrackingOperationController | EP08 |
-| UC-54 | Ingest Telemetry | GPS/LBS Device | GPS Device Gateway | TelemetryController | EP08 |
-| UC-55 | Stream Realtime Tracking | Tour Operator Staff | WebApp | TrackingRealtimeController | EP08 |
-| UC-56 | Record Vehicle Departure Journey | Tour Guide | MobileApp | VehicleJourneyController | EP08 |
-| UC-57 | Record Vehicle Arrival Journey | Tour Guide | MobileApp | VehicleJourneyController | EP08 |
-| UC-58 | Replace Tracker by QR Scan | Tour Guide | MobileApp | TrackerController | EP08 |
+| UC-54 | HDV phát vị trí điện thoại (REST) | Tour Guide | MobileApp | TelemetryController | EP08 |
+| UC-55 | Xem bản đồ realtime vị trí HDV/xe | Parent / Ops / Guide | WebApp / MobileApp | TrackingRealtimeController / TrackingOperationController | EP08 |
+| UC-57 | Xác nhận đến checkpoint thủ công khi GPS không xác nhận | Tour Guide | MobileApp | AttendanceSessionController | EP08 |
 | UC-59 | Upload Tour Media | Tour Guide | MobileApp | TourMediaController | EP10 |
 | UC-60 | Moderate Tour Media | Tour Manager | WebApp | TourMediaController | EP10 |
-| UC-61 | Start Livestream | Tour Guide | MobileApp | LivestreamController | EP10 |
-| UC-62 | Watch Livestream | Parent | MobileApp | LivestreamController | EP10 |
-| UC-63 | Stop Livestream | Tour Guide | MobileApp | LivestreamController | EP10 |
 | UC-64 | Report Incident | Tour Guide | MobileApp | IncidentController | EP09 |
 | UC-65 | Report Missing Student | Tour Guide | MobileApp | IncidentController | EP09 |
 | UC-66 | Escalate Resolve Incident | Tour Manager | WebApp | IncidentManagementController | EP09 |
@@ -80,14 +77,12 @@
 | UC-76 | Manage Activity Template | Admin | WebApp | ActivityController | EP01 |
 | UC-77 | Offline Field Sync | Guide | MobileApp | OfflineSyncController | EP11 |
 | UC-78 | Tour Closing Confirm Handover | Tour Manager | WebApp | TourClosingController | EP12 |
-| UC-79 | Acknowledge Tracking Alert | Ops Lead | WebApp | TrackingAlertController | EP08 |
-| UC-80 | Send Field SOS | Guide | MobileApp | TrackingIncidentController | EP08 |
+| UC-79 | Xử lý cảnh báo tracking (ack / resolve) | Ops Lead | WebApp / MobileApp | TrackingAlertController | EP08 |
 | UC-81 | Create Staff Account | Admin | WebApp | AccountAdminController | EP15 |
 | UC-82 | Update Role Permissions | Admin | WebApp | AdminManagementController | EP15 |
 | UC-83 | Parent Current Tour Dashboard | Parent | MobileApp | ParentChildController | EP06 |
 | UC-84 | Verify Operation Plan Insurance | Tour Manager | WebApp | OperationPlanInsuranceController | EP05 |
 | UC-85 | Lock Operation Plan Roster | Ops Lead | WebApp | OperationPlanController | EP05 |
-| UC-86 | Register GPS Tracking Device | Admin | WebApp | TrackerController | EP05 |
 | UC-87 | Manage Transport Provider | Admin | WebApp | TransportProviderController | EP05 |
 | UC-88 | Manage Vehicle Fleet | Admin | WebApp | VehicleController | EP05 |
 | UC-89 | Register Tour Guide | Admin | WebApp | TourGuideController | EP05 |
@@ -98,13 +93,11 @@
 | UC-94 | Record Staff Authorization | Ops Lead | WebApp | AuthorizationRecordController | EP04 |
 | UC-95 | Parent Submit Trip Consents | Parent | MobileApp | ParentChildController | EP06 |
 | UC-96 | Parent Enroll Linked Student Face | Parent | MobileApp | ParentChildController | EP06 |
-| UC-97 | Tour Closing Return Devices | Tour Manager | WebApp | TourClosingController | EP12 |
 | UC-98 | Tour Closing Generate Report | Tour Manager | WebApp | TourClosingController | EP12 |
 | UC-99 | Tour Closing Submit Feedback | School Representative | WebApp | TourClosingController | EP12 |
 | UC-100 | Complete Attendance Checkpoint | Guide | MobileApp | AttendanceSessionController | EP07 |
 | UC-101 | Update Pre Trip Checklist | Guide | MobileApp | AttendanceSessionController | EP07 |
 | UC-102 | Like Tour Media | Parent | MobileApp | TourMediaController | EP10 |
-| UC-103 | Get Livestream Replay | Parent | MobileApp | LivestreamController | EP10 |
 | UC-104 | Search Students And Media | Ops Lead | WebApp | SearchController | EP15 |
 | UC-105 | Register Notification Device Token | User | MobileApp | NotificationController | EP13 |
 | UC-106 | View Public Blog Post | Guest | WebApp | PublicBlogController | EP01 |
@@ -113,9 +106,24 @@
 | UC-109 | Parent Invitation Expiry Job | Scheduler | WebApp | InvitationExpiryJob | EP04 |
 | UC-110 | Face Enrollment Reminder Job | Scheduler | WebApp | FaceEnrollmentReminderJob | EP04 |
 | UC-111 | Post Tour Retention Job | Scheduler | WebApp | PostTourRetentionJob | EP15 |
-| UC-112 | Update Tracking Policy | Tour Manager | WebApp | OperationTrackingPolicyController | EP08 |
-| UC-113 | View Tracking Trail Snapshot | Parent | WebApp | TrackingTrailController | EP08 |
 | UC-114 | Assign Operation Plan | Admin | WebApp | OperationPlanController | EP05 |
+
+## UC đã loại (không còn trong sản phẩm)
+
+| UC ID | Title | Lý do |
+|---|---|---|
+| UC-53 | Assign Tracking Device to Operation | Bỏ GPS hardware |
+| UC-56 | Record Vehicle Departure Journey | Hành trình xe tạo khi chạy lịch trình |
+| UC-58 | Replace Tracker by QR Scan | Không còn tracker |
+| UC-61 | Start Livestream | Livestream đã gỡ |
+| UC-62 | Watch Livestream | Livestream đã gỡ |
+| UC-63 | Stop Livestream | Livestream đã gỡ |
+| UC-80 | Send Field SOS | SOS tracker/MQTT đã gỡ |
+| UC-86 | Register GPS Tracking Device | Không còn kho thiết bị GPS |
+| UC-97 | Tour Closing Return Devices | Không còn thu hồi tracker |
+| UC-103 | Get Livestream Replay | VOD/LiveKit không còn |
+| UC-112 | Update Tracking Policy | Không còn UI |
+| UC-113 | View Tracking Trail Snapshot | Gộp vào UC-55 |
 
 ## Legacy UC map
 
@@ -136,10 +144,10 @@
 | UC-OBS-01..05 | Removed | Observer role removed; use Guide/Teacher |
 | UC-PAR-* | UC-29–UC-31, UC-42–UC-46, UC-83, UC-95–UC-96 | Parent flows |
 | UC-TEA-* | UC-47–UC-66, EP07–EP10 | Teacher shares field UCs with Guide |
-| UC-OPS-* / UC-TM-* | UC-32–UC-41, UC-70, UC-78, UC-97–UC-99 | Ops / closing |
-| UC-TRK-* | UC-53–UC-58, UC-79–UC-80, UC-86 | Tracking |
+| UC-OPS-* / UC-TM-* | UC-32–UC-41, UC-70, UC-78, UC-98–UC-99 | Ops / closing (UC-97 return devices đã loại) |
+| UC-TRK-* | UC-54, UC-55, UC-57, UC-79 | GPS điện thoại HDV (device/MQTT/livestream SOS đã loại) |
 | UC-INC-* | UC-64–UC-66 | Incidents |
-| UC-MED-* / UC-LIV-* | UC-59–UC-63, UC-102–UC-103 | Media/livestream |
+| UC-MED-* / UC-LIV-* | UC-59–UC-60, UC-102 | Media (livestream UC-61–63, UC-103 đã loại) |
 
 ## Epic → UC lists
 
@@ -166,7 +174,7 @@
 ### EP05 — Operation Planning & Resource Assignment
 - **WF / scope:** WF2
 - **Primary actors:** Tour Operator Staff, Tour Manager, Admin
-- **UCs (17):** UC-32, UC-33, UC-34, UC-35, UC-36, UC-37, UC-38, UC-39, UC-40, UC-41, UC-84, UC-85, UC-86, UC-87, UC-88, UC-89, UC-114
+- **UCs (16):** UC-32, UC-33, UC-34, UC-35, UC-36, UC-37, UC-38, UC-39, UC-40, UC-41, UC-84, UC-85, UC-87, UC-88, UC-89, UC-114
 
 ### EP06 — Parent Trip Experience
 - **WF / scope:** WF2–WF5
@@ -178,20 +186,20 @@
 - **Primary actors:** Tour Guide, Teacher
 - **UCs (8):** UC-47, UC-48, UC-49, UC-50, UC-51, UC-52, UC-100, UC-101
 
-### EP08 — GPS Tracking, Alerts & SOS
+### EP08 — GPS Tracking (điện thoại HDV)
 - **WF / scope:** WF3–WF4
-- **Primary actors:** Tour Guide, Teacher, Ops, System
-- **UCs (10):** UC-53, UC-54, UC-55, UC-56, UC-57, UC-58, UC-79, UC-80, UC-112, UC-113
+- **Primary actors:** Tour Guide, Parent, Ops
+- **UCs (4):** UC-54, UC-55, UC-57, UC-79
 
 ### EP09 — Incident & Missing Student
 - **WF / scope:** WF4
 - **Primary actors:** Tour Guide, Teacher, Tour Manager
 - **UCs (3):** UC-64, UC-65, UC-66
 
-### EP10 — Media, Livestream & Replay
+### EP10 — Media
 - **WF / scope:** WF3–WF4
 - **Primary actors:** Tour Guide, Teacher, Parent, Ops
-- **UCs (7):** UC-59, UC-60, UC-61, UC-62, UC-63, UC-102, UC-103
+- **UCs (3):** UC-59, UC-60, UC-102
 
 ### EP11 — Offline Field Sync
 - **WF / scope:** WF3–WF4
@@ -201,7 +209,7 @@
 ### EP12 — Tour Closing & Evaluation
 - **WF / scope:** WF5
 - **Primary actors:** Tour Guide, Teacher, Ops, Tour Manager, School, Parent
-- **UCs (5):** UC-70, UC-78, UC-97, UC-98, UC-99
+- **UCs (4):** UC-70, UC-78, UC-98, UC-99
 
 ### EP13 — Notification Delivery
 - **WF / scope:** Cross-cutting
