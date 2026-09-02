@@ -215,9 +215,14 @@ build-insightface:
     - docker push "$CI_REGISTRY_IMAGE/ventourkid-insightface:latest"
   rules: *insightface-rules
 
+# aquasec/trivy ENTRYPOINT is `trivy`, so GitLab's `sh -c` becomes `trivy sh` unless we clear it.
+.trivy-image: &trivy-image
+  name: aquasec/trivy:0.66.0
+  entrypoint: [""]
+
 trivy-backend:
   stage: scan
-  image: aquasec/trivy:latest
+  image: *trivy-image
   variables:
     TRIVY_USERNAME: $CI_REGISTRY_USER
     TRIVY_PASSWORD: $CI_REGISTRY_PASSWORD
@@ -228,7 +233,7 @@ trivy-backend:
 
 trivy-frontend:
   stage: scan
-  image: aquasec/trivy:latest
+  image: *trivy-image
   variables:
     TRIVY_USERNAME: $CI_REGISTRY_USER
     TRIVY_PASSWORD: $CI_REGISTRY_PASSWORD
