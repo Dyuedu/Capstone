@@ -4,7 +4,7 @@
 -- Mục đích:
 --   Chuẩn bị một tour riêng cho Stage 2 ở trạng thái READY để demo vận hành.
 --   Ưu tiên tái sử dụng dữ liệu có sẵn trong Supabase:
---     - Không tạo account mới.
+--     - Chuẩn hóa account demo cần dùng để đăng nhập nhanh.
 --     - Không tạo tour package mới.
 --     - Chỉ tạo booking/contract/operation plan demo vì DB hiện chưa có plan READY.
 --
@@ -21,20 +21,228 @@
 --   HDV xe 02:       tuananhtenvip@gmail.com
 --   HDV xe 03:       duyhvhe180050@fpt.edu.vn
 --   Giáo viên:       tuananhhercules@gmail.com, he186184tranxuanchien@gmail.com, 0367743796.fhd@gmail.com
---   Phụ huynh Google: hoangduy20407@gmail.com, daohoang2911@gmail.com
+--   Phụ huynh:       hoangduy20407@gmail.com, daohoang2911@gmail.com
 --
--- Mật khẩu các account LOCAL: Hoangduy@07
--- Phụ huynh đăng nhập bằng Google, không dùng mật khẩu LOCAL.
+-- Mật khẩu email/password: Hoangduy@07
+-- Phụ huynh vẫn giữ provider GOOGLE nhưng được seed password để đăng nhập nhanh bằng email/password.
 --
 -- Namespace ID: d2e50000-0000-4000-8000-xxxxxxxxxxxx
 -- Operation Plan ID: d2e50000-0000-4000-8000-000000000004
 -- Ngày vận hành: CURRENT_DATE + 2.
--- Idempotent: có thể chạy lại; script chỉ xoá/tạo lại dữ liệu thuộc namespace demo này.
+-- Idempotent: có thể chạy lại; script chuẩn hóa account demo và chỉ xoá/tạo lại dữ liệu tour thuộc namespace demo này.
 -- =====================================================================
 
 BEGIN;
 
--- 0) Cleanup re-run theo namespace demo
+-- 0) Account demo để đăng nhập nhanh
+-- password_hash = BCrypt("Hoangduy@07")
+DO $$
+DECLARE
+  missing text;
+BEGIN
+  SELECT string_agg(c, ', ' ORDER BY c)
+  INTO missing
+  FROM (VALUES
+    ('ADMIN'),
+    ('SALES_STAFF'),
+    ('SCHOOL_REPRESENTATIVE'),
+    ('TOUR_OPERATOR_STAFF'),
+    ('TOUR_MANAGER'),
+    ('TOUR_GUIDE'),
+    ('TEACHER'),
+    ('PARENT')
+  ) AS need(c)
+  WHERE NOT EXISTS (SELECT 1 FROM public.roles r WHERE r.code = need.c);
+
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION
+      'Missing roles in public.roles: %. Start API once so RBAC roles are seeded, then re-run this script.',
+      missing;
+  END IF;
+END $$;
+
+WITH demo_accounts AS (
+  SELECT * FROM (VALUES
+    ('a0000000-0000-4000-8000-000000000001'::uuid, 'admin@test.vn',                         'Test Admin',                'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000901'::uuid, 'giaphotboycp123@gmail.com',             'Giáp Phan Quang',           'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000902'::uuid, 'duyfa93@gmail.com',                     'Hoàng Văn Duy',             'LOCAL'),
+    ('8d065b6d-67c4-42d9-ae95-78a82ae7429c'::uuid, 'thuthaox7@gmail.com',                   'Bùi Thị Thu Thảo',          'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000903'::uuid, 'giapnetherite6767@gmail.com',           'Đại Diện Trường Demo',      'LOCAL'),
+    ('e8e8432e-44d5-4df8-9f13-986c51dc98d9'::uuid, 'giappqhe186239@fpt.edu.vn',             'Phan Quang Giáp',           'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000904'::uuid, '01687911232.fhd@gmail.com',             'Phạm Văn Long',             'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000905'::uuid, 'thanhgiongfhd@gmail.com',               'Tour Manager Demo',         'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000906'::uuid, 'anhcpthe186751@fpt.edu.vn',             'Cao Phan Tuấn Anh',         'LOCAL'),
+    ('81a6916b-328f-4672-8ec0-4e85db0e3898'::uuid, 'trunkvtv123@gmail.com',                 'Trần Khánh Vinh',           'LOCAL'),
+    ('ce956a8b-e6aa-45b1-9f5e-24019a51b750'::uuid, 'tuananhtenvip@gmail.com',               'Tuấn Anh',                  'LOCAL'),
+    ('49f66f33-9a9e-4309-af3b-6a4126d1706f'::uuid, 'duyhvhe180050@fpt.edu.vn',              'Hoàng Văn Duy',             'LOCAL'),
+    ('1f9c3021-2923-4de7-8b5f-c2097eb0f6be'::uuid, 'tuananhhercules@gmail.com',             'Lâm Thị Kim Oanh',          'LOCAL'),
+    ('f36bc432-3314-4af9-afb8-6689be18e561'::uuid, 'he186184tranxuanchien@gmail.com',       'Trương Văn Phúc',           'LOCAL'),
+    ('849fe2ea-0e16-4093-a1af-70fb4a2a7bce'::uuid, '0367743796.fhd@gmail.com',              'Đinh Thị Hạnh',             'LOCAL'),
+    ('b1452ce8-35aa-4aa3-8ecf-71eb3ce89951'::uuid, 'hoangduy20407@gmail.com',               'Hoàng Duy',                 'GOOGLE'),
+    ('15f9be7d-b57c-46cb-a9f8-0a7c8ceffe1f'::uuid, 'daohoang2911@gmail.com',                'Hoàng Đào',                 'GOOGLE')
+  ) AS t(id, email, full_name, auth_provider)
+)
+UPDATE public.accounts a
+SET
+  email = 'archived+' || replace(a.id::text, '-', '') || '@stage2-demo.local',
+  updated_at = NOW()
+WHERE EXISTS (
+  SELECT 1 FROM demo_accounts d
+  WHERE lower(d.email) = lower(a.email)
+    AND d.id <> a.id
+);
+
+INSERT INTO public.accounts (
+  id, phone_number, email, password_hash, full_name, status, auth_provider,
+  terms_accepted_at, terms_version, created_at, updated_at, must_change_password,
+  invitation_activated_at
+)
+SELECT
+  d.id,
+  NULL,
+  d.email,
+  '$2a$10$lQ0yx3bLSEQpQdHm2fJq5OcASOgs6ml8v3aAij3gaZze7u0usl19i',
+  d.full_name,
+  'ACTIVE',
+  d.auth_provider,
+  NOW(),
+  '2026-09-demo',
+  NOW(),
+  NOW(),
+  FALSE,
+  NOW()
+FROM (VALUES
+    ('a0000000-0000-4000-8000-000000000001'::uuid, 'admin@test.vn',                         'Test Admin',                'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000901'::uuid, 'giaphotboycp123@gmail.com',             'Giáp Phan Quang',           'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000902'::uuid, 'duyfa93@gmail.com',                     'Hoàng Văn Duy',             'LOCAL'),
+    ('8d065b6d-67c4-42d9-ae95-78a82ae7429c'::uuid, 'thuthaox7@gmail.com',                   'Bùi Thị Thu Thảo',          'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000903'::uuid, 'giapnetherite6767@gmail.com',           'Đại Diện Trường Demo',      'LOCAL'),
+    ('e8e8432e-44d5-4df8-9f13-986c51dc98d9'::uuid, 'giappqhe186239@fpt.edu.vn',             'Phan Quang Giáp',           'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000904'::uuid, '01687911232.fhd@gmail.com',             'Phạm Văn Long',             'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000905'::uuid, 'thanhgiongfhd@gmail.com',               'Tour Manager Demo',         'LOCAL'),
+    ('d2e50000-0000-4000-8000-000000000906'::uuid, 'anhcpthe186751@fpt.edu.vn',             'Cao Phan Tuấn Anh',         'LOCAL'),
+    ('81a6916b-328f-4672-8ec0-4e85db0e3898'::uuid, 'trunkvtv123@gmail.com',                 'Trần Khánh Vinh',           'LOCAL'),
+    ('ce956a8b-e6aa-45b1-9f5e-24019a51b750'::uuid, 'tuananhtenvip@gmail.com',               'Tuấn Anh',                  'LOCAL'),
+    ('49f66f33-9a9e-4309-af3b-6a4126d1706f'::uuid, 'duyhvhe180050@fpt.edu.vn',              'Hoàng Văn Duy',             'LOCAL'),
+    ('1f9c3021-2923-4de7-8b5f-c2097eb0f6be'::uuid, 'tuananhhercules@gmail.com',             'Lâm Thị Kim Oanh',          'LOCAL'),
+    ('f36bc432-3314-4af9-afb8-6689be18e561'::uuid, 'he186184tranxuanchien@gmail.com',       'Trương Văn Phúc',           'LOCAL'),
+    ('849fe2ea-0e16-4093-a1af-70fb4a2a7bce'::uuid, '0367743796.fhd@gmail.com',              'Đinh Thị Hạnh',             'LOCAL'),
+    ('b1452ce8-35aa-4aa3-8ecf-71eb3ce89951'::uuid, 'hoangduy20407@gmail.com',               'Hoàng Duy',                 'GOOGLE'),
+    ('15f9be7d-b57c-46cb-a9f8-0a7c8ceffe1f'::uuid, 'daohoang2911@gmail.com',                'Hoàng Đào',                 'GOOGLE')
+) AS d(id, email, full_name, auth_provider)
+ON CONFLICT (id) DO UPDATE SET
+  phone_number = NULL,
+  email = EXCLUDED.email,
+  password_hash = EXCLUDED.password_hash,
+  full_name = EXCLUDED.full_name,
+  status = 'ACTIVE',
+  auth_provider = EXCLUDED.auth_provider,
+  terms_accepted_at = EXCLUDED.terms_accepted_at,
+  terms_version = EXCLUDED.terms_version,
+  must_change_password = FALSE,
+  invitation_activated_at = EXCLUDED.invitation_activated_at,
+  updated_at = NOW();
+
+INSERT INTO public.account_roles (account_id, role_id, assigned_at)
+SELECT m.account_id, r.id, NOW()
+FROM (VALUES
+  ('a0000000-0000-4000-8000-000000000001'::uuid, 'ADMIN'),
+  ('d2e50000-0000-4000-8000-000000000901'::uuid, 'SALES_STAFF'),
+  ('d2e50000-0000-4000-8000-000000000902'::uuid, 'SALES_STAFF'),
+  ('8d065b6d-67c4-42d9-ae95-78a82ae7429c'::uuid, 'SCHOOL_REPRESENTATIVE'),
+  ('d2e50000-0000-4000-8000-000000000903'::uuid, 'SCHOOL_REPRESENTATIVE'),
+  ('e8e8432e-44d5-4df8-9f13-986c51dc98d9'::uuid, 'TOUR_OPERATOR_STAFF'),
+  ('d2e50000-0000-4000-8000-000000000904'::uuid, 'TOUR_OPERATOR_STAFF'),
+  ('d2e50000-0000-4000-8000-000000000905'::uuid, 'TOUR_MANAGER'),
+  ('d2e50000-0000-4000-8000-000000000906'::uuid, 'TOUR_MANAGER'),
+  ('81a6916b-328f-4672-8ec0-4e85db0e3898'::uuid, 'TOUR_GUIDE'),
+  ('ce956a8b-e6aa-45b1-9f5e-24019a51b750'::uuid, 'TOUR_GUIDE'),
+  ('49f66f33-9a9e-4309-af3b-6a4126d1706f'::uuid, 'TOUR_GUIDE'),
+  ('1f9c3021-2923-4de7-8b5f-c2097eb0f6be'::uuid, 'TEACHER'),
+  ('f36bc432-3314-4af9-afb8-6689be18e561'::uuid, 'TEACHER'),
+  ('849fe2ea-0e16-4093-a1af-70fb4a2a7bce'::uuid, 'TEACHER'),
+  ('b1452ce8-35aa-4aa3-8ecf-71eb3ce89951'::uuid, 'PARENT'),
+  ('15f9be7d-b57c-46cb-a9f8-0a7c8ceffe1f'::uuid, 'PARENT')
+) AS m(account_id, role_code)
+JOIN public.roles r ON r.code = m.role_code
+ON CONFLICT (account_id, role_id) DO NOTHING;
+
+CREATE TEMP TABLE stage2_demo_profiles ON COMMIT DROP AS
+SELECT * FROM (VALUES
+  ('d2e50000-0000-4000-8000-000000001900','a0000000-0000-4000-8000-000000000001','ADMIN','c2f409d3-1551-4a3c-b87f-824895abcece','admin@test.vn',NULL,'Test Admin','Quản trị hệ thống',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login"}'::jsonb),
+  ('fbfe5c66-2bb2-40ee-a3d2-c53c4a329da0','d2e50000-0000-4000-8000-000000000901','SALES_STAFF','c2f409d3-1551-4a3c-b87f-824895abcece','giaphotboycp123@gmail.com',NULL,'Giáp Phan Quang','Nhân viên sales',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","stage":"1-and-2"}'::jsonb),
+  ('d2e50000-0000-4000-8000-000000001902','d2e50000-0000-4000-8000-000000000902','SALES_STAFF','c2f409d3-1551-4a3c-b87f-824895abcece','duyfa93@gmail.com',NULL,'Hoàng Văn Duy','Nhân viên sales dự phòng',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login"}'::jsonb),
+  ('0a965db7-16db-44ba-916c-cc877bd8ffe3','8d065b6d-67c4-42d9-ae95-78a82ae7429c','SCHOOL_REP','c2f409d3-1551-4a3c-b87f-824895abcece','thuthaox7@gmail.com',NULL,'Bùi Thị Thu Thảo','Đại diện trường',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","stage":"2"}'::jsonb),
+  ('d2e50000-0000-4000-8000-000000001903','d2e50000-0000-4000-8000-000000000903','SCHOOL_REP','c2f409d3-1551-4a3c-b87f-824895abcece','giapnetherite6767@gmail.com',NULL,'Đại Diện Trường Demo','Đại diện trường',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","stage":"1"}'::jsonb),
+  ('889fc433-d430-4525-8c48-8874ca10a0fa','e8e8432e-44d5-4df8-9f13-986c51dc98d9','TOUR_OPERATOR_STAFF','c2f409d3-1551-4a3c-b87f-824895abcece','giappqhe186239@fpt.edu.vn',NULL,'Phan Quang Giáp','Điều hành tour',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","stage":"2"}'::jsonb),
+  ('d2e50000-0000-4000-8000-000000001904','d2e50000-0000-4000-8000-000000000904','TOUR_OPERATOR_STAFF','c2f409d3-1551-4a3c-b87f-824895abcece','01687911232.fhd@gmail.com',NULL,'Phạm Văn Long','Điều hành dự phòng',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login"}'::jsonb),
+  ('9454a78d-6066-4dfa-89a7-28c144bde104','d2e50000-0000-4000-8000-000000000905','TOUR_MANAGER','c2f409d3-1551-4a3c-b87f-824895abcece','thanhgiongfhd@gmail.com',NULL,'Tour Manager Demo','Quản lý tour',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","stage":"2"}'::jsonb),
+  ('d2e50000-0000-4000-8000-000000001906','d2e50000-0000-4000-8000-000000000906','TOUR_MANAGER','c2f409d3-1551-4a3c-b87f-824895abcece','anhcpthe186751@fpt.edu.vn',NULL,'Cao Phan Tuấn Anh','Quản lý tour dự phòng',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login"}'::jsonb),
+  ('e32a8a33-f536-434e-aecd-5333eb77c073','81a6916b-328f-4672-8ec0-4e85db0e3898','TOUR_GUIDE','c2f409d3-1551-4a3c-b87f-824895abcece','trunkvtv123@gmail.com',NULL,'Trần Khánh Vinh','Hướng dẫn viên xe 01','HDV-STAGE2-01','ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","vehicle":"Xe 01"}'::jsonb),
+  ('595248cc-1de8-4ff8-b4a4-54f0ea7d5fd7','ce956a8b-e6aa-45b1-9f5e-24019a51b750','TOUR_GUIDE','c2f409d3-1551-4a3c-b87f-824895abcece','tuananhtenvip@gmail.com',NULL,'Tuấn Anh','Hướng dẫn viên xe 02','HDV-STAGE2-02','ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","vehicle":"Xe 02"}'::jsonb),
+  ('7b48e741-867c-48dd-83bd-d25334007b71','49f66f33-9a9e-4309-af3b-6a4126d1706f','TOUR_GUIDE','c2f409d3-1551-4a3c-b87f-824895abcece','duyhvhe180050@fpt.edu.vn',NULL,'Hoàng Văn Duy','Hướng dẫn viên xe 03','HDV-STAGE2-03','ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","vehicle":"Xe 03"}'::jsonb),
+  ('17f9f816-1850-4e9b-a2be-d55f4569a716','1f9c3021-2923-4de7-8b5f-c2097eb0f6be','TEACHER','c2f409d3-1551-4a3c-b87f-824895abcece','tuananhhercules@gmail.com',NULL,'Lâm Thị Kim Oanh','Giáo viên xe 01',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","vehicle":"Xe 01"}'::jsonb),
+  ('d531e04f-8c92-46b1-b692-720c56e0e105','f36bc432-3314-4af9-afb8-6689be18e561','TEACHER','c2f409d3-1551-4a3c-b87f-824895abcece','he186184tranxuanchien@gmail.com',NULL,'Trương Văn Phúc','Giáo viên xe 02',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","vehicle":"Xe 02"}'::jsonb),
+  ('0afb79fc-7a63-44b6-83b9-d10bec047b49','849fe2ea-0e16-4093-a1af-70fb4a2a7bce','TEACHER','c2f409d3-1551-4a3c-b87f-824895abcece','0367743796.fhd@gmail.com',NULL,'Đinh Thị Hạnh','Giáo viên xe 03',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","vehicle":"Xe 03"}'::jsonb),
+  ('b8ef14a8-8711-41ee-93d6-3b34abfb0c93','b1452ce8-35aa-4aa3-8ecf-71eb3ce89951','PARENT','c2f409d3-1551-4a3c-b87f-824895abcece','hoangduy20407@gmail.com',NULL,'Hoàng Duy','Phụ huynh xe 01',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","vehicle":"Xe 01","provider":"GOOGLE"}'::jsonb),
+  ('5fe6bd48-bcaf-4927-9bf9-23c80e49dae5','15f9be7d-b57c-46cb-a9f8-0a7c8ceffe1f','PARENT','c2f409d3-1551-4a3c-b87f-824895abcece','daohoang2911@gmail.com',NULL,'Hoàng Đào','Phụ huynh xe 02-03',NULL,'ACTIVE',NOW(),NOW(),'{"demo":"stage2-login","vehicle":"Xe 02-03","provider":"GOOGLE"}'::jsonb)
+) AS t(
+  id, account_id, role_type, school_id, contact_email, contact_phone,
+  full_name, position_title, guide_code, status, created_at, updated_at,
+  attrs
+);
+
+UPDATE public.user_profiles up
+SET
+  account_id = dp.account_id::uuid,
+  role_type = dp.role_type,
+  school_id = dp.school_id::uuid,
+  contact_email = dp.contact_email,
+  contact_phone = dp.contact_phone,
+  full_name = dp.full_name,
+  position_title = dp.position_title,
+  guide_code = dp.guide_code,
+  status = dp.status,
+  attrs = dp.attrs,
+  updated_at = NOW()
+FROM stage2_demo_profiles dp
+WHERE up.id = dp.id::uuid;
+
+INSERT INTO public.user_profiles (
+  id, account_id, role_type, school_id, contact_email, contact_phone,
+  full_name, position_title, guide_code, status, created_at, updated_at,
+  attrs
+)
+SELECT
+  dp.id::uuid,
+  dp.account_id::uuid,
+  dp.role_type,
+  dp.school_id::uuid,
+  dp.contact_email,
+  dp.contact_phone,
+  dp.full_name,
+  dp.position_title,
+  dp.guide_code,
+  dp.status,
+  dp.created_at,
+  dp.updated_at,
+  dp.attrs
+FROM stage2_demo_profiles dp
+ON CONFLICT (account_id) DO UPDATE SET
+  id = EXCLUDED.id,
+  account_id = EXCLUDED.account_id,
+  role_type = EXCLUDED.role_type,
+  school_id = EXCLUDED.school_id,
+  contact_email = EXCLUDED.contact_email,
+  contact_phone = EXCLUDED.contact_phone,
+  full_name = EXCLUDED.full_name,
+  position_title = EXCLUDED.position_title,
+  guide_code = EXCLUDED.guide_code,
+  status = 'ACTIVE',
+  attrs = EXCLUDED.attrs,
+  updated_at = NOW();
+
+-- 1) Cleanup re-run theo namespace demo
 DELETE FROM public.attendance_records
 WHERE session_id IN (
   SELECT id FROM public.attendance_sessions
@@ -553,3 +761,36 @@ LEFT JOIN public.authorization_records ar ON ar.operation_plan_id = op.id
 LEFT JOIN public.trip_field_grants tfg ON tfg.operation_plan_id = op.id AND tfg.status = 'ACTIVE'
 WHERE op.id = 'd2e50000-0000-4000-8000-000000000004'
 GROUP BY op.id, op.status, op.planned_date, b.status, tp.name;
+
+SELECT
+  a.email,
+  a.auth_provider,
+  a.status,
+  a.must_change_password,
+  string_agg(r.code, ', ' ORDER BY r.code) AS roles,
+  up.role_type AS profile_role
+FROM public.accounts a
+JOIN public.account_roles ar ON ar.account_id = a.id
+JOIN public.roles r ON r.id = ar.role_id
+LEFT JOIN public.user_profiles up ON up.account_id = a.id
+WHERE lower(a.email) IN (
+  'admin@test.vn',
+  'giaphotboycp123@gmail.com',
+  'duyfa93@gmail.com',
+  'thuthaox7@gmail.com',
+  'giapnetherite6767@gmail.com',
+  'giappqhe186239@fpt.edu.vn',
+  '01687911232.fhd@gmail.com',
+  'thanhgiongfhd@gmail.com',
+  'anhcpthe186751@fpt.edu.vn',
+  'trunkvtv123@gmail.com',
+  'tuananhtenvip@gmail.com',
+  'duyhvhe180050@fpt.edu.vn',
+  'tuananhhercules@gmail.com',
+  'he186184tranxuanchien@gmail.com',
+  '0367743796.fhd@gmail.com',
+  'hoangduy20407@gmail.com',
+  'daohoang2911@gmail.com'
+)
+GROUP BY a.email, a.auth_provider, a.status, a.must_change_password, up.role_type
+ORDER BY a.email;
