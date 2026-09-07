@@ -147,7 +147,7 @@ snyk-backend:
   script:
     - mvn --version
     - snyk --version
-    - snyk test --file=pom.xml --severity-threshold=high
+    - snyk test --file=pom.xml --severity-threshold=high --policy-path=.snyk
   allow_failure: true
   rules:
     - if: '$SNYK_TOKEN && $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
