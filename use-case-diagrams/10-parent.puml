@@ -1,0 +1,49 @@
+@startuml 10-parent
+' VentourKid - UCD: Parent (Mobile, inherits User)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+title UCD - Parent
+
+actor "User" as U
+actor "Parent" as PR
+actor "InsightFace" as IF
+actor "Email Service (Gmail SMTP)" as MAIL
+actor "Firebase Cloud Messaging" as FCM
+
+PR --|> U
+
+rectangle "VentourKid" {
+  usecase "UC-NTF-03 Receive push notification" as NTF03
+  usecase "UC-REG-03 Register parent account" as REG03
+  usecase "UC-RST-03 Link child (parent-child)" as RST03
+  usecase "UC-RST-04 Grant / revoke trip consent" as RST04
+  usecase "UC-RST-06 Enroll child face" as RST06
+  usecase "UC-MED-04 View media / newsfeed (parent)" as MED04
+  usecase "UC-BKG-05 Submit post-tour feedback" as BKG05
+  usecase "UC-IAM-07 Verify OTP" as IAM07
+}
+
+PR --> NTF03
+PR --> REG03
+PR --> RST03
+PR --> RST04
+PR --> RST06
+PR --> MED04
+PR --> BKG05
+
+' Parent registration and child linking both confirm an OTP (delivered by email).
+REG03 ..> IAM07 : <<include>>
+RST03 ..> IAM07 : <<include>>
+
+' Secondary-actor associations.
+IAM07 -- MAIL
+RST06 -- IF
+NTF03 -- FCM
+
+note top of PR
+  Inherits User: log in, reset password,
+  view notifications, view profile.
+  Public consent-by-link (UC-RST-05) is a Guest use case (no login).
+end note
+@enduml

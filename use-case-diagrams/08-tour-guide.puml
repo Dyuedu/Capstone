@@ -1,0 +1,72 @@
+@startuml 08-tour-guide
+' VentourKid - UCD: Tour Guide (Mobile, inherits User)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+title UCD - Tour Guide
+
+actor "User" as U
+actor "Tour Guide" as TG
+actor "InsightFace" as IF
+actor "Map4D" as MAP
+actor "Amazon S3" as S3
+actor "Firebase Cloud Messaging" as FCM
+
+TG --|> U
+
+rectangle "VentourKid" {
+  usecase "UC-NTF-03 Receive push notification" as NTF03
+
+  usecase "UC-ATT-01 View tour itinerary" as ATT01
+  usecase "UC-ATT-02 Open attendance session" as ATT02
+  usecase "UC-ATT-03 Take attendance manually" as ATT03
+  usecase "UC-ATT-04 Take attendance by face recognition" as ATT04
+  usecase "UC-ATT-06 Record actual headcount" as ATT06
+  usecase "UC-ATT-08 View attendance history" as ATT08
+  usecase "UC-ATT-10 View food-allergy alerts" as ATT10
+
+  usecase "UC-TRK-02 Send location telemetry" as TRK02
+  usecase "UC-TRK-04 Report incident" as TRK04
+  usecase "UC-TRK-06 Raise missing-student alert" as TRK06
+  usecase "UC-TRK-07 Search missing student on map" as TRK07
+
+  usecase "UC-MED-01 Upload tour media" as MED01
+  usecase "UC-CLS-01 Close tour" as CLS01
+}
+
+TG --> NTF03
+TG --> ATT01
+TG --> ATT02
+TG --> ATT03
+TG --> ATT04
+TG --> ATT06
+TG --> ATT08
+TG --> ATT10
+TG --> TRK02
+TG --> TRK04
+TG --> TRK06
+TG --> TRK07
+TG --> MED01
+TG --> CLS01
+
+' Recording attendance requires an open session (mandatory prerequisite, reused by both methods).
+' Offline capture + automatic sync is a MODE within ATT-03/ATT-04 (auto-sync on reconnect),
+' not a separate use case.
+ATT03 ..> ATT02 : <<include>>
+ATT04 ..> ATT02 : <<include>>
+' Searching the map is optional follow-up behaviour once a student is flagged missing.
+TRK07 ..> TRK06 : <<extend>>
+
+' Secondary-actor associations.
+ATT04 -- IF
+TRK02 -- MAP
+TRK07 -- MAP
+TRK04 -- S3
+MED01 -- S3
+NTF03 -- FCM
+
+note top of TG
+  Inherits User: log in, reset password,
+  view notifications, view profile.
+end note
+@enduml

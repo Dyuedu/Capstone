@@ -1,0 +1,82 @@
+@startuml 06-tour-operator-staff
+' VentourKid - UCD: Tour Operator Staff (inherits User)
+' NOTE: guide-availability search has no dedicated screen; it is part of
+' UC-OPP-03 Assign tour guide (not a separate use case).
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+title UCD - Tour Operator Staff
+
+actor "User" as U
+actor "Tour Operator Staff" as TOS
+actor "InsightFace" as IF
+actor "Map4D" as MAP
+actor "Amazon S3" as S3
+actor "Elasticsearch" as ES
+
+TOS --|> U
+
+rectangle "VentourKid" {
+  usecase "UC-CAT-01 Manage destinations" as CAT01
+  usecase "UC-CAT-02 Manage activities" as CAT02
+  usecase "UC-CAT-03 Manage tour packages" as CAT03
+
+  usecase "UC-OPP-01 View operation plan queue" as OPP01
+  usecase "UC-OPP-02 Prepare operation plan" as OPP02
+  usecase "UC-OPP-03 Assign tour guide" as OPP03
+  usecase "UC-OPP-04 Assign vehicle" as OPP04
+  usecase "UC-OPP-05 Manage preparation tasks" as OPP05
+  usecase "UC-OPP-06 Manage trip insurance" as OPP06
+  usecase "UC-OPP-07 Submit operation plan for approval" as OPP07
+  usecase "UC-OPP-09 View post-tour report" as OPP09
+
+  usecase "UC-RES-01 Manage tour guide registry" as RES01
+  usecase "UC-RES-02 Manage vehicle registry" as RES02
+  usecase "UC-RES-03 Manage tracker device registry" as RES03
+
+  usecase "UC-ATT-08 View attendance history" as ATT08
+  usecase "UC-ATT-09 Operate face-attendance console" as ATT09
+  usecase "UC-TRK-01 Monitor real-time location" as TRK01
+  usecase "UC-TRK-03 Handle tracking alerts" as TRK03
+  usecase "UC-TRK-05 Manage & resolve incidents" as TRK05
+  usecase "UC-MED-01 Upload tour media" as MED01
+  usecase "UC-MED-02 Browse media library (staff)" as MED02
+  usecase "UC-CLS-02 Prepare & confirm tour settlement" as CLS02
+}
+
+TOS --> CAT01
+TOS --> CAT02
+TOS --> CAT03
+TOS --> OPP01
+TOS --> OPP02
+TOS --> OPP07
+TOS --> OPP09
+TOS --> RES01
+TOS --> RES02
+TOS --> RES03
+TOS --> ATT08
+TOS --> ATT09
+TOS --> TRK01
+TOS --> TRK03
+TOS --> TRK05
+TOS --> MED01
+TOS --> MED02
+TOS --> CLS02
+
+' Preparing a plan incorporates these sub-steps (same actor, mandatory decomposition).
+OPP02 ..> OPP03 : <<include>>
+OPP02 ..> OPP04 : <<include>>
+OPP02 ..> OPP05 : <<include>>
+OPP02 ..> OPP06 : <<include>>
+
+' Secondary-actor associations.
+ATT09 -- IF
+ATT09 -- ES
+TRK01 -- MAP
+MED01 -- S3
+
+note top of TOS
+  Inherits User: log in, reset password,
+  view notifications, view profile.
+end note
+@enduml

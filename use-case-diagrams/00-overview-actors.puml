@@ -1,0 +1,77 @@
+@startuml 00-overview-actors
+' ============================================================
+' VentourKid - Use Case Diagram (ACTOR & SUBSYSTEM OVERVIEW)
+' Actors + generalization + system packages only.
+' Per-actor use cases are in files 01..10.
+' ============================================================
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+title VentourKid - Actor & Subsystem Overview
+
+' --- Actor generalization root ---
+actor "Guest" as G
+actor "User" as U
+
+' --- Concrete role actors ---
+actor "School Representative" as SR
+actor "Sales Staff" as SS
+actor "Tour Manager" as TM
+actor "Tour Operator Staff" as TOS
+actor "System Admin" as AD
+actor "Tour Guide" as TG
+actor "Teacher" as TC
+actor "Parent" as PR
+
+' --- External / system (secondary) actors ---
+actor "InsightFace" as IF
+actor "Map4D" as MAP
+actor "Amazon S3" as S3
+actor "OpenAI" as AI
+actor "Email Service (Gmail SMTP)" as MAIL
+actor "Firebase Cloud Messaging" as FCM
+actor "Elasticsearch" as ES
+
+' --- Generalization: User is an authenticated Guest ---
+U --|> G
+' --- Every role actor is a User ---
+SR  --|> U
+SS  --|> U
+TM  --|> U
+TOS --|> U
+AD  --|> U
+TG  --|> U
+TC  --|> U
+PR  --|> U
+
+rectangle "VentourKid System" {
+  package "PUB Public Portal" {}
+  package "IAM Identity & Access" {}
+  package "REG Registration" {}
+  package "CAT Catalog Management" {}
+  package "BKG Booking & Contract" {}
+  package "OPP Operation Planning" {}
+  package "RES Resource Management" {}
+  package "RST Roster & Consent" {}
+  package "ATT Field Attendance" {}
+  package "TRK Tracking & Safety" {}
+  package "MED Media & Newsfeed" {}
+  package "NTF Notification" {}
+  package "CLS Tour Closing & Settlement" {}
+  package "AI AI Assistant" {}
+  package "ANL Analytics & Dashboard" {}
+  package "ADM System Administration" {}
+}
+
+note bottom of U
+  User inherits Guest and adds:
+  Log in, Reset password,
+  View notifications, View profile.
+end note
+
+note bottom of G
+  Guest = unauthenticated public browsing
+  (no login). Registration & public
+  consent link live here.
+end note
+@enduml
