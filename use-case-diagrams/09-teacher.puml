@@ -1,0 +1,66 @@
+@startuml 09-teacher
+' VentourKid - UCD: Teacher (Mobile, inherits User)
+' Shares most field use cases with Tour Guide; adds vehicle-inspection confirm.
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+title UCD - Teacher
+
+actor "User" as U
+actor "Teacher" as TC
+actor "InsightFace" as IF
+actor "Map4D" as MAP
+actor "Amazon S3" as S3
+actor "Firebase Cloud Messaging" as FCM
+
+TC --|> U
+
+rectangle "VentourKid" {
+  usecase "UC-NTF-03 Receive push notification" as NTF03
+
+  usecase "UC-ATT-01 View tour itinerary" as ATT01
+  usecase "UC-ATT-02 Open attendance session" as ATT02
+  usecase "UC-ATT-03 Take attendance manually" as ATT03
+  usecase "UC-ATT-04 Take attendance by face recognition" as ATT04
+  usecase "UC-ATT-06 Record actual headcount" as ATT06
+  usecase "UC-ATT-07 Confirm vehicle inspection" as ATT07
+  usecase "UC-ATT-08 View attendance history" as ATT08
+  usecase "UC-ATT-10 View food-allergy alerts" as ATT10
+
+  usecase "UC-TRK-04 Report incident" as TRK04
+  usecase "UC-TRK-06 Raise missing-student alert" as TRK06
+  usecase "UC-TRK-07 Search missing student on map" as TRK07
+
+  usecase "UC-BKG-05 Submit post-tour feedback" as BKG05
+  usecase "UC-CLS-01 Close tour" as CLS01
+}
+
+TC --> NTF03
+TC --> ATT01
+TC --> ATT02
+TC --> ATT03
+TC --> ATT04
+TC --> ATT06
+TC --> ATT07
+TC --> ATT08
+TC --> ATT10
+TC --> TRK04
+TC --> TRK06
+TC --> TRK07
+TC --> BKG05
+TC --> CLS01
+
+ATT03 ..> ATT02 : <<include>>
+ATT04 ..> ATT02 : <<include>>
+TRK07 ..> TRK06 : <<extend>>
+
+ATT04 -- IF
+TRK07 -- MAP
+TRK04 -- S3
+NTF03 -- FCM
+
+note top of TC
+  Inherits User: log in, reset password,
+  view notifications, view profile.
+end note
+@enduml
