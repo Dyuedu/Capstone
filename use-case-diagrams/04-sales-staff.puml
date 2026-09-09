@@ -12,14 +12,14 @@ actor "Amazon S3" as S3
 SS --|> U
 
 rectangle "VentourKid" {
-  usecase "UC-ANL-02 View sales analytics" as ANL02
-  usecase "UC-BKG-06 Claim unassigned booking from queue" as BKG06
-  usecase "UC-BKG-07 Create offline booking on behalf of school" as BKG07
-  usecase "UC-BKG-08 Create proposal / quotation" as BKG08
-  usecase "UC-BKG-09 Draft & upload contract" as BKG09
-  usecase "UC-BKG-10 Submit contract for approval" as BKG10
-  usecase "UC-BKG-13 Request tour cancellation" as BKG13
-  usecase "UC-BKG-15 View contract revenue" as BKG15
+  usecase "UC-085 View sales analytics" as ANL02
+  usecase "UC-025 Claim unassigned booking from queue" as BKG06
+  usecase "UC-026 Create offline booking on behalf of school" as BKG07
+  usecase "UC-027 Create proposal / quotation" as BKG08
+  usecase "UC-028 Draft & upload contract" as BKG09
+  usecase "UC-029 Submit contract for approval" as BKG10
+  usecase "UC-032 Request tour cancellation" as BKG13
+  usecase "UC-034 View contract revenue" as BKG15
 }
 
 SS --> ANL02

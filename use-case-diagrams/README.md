@@ -17,6 +17,8 @@ Per-actor UCDs built from the actual source (web + mobile + api), legacy code ex
 | `09-teacher.puml` | Teacher (mobile) |
 | `10-parent.puml` | Parent (mobile) |
 | `USE-CASE-LIST.md` | Full use-case catalogue + complexity + relationship summary |
+| `CONTEXT-DIAGRAM-COMPONENTS.md` | Context-diagram (Level-0) components: system boundary, external entities, external systems, data flows |
+| `STATE-CHARTS.md` | State charts (states + transitions) for Booking and Operation Plan, incl. cross-machine sync |
 
 ## Actor model
 `Guest ← User ← {SR, SS, TM, TOS, AD, TG, TC, PR}`.
@@ -28,7 +30,8 @@ InsightFace · Map4D · Amazon S3 · OpenAI · Email Service (Gmail SMTP) · Fir
 (The Scheduler actor and its data-retention job are temporarily excluded from the UCD.)
 
 ## Totals
-**99 use cases** — 48 Simple · 45 Medium · 6 Complex.
+**94 use cases** — 44 Simple · 44 Medium · 6 Complex.
+IDs are a flat, contiguous sequence `UC-001…UC-094` (single table, module grouping dropped), used consistently in both `USE-CASE-LIST.md` and the `.puml` diagrams. The ID-mapping appendix in `USE-CASE-LIST.md` keeps the old module IDs for traceability. The ID-mapping appendix in `USE-CASE-LIST.md` keeps the old module IDs for traceability.
 
 ## Render
 - VS Code: PlantUML extension → open a `.puml` → `Alt+D`.

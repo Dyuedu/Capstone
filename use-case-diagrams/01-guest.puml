@@ -11,16 +11,15 @@ actor "OpenAI" as AI
 actor "Elasticsearch" as ES
 
 rectangle "VentourKid" {
-  usecase "UC-PUB-01 View homepage / intro" as PUB01
-  usecase "UC-PUB-02 Browse public tour packages" as PUB02
-  usecase "UC-PUB-03 View public tour package detail" as PUB03
-  usecase "UC-PUB-04 Read public blog / news" as PUB04
-  usecase "UC-PUB-06 View privacy policy & terms" as PUB06
-  usecase "UC-REG-01 Register user account" as REG01
-  usecase "UC-REG-02 Register school (self-registration)" as REG02
-  usecase "UC-RST-05 Provide consent via public link" as RST05
-  usecase "UC-AI-01 Chat with AI assistant" as AI01
-  usecase "UC-IAM-07 Verify OTP" as IAM07
+  usecase "UC-001 View homepage / intro" as PUB01
+  usecase "UC-002 Browse public tour packages" as PUB02
+  usecase "UC-003 View public tour package detail" as PUB03
+  usecase "UC-004 Read public blog / news" as PUB04
+  usecase "UC-005 View privacy policy & terms" as PUB06
+  usecase "UC-013 Register parent account" as REG01
+  usecase "UC-014 Register school (self-registration)" as REG02
+  usecase "UC-081 Chat with AI assistant" as AI01
+  usecase "UC-012 Verify OTP" as IAM07
 }
 
 G --> PUB01
@@ -30,7 +29,6 @@ G --> PUB04
 G --> PUB06
 G --> REG01
 G --> REG02
-G --> RST05
 G --> AI01
 
 ' Registration always verifies an OTP (delivered by email).

@@ -13,12 +13,12 @@ actor "Email Service (Gmail SMTP)" as MAIL
 U --|> G
 
 rectangle "VentourKid" {
-  usecase "UC-IAM-01 Log in" as IAM01
-  usecase "UC-IAM-03 Reset forgotten password" as IAM03
-  usecase "UC-IAM-05 View profile" as IAM05
-  usecase "UC-NTF-01 View notifications" as NTF01
-  usecase "UC-ANL-01 View role-based dashboard" as ANL01
-  usecase "UC-IAM-07 Verify OTP" as IAM07
+  usecase "UC-006 Log in" as IAM01
+  usecase "UC-008 Reset forgotten password" as IAM03
+  usecase "UC-010 View profile" as IAM05
+  usecase "UC-075 View notifications" as NTF01
+  usecase "UC-084 View role-based dashboard" as ANL01
+  usecase "UC-012 Verify OTP" as IAM07
 }
 
 U --> IAM01
@@ -34,7 +34,7 @@ IAM07 -- MAIL
 note bottom of U
   Inherited by SR, SS, TM, TOS, AD, TG, TC, PR.
   Also inherits Guest's public browsing.
-  UC-IAM-05 (View profile) is implemented:
+  UC-010 (View profile) is implemented:
   web ProfilePage + api ProfileController + mobile profile_page.
 end note
 @enduml
