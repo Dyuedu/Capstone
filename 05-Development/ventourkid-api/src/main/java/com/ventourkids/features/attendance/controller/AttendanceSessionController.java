@@ -133,10 +133,12 @@ public class AttendanceSessionController {
     @GetMapping("/attendance/active-tours/{tourId}/itinerary")
     public ApiResponse<ActiveAttendanceItineraryResponse> getActiveTourItinerary(
             @PathVariable UUID tourId,
+            @RequestParam(required = false) UUID operationVehicleId,
             Authentication authentication) {
         return ApiResponse.success(
                 "Active tour itinerary retrieved",
-                attendanceSessionService.getActiveTourItinerary(actorId(authentication), tourId));
+                attendanceSessionService.getActiveTourItinerary(
+                        actorId(authentication), tourId, operationVehicleId));
     }
 
     @Operation(summary = "Mark a checkpoint complete for the guide's vehicle and advance to the next stop")
@@ -164,6 +166,19 @@ public class AttendanceSessionController {
                 "Manual checkpoint arrival recorded",
                 attendanceSessionService.recordManualCheckpointArrival(
                         actorId(authentication), tourId, operationVehicleId, checkpointId, request));
+    }
+
+    @Operation(summary = "Mark the catalog activity at a destination checkpoint as done")
+    @PostMapping("/attendance/active-tours/{tourId}/vehicles/{operationVehicleId}/checkpoints/{checkpointId}/activity-done")
+    public ApiResponse<CheckpointProgressResponse> markCheckpointActivityDone(
+            @PathVariable UUID tourId,
+            @PathVariable UUID operationVehicleId,
+            @PathVariable UUID checkpointId,
+            Authentication authentication) {
+        return ApiResponse.success(
+                "Checkpoint activity marked done",
+                attendanceSessionService.markCheckpointActivityDone(
+                        actorId(authentication), tourId, operationVehicleId, checkpointId));
     }
 
     @Operation(summary = "Send OTP for teacher vehicle inspection confirmation")

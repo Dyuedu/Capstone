@@ -3,6 +3,9 @@ package com.ventourkids.features.tracking.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ventourkids.features.tracking.entity.TelemetryEvent;
+import com.ventourkids.features.tracking.repository.TrackingQueryJdbcRepository;
+import com.ventourkids.management.operationplan.entity.OperationVehicle;
+import com.ventourkids.management.operationplan.repository.OperationVehicleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,6 +21,9 @@ public class TelemetrySyncProcessor {
 
     private final TrackingAlertService trackingAlertService;
     private final TrackingSseService trackingSseService;
+    private final GeofenceCheckpointService geofenceCheckpointService;
+    private final TrackingQueryJdbcRepository trackingQueryJdbcRepository;
+    private final OperationVehicleRepository operationVehicleRepository;
     private final ObjectMapper objectMapper;
 
     @Transactional
@@ -36,7 +42,6 @@ public class TelemetrySyncProcessor {
             }
             lastLoc.put("latitude", event.getLatitude() != null ? event.getLatitude().doubleValue() : 0.0);
             lastLoc.put("longitude", event.getLongitude() != null ? event.getLongitude().doubleValue() : 0.0);
-            lastLoc.put("headingDegrees", event.getHeadingDegrees() != null ? event.getHeadingDegrees().doubleValue() : 0.0);
             lastLoc.put("batteryLevel", event.getBatteryLevel() != null ? event.getBatteryLevel() : 100);
             lastLoc.put("recordedAt", event.getRecordedAt() != null ? event.getRecordedAt().toString() : Instant.now().toString());
             if (event.getAccuracyMeters() != null) {
@@ -51,7 +56,8 @@ public class TelemetrySyncProcessor {
                         event.getOperationPlanId(),
                         event.getTourGuideId(),
                         TrackingAlertService.TYPE_GPS_SIGNAL_LOST,
-                        "Tín hiệu GPS điện thoại HDV đã trở lại");
+                        resolveGpsRestoredNote(event));
+                geofenceCheckpointService.process(event);
             }
 
             if (event.getBatteryLevel() != null && event.getBatteryLevel() < 15) {
@@ -69,6 +75,26 @@ public class TelemetrySyncProcessor {
         } catch (Exception e) {
             log.error("Error processing telemetry for guide {}", event.getTourGuideId(), e);
         }
+    }
+
+    private String resolveGpsRestoredNote(TelemetryEvent event) {
+        String guideName = GpsSignalWatchService.displayGuideName(
+                event.getTourGuideId() == null
+                        ? null
+                        : trackingQueryJdbcRepository.findGuideFullName(event.getTourGuideId()).orElse(null));
+        String vehicleLabel = "Xe";
+        if (event.getOperationPlanId() != null && event.getTourGuideId() != null) {
+            vehicleLabel = operationVehicleRepository
+                    .findByOperationPlanIdAndTourGuideProfileId(event.getOperationPlanId(), event.getTourGuideId())
+                    .map(TelemetrySyncProcessor::vehicleLabelOf)
+                    .orElse("Xe");
+        }
+        return GpsSignalWatchService.resolveNote(guideName, vehicleLabel);
+    }
+
+    private static String vehicleLabelOf(OperationVehicle vehicle) {
+        return GpsSignalWatchService.displayVehicleLabel(
+                vehicle.getPlateNumber(), vehicle.getExternalLabel(), vehicle.getVehicleType());
     }
 
     static boolean isFreshPosition(TelemetryEvent event) {

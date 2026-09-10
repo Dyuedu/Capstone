@@ -489,6 +489,15 @@ class _FakeAttendanceRemoteDataSource implements AttendanceRemoteDataSource {
   }
 
   @override
+  Future<void> markCheckpointActivityDone({
+    required String tourId,
+    required String operationVehicleId,
+    required String checkpointId,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<Map<String, dynamic>> confirmManualArrival({
     required String tourId,
     required String operationVehicleId,
@@ -554,7 +563,10 @@ class _FakeAttendanceRemoteDataSource implements AttendanceRemoteDataSource {
   GuideTourItinerary? itineraryToReturn;
 
   @override
-  Future<GuideTourItinerary> getTourItinerary(String tourId) async {
+  Future<GuideTourItinerary> getTourItinerary(
+    String tourId, {
+    String? operationVehicleId,
+  }) async {
     final itinerary = itineraryToReturn;
     if (itinerary == null) throw UnimplementedError();
     return itinerary;

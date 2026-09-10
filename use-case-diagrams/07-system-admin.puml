@@ -1,0 +1,53 @@
+@startuml 07-system-admin
+' VentourKid - UCD: System Admin (inherits User)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+title UCD - System Admin
+
+actor "User" as U
+actor "System Admin" as AD
+
+AD --|> U
+
+rectangle "VentourKid" {
+  usecase "UC-015 View registered schools" as REG04
+  usecase "UC-019 Manage blog / news posts" as CAT04
+  usecase "UC-087 Manage users" as ADM01
+  usecase "UC-088 Manage roles & permissions" as ADM02
+  usecase "UC-089 View audit log" as ADM03
+  usecase "UC-090 Manage login sessions" as ADM04
+  usecase "UC-091 Manage system policies" as ADM05
+  usecase "UC-092 Configure contact site" as ADM06
+  usecase "UC-093 Manage data-retention policies" as ADM07
+  usecase "UC-094 Run dev-tools utilities" as ADM08
+  usecase "UC-082 Manage chatbot configuration" as AI02
+  usecase "UC-083 Manage chatbot knowledge base" as AI03
+  usecase "UC-073 Moderate media" as MED05
+  usecase "UC-074 Administer media library" as MED06
+}
+
+AD --> REG04
+AD --> CAT04
+AD --> ADM01
+AD --> ADM02
+AD --> ADM03
+AD --> ADM04
+AD --> ADM05
+AD --> ADM06
+AD --> ADM07
+AD --> ADM08
+AD --> AI02
+
+AD --> AI03
+AD --> MED05
+AD --> MED06
+
+' NOTE: the scheduled data-retention job (excluded) and the Scheduler
+' actor are temporarily excluded from this UCD per current scope.
+
+note top of AD
+  Inherits User: log in, reset password,
+  view notifications, view profile.
+end note
+@enduml

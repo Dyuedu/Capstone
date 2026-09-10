@@ -210,12 +210,20 @@ public class AttendanceSessionService {
 
     @Transactional(readOnly = true)
     public ActiveAttendanceItineraryResponse getActiveTourItinerary(UUID actorId, UUID tourId) {
+        return getActiveTourItinerary(actorId, tourId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public ActiveAttendanceItineraryResponse getActiveTourItinerary(
+            UUID actorId, UUID tourId, UUID requestedVehicleId) {
         ensureManagedTourInPrepWindow(actorId, tourId);
         List<ActiveAttendanceItineraryVehicleResponse> myVehicles =
                 sessionRepository.findItineraryVehicles(actorId, tourId);
         List<UUID> myVehicleIds = myVehicles.stream().map(ActiveAttendanceItineraryVehicleResponse::id).toList();
 
-        UUID primaryVehicleId = myVehicleIds.isEmpty() ? null : myVehicleIds.get(0);
+        UUID primaryVehicleId = requestedVehicleId != null && myVehicleIds.contains(requestedVehicleId)
+                ? requestedVehicleId
+                : (myVehicleIds.isEmpty() ? null : myVehicleIds.get(0));
         CheckpointProgressResponse progress = primaryVehicleId == null
                 ? null
                 : checkpointProgressService.getProgress(tourId, primaryVehicleId);
@@ -242,15 +250,22 @@ public class AttendanceSessionService {
                                     row.destinationId(),
                                     stop == null ? "PENDING" : stop.status(),
                                     stop == null ? null : stop.arrivedAt(),
-                                    stop == null ? null : stop.completedAt());
+                                    stop == null ? null : stop.completedAt(),
+                                    stop != null && stop.activityDone());
                         })
                         .toList();
 
         List<ActiveAttendanceItineraryItemResponse> rawItems =
-                sessionRepository.findItineraryItems(tourId, myVehicleIds).stream()
+                sessionRepository.findItineraryItems(
+                                tourId,
+                                primaryVehicleId == null ? List.of() : List.of(primaryVehicleId))
+                        .stream()
                         .map(row -> {
                             String executionStatus = operationPlanExecutionService.guideExecutionStatus(
-                                    row.itemKind(), row.planItemId(), row.operationVehicleId(), myVehicleIds);
+                                    row.itemKind(),
+                                    row.planItemId(),
+                                    row.operationVehicleId(),
+                                    primaryVehicleId == null ? List.of() : List.of(primaryVehicleId));
                             boolean completed = "COMPLETED".equals(executionStatus);
                             return new ActiveAttendanceItineraryItemResponse(
                                     row.planItemId(),
@@ -319,6 +334,24 @@ public class AttendanceSessionService {
         }
         return checkpointProgressService.recordManualArrival(
                 actorId, tourId, operationVehicleId, checkpointId, request);
+    }
+
+    @Transactional
+    public CheckpointProgressResponse markCheckpointActivityDone(
+            UUID actorId,
+            UUID tourId,
+            UUID operationVehicleId,
+            UUID checkpointId) {
+        ensureManagedActiveTour(actorId, tourId);
+        List<UUID> actorVehicleIds = sessionRepository.findActorVehicleIds(actorId, tourId);
+        if (!actorVehicleIds.isEmpty() && !actorVehicleIds.contains(operationVehicleId)) {
+            throw new AppException(
+                    "ATT_VEHICLE_FORBIDDEN",
+                    "Bạn không được phân công cho xe này",
+                    HttpStatus.FORBIDDEN);
+        }
+        return checkpointProgressService.markActivityDone(
+                actorId, tourId, operationVehicleId, checkpointId);
     }
 
     @Transactional(readOnly = true)

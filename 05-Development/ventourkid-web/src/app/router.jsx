@@ -285,6 +285,11 @@ export const router = createBrowserRouter([
               },
 
               {
+                // ⚠️ DEV/TEST LEFTOVER (not a business use case): early web prototype of face
+                // attendance before it moved to mobile. Attendance/enrollment are field tasks
+                // (Tour Guide/Teacher/Parent), never Tour Operator Staff. Not in the nav; reuses
+                // the field ATTENDANCE_OPERATE permission; duplicates AttendanceHistoryPage /
+                // StaffTourMediaPage. Formerly UC-059 (removed from the use-case catalogue). TODO: remove.
                 path: '/face-ops',
                 element: requirePerm(<FaceOpsConsolePage />, PERMISSIONS.ATTENDANCE_OPERATE),
               },
@@ -449,11 +454,19 @@ export const router = createBrowserRouter([
               },
               {
                 path: '/tour-manager/post-tour-reports',
-                element: <AccessRoute permissions={[PERMISSIONS.OPERATIONPLAN_VIEW]}>{operationPlanRoute(<CompletedTourReportsPage />)}</AccessRoute>,
+                element: (
+                  <AccessRoute permissions={[PERMISSIONS.OPERATIONPLAN_VIEW, PERMISSIONS.OPERATIONPLAN_APPROVE]}>
+                    {operationPlanRoute(<CompletedTourReportsPage />)}
+                  </AccessRoute>
+                ),
               },
               {
                 path: '/tour-manager/operation-plans/:id/post-tour-report',
-                element: <AccessRoute permissions={[PERMISSIONS.OPERATIONPLAN_VIEW]}>{operationPlanRoute(<CompletedTourReportDetailPage />)}</AccessRoute>,
+                element: (
+                  <AccessRoute permissions={[PERMISSIONS.OPERATIONPLAN_VIEW, PERMISSIONS.OPERATIONPLAN_APPROVE]}>
+                    {operationPlanRoute(<CompletedTourReportDetailPage />)}
+                  </AccessRoute>
+                ),
               },
               { path: '/notifications', element: <NotificationsPage /> },
               { path: '/assistant', element: <AiAssistantLauncherPage redirectTo="/dashboard" /> },

@@ -1,0 +1,43 @@
+@startuml 01-guest
+' VentourKid - UCD: Guest (unauthenticated). No login here.
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+title UCD - Guest (unauthenticated)
+
+actor "Guest" as G
+actor "Email Service (Gmail SMTP)" as MAIL
+actor "OpenAI" as AI
+actor "Elasticsearch" as ES
+
+rectangle "VentourKid" {
+  usecase "UC-001 View homepage / intro" as PUB01
+  usecase "UC-002 Browse public tour packages" as PUB02
+  usecase "UC-003 View public tour package detail" as PUB03
+  usecase "UC-004 Read public blog / news" as PUB04
+  usecase "UC-005 View privacy policy & terms" as PUB06
+  usecase "UC-013 Register parent account" as REG01
+  usecase "UC-014 Register school (self-registration)" as REG02
+  usecase "UC-081 Chat with AI assistant" as AI01
+  usecase "UC-012 Verify OTP" as IAM07
+}
+
+G --> PUB01
+G --> PUB02
+G --> PUB03
+G --> PUB04
+G --> PUB06
+G --> REG01
+G --> REG02
+G --> AI01
+
+' Registration always verifies an OTP (delivered by email).
+REG01 ..> IAM07 : <<include>>
+REG02 ..> IAM07 : <<include>>
+
+' Secondary-actor associations (participation, not include/extend).
+IAM07 -- MAIL
+AI01 -- AI
+' Public tour-package browse is served by Elasticsearch (Postgres fallback).
+PUB02 -- ES
+@enduml
