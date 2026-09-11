@@ -12,18 +12,18 @@ actor "Email Service (Gmail SMTP)" as MAIL
 SR --|> U
 
 rectangle "VentourKid" {
-  usecase "UC-BKG-01 Create tour booking request" as BKG01
-  usecase "UC-BKG-02 Track school bookings" as BKG02
-  usecase "UC-BKG-03 Review proposal & respond" as BKG03
-  usecase "UC-BKG-04 Review operation plan (school side)" as BKG04
-  usecase "UC-BKG-05 Submit post-tour feedback" as BKG05
-  usecase "UC-BKG-13 Request tour cancellation" as BKG13
-  usecase "UC-RST-01 Import student roster" as RST01
-  usecase "UC-RST-02 Manage student roster" as RST02
-  usecase "UC-RST-07 Invite parent / accompanying adult" as RST07
-  usecase "UC-MED-03 View tour media (school)" as MED03
-  usecase "UC-TRK-08 View school incidents" as TRK08
-  usecase "UC-CLS-03 View completed-tour report" as CLS03
+  usecase "UC-020 Create tour booking request" as BKG01
+  usecase "UC-021 Track school bookings" as BKG02
+  usecase "UC-022 Review proposal & respond" as BKG03
+  usecase "UC-023 Review operation plan (school side)" as BKG04
+  usecase "UC-024 Submit post-tour feedback" as BKG05
+  usecase "UC-032 Request tour cancellation" as BKG13
+  usecase "UC-046 Import student roster" as RST01
+  usecase "UC-047 Manage student roster" as RST02
+  usecase "UC-051 Invite parent / accompanying adult" as RST07
+  usecase "UC-071 View tour media (school)" as MED03
+  usecase "UC-067 View school incidents" as TRK08
+  usecase "UC-080 View completed-tour report" as CLS03
 }
 
 SR --> BKG01

@@ -14,17 +14,17 @@ actor "Tour Manager" as TM
 TM --|> U
 
 rectangle "VentourKid" {
-  usecase "UC-ANL-03 View operations analytics" as ANL03
-  usecase "UC-BKG-11 Approve / reject contract" as BKG11
-  usecase "UC-BKG-12 Publish contract template (versioned)" as BKG12
-  usecase "UC-BKG-14 Approve tour cancellation request" as BKG14
-  usecase "UC-BKG-16 View sales workload" as BKG16
-  usecase "UC-OPP-08 Approve / reject operation plan" as OPP08
-  usecase "UC-OPP-09 View post-tour report" as OPP09
-  usecase "UC-TRK-05 Manage & resolve incidents" as TRK05
-  usecase "UC-TRK-09 View incident statistics" as TRK09
-  usecase "UC-CLS-02 Prepare & confirm tour settlement" as CLS02
-  usecase "UC-CLS-03 View completed-tour report" as CLS03
+  usecase "UC-086 View operations analytics" as ANL03
+  usecase "UC-030 Approve / reject contract" as BKG11
+  usecase "UC-031 Publish contract template (versioned)" as BKG12
+  usecase "UC-033 Approve tour cancellation request" as BKG14
+  usecase "UC-035 View sales workload" as BKG16
+  usecase "UC-043 Approve / reject operation plan" as OPP08
+  usecase "UC-044 View post-tour report" as OPP09
+  usecase "UC-064 Manage & resolve incidents" as TRK05
+  usecase "UC-068 View incident statistics" as TRK09
+  usecase "UC-079 Prepare & confirm tour settlement" as CLS02
+  usecase "UC-080 View completed-tour report" as CLS03
 }
 
 TM --> ANL03

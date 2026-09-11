@@ -8,7 +8,6 @@ title UCD - Teacher
 
 actor "User" as U
 actor "Teacher" as TC
-actor "InsightFace" as IF
 actor "Map4D" as MAP
 actor "Amazon S3" as S3
 actor "Firebase Cloud Messaging" as FCM
@@ -16,23 +15,23 @@ actor "Firebase Cloud Messaging" as FCM
 TC --|> U
 
 rectangle "VentourKid" {
-  usecase "UC-NTF-03 Receive push notification" as NTF03
+  usecase "UC-077 Receive push notification" as NTF03
 
-  usecase "UC-ATT-01 View tour itinerary" as ATT01
-  usecase "UC-ATT-02 Open attendance session" as ATT02
-  usecase "UC-ATT-03 Take attendance manually" as ATT03
-  usecase "UC-ATT-04 Take attendance by face recognition" as ATT04
-  usecase "UC-ATT-06 Record actual headcount" as ATT06
-  usecase "UC-ATT-07 Confirm vehicle inspection" as ATT07
-  usecase "UC-ATT-08 View attendance history" as ATT08
-  usecase "UC-ATT-10 View food-allergy alerts" as ATT10
+  usecase "UC-052 View tour itinerary" as ATT01
+  usecase "UC-053 Open attendance session" as ATT02
+  usecase "UC-054 Take attendance manually" as ATT03
+  usecase "UC-055 Take attendance by face recognition" as ATT04
+  usecase "UC-056 Record actual headcount" as ATT06
+  usecase "UC-057 Confirm vehicle inspection" as ATT07
+  usecase "UC-058 View attendance history" as ATT08
+  usecase "UC-059 View food-allergy alerts" as ATT10
 
-  usecase "UC-TRK-04 Report incident" as TRK04
-  usecase "UC-TRK-06 Raise missing-student alert" as TRK06
-  usecase "UC-TRK-07 Search missing student on map" as TRK07
+  usecase "UC-063 Report incident" as TRK04
+  usecase "UC-065 Raise missing-student alert" as TRK06
+  usecase "UC-066 Search missing student on map" as TRK07
 
-  usecase "UC-BKG-05 Submit post-tour feedback" as BKG05
-  usecase "UC-CLS-01 Close tour" as CLS01
+  usecase "UC-024 Submit post-tour feedback" as BKG05
+  usecase "UC-078 Close tour" as CLS01
 }
 
 TC --> NTF03
@@ -54,7 +53,7 @@ ATT03 ..> ATT02 : <<include>>
 ATT04 ..> ATT02 : <<include>>
 TRK07 ..> TRK06 : <<extend>>
 
-ATT04 -- IF
+' UC-055 face embedding is computed on-device (bundled ONNX model); the server only matches vectors — no InsightFace service call.
 TRK07 -- MAP
 TRK04 -- S3
 NTF03 -- FCM

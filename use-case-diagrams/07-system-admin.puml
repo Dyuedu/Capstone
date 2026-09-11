@@ -11,20 +11,20 @@ actor "System Admin" as AD
 AD --|> U
 
 rectangle "VentourKid" {
-  usecase "UC-REG-04 View registered schools" as REG04
-  usecase "UC-CAT-04 Manage blog / news posts" as CAT04
-  usecase "UC-ADM-01 Manage users" as ADM01
-  usecase "UC-ADM-02 Manage roles & permissions" as ADM02
-  usecase "UC-ADM-03 View audit log" as ADM03
-  usecase "UC-ADM-04 Manage login sessions" as ADM04
-  usecase "UC-ADM-05 Manage system policies" as ADM05
-  usecase "UC-ADM-06 Configure contact site" as ADM06
-  usecase "UC-ADM-07 Manage data-retention policies" as ADM07
-  usecase "UC-ADM-08 Run dev-tools utilities" as ADM08
-  usecase "UC-AI-02 Manage chatbot configuration" as AI02
-  usecase "UC-AI-03 Manage chatbot knowledge base" as AI03
-  usecase "UC-MED-05 Moderate media" as MED05
-  usecase "UC-MED-06 Administer media library" as MED06
+  usecase "UC-015 View registered schools" as REG04
+  usecase "UC-019 Manage blog / news posts" as CAT04
+  usecase "UC-087 Manage users" as ADM01
+  usecase "UC-088 Manage roles & permissions" as ADM02
+  usecase "UC-089 View audit log" as ADM03
+  usecase "UC-090 Manage login sessions" as ADM04
+  usecase "UC-091 Manage system policies" as ADM05
+  usecase "UC-092 Configure contact site" as ADM06
+  usecase "UC-093 Manage data-retention policies" as ADM07
+  usecase "UC-094 Run dev-tools utilities" as ADM08
+  usecase "UC-082 Manage chatbot configuration" as AI02
+  usecase "UC-083 Manage chatbot knowledge base" as AI03
+  usecase "UC-073 Moderate media" as MED05
+  usecase "UC-074 Administer media library" as MED06
 }
 
 AD --> REG04
@@ -43,7 +43,7 @@ AD --> AI03
 AD --> MED05
 AD --> MED06
 
-' NOTE: the scheduled data-retention job (former UC-ADM-09) and the Scheduler
+' NOTE: the scheduled data-retention job (excluded) and the Scheduler
 ' actor are temporarily excluded from this UCD per current scope.
 
 note top of AD
