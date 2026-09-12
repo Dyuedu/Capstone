@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { FileText, Flag, Image as ImageIcon, Play } from 'lucide-react'
 
@@ -53,6 +53,7 @@ const ClosingTab = lazy(() => import('../components/ClosingTab'))
 function OperationPlanWorkspacePage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const user = useAuthStore((state) => state.user)
   const canVerifyInsurance = hasAnyPermission(user, [PERMISSIONS.OPERATIONPLAN_APPROVE])
   const canViewTourMedia = hasAnyPermission(user, [PERMISSIONS.MEDIA_VIEW])
@@ -122,6 +123,21 @@ function OperationPlanWorkspacePage() {
       return null
     }
   }, [id, navigate])
+
+  useEffect(() => {
+    const tabParam = (searchParams.get('tab') || '').trim().toLowerCase()
+    const resourceParam = (searchParams.get('resource') || '').trim().toLowerCase()
+    if (tabParam === 'resources' || tabParam === 'tài nguyên' || tabParam === 'tai-nguyen') {
+      setTab('Tài nguyên')
+    } else if (tabParam === 'checkpoints' || tabParam === 'lịch trình' || tabParam === 'lich-trinh') {
+      setTab('Lịch trình')
+    }
+    if (resourceParam === 'vehicles' || resourceParam === 'xe') {
+      setResourceTab('vehicles')
+    } else if (resourceParam === 'guides' || resourceParam === 'hdv') {
+      setResourceTab('guides')
+    }
+  }, [searchParams])
 
   useEffect(() => {
     let active = true
@@ -211,6 +227,8 @@ function OperationPlanWorkspacePage() {
   }
 
   const canEdit = plan.status === 'PLANNING'
+  const canEditVehicles =
+    canEdit || ['READY', 'IN_PROGRESS'].includes(plan.status)
   const canStart = plan.status === 'READY'
   const showClosing = ['IN_PROGRESS', 'COMPLETED'].includes(plan.status)
   const closingTab = plan.status === 'COMPLETED' ? 'Báo cáo sau tour' : 'Đóng tour'
@@ -388,7 +406,13 @@ function OperationPlanWorkspacePage() {
                     </button>
                   ))}
                 </div>
-                {resourceTab === 'vehicles' && <VehiclesTab {...tabProps} stage="resources" />}
+                {resourceTab === 'vehicles' && (
+                  <VehiclesTab
+                    {...tabProps}
+                    stage="resources"
+                    canEdit={canEditVehicles}
+                  />
+                )}
                 {resourceTab === 'guides' && <GuideAssignmentTab {...tabProps} />}
               </div>
             )}
