@@ -1,0 +1,64 @@
+@startuml Ai_Assistant_Sequence_Chat
+title 2.7.4 AI Assistant — Sequence 1/2: Chat query (UC-081)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor User
+participant "Web\nAiChatPanel" as Client
+participant AiConversationController as Ctrl
+participant AiConversationService as Conv
+participant AiStreamService as Stream
+participant AiQueryService as Query
+participant OpenAI
+database PostgreSQL
+
+User -> Client: send question
+activate Client
+Client -> Ctrl: POST /api/v1/ai/conversations
+activate Ctrl
+Ctrl -> Conv: getOrCreate(sessionId)
+activate Conv
+Conv -> PostgreSQL: AiConversation ACTIVE
+Conv --> Ctrl: conversation
+deactivate Conv
+Ctrl --> Client: 200
+deactivate Ctrl
+
+Client -> Ctrl: POST /api/v1/ai/messages/stream
+activate Ctrl
+
+alt rate limited
+  Ctrl --> Client: 429 AUTH_RATE_LIMITED
+else OK
+  Ctrl -> Stream: streamMessage(conversationId, question)
+  activate Stream
+  Stream -> Conv: saveUserMessage()
+  Stream -> Query: evaluateQuestion()
+  activate Query
+  Query --> Stream: Instant or LLM
+  deactivate Query
+
+  alt FAQ / RAG / FALLBACK
+    Stream -> Conv: saveAssistantMessage()
+    Stream --> Client: token + done
+  else LLM
+    Stream -> OpenAI: streamGenerate()
+    OpenAI --> Stream: tokens
+    Stream --> Client: token...
+    Stream -> Conv: saveAssistantMessage()
+    Stream --> Client: done
+  end
+  deactivate Stream
+  Client --> User: answer
+end
+deactivate Ctrl
+deactivate Client
+
+note over User, PostgreSQL
+  Guest or logged-in browser session.
+  SSE events: meta, token, done.
+  OpenAI fail → FALLBACK answer.
+end note
+
+@enduml

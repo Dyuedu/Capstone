@@ -1,0 +1,43 @@
+@startuml Closing_Report_Sequence_Close
+title 2.7.3 Closing — Sequence 1/3: Close tour (UC-078)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Guide
+participant "Guide Mobile\nTourClosingPage" as Client
+participant TourClosingController as Ctrl
+participant TourClosingService as Svc
+database PostgreSQL
+
+Guide -> Client: DROPOFF done / confirm attendance
+activate Client
+Client -> Ctrl: POST /api/v1/operation-plans/{id}/closing/final-attendance
+activate Ctrl
+Ctrl -> Svc: confirmFinalAttendance()
+activate Svc
+Svc -> PostgreSQL: update gates
+Svc -> PostgreSQL: IN_PROGRESS or READY_TO_COMPLETE
+Svc --> Ctrl: checklist
+Ctrl --> Client: 200
+deactivate Ctrl
+
+alt hard gates not OK
+  Svc --> Client: stay IN_PROGRESS
+else auto-complete
+  Svc -> PostgreSQL: checklist COMPLETED
+  Svc -> PostgreSQL: plan IN_PROGRESS → COMPLETED
+  Svc --> Client: COMPLETED
+  Client --> Guide: tour closed
+end
+deactivate Svc
+deactivate Client
+
+note over Guide, PostgreSQL
+  Hard gates: finalAttendance, handover, incidents.
+  Handover greens when every vehicle DROPOFF is done.
+  TOS/TM may POST .../closing/complete (CLS-009 if gates fail).
+  Report snapshot is written on complete.
+end note
+
+@enduml

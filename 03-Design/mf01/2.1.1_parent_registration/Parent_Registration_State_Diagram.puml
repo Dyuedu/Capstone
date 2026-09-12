@@ -1,0 +1,44 @@
+@startuml Parent_Registration_State_Diagram
+title 2.1.1 Parent Registration
+skinparam shadowing false
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam ArrowThickness 1.4
+
+skinparam state {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+    FontName Arial
+    FontSize 15
+    AttributeFontSize 12
+    AttributeFontColor black
+}
+
+skinparam arrow {
+    Color black
+    FontColor black
+    FontName Arial
+    FontSize 13
+}
+
+[*] --> Draft
+Draft --> OTP : send OTP
+OTP --> Registered : verify and register
+Registered --> [*]
+
+state Draft
+Draft : fill registration form
+Draft : [email exists] stay
+
+state "Awaiting OTP" as OTP
+OTP : OTP sent to email
+OTP : [wrong code] stay (max 5)
+OTP : [expired / locked] back to Draft
+
+state Registered
+Registered : account ACTIVE
+Registered : role PARENT
+
+@enduml

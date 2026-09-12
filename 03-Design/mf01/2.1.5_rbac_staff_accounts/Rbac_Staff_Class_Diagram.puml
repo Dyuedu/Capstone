@@ -1,0 +1,83 @@
+@startuml Rbac_Staff_Class_Diagram
+title 2.1.5 RBAC & Staff Accounts — Class Diagram
+scale 0.85
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontSize 12
+hide circle
+hide empty members
+
+class "Web Client" as Client <<Boundary>> {
+  +createStaff()
+  +lock / unlock()
+  +changeRole()
+  +updatePermissions()
+}
+
+class AccountAdminController <<Controller>> {
+  +listAccounts()
+  +createStaffAccount()
+  +lockAccount()
+  +unlockAccount()
+  +changeRole()
+}
+
+class AdminManagementController <<Controller>> {
+  +listRoles()
+  +listPermissions()
+  +updateRolePermissions()
+}
+
+class AccountManagementService <<Service>> {
+  +createStaffAccount()
+  +lockAccount()
+  +unlockAccount()
+  +changeRole()
+}
+
+class AdminManagementService <<Service>> {
+  +listRoles()
+  +updateRolePermissions()
+}
+
+class RefreshTokenService <<Service>>
+class PermissionCatalog <<Catalog>>
+
+class Account <<Entity>> {
+  status
+  email
+  phoneNumber
+}
+
+class Role <<Entity>> {
+  code
+  permissions : jsonb
+  systemRole = true
+}
+
+class AccountRoleAssignment <<Entity>> {
+  assignedAt
+}
+
+Client ..> AccountAdminController : REST
+Client ..> AdminManagementController : REST
+AccountAdminController --> AccountManagementService
+AdminManagementController --> AdminManagementService
+AccountManagementService --> RefreshTokenService
+AccountManagementService --> Account
+AccountManagementService --> AccountRoleAssignment
+AdminManagementService --> Role
+AdminManagementService --> PermissionCatalog
+
+Account "1" --> "*" AccountRoleAssignment
+Role "1" --> "*" AccountRoleAssignment
+
+AccountAdminController -[hidden]right- AdminManagementController
+AccountManagementService -[hidden]right- AdminManagementService
+
+note bottom of Role
+  8 system roles. Grants live in JSONB.
+  Bootstrap only when roles table is empty.
+end note
+
+@enduml

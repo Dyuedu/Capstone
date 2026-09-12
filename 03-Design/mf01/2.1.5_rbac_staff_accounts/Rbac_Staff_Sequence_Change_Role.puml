@@ -1,0 +1,47 @@
+@startuml Rbac_Staff_Sequence_Change_Role
+title 2.1.5 RBAC — Sequence 3/4: Change role (UC-087)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Admin
+participant "Web Client\nUserManagementPage" as Client
+participant AccountAdminController as Ctrl
+participant AccountManagementService as Svc
+database PostgreSQL
+
+Admin -> Client: pick one of 8 roles
+activate Client
+Client -> Ctrl: PATCH /api/v1/admin/accounts/{id}/role
+activate Ctrl
+Ctrl -> Svc: changeRole(adminId, id, newRole)
+activate Svc
+Svc -> PostgreSQL: load Account
+
+alt ANONYMIZED
+  Svc --> Ctrl: 403
+  Ctrl --> Client: 403
+  Client --> Admin: cannot modify
+else unknown role
+  Svc --> Ctrl: 400 IAM_ROLE_INVALID
+  Ctrl --> Client: 400
+  Client --> Admin: invalid role
+else OK
+  Svc -> PostgreSQL: DELETE account_roles
+  Svc -> PostgreSQL: INSERT one new assignment
+  Svc -> PostgreSQL: ensure staff profile if staff role
+  Svc -> Svc: audit ROLE_CHANGED
+  Svc --> Ctrl: AccountResponse
+  Ctrl --> Client: 200
+  Client --> Admin: next request uses new grants
+end
+deactivate Svc
+deactivate Ctrl
+deactivate Client
+
+note over Admin, PostgreSQL
+  One role per account.
+  JWT filter reads roles + permissions from DB.
+end note
+
+@enduml

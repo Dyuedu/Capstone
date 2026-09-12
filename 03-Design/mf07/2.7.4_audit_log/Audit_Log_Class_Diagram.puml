@@ -1,0 +1,51 @@
+@startuml Audit_Log_Class_Diagram
+title 2.7.4 Audit Log — Class Diagram
+scale 0.85
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontSize 12
+hide circle
+hide empty members
+
+class "Admin Web" as AdminUI <<Boundary>> {
+  +list()
+  +filter()
+}
+
+class "Feature Service" as Feat <<Service>> {
+  +writeAudit()
+}
+
+class AdminManagementController <<Controller>> {
+  +listAuditLogs()
+}
+
+class AdminManagementService <<Service>> {
+  +listAuditLogs()
+}
+
+class AuditEventService <<Service>> {
+  +write()
+}
+
+class AuditLog <<Entity>> {
+  domain
+  action
+  createdAt
+}
+
+AdminUI ..> AdminManagementController : REST GET
+AdminManagementController --> AdminManagementService
+AdminManagementService --> AuditLog
+Feat --> AuditEventService
+AuditEventService --> AuditLog
+
+AdminUI -[hidden]right- Feat
+AdminManagementController -[hidden]right- AuditEventService
+
+note bottom of AuditLog
+  Table audit_logs.
+  Insert only. No update / delete API.
+end note
+
+@enduml
