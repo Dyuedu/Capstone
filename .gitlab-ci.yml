@@ -169,10 +169,15 @@ build-backend:
     DOCKER_DRIVER: overlay2
     DOCKER_TLS_CERTDIR: "/certs"
     DOCKER_BUILDKIT: "1"
+  needs:
+    - job: validate-backend
+      artifacts: true
   before_script:
     - until docker info >/dev/null 2>&1; do sleep 1; done
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
+    # Runtime-only Dockerfile copies host/CI-built JAR (no Maven inside Docker).
+    - ls -la 05-Development/ventourkid-api/target/*.jar
     - docker build -t "$CI_REGISTRY_IMAGE/ventourkid-api:latest" -f 05-Development/ventourkid-api/Dockerfile 05-Development/ventourkid-api
     - docker push "$CI_REGISTRY_IMAGE/ventourkid-api:latest"
   rules: *backend-rules
