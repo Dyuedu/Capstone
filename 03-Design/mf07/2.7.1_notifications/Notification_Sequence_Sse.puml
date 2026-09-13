@@ -1,0 +1,45 @@
+@startuml Notification_Sequence_Sse
+title 2.7.1 Notifications — Sequence 2/3: SSE (UC-076)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor User
+participant "Web\nEventSource" as Client
+participant NotificationController as Ctrl
+participant NotificationRealtimePublisher as SSE
+participant NotificationService as Svc
+
+User -> Client: keep session open
+activate Client
+Client -> Ctrl: GET /api/v1/notifications/stream
+activate Ctrl
+Ctrl -> Svc: unreadCount(accountId)
+activate Svc
+Svc --> Ctrl: unread
+deactivate Svc
+Ctrl -> SSE: subscribe(accountId, unread)
+activate SSE
+
+alt SSE disabled
+  SSE --> Client: complete
+else OK
+  SSE --> Client: CONNECTED + unreadCount
+  deactivate Ctrl
+
+  SSE --> Client: NOTIFICATION_CREATED
+  Client --> User: badge / toast
+  SSE --> Client: UNREAD_COUNT
+  Client --> User: badge
+end
+deactivate SSE
+deactivate Client
+
+note over User, Svc
+  Web only (cookie / JWT).
+  One emitter per tab.
+  Heartbeat ping every 20s.
+  Poll every 4s if the stream drops.
+end note
+
+@enduml

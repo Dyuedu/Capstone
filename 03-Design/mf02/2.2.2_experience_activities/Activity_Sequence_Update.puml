@@ -1,0 +1,48 @@
+@startuml Activity_Sequence_Update
+title 2.2.2 Activity — Sequence 2/3: Update (UC-017)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Staff
+participant "Web Client\nActivityDetailPage" as Client
+participant ActivityController as Ctrl
+participant ActivityService as Svc
+database PostgreSQL
+
+Staff -> Client: open activity
+activate Client
+Client -> Ctrl: GET /api/v1/activities/{id}
+activate Ctrl
+Ctrl -> Svc: findById(id)
+activate Svc
+Svc -> PostgreSQL: load Activity (NORMAL)
+Svc --> Ctrl: ActivityResponse
+Ctrl --> Client: 200
+Client --> Staff: show form
+
+Staff -> Client: save name / detail / destination
+Client -> Ctrl: PATCH /api/v1/activities/{id}
+Ctrl -> Svc: update(id, form, actorId)
+Svc -> PostgreSQL: load Activity
+
+alt switch to INACTIVE destination
+  Svc --> Ctrl: 409 ACT_DESTINATION_NOT_ACTIVE
+  Ctrl --> Client: 409
+  Client --> Staff: cannot switch partner
+else same destination or new ACTIVE
+  Svc -> PostgreSQL: UPDATE name, detail, destination
+  Svc --> Ctrl: ActivityResponse
+  Ctrl --> Client: 200
+  Client --> Staff: saved
+end
+deactivate Svc
+deactivate Ctrl
+deactivate Client
+
+note over Staff, PostgreSQL
+  Current destination may already be INACTIVE:
+  fields stay editable; only a new link is blocked.
+end note
+
+@enduml

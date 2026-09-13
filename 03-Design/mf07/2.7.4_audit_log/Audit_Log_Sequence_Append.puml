@@ -1,0 +1,38 @@
+@startuml Audit_Log_Sequence_Append
+title 2.7.4 Audit Log — Sequence 2/2: Append only
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Staff
+participant "Staff / Admin Web" as Client
+participant FeatureController as Ctrl
+participant FeatureService as Feat
+participant AuditEventService as Audit
+database PostgreSQL
+
+Staff -> Client: sensitive action
+activate Client
+Client -> Ctrl: POST / PUT domain API
+activate Ctrl
+Ctrl -> Feat: execute()
+activate Feat
+Feat -> Audit: write(domain, action, actor, target)
+activate Audit
+Audit -> PostgreSQL: INSERT audit_logs
+Audit --> Feat: saved
+deactivate Audit
+Feat --> Ctrl: result
+Ctrl --> Client: 200
+deactivate Feat
+deactivate Ctrl
+Client --> Staff: action done
+deactivate Client
+
+note over Staff, PostgreSQL
+  Side-effect of identity, booking, roster,
+  operation plan, attendance, media, AI.
+  No PUT/DELETE /api/v1/admin/audit-logs.
+end note
+
+@enduml

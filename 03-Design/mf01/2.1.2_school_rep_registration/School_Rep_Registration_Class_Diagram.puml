@@ -1,0 +1,87 @@
+@startuml School_Rep_Registration_Class_Diagram
+title 2.1.2 School-rep Registration — Class Diagram
+scale 0.85
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontSize 12
+hide circle
+hide empty members
+
+class "Web Client" as Client <<Boundary>> {
+  +submit(form)
+  +verifyOtp(requestId, email, otp)
+}
+
+class SchoolRepresentativeRegistrationController <<Controller>> {
+  +submitRegistration()
+  +verifyPhoneOtp()
+  +resendEmailOtp()
+}
+
+class SchoolRepresentativeRegistrationService <<Service>> {
+  +submitRequest()
+  +verifyPhoneOtp()
+  +resendEmailOtp()
+}
+
+class OtpService <<Service>> {
+  +createRegisterOtp()
+  +verifyRegisterOtp()
+}
+
+class Account <<Entity>> {
+  email
+  phoneNumber
+  status
+}
+
+class School <<Entity>> {
+  name
+  addressLine
+  status = ACTIVE
+}
+
+class SchoolRepresentativeProfile <<Entity>> {
+  roleType = SCHOOL_REP
+}
+
+class RegistrationRequest <<Entity>> {
+  status
+}
+
+class Role <<Entity>> {
+  code = SCHOOL_REPRESENTATIVE
+}
+
+class AccountRoleAssignment <<Entity>> {
+  assignedAt
+}
+
+class OtpChallenge <<Redis>> {
+  hash / pending / attempts
+}
+
+interface EmailClient {
+  +sendOtp()
+}
+
+Client ..> SchoolRepresentativeRegistrationController : REST
+SchoolRepresentativeRegistrationController --> SchoolRepresentativeRegistrationService
+SchoolRepresentativeRegistrationService --> OtpService
+SchoolRepresentativeRegistrationService --> EmailClient
+OtpService --> OtpChallenge
+
+RegistrationRequest "*" --> "1" Account
+RegistrationRequest "*" --> "1" SchoolRepresentativeProfile
+RegistrationRequest "*" --> "1" School
+Account "1" *-- "0..1" SchoolRepresentativeProfile
+SchoolRepresentativeProfile "*" --> "1" School
+Account "1" --> "*" AccountRoleAssignment
+Role "1" --> "*" AccountRoleAssignment
+
+note bottom of SchoolRepresentativeRegistrationService
+  No proof file. No admin approval.
+  OTP on email. Role assigned after verify.
+end note
+
+@enduml

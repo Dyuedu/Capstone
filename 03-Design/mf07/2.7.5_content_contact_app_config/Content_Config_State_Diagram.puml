@@ -1,0 +1,46 @@
+@startuml Content_Config_State_Diagram
+title 2.7.5 Blog Post
+skinparam shadowing false
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam ArrowThickness 1.4
+
+skinparam state {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+    FontName Arial
+    FontSize 15
+    AttributeFontSize 12
+    AttributeFontColor black
+}
+
+skinparam arrow {
+    Color black
+    FontColor black
+    FontName Arial
+    FontSize 13
+}
+
+[*] --> Draft
+Draft --> Published : publish
+Published --> Archived : archive
+Archived --> [*]
+
+state "DRAFT" as Draft
+Draft : created here
+Draft : [update] stay
+Draft : [archive] to ARCHIVED
+
+state "PUBLISHED" as Published
+Published : on public blog
+Published : [update] stay
+Published : [already published] stay
+
+state "ARCHIVED" as Archived
+Archived : not on public list
+Archived : [edit] BLOG_ARCHIVED_READ_ONLY
+Archived : [publish] back to PUBLISHED
+
+@enduml

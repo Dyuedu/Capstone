@@ -1,0 +1,83 @@
+@startuml Ai_Assistant_Class_Diagram
+title 2.7.4 AI Assistant — Class Diagram
+scale 0.85
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontSize 12
+hide circle
+hide empty members
+
+class "Web Chat" as ChatUI <<Boundary>> {
+  +createConversation()
+  +streamMessage()
+}
+
+class "Admin Web" as AdminUI <<Boundary>> {
+  +createChunk()
+  +updateChunk()
+  +reindex()
+}
+
+class AiConversationController <<Controller>> {
+  +createConversation()
+  +streamMessage()
+}
+
+class AiChatbotAdminController <<Controller>> {
+  +createKnowledgeChunk()
+  +updateKnowledgeChunk()
+  +reindexKnowledge()
+}
+
+class AiConversationService <<Service>> {
+  +getOrCreate()
+}
+
+class AiStreamService <<Service>> {
+  +streamMessage()
+}
+
+class AiQueryService <<Service>> {
+  +evaluateQuestion()
+}
+
+class AiKnowledgeChunkService <<Service>> {
+  +create()
+  +update()
+  +loadApprovedKnowledgeChunks()
+}
+
+class AiConversation <<Entity>> {
+  sessionId
+  status
+}
+
+class AiMessage <<Entity>> {
+  role
+  content
+}
+
+class AiKnowledgeChunk <<Entity>> {
+  chunkKey
+  enabled
+}
+
+ChatUI ..> AiConversationController : REST / SSE
+AdminUI ..> AiChatbotAdminController : REST
+AiConversationController --> AiConversationService
+AiConversationController --> AiStreamService
+AiStreamService --> AiQueryService
+AiChatbotAdminController --> AiKnowledgeChunkService
+AiConversationService --> AiConversation
+AiConversation "1" --> "*" AiMessage
+AiKnowledgeChunkService --> AiKnowledgeChunk
+AiQueryService ..> AiKnowledgeChunk : RAG enabled only
+
+ChatUI -[hidden]right- AdminUI
+AiConversationController -[hidden]right- AiChatbotAdminController
+
+note bottom of AiKnowledgeChunk
+  RAG indexes enabled chunks only.
+end note
+
+@enduml

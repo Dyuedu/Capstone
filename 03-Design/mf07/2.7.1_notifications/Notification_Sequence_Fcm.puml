@@ -1,0 +1,56 @@
+@startuml Notification_Sequence_Fcm
+title 2.7.1 Notifications — Sequence 3/3: FCM (UC-077)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor MobileUser
+participant "Mobile\nPushNotificationService" as Client
+participant NotificationController as Ctrl
+participant DeviceTokenService as Tokens
+participant NotificationService as Svc
+participant FcmPushService as Fcm
+database PostgreSQL
+participant Firebase
+
+MobileUser -> Client: login / app start
+activate Client
+Client -> Ctrl: POST /api/v1/notifications/device-tokens
+activate Ctrl
+Ctrl -> Tokens: register(accountId, token)
+activate Tokens
+Tokens -> PostgreSQL: upsert DeviceToken
+Tokens --> Ctrl: saved
+deactivate Tokens
+Ctrl --> Client: 200
+deactivate Ctrl
+
+Svc -> PostgreSQL: persist Notification + UNREAD recipients
+activate Svc
+Svc -> Fcm: pushToAccounts()
+activate Fcm
+
+alt FCM disabled or not ready
+  Fcm --> Svc: skip
+else no device tokens
+  Fcm --> Svc: skip
+else UNREGISTERED token
+  Fcm -> Firebase: send
+  Firebase --> Fcm: UNREGISTERED
+  Fcm -> Tokens: unregister()
+else OK
+  Fcm -> Firebase: send data message
+  Firebase -> Client: push
+  Client --> MobileUser: system notification
+end
+deactivate Fcm
+deactivate Svc
+deactivate Client
+
+note over MobileUser, Firebase
+  Parent / Guide / Teacher on Mobile.
+  In-app + SSE still work when FCM is off.
+  Logout: DELETE .../device-tokens.
+end note
+
+@enduml

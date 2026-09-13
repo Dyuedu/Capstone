@@ -1,0 +1,52 @@
+@startuml Rbac_Staff_Sequence_Lock
+title 2.1.5 RBAC — Sequence 2/4: Lock / unlock (UC-087)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Admin
+participant "Web Client\nUserManagementPage" as Client
+participant AccountAdminController as Ctrl
+participant AccountManagementService as Svc
+participant RefreshTokenService
+database PostgreSQL
+database Redis
+
+Admin -> Client: lock account + reason
+activate Client
+Client -> Ctrl: POST /api/v1/admin/accounts/{id}/lock
+activate Ctrl
+Ctrl -> Svc: lockAccount(adminId, id, reason)
+activate Svc
+Svc -> PostgreSQL: load Account
+
+alt ANONYMIZED
+  Svc --> Ctrl: 403 IAM_ACCOUNT_ANONYMIZED
+  Ctrl --> Client: 403
+  Client --> Admin: cannot modify
+else OK
+  Svc -> PostgreSQL: status = LOCKED
+  Svc -> RefreshTokenService: revokeAll()
+  activate RefreshTokenService
+  RefreshTokenService -> Redis: revoke refresh
+  RefreshTokenService --> Svc
+  deactivate RefreshTokenService
+  Svc -> Svc: audit ACCOUNT_LOCKED
+  Svc --> Ctrl: AccountResponse
+  Ctrl --> Client: 200
+  Client --> Admin: account locked
+
+  Admin -> Client: unlock + reason
+  Client -> Ctrl: POST /api/v1/admin/accounts/{id}/unlock
+  Ctrl -> Svc: unlockAccount(adminId, id, reason)
+  Svc -> PostgreSQL: status = ACTIVE
+  Svc -> Svc: audit ACCOUNT_UNLOCKED
+  Svc --> Ctrl: AccountResponse
+  Ctrl --> Client: 200
+  Client --> Admin: can login again
+end
+deactivate Svc
+deactivate Ctrl
+deactivate Client
+
+@enduml
