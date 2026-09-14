@@ -8,8 +8,9 @@
 ###############################################################################
 services:
 
-  # Optional local database for isolated development only. The default stack uses
-  # the Supabase JDBC settings in .env and therefore does not start this service.
+  # Optional empty local database (init_database_redesigned.sql). Default stack
+  # uses POSTGRES_* in .env. To restore public_backup_0909.sql instead, use
+  # docker-compose.local-db.yml — do not start both on port 5432.
   postgres:
     profiles: ["local-postgres"]
     image: postgres:17-alpine

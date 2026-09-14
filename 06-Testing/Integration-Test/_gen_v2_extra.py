@@ -225,112 +225,15 @@ EXTRA["Face Enrollment"] = [
      "FACE GRANT + existing enroll.", "UC: PAR-07 | Platform: Mobile"),
 ]
 
-EXTRA["Attendance & Vehicle Inspection"] = [
-    ("ATT-21", "Inspection", "[Mobile] Vehicle inspection wrong OTP",
-     "1. Send inspection OTP.\n2. Enter wrong code.",
-     "- Not confirmed.",
-     "Teacher; OTP sent.", "UC: FLD-04 | Platform: Mobile"),
-    ("ATT-23", "Attendance", "[Mobile] Manual mark PRESENT (not face)",
-     "1. Open session.\n2. Mark student present by hand.",
-     "- PRESENT without face match.",
-     "Open session.", "UC: FLD-02 | Platform: Mobile"),
-    ("ATT-24", "Attendance", "[Mobile] Override attendance record",
-     "1. Override a mark if UI exists (reason if required).",
-     "- Override persisted.",
-     "Existing record.", "UC: FLD-02 | Platform: Mobile"),
-    ("ATT-26", "Checkpoint", "[Mobile] Complete checkpoint (FLD-05 complete)",
-     "1. Itinerary → select stop → complete.",
-     "- Checkpoint completed.",
-     "IN_PROGRESS.", "UC: FLD-05 | Platform: Mobile"),
-    ("ATT-27", "Checkpoint", "[Mobile] Manual arrival + reason (FLD-05)",
-     "1. Confirm manual arrival with reason.",
-     "- Arrival persisted.",
-     "IN_PROGRESS.", "UC: FLD-05 | Platform: Mobile"),
-    ("ATT-32", "Attendance", "[Mobile] Face + manual + close in one session",
-     "1. Start PICKUP.\n2. Face one enrolled student.\n3. Manual another.\n4. Close.",
-     "- Both methods in one session.",
-     "IN_PROGRESS; mixed enrolled.", "UC: FLD-02 | Platform: Mobile"),
-    ("ATT-33", "Dashboard", "[Mobile] Teacher dashboard separate from Guide",
-     "1. Login teacher.seed.\n2. Open dashboard/itinerary.",
-     "- Teacher sees assigned tour (not staff Web ops).",
-     "Teacher seed.", "UC: FLD-01 | Platform: Mobile"),
-]
+EXTRA["Attendance & Vehicle Inspection"] = []
 
-EXTRA["Tracking & Telemetry"] = [
-    ("TRK-16", "Parent", "[Mobile] Parent without GPS GRANT cannot live-track",
-     "1. Parent DENY GPS / no grant.\n2. Open tracking.",
-     "- Blocked/empty per policy.",
-     "MEDIA-only consent.", "UC: TRK-01, PUB-08 | Platform: Mobile"),
-    ("TRK-17", "Phone GPS", "[Mobile] Deny location — telemetry does not ingest",
-     "1. Deny OS location.\n2. Confirm no map movement.",
-     "- No false trail.",
-     "Guide tour.", "UC: SYS-01 | Platform: Mobile"),
-    ("TRK-20", "Claim", "[Web] Second staff claim conflict/takeover policy",
-     "1. Another staff claims same tour.",
-     "- Reject or takeover; no crash. Document actual.",
-     "Already claimed.", "UC: TRK-02 | Platform: Web"),
-    ("TRK-26", "Map", "[Both] Guide phone GPS → Parent map → Web ops board",
-     "1. Consent GPS GRANT.\n2. START tour.\n3. Guide GPS on.\n4. Parent tracking + Web `/tracking` SSE.",
-     "- Parent scoped trail; Web board updates. No LiveKit.",
-     "IN_PROGRESS + GPS GRANT.", "UC: SYS-01, TRK-01, PUB-08 | Platform: Both"),
-]
+EXTRA["Tracking & Telemetry"] = []
 
-EXTRA["Incident & Emergency"] = [
-    ("INC-16", "Field reporting", "[Mobile] Missing-student search-map opens",
-     "1. After missing-student submit, open search-map.",
-     "- Map with last phone-GPS snapshot.",
-     "Missing incident.", "UC: FLD-08 | Platform: Mobile"),
-    ("INC-27", "Management", "[Web] TM escalate only after ack (or document if OPEN→ESCALATED allowed)",
-     "1. Try escalate OPEN without ack.\n2. Ack then escalate.",
-     "- Policy documented; ESCALATED after valid path.",
-     "OPEN incident.", "UC: INC-03 | Platform: Web"),
-]
+EXTRA["Incident & Emergency"] = []
 
-EXTRA["Tour Media"] = [
-    ("MED-12", "Upload", "[Mobile] Like persist",
-     "1. Like an item.\n2. Unlike if toggle.",
-     "- Like persisted.",
-     "Existing media item.", "UC: FLD-10 | Platform: Mobile"),
-    ("MED-13", "Upload", "[Mobile] Comment persist",
-     "1. Add comment → reload.",
-     "- Comment persisted.",
-     "Existing item.", "UC: FLD-10 | Platform: Mobile"),
-    ("MED-16", "Upload", "[Mobile] Non-accompanying parent cannot field-upload (if gated)",
-     "1. Regular parent try field upload.",
-     "- Hidden/rejected unless product allows.",
-     "Non-accompanying parent.", "UC: PAR-12 | Platform: Mobile"),
-    ("MED-22", "Moderation", "[Web] Hide by policy",
-     "1. Hide item.\n2. Parent gallery.",
-     "- Hidden from parent.",
-     "Moderation permission.", "UC: MED-02 | Platform: Web"),
-    ("MED-23", "Moderation", "[Web] Delete by policy",
-     "1. Delete by policy.",
-     "- Removed.",
-     "Item allowed to delete.", "UC: MED-02 | Platform: Web"),
-    ("MED-28", "Staff view", "[Web] Staff gallery does not show other-tour leak",
-     "1. Open staff media for tour A.\n2. Confirm no tour B private items.",
-     "- Scoped to selected tour.",
-     "MEDIA_VIEW; two tours if possible.", "UC: MED-01 | Platform: Web"),
-]
+EXTRA["Tour Media"] = []
 
-EXTRA["Tour Closing & Feedback"] = [
-    ("CLS-19", "Report", "[Web] TM reject post-tour report + note (TM-10)",
-     "1. Reject with note (empty note blocked if required).",
-     "- Rejected + note.",
-     "Generated report (use a tour not already approved).", "UC: TM-10 | Platform: Web"),
-    ("CLS-25", "Closing gates", "[Both] Complete blocked if final attendance missing",
-     "1. Skip final attendance.\n2. Complete.",
-     "- Blocked.",
-     "IN_PROGRESS closing.", "UC: OPS-14, FLD-11 | Platform: Both"),
-    ("CLS-28", "Feedback", "[Both] Parent submit post-tour feedback (PAR-10)",
-     "1. After COMPLETED, parent open feedback.\n2. Rate + comment → submit.",
-     "- Feedback persisted.",
-     "COMPLETED tour; parent of student.", "UC: PAR-10 | Platform: Both"),
-    ("CLS-29", "Feedback", "[Web] School Rep submit post-tour feedback (SCH-11)",
-     "1. School open completed tour feedback.\n2. Submit.",
-     "- Feedback persisted.",
-     "COMPLETED booking of that school.", "UC: SCH-11 | Platform: Web"),
-]
+EXTRA["Tour Closing & Feedback"] = []
 
 EXTRA["Notifications"] = [
     ("NOT-10", "Inbox", "[Both] Unread count after mark-all then new event",
@@ -343,24 +246,7 @@ EXTRA["Notifications"] = [
      "Unread item with entity.", "UC: AUTH-06 | Platform: Web"),
 ]
 
-EXTRA["AI Chat Assistant"] = [
-    ("AI-13", "Admin KB", "[Web] Admin chatbot config save (ADM-08)",
-     "1. `/management/ai-assistant` config → save.",
-     "- Config persisted; guest chat still opens.",
-     "AI_CHATBOT_MANAGE.", "UC: ADM-08 | Platform: Web"),
-    ("AI-14", "Admin KB", "[Web] FAQ create/update (ADM-08)",
-     "1. Create or edit FAQ → save.",
-     "- FAQ persisted.",
-     "Admin AI.", "UC: ADM-08 | Platform: Web"),
-    ("AI-15", "Admin KB", "[Web] Knowledge chunk create/import (ADM-08)",
-     "1. `/management/ai-knowledge-chunks` create/import.",
-     "- Chunk stored.",
-     "Admin AI.", "UC: ADM-08 | Platform: Web"),
-    ("AI-18", "Query & Isolation", "[Web] School Rep cannot see another school's booking in chat",
-     "1. School A ask about School B booking id/name.",
-     "- Refusal / no leak of School B data.",
-     "Two School Reps if available.", "UC: PUB-05 | Platform: Web"),
-]
+EXTRA["AI Chat Assistant"] = []
 
 EXTRA["Reporting & Analytics"] = [
     ("ANL-14", "Sales vs TM", "[Web] Sales cannot open TM daily-ops",
