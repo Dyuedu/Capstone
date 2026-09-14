@@ -1,0 +1,83 @@
+@startuml
+!pragma layout smetana
+title UC-079 Prepare & Confirm Tour Settlement Sequence Diagram
+skinparam shadowing false
+
+actor "Tour Manager / Tour Operator Staff" as Actor
+participant "WebApp" as UI
+participant "TourSettlementController" as Ctrl
+participant "TourSettlementService" as Svc
+participant "TourSettlementRepository" as Repo
+database "PostgreSQL" as DB
+
+Actor -> UI: open tour settlement
+activate UI
+UI -> Ctrl: GET /api/v1/operation-plans/{id}/settlement
+activate Ctrl
+Ctrl -> Svc: getOrPreview(planId)
+activate Svc
+Svc -> Repo: findByPlanId
+activate Repo
+Repo -> DB: SELECT tour_settlement
+DB --> Repo: row?
+Repo --> Svc: DRAFT or empty
+deactivate Repo
+Svc --> Ctrl: TourSettlementResponse (preview figures)
+Ctrl --> UI: 200
+deactivate Ctrl
+UI --> Actor: review computed settlement
+
+== Save draft ==
+Actor -> UI: adjust / save figures
+UI -> Ctrl: PUT /api/v1/operation-plans/{id}/settlement\n(confirm=false)
+activate Ctrl
+Ctrl -> Ctrl: validate TourSettlementUpsertRequest
+Ctrl -> Svc: upsert(planId, actorId, request)
+activate Svc
+alt already CONFIRMED
+  Svc --> Ctrl: 409 SETTLE_ALREADY_CONFIRMED
+  Ctrl --> UI: 409
+  UI --> Actor: cannot edit confirmed settlement
+else OK
+  Svc -> Repo: save status=DRAFT
+  activate Repo
+  Repo -> DB: UPSERT tour_settlement
+  DB --> Repo: ok
+  deactivate Repo
+  Svc --> Ctrl: TourSettlementResponse
+  Ctrl --> UI: 200 saved
+end
+deactivate Svc
+deactivate Ctrl
+
+== Confirm ==
+Actor -> UI: confirm settlement
+UI -> Ctrl: PUT /api/v1/operation-plans/{id}/settlement\n(confirm=true)
+activate Ctrl
+Ctrl -> Svc: upsert(..., confirm=true)
+activate Svc
+Svc -> Repo: save status=CONFIRMED
+activate Repo
+Repo -> DB: UPDATE status=CONFIRMED
+DB --> Repo: ok
+deactivate Repo
+Svc --> Ctrl: TourSettlementResponse
+Ctrl --> UI: 200 confirmed
+deactivate Svc
+deactivate Ctrl
+
+opt export contract appendix
+  Actor -> UI: download appendix
+  UI -> Ctrl: GET /api/v1/operation-plans/{id}/settlement/appendix
+  activate Ctrl
+  Ctrl -> Svc: exportAppendixDocx(planId)
+  activate Svc
+  Svc --> Ctrl: .docx bytes
+  deactivate Svc
+  Ctrl --> UI: 200 file download
+  deactivate Ctrl
+  UI --> Actor: appendix downloaded
+end
+deactivate UI
+
+@enduml

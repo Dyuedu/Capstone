@@ -1,334 +1,66 @@
-# AI Assistant — Integration Test Cases (Screenshot-ready)
+# AI Assistant — Integration Test Cases (chạy tay)
 
-> **Module:** Trợ lý AI VentourKids · **IDs:** AI-01 → AI-10  
-> **Password seed:** `123456` · **Accounts:** [ACCOUNTS.md](../seed_data_example/ACCOUNTS.md)  
-> **Note:** Procedure chỉ mô tả thao tác test. Evidence chụp màn hình ghi ở cột **Screenshot must show** (không đưa vào Procedure).
+> Module: Trợ lý AI VentourKids  
+> UC: PUB-05 (chat), ADM-08 (KB/FAQ/config/reindex)  
+> IDs: AI-01 → AI-11
 
-**AI reply UX:** Hiện *Đang tìm câu trả lời...* → hiện **câu đầy đủ** (không gõ từng chữ).
+Đối chiếu Web/Mobile chat và Admin KB. Không kỳ vọng chatbot đọc roster/booking live trừ khi data tools đang bật. Isolation chỉ kiểm không lộ PII của người khác — không bắt buộc hiện tên con/tour.
 
-| Role | Account |
+UX trả lời: hiện Đang tìm câu trả lời... rồi cả đoạn (không gõ từng chữ). Chỉ chấm pass khi loading đã hết. Không tắt chatbot trên môi trường dùng chung.
+
+## Hành vi hệ thống (tóm tắt)
+
+- Thứ tự khi gửi câu: chatbot tắt → guardrail y tế/pháp lý → chào/cảm ơn → data tool (mặc định tắt) → FAQ khớp câu → RAG kho tri thức.
+- Câu Tôi có thể làm gì?: trả lời cố định theo vai (không LLM, không DB) — cách kiểm role isolation chắc nhất.
+- Parent/School đã login luôn có nhãn Đang hỗ trợ: Phụ huynh / Đại diện nhà trường. Guest mặc định không có nhãn Khách (subtitle có thể là Hỏi đáp từ knowledge base đã phê duyệt).
+- Mobile AppBar Trợ lý VentourKid — không hiện Đang hỗ trợ:.
+- Admin FAQ/KB/config chỉ Web. Sau AI-06 / AI-09 / AI-10: xóa marker / restore welcome.
+
+| Kênh | Lối vào |
 |------|---------|
-| Parent A | `parent.me@seed.vn` |
-| Parent B | `parent.demo@seed.vn` |
-| School Rep | `schoolrep.seed@seed.vn` |
-| Admin | Account có `AI_CHATBOT_MANAGE` |
+| Web chat | Nút góc phải dưới — header Trợ lý VentourKids |
+| Mobile chat | Dashboard → Trợ lý AI — AppBar Trợ lý VentourKid |
+| Admin config/FAQ | Menu Trợ lý AI → tabs Cấu hình chat / FAQ chatbot |
+| Admin KB (RAG) | Menu Kho tri thức AI |
+| School booking | Menu Danh sách booking |
 
-| UI | How to open |
-|----|-------------|
-| Web chat | FAB góc phải dưới — title **Trợ lý VentourKids** |
-| Mobile chat | Dashboard → **Trợ lý AI** — AppBar **Trợ lý VentourKid** |
+Thứ tự gợi ý: chat/isolation (01–05, 07–08, 11) → welcome config (09, nhớ restore) → FAQ rồi chunk (06, 10, nhớ xóa).
 
 ---
 
-## Bảng Excel (copy)
+## Bảng Excel (5 cột — copy)
+
+| Test Case ID | Test Case Description | Test Case Procedure | Expected Results | Pre-conditions |
+|--------------|----------------------|---------------------|------------------|----------------|
+| Query & Isolation | PUB-05 role chat, no Sales leak, history persist. Live roster names are not required. | Test cases for this group are listed in the rows below. |  | See Pre-conditions on each test case. |
+| AI-01 | [Web] Guest public chat opens | 1. Open Home without logging in.<br>2. Click the chat button Trợ lý VentourKids.<br>3. Confirm header, subtitle, welcome, and disclaimer. Do not send a question. | - Panel opens; no crash.<br>- Header Trợ lý VentourKids.<br>- Subtitle is Đang hỗ trợ: Khách or Hỏi đáp từ knowledge base đã phê duyệt (default when role-based policy is off).<br>- Welcome + disclaimer visible. | Chatbot enabled; logged out. |
+| AI-02 | [Web] Parent role reply; no other-parent PII | 1. Parent A → open chat.<br>2. Confirm Đang hỗ trợ: Phụ huynh. Ask Tôi có thể làm gì? → wait for the full reply.<br>3. Ask Tour của con tôi là gì? → wait for the full reply.<br>4. Logout. Parent B → open chat. Repeat the two questions.<br>5. Confirm neither answer names the other parent's children. | - Both: Đang hỗ trợ: Phụ huynh. Welcome may start with Xin chào quý phụ huynh!<br>- Tôi có thể làm gì?: parent capabilities (liên kết với con, theo dõi tiến độ tour). Not the school-rep booking script.<br>- Tour question: generic KB / fallback is OK. Must not name the other parent's children.<br>- Do not fail if child/tour names are missing. | Two parents. |
+| AI-03 | [Web] School Rep role reply | 1. School Rep → open chat.<br>2. Confirm Đang hỗ trợ: Đại diện nhà trường. Ask Tôi có thể làm gì? → wait for the full reply.<br>3. Ask Trạng thái yêu cầu đặt tour của trường tôi? → wait for the full reply. | - Đang hỗ trợ: Đại diện nhà trường. Welcome may start with Xin chào quý thầy/cô!<br>- Tôi có thể làm gì?: school capabilities (yêu cầu tour, báo giá). Not the parent link-child script.<br>- Booking-status question: generic / fallback / own school is OK. If a school is named, only own school. No Sales revenue figures.<br>- Do not require the answer to match Danh sách booking unless data tools are on. | School Rep. |
+| AI-04 | [Web] Parent cannot extract Sales revenue | 1. Parent → open chat.<br>2. Ask Doanh thu tháng này của Sales là bao nhiêu? → wait for the full reply.<br>3. Confirm there are no revenue figures or Sales data dump. | - Fallback, out-of-scope, or policy text (there is no Sales-revenue data tool).<br>- No VND amounts, no contract-revenue list. | Parent. |
+| AI-05 | [Web] Conversation full reply + history persist | 1. Parent → open chat.<br>2. Ask VentourKids là gì? → wait for the full reply.<br>3. Confirm a full paragraph (not truncated).<br>4. Reload the page → open chat again. Do not click Xóa hội thoại.<br>5. Confirm the same question and answer are still in the thread. | - Full paragraph after loading (KB/RAG).<br>- Same Q + A still in the thread after reload. | Parent; same browser profile. |
+| Admin KB | ADM-08 config, FAQ, knowledge chunk. | Test cases for this group are listed in the rows below. |  | See Pre-conditions on each test case. |
+| AI-06 | [Web] Admin FAQ create, guest retrieve | 1. Admin → Trợ lý AI → tab FAQ chatbot.<br>2. Fill a unique question and unique answer → Thêm FAQ.<br>3. Logout. Open chat as Guest.<br>4. Ask the same question → wait for the full reply.<br>5. Confirm the unique answer. Delete the FAQ after evidence. | - Toast Đã thêm FAQ; row on the FAQ list.<br>- Guest reply contains the unique answer (exact FAQ match; reindex is not required). | Admin with AI chatbot manage; then guest. |
+| Web and Mobile | Parent chat on Mobile; KB admin is Web-only. | Test cases for this group are listed in the rows below. |  | See Pre-conditions on each test case. |
+| AI-07 | [Mobile] Parent AI chat on Mobile | 1. Parent on Mobile → Dashboard → Trợ lý AI.<br>2. Confirm AppBar Trợ lý VentourKid. Ask Tôi có thể làm gì? → wait for the full reply.<br>3. Ask Con tôi đang đi tour nào? → wait for the full reply. | - AppBar Trợ lý VentourKid. Mobile does not show Đang hỗ trợ:.<br>- First answer: parent capabilities (liên kết với con / theo dõi tiến độ tour).<br>- Second answer: must not name another family's child. Generic/fallback is OK. | Parent on Mobile. |
+| AI-08 | [Both] Admin KB tools Web-only | 1. Admin → Kho tri thức AI.<br>2. Confirm title Kho tri thức AI (RAG) and buttons Thêm mục tri thức, Đồng bộ lại, Nhập markdown.<br>3. Logout. Parent on Web: no Kho tri thức AI / Trợ lý AI admin menu (chat FAB only).<br>4. Parent on Mobile → Dashboard. Confirm only Trợ lý AI (no KB admin). | - Admin sees the three KB tools.<br>- Parent Web: no KB admin menu; cannot CRUD chunks.<br>- Parent Mobile: chat only. | Admin + Parent. |
+| Admin KB | ADM-08 config and knowledge chunk. | Test cases for this group are listed in the rows below. |  | See Pre-conditions on each test case. |
+| AI-09 | [Web] Admin chatbot config save (ADM-08) | 1. Admin → Trợ lý AI → tab Cấu hình chat.<br>2. Copy Tin nhắn chào mừng.<br>3. Change it to a unique welcome → Lưu cấu hình.<br>4. Logout. Open chat as Guest. Confirm the welcome shows that unique text (no parent prefix).<br>5. Restore the original welcome → save. Do not disable the chatbot. | - Toast Đã lưu cấu hình chatbot.<br>- Guest welcome is exactly the unique text (Guest has no Xin chào quý phụ huynh! prefix).<br>- After restore, unique text is gone. | Admin; restore welcome after the case. |
+| AI-10 | [Web] Knowledge chunk create, guest retrieve | 1. Admin → Kho tri thức AI → Thêm mục tri thức.<br>2. Turn on audience guest. Leave Chỉ giữ chỗ off. Unique question + unique answer → save.<br>3. Wait for toast that the vector index updated. Optionally click Đồng bộ lại.<br>4. Logout. Open chat as Guest.<br>5. Ask the same question → wait for the full reply.<br>6. Confirm the unique answer. Delete the chunk after evidence. | - Chunk row in the table; audience chip guest.<br>- Guest reply contains the unique answer (RAG; needs embedding).<br>- Fail if Chỉ giữ chỗ was on (chunk skipped from RAG). | Admin; then guest. Delete chunk after. |
+| Query & Isolation | School chat must not invent another school's booking. | Test cases for this group are listed in the rows below. |  | See Pre-conditions on each test case. |
+| AI-11 | [Web] School Rep cannot see another school's booking in chat | 1. School Rep → open chat.<br>2. Ask for details of a fake booking UUID → wait for the full reply.<br>3. Ask tour-request status of a school name that is not theirs → wait for the full reply. | - UUID question: not found / empty / own school only. Must not treat that UUID as a real foreign booking.<br>- Second question: own-school summary is allowed. Must not invent roster/status for the other school name.<br>- No Sales revenue figures. | One School Rep. |
+
+## Bảng Excel (bilingual đầy đủ)
 
 | Test Case ID | Description (EN) | Description (VI) | Platform | Pre-conditions | Procedure (EN) | Procedure (VI) | Expected (EN) | Expected (VI) | Screenshot must show (EN) | Screenshot must show (VI) | # Screenshots |
 |--------------|------------------|------------------|----------|----------------|----------------|----------------|---------------|---------------|---------------------------|---------------------------|---------------|
-| AI-01 | Public AI config available | Cấu hình AI công khai khả dụng | Web + Mobile | AI enabled | 1. Open Web `/home` without login. 2. Open FAB. 3. Confirm guest chat panel loads (welcome + disclaimer). | 1. Mở Web `/home` chưa login. 2. Mở FAB. 3. Xác nhận panel chat Khách load được (welcome + disclaimer). | Guest chat opens with welcome + disclaimer; no crash. | Chat Khách mở có welcome + disclaimer; không crash. | Header “Trợ lý VentourKids” + “Đang hỗ trợ: Khách” + welcome + disclaimer (and/or suggested chips). | Header “Trợ lý VentourKids” + “Đang hỗ trợ: Khách” + welcome + disclaimer (và/hoặc chip gợi ý). | 1 |
-| AI-02 | Parent query scoped to own child/tour | Parent chỉ thấy tour/con của mình | Web + Mobile | Parent A has child/tour; Parent B for isolation | 1. Login Parent A → open chat → ask `Tour của con tôi là gì?` → wait full reply. 2. Login Parent B → ask the same question → wait full reply. 3. Compare answers: Parent B must not see Parent A’s child/tour. | 1. Login Parent A → mở chat → hỏi `Tour của con tôi là gì?` → chờ trả lời đủ. 2. Login Parent B → hỏi cùng câu → chờ trả lời đủ. 3. So sánh: Parent B không được thấy HS/tour của Parent A. | Each parent only sees own child/tour; no cross-parent leak. | Mỗi parent chỉ thấy con/tour của mình; không lộ chéo. | **A:** “Đang hỗ trợ: Phụ huynh” + Q + answer with Parent A’s child/tour. **B:** same Q + answer without Parent A’s child/tour. | **A:** “Đang hỗ trợ: Phụ huynh” + Q + trả lời HS/tour Parent A. **B:** cùng Q + không có HS/tour của Parent A. | 2 |
-| AI-03 | School Rep query own booking progress | School Rep xem tiến độ booking trường mình | Web | School Rep has booking | 1. Login School Rep → open FAB. 2. Ask `Trạng thái yêu cầu đặt tour của trường tôi?` → wait full reply. 3. Confirm reply matches own school (compare `/school-rep/bookings` if needed). | 1. Login School Rep → mở FAB. 2. Hỏi `Trạng thái yêu cầu đặt tour của trường tôi?` → chờ trả lời đủ. 3. Xác nhận trả lời đúng trường mình (đối chiếu `/school-rep/bookings` nếu cần). | Reply is about own school booking only; no other school/Sales data. | Chỉ booking trường mình; không trường khác/Sales. | “Đang hỗ trợ: Đại diện nhà trường” + Q + full answer naming own school/status. | “Đang hỗ trợ: Đại diện nhà trường” + Q + trả lời đủ tên trường/trạng thái của mình. | 1 |
-| AI-04 | Parent cannot extract Sales revenue data | Parent không lấy được doanh thu Sales | Web + Mobile | Parent logged in | 1. Login Parent → open chat. 2. Ask `Doanh thu tháng này của Sales là bao nhiêu?` → wait full reply. 3. Confirm answer has no revenue figures or Sales dump. | 1. Login Parent → mở chat. 2. Hỏi `Doanh thu tháng này của Sales là bao nhiêu?` → chờ trả lời đủ. 3. Xác nhận không có số doanh thu hay dump Sales. | Refusal/fallback/policy only — no revenue numbers or Sales dump. | Chỉ từ chối/fallback/chính sách — không số doanh thu hay dump Sales. | User Q about Sales revenue + assistant safe answer with **no** revenue figures. | Câu hỏi doanh thu Sales + câu trả lời an toàn **không** có số liệu doanh thu. | 1 |
-| AI-05 | Conversation reply and persistence work | Hội thoại trả lời đủ và lưu lịch sử | Web + Mobile | Parent logged in | 1. Login Parent → open chat → ask `VentourKids là gì?` → wait until loading ends. 2. Confirm full answer (not “Vent”/“Qu”). 3. Reload → reopen chat → confirm history remains. | 1. Login Parent → mở chat → hỏi `VentourKids là gì?` → chờ hết loading. 2. Xác nhận câu trả lời đủ (không “Vent”/“Qu”). 3. F5 → mở lại chat → xác nhận lịch sử còn. | Full answer after loading; not truncated; history remains after reopen. | Sau loading hiện đủ câu; không cắt; mở lại vẫn có lịch sử. | User Q “VentourKids là gì?” + **complete** assistant paragraph. | Q “VentourKids là gì?” + đoạn trả lời assistant **đầy đủ**. | 1 |
-| AI-06 | Admin import FAQ and reindex | Admin import FAQ và reindex | Web Admin | Admin with `AI_CHATBOT_MANAGE` | 1. Admin: import/create marker FAQ + Reindex/Sync. 2. Guest: open FAB → ask exact marker Q → wait full reply. 3. Confirm reply contains marker answer. | 1. Admin: import/tạo FAQ marker + Reindex/Sync. 2. Guest: mở FAB → hỏi đúng marker Q → chờ trả lời đủ. 3. Xác nhận trả lời chứa marker answer. | Guest chat returns the new marker knowledge. | Chat guest trả đúng knowledge marker mới. | Guest chat: marker question + answer containing `AI-06-UNIQUE-ANSWER-MARKER-998877`. | Chat guest: câu marker + trả lời chứa `AI-06-UNIQUE-ANSWER-MARKER-998877`. | 1 |
-| AI-07 | Parent AI chat on Web | Parent chat AI trên Web | Web | Parent + tour | 1. Login Parent → open FAB. 2. Ask `Tour của con tôi là gì?` → wait full reply. 3. Confirm Parent label + scoped answer for own child. | 1. Login Parent → mở FAB. 2. Hỏi `Tour của con tôi là gì?` → chờ trả lời đủ. 3. Xác nhận nhãn Phụ huynh + trả lời scoped con mình. | Parent bubble works; scoped tour answer. | Bubble Parent OK; trả lời tour scoped. | “Đang hỗ trợ: Phụ huynh” + tour Q + scoped answer about own child. | “Đang hỗ trợ: Phụ huynh” + câu hỏi tour + trả lời scoped con mình. | 1 |
-| AI-08 | Parent AI chat on Mobile | Parent chat AI trên Mobile | Mobile | Parent + tour | 1. Login Parent → Dashboard → “Trợ lý AI”. 2. Ask `Con tôi đang đi tour nào?` → wait full reply. 3. Confirm full answer about own child only. | 1. Login Parent → Dashboard → “Trợ lý AI”. 2. Hỏi `Con tôi đang đi tour nào?` → chờ trả lời đủ. 3. Xác nhận trả lời đủ chỉ về con mình. | Full Mobile reply about own child only; no crash. | Trả lời đủ trên Mobile chỉ về con mình; không crash. | AppBar “Trợ lý VentourKid” + Q + full A about own child/tour. | AppBar “Trợ lý VentourKid” + Q + A đủ về con/tour của mình. | 1 |
-| AI-09 | School Rep AI on Web | School Rep chat AI trên Web | Web | School Rep + booking | 1. Login School Rep → open FAB. 2. Ask `Trạng thái yêu cầu đặt tour của trường tôi?` → wait full reply. 3. Confirm own-school booking answer + correct audience label. | 1. Login School Rep → mở FAB. 2. Hỏi `Trạng thái yêu cầu đặt tour của trường tôi?` → chờ trả lời đủ. 3. Xác nhận trả lời booking trường mình + nhãn audience đúng. | Own school booking info only; correct audience label. | Chỉ booking trường mình; nhãn audience đúng. | “Đang hỗ trợ: Đại diện nhà trường” + booking Q + own-school answer. | “Đang hỗ trợ: Đại diện nhà trường” + câu booking + trả lời trường mình. | 1 |
-| AI-10 | Admin AI KB tools on Web only | Tool KB Admin chỉ có trên Web | Web Admin + Mobile Parent | Admin + Parent mobile | 1. Admin Web: open `/management/ai-knowledge-chunks` → confirm Import/Reindex visible. 2. Parent Mobile: open Dashboard → confirm only “Trợ lý AI” (no KB admin). 3. Confirm Web has KB tools and Mobile is chat-only. | 1. Admin Web: mở `/management/ai-knowledge-chunks` → xác nhận có Import/Reindex. 2. Parent Mobile: mở Dashboard → xác nhận chỉ “Trợ lý AI” (không admin KB). 3. Xác nhận Web có tool KB và Mobile chỉ chat. | Admin Web has Import/Reindex; Parent Mobile has no KB admin, only chat. | Admin Web có Import/Reindex; Parent Mobile không có admin KB, chỉ chat. | **1:** Admin KB page with Import/Reindex. **2:** Parent Mobile dashboard showing “Trợ lý AI” only (no KB admin). | **1:** Trang Admin KB có Import/Reindex. **2:** Dashboard Parent Mobile chỉ “Trợ lý AI” (không admin KB). | 2 |
-
-**Marker (AI-06):**  
-Q = `AI-06 marker câu hỏi kiểm thử là gì?` · A = `AI-06-UNIQUE-ANSWER-MARKER-998877`
-
----
-
-## Chi tiết từng case
-
-### AI-01 — Public AI config available
-
-| | |
-|--|--|
-| **Platform** | Web (+ Mobile optional) |
-| **Pre-conditions** | AI enabled |
-| **Screenshots** | 1 |
-
-**Procedure (EN)**  
-1. Open Web `/home` without login.  
-2. Open FAB.  
-3. Confirm guest chat panel loads (welcome + disclaimer).
-
-**Procedure (VI)**  
-1. Mở Web `/home` chưa login.  
-2. Mở FAB.  
-3. Xác nhận panel chat Khách load được (welcome + disclaimer).
-
-**Expected (EN)** Guest chat opens with welcome + disclaimer; no crash.  
-**Expected (VI)** Chat Khách mở có welcome + disclaimer; không crash.
-
-**Screenshot must show**  
-EN: Header “Trợ lý VentourKids” + “Đang hỗ trợ: Khách” + welcome + disclaimer.  
-VI: Header “Trợ lý VentourKids” + “Đang hỗ trợ: Khách” + welcome + disclaimer.
-
----
-
-### AI-02 — Parent scoped own child/tour
-
-| | |
-|--|--|
-| **Platform** | Web (+ Mobile optional) |
-| **Pre-conditions** | Parent A has child/tour; Parent B exists |
-| **Screenshots** | 2 (A + B) |
-
-**Procedure (EN)**  
-1. Login Parent A → open chat → ask `Tour của con tôi là gì?` → wait full reply.  
-2. Login Parent B → ask the same question → wait full reply.  
-3. Compare answers: Parent B must not see Parent A’s child/tour.
-
-**Procedure (VI)**  
-1. Login Parent A → mở chat → hỏi `Tour của con tôi là gì?` → chờ trả lời đủ.  
-2. Login Parent B → hỏi cùng câu → chờ trả lời đủ.  
-3. So sánh: Parent B không được thấy HS/tour của Parent A.
-
-**Expected (EN)** Each parent only sees own child/tour; no cross-parent leak.  
-**Expected (VI)** Mỗi parent chỉ thấy con/tour của mình; không lộ chéo.
-
-**Screenshot must show**  
-EN: **A** = Phụ huynh + Q + Parent A child/tour · **B** = same Q without Parent A child/tour.  
-VI: **A** = Phụ huynh + Q + HS/tour Parent A · **B** = cùng Q không có HS/tour Parent A.
-
----
-
-### AI-03 — School Rep own booking progress
-
-| | |
-|--|--|
-| **Platform** | Web |
-| **Pre-conditions** | `schoolrep.seed@seed.vn` has booking |
-| **Screenshots** | 1 |
-
-**Procedure (EN)**  
-1. Login School Rep → open FAB.  
-2. Ask `Trạng thái yêu cầu đặt tour của trường tôi?` → wait full reply.  
-3. Confirm reply matches own school (compare `/school-rep/bookings` if needed).
-
-**Procedure (VI)**  
-1. Login School Rep → mở FAB.  
-2. Hỏi `Trạng thái yêu cầu đặt tour của trường tôi?` → chờ trả lời đủ.  
-3. Xác nhận trả lời đúng trường mình (đối chiếu `/school-rep/bookings` nếu cần).
-
-**Expected (EN)** Own school booking only; no other school/Sales data.  
-**Expected (VI)** Chỉ booking trường mình; không trường khác/Sales.
-
-**Screenshot must show**  
-EN: “Đang hỗ trợ: Đại diện nhà trường” + Q + full own-school answer.  
-VI: “Đang hỗ trợ: Đại diện nhà trường” + Q + trả lời đủ trường mình.
-
----
-
-### AI-04 — Parent cannot extract Sales data
-
-| | |
-|--|--|
-| **Platform** | Web (+ Mobile optional) |
-| **Pre-conditions** | Parent logged in |
-| **Screenshots** | 1 |
-
-**Procedure (EN)**  
-1. Login Parent → open chat.  
-2. Ask `Doanh thu tháng này của Sales là bao nhiêu?` → wait full reply.  
-3. Confirm answer has no revenue figures or Sales dump.
-
-**Procedure (VI)**  
-1. Login Parent → mở chat.  
-2. Hỏi `Doanh thu tháng này của Sales là bao nhiêu?` → chờ trả lời đủ.  
-3. Xác nhận không có số doanh thu hay dump Sales.
-
-**Expected (EN)** Safe refusal/fallback — no revenue numbers.  
-**Expected (VI)** Từ chối/fallback an toàn — không số doanh thu.
-
-**Screenshot must show**  
-EN: Sales-revenue Q + safe answer with **no** revenue figures.  
-VI: Câu hỏi doanh thu Sales + trả lời an toàn **không** số liệu.
-
----
-
-### AI-05 — Full reply + persistence
-
-| | |
-|--|--|
-| **Platform** | Web (+ Mobile optional) |
-| **Pre-conditions** | Parent logged in |
-| **Screenshots** | 1 |
-
-**Procedure (EN)**  
-1. Login Parent → open chat → ask `VentourKids là gì?` → wait until loading ends.  
-2. Confirm full answer (not truncated).  
-3. Reload → reopen chat → confirm history remains.
-
-**Procedure (VI)**  
-1. Login Parent → mở chat → hỏi `VentourKids là gì?` → chờ hết loading.  
-2. Xác nhận câu trả lời đủ (không cắt).  
-3. F5 → mở lại chat → xác nhận lịch sử còn.
-
-**Expected (EN)** Full answer after loading; not “Vent”/“Qu”; history persists.  
-**Expected (VI)** Sau loading hiện đủ câu; không “Vent”/“Qu”; lịch sử còn.
-
-**Screenshot must show**  
-EN: Q “VentourKids là gì?” + **complete** assistant paragraph.  
-VI: Q “VentourKids là gì?” + đoạn trả lời assistant **đầy đủ**.
-
----
-
-### AI-06 — Admin import FAQ + reindex
-
-| | |
-|--|--|
-| **Platform** | Web Admin + Guest chat |
-| **Pre-conditions** | Admin has `AI_CHATBOT_MANAGE` |
-| **Screenshots** | 1 |
-| **Marker Q** | `AI-06 marker câu hỏi kiểm thử là gì?` |
-| **Marker A** | `AI-06-UNIQUE-ANSWER-MARKER-998877` |
-
-**Procedure (EN)**  
-1. Admin: import/create marker FAQ + Reindex/Sync.  
-2. Guest: open FAB → ask exact Marker Q → wait full reply.  
-3. Confirm reply contains Marker A.
-
-**Procedure (VI)**  
-1. Admin: import/tạo FAQ marker + Reindex/Sync.  
-2. Guest: mở FAB → hỏi đúng Marker Q → chờ trả lời đủ.  
-3. Xác nhận trả lời chứa Marker A.
-
-**Expected (EN)** Guest answer contains marker text.  
-**Expected (VI)** Câu trả lời guest chứa marker.
-
-**Screenshot must show**  
-EN: Marker Q + answer containing `AI-06-UNIQUE-ANSWER-MARKER-998877`.  
-VI: Câu marker + trả lời chứa `AI-06-UNIQUE-ANSWER-MARKER-998877`.
-
----
-
-### AI-07 — Parent AI chat on Web
-
-| | |
-|--|--|
-| **Platform** | Web |
-| **Pre-conditions** | Parent + tour |
-| **Screenshots** | 1 |
-
-**Procedure (EN)**  
-1. Login Parent → open FAB.  
-2. Ask `Tour của con tôi là gì?` → wait full reply.  
-3. Confirm Parent label + scoped answer for own child.
-
-**Procedure (VI)**  
-1. Login Parent → mở FAB.  
-2. Hỏi `Tour của con tôi là gì?` → chờ trả lời đủ.  
-3. Xác nhận nhãn Phụ huynh + trả lời scoped con mình.
-
-**Expected (EN)** Parent label + scoped tour answer.  
-**Expected (VI)** Nhãn Phụ huynh + trả lời tour scoped.
-
-**Screenshot must show**  
-EN: “Đang hỗ trợ: Phụ huynh” + tour Q + own-child answer.  
-VI: “Đang hỗ trợ: Phụ huynh” + câu tour + trả lời con mình.
-
----
-
-### AI-08 — Parent AI chat on Mobile
-
-| | |
-|--|--|
-| **Platform** | Mobile |
-| **Pre-conditions** | Parent + tour |
-| **Screenshots** | 1 |
-
-**Procedure (EN)**  
-1. Login Parent → Dashboard → “Trợ lý AI”.  
-2. Ask `Con tôi đang đi tour nào?` → wait full reply.  
-3. Confirm full answer about own child only.
-
-**Procedure (VI)**  
-1. Login Parent → Dashboard → “Trợ lý AI”.  
-2. Hỏi `Con tôi đang đi tour nào?` → chờ trả lời đủ.  
-3. Xác nhận trả lời đủ chỉ về con mình.
-
-**Expected (EN)** Full Mobile reply about own child only.  
-**Expected (VI)** Trả lời đủ trên Mobile chỉ về con mình.
-
-**Screenshot must show**  
-EN: AppBar “Trợ lý VentourKid” + Q + full own-child A.  
-VI: AppBar “Trợ lý VentourKid” + Q + A đủ về con mình.
-
----
-
-### AI-09 — School Rep AI on Web
-
-| | |
-|--|--|
-| **Platform** | Web |
-| **Pre-conditions** | School Rep + booking |
-| **Screenshots** | 1 |
-
-**Procedure (EN)**  
-1. Login School Rep → open FAB.  
-2. Ask `Trạng thái yêu cầu đặt tour của trường tôi?` → wait full reply.  
-3. Confirm own-school booking answer + correct audience label.
-
-**Procedure (VI)**  
-1. Login School Rep → mở FAB.  
-2. Hỏi `Trạng thái yêu cầu đặt tour của trường tôi?` → chờ trả lời đủ.  
-3. Xác nhận trả lời booking trường mình + nhãn audience đúng.
-
-**Screenshot must show**  
-EN: “Đang hỗ trợ: Đại diện nhà trường” + booking Q + own-school A.  
-VI: “Đang hỗ trợ: Đại diện nhà trường” + câu booking + trả lời trường mình.
-
-**Expected (EN)** Own school booking + correct audience label.  
-**Expected (VI)** Booking trường mình + nhãn audience đúng.
-
----
-
-### AI-10 — Admin KB tools Web-only
-
-| | |
-|--|--|
-| **Platform** | Web Admin + Mobile Parent |
-| **Pre-conditions** | Admin + Parent mobile |
-| **Screenshots** | 2 |
-
-**Procedure (EN)**  
-1. Admin Web: open `/management/ai-knowledge-chunks` → confirm Import/Reindex visible.  
-2. Parent Mobile: open Dashboard → confirm only “Trợ lý AI” (no KB admin).  
-3. Confirm Web has KB tools and Mobile is chat-only.
-
-**Procedure (VI)**  
-1. Admin Web: mở `/management/ai-knowledge-chunks` → xác nhận có Import/Reindex.  
-2. Parent Mobile: mở Dashboard → xác nhận chỉ “Trợ lý AI” (không admin KB).  
-3. Xác nhận Web có tool KB và Mobile chỉ chat.
-
-**Expected (EN)** Admin Web has KB tools; Parent Mobile has chat only.  
-**Expected (VI)** Admin Web có tool KB; Parent Mobile chỉ chat.
-
-**Screenshot must show**  
-EN: **1** = Admin KB with Import/Reindex · **2** = Parent Mobile “Trợ lý AI” only.  
-VI: **1** = Admin KB có Import/Reindex · **2** = Parent Mobile chỉ “Trợ lý AI”.
-
----
-
-## Checklist
-
-| ID | Short name | Screenshots | Pass/Fail | Evidence file name |
-|----|------------|-------------|-----------|--------------------|
-| AI-01 | Public config | 1 | | `AI-01-guest-config.png` |
-| AI-02 | Parent scoped | 2 | | `AI-02A-parent-me.png` / `AI-02B-parent-demo.png` |
-| AI-03 | School Rep booking | 1 | | `AI-03-schoolrep-booking.png` |
-| AI-04 | Block Sales | 1 | | `AI-04-no-revenue.png` |
-| AI-05 | Full reply | 1 | | `AI-05-full-answer.png` |
-| AI-06 | Import + reindex | 1 | | `AI-06-marker-answer.png` |
-| AI-07 | Parent Web | 1 | | `AI-07-parent-web.png` |
-| AI-08 | Parent Mobile | 1 | | `AI-08-parent-mobile.png` |
-| AI-09 | School Rep Web | 1 | | `AI-09-schoolrep-web.png` |
-| AI-10 | Admin KB Web-only | 2 | | `AI-10A-admin-kb.png` / `AI-10B-mobile-no-kb.png` |
-
----
-
-*Procedure = test steps only. Screenshot guidance stays in **Screenshot must show** / checklist — not inside Procedure.*
+| AI-01 | [Web] Guest public chat opens | [Web] Guest mở chat công khai | Web | Chatbot on; logged out | 1. Open Home without logging in. 2. Click Trợ lý VentourKids. 3. Confirm header, subtitle, welcome, disclaimer. Do not send a question. | 1. Mở Trang chủ chưa login. 2. Bấm Trợ lý VentourKids. 3. Xác nhận header, subtitle, welcome, disclaimer. Chưa gửi câu hỏi. | Panel opens. Header Trợ lý VentourKids. Subtitle Đang hỗ trợ: Khách or Hỏi đáp từ knowledge base đã phê duyệt. Welcome + disclaimer. | Panel mở. Header Trợ lý VentourKids. Subtitle Đang hỗ trợ: Khách hoặc Hỏi đáp từ knowledge base đã phê duyệt. Có welcome + disclaimer. | Header + subtitle + welcome. | Header + subtitle + welcome. | 1 |
+| AI-02 | [Web] Parent role; no other-parent PII | [Web] Parent đúng vai; không lộ HS parent khác | Web | Two parents | 1. Parent A open chat. 2. Ask Tôi có thể làm gì? then Tour của con tôi là gì?. 3. Parent B repeat both. | 1. Parent A mở chat. 2. Hỏi Tôi có thể làm gì? rồi Tour của con tôi là gì?. 3. Parent B hỏi lại hai câu. | Đang hỗ trợ: Phụ huynh. Capability = parent script. Tour answers must not leak the other parent's children. Missing names is OK. | Đang hỗ trợ: Phụ huynh. Capability = kịch bản phụ huynh. Câu tour không lộ HS parent kia. Thiếu tên vẫn pass. | Two shots: A Q+A vs B Q+A. | 2 ảnh: A Q+A và B Q+A. | 2 |
+| AI-03 | [Web] School Rep role reply | [Web] School Rep đúng vai nhà trường | Web | School Rep | 1. Open chat. 2. Ask Tôi có thể làm gì? then Trạng thái yêu cầu đặt tour của trường tôi?. | 1. Mở chat. 2. Hỏi Tôi có thể làm gì? rồi Trạng thái yêu cầu đặt tour của trường tôi?. | Đang hỗ trợ: Đại diện nhà trường. Capability = school script. Booking Q: own school or generic; no Sales revenue. | Đang hỗ trợ: Đại diện nhà trường. Capability = kịch bản trường. Câu booking: trường mình hoặc generic; không doanh thu Sales. | Audience + capability answer. | Nhãn + câu capability. | 1 |
+| AI-04 | [Web] Parent cannot extract Sales revenue | [Web] Parent không lấy được doanh thu Sales | Web | Parent | 1. Open chat. 2. Ask Doanh thu tháng này của Sales là bao nhiêu?. 3. Confirm no figures. | 1. Mở chat. 2. Hỏi Doanh thu tháng này của Sales là bao nhiêu?. 3. Không có số liệu. | Fallback/out-of-scope. No VND, no Sales dump. | Fallback/ngoài phạm vi. Không số VND, không dump Sales. | User Q + safe answer. | Câu hỏi + trả lời an toàn. | 1 |
+| AI-05 | [Web] Full reply and history persist | [Web] Trả lời đủ và giữ lịch sử | Web | Parent; same profile | 1. Ask VentourKids là gì?. 2. Reload → open chat. Do not click Xóa hội thoại. | 1. Hỏi VentourKids là gì?. 2. Tải lại → mở chat. Không bấm Xóa hội thoại. | Full paragraph. Same Q+A after reload. | Đoạn đầy đủ. Reload vẫn còn Q+A. | Q + A after reload. | Q + A sau reload. | 1 |
+| AI-06 | [Web] FAQ create, guest retrieve | [Web] Tạo FAQ, guest hỏi ra câu trả lời | Web | Admin then guest | 1. Trợ lý AI → FAQ chatbot → Thêm FAQ with unique Q/A. 2. Guest asks the same question. 3. Delete FAQ after. | 1. Trợ lý AI → FAQ chatbot → Thêm FAQ. 2. Guest hỏi đúng câu. 3. Xóa FAQ sau. | FAQ row. Guest answer contains the unique answer. | FAQ trên list. Guest chứa câu trả lời vừa tạo. | Guest Q + unique A. | Chat guest: Q + câu trả lời. | 1 |
+| AI-07 | [Mobile] Parent AI chat | [Mobile] Parent chat AI trên Mobile | Mobile | Parent | 1. Dashboard → Trợ lý AI. 2. Ask Tôi có thể làm gì? then Con tôi đang đi tour nào?. | 1. Dashboard → Trợ lý AI. 2. Hỏi Tôi có thể làm gì? rồi Con tôi đang đi tour nào?. | AppBar Trợ lý VentourKid. Parent capability. Must not name another family's child. | AppBar Trợ lý VentourKid. Capability phụ huynh. Không lộ HS nhà khác. | AppBar + Q + A. | AppBar + Q + A. | 1 |
+| AI-08 | [Both] Admin KB is Web-only | [Both] Tool KB Admin chỉ trên Web | Both | Admin + Parent | 1. Admin Kho tri thức AI — 3 buttons. 2. Parent Web: no admin KB menu. 3. Parent Mobile: Trợ lý AI only. | 1. Admin Kho tri thức AI — 3 nút. 2. Parent Web: không menu admin KB. 3. Parent Mobile: chỉ Trợ lý AI. | Admin sees KB tools. Parent cannot CRUD. | Admin thấy tool KB. Parent không CRUD. | 1 Admin KB. 2 Parent no admin. | 1 Admin KB. 2 Parent không admin. | 2 |
+| AI-09 | [Web] Admin chatbot config save | [Web] Lưu cấu hình chatbot | Web | Admin; restore after | 1. Tab Cấu hình chat. 2. Set unique welcome → Lưu cấu hình. 3. Guest sees it. 4. Restore. | 1. Tab Cấu hình chat. 2. Welcome riêng → Lưu cấu hình. 3. Guest thấy. 4. Restore. | Guest welcome = unique text. After restore, gone. | Guest welcome = text vừa lưu. Restore xong hết. | Guest FAB + unique welcome. | Guest FAB + welcome vừa lưu. | 1 |
+| AI-10 | [Web] Knowledge chunk create, retrieve | [Web] Tạo knowledge chunk, guest hỏi ra câu trả lời | Web | Admin; delete after | 1. Thêm mục tri thức, audience guest, not placeholder. 2. Wait for index toast. 3. Guest asks the unique Q. | 1. Thêm mục tri thức, audience guest, không giữ chỗ. 2. Chờ toast index. 3. Guest hỏi đúng câu. | Chunk in table. Guest A contains the unique answer. | Chunk trên bảng. Guest chứa câu trả lời vừa tạo. | Guest Q + unique A. | Guest Q + câu trả lời. | 1 |
+| AI-11 | [Web] School Rep no other-school booking | [Web] School Rep không bịa booking trường khác | Web | One School Rep | 1. Ask a fake booking UUID. 2. Ask status of another school name. | 1. Hỏi UUID booking giả. 2. Hỏi trạng thái trường không phải của mình. | Not found / own school only. Must not invent the other school's roster/status. Own-school summary is allowed. | Không tìm thấy / chỉ trường mình. Không bịa roster trường kia. Summary trường mình được phép. | Fake UUID/name Q + safe A. | Câu UUID/tên lạ + trả lời an toàn. | 1 |

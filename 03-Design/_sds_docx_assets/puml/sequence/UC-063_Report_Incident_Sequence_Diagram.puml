@@ -1,0 +1,78 @@
+@startuml
+!pragma layout smetana
+title UC-063 Report Incident Sequence Diagram
+skinparam shadowing false
+
+actor "Tour Guide / Teacher" as Actor
+participant "MobileApp" as UI
+participant "IncidentController" as Ctrl
+participant "IncidentService" as Svc
+participant "MediaStorageService" as Store
+participant "IncidentReportRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: fill incident form\n(type, severity, time, location, description)
+activate UI
+opt attach evidence photos
+  Actor -> UI: pick evidence files
+  UI -> Ctrl: POST /api/v1/incidents/evidence-files
+  activate Ctrl
+  Ctrl -> Svc: uploadEvidenceFile(tourId, file, actorId)
+  activate Svc
+  Svc -> Store: storeEvidence(...)
+  activate Store
+  Store --> Svc: fileUrl / metadata
+  deactivate Store
+  Svc --> Ctrl: IncidentEvidenceFileResponse
+  deactivate Svc
+  Ctrl --> UI: 201
+  deactivate Ctrl
+end
+
+UI -> Ctrl: POST /api/v1/incidents
+activate Ctrl
+note right of Ctrl: field reporter — authenticated
+Ctrl -> Ctrl: validate CreateIncidentRequest (@Valid)
+Ctrl -> Svc: createIncident(request, actorId)
+activate Svc
+alt validation / tour access failed
+  Svc --> Ctrl: 400/403
+  Ctrl --> UI: error status + ProblemDetail
+  UI --> Actor: fix and retry
+else OK
+  Svc -> Repo: save(IncidentReport status=OPEN)
+  activate Repo
+  Repo -> DB: INSERT incident_reports
+  DB --> Repo: ok
+  Repo --> Svc: IncidentReport
+  deactivate Repo
+  opt evidence ids provided
+    Svc -> Repo: attach evidence rows
+    Repo -> DB: INSERT evidence
+    DB --> Repo: ok
+  end
+  Svc -> Events: publish(IncidentReportedEvent)
+  activate Events
+  Events --> Svc: published
+  deactivate Events
+  Svc -> Notify: enqueue TM/ops alert
+  activate Notify
+  Notify --> Svc: queued
+  deactivate Notify
+  Svc --> Ctrl: IncidentReportResponse
+  Ctrl --> UI: 201
+  UI --> Actor: incident submitted (OPEN)
+end
+deactivate Svc
+deactivate Ctrl
+deactivate UI
+
+note right of Svc
+  LOST_STUDENT should use UC-065
+  dedicated missing-student path
+  (CRITICAL reserved).
+end note
+
+@enduml

@@ -1,0 +1,76 @@
+@startuml
+!pragma layout smetana
+title UC-065 Raise Missing-Student Alert Sequence Diagram
+skinparam shadowing false
+
+actor "Tour Guide / Teacher" as Actor
+participant "MobileApp" as UI
+participant "IncidentController" as Ctrl
+participant "IncidentService" as Svc
+participant "MissingStudentContextResolver" as Ctx
+participant "MissingStudentPhoneTreeResolver" as Phone
+participant "IncidentReportRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: select missing student / last-seen info
+activate UI
+opt preview operational context
+  UI -> Ctrl: GET /api/v1/incidents/missing-student-context
+  activate Ctrl
+  Ctrl -> Svc: previewMissingStudentContext(...)
+  activate Svc
+  Svc -> Ctx: resolve(planId, rosterStudentId)
+  activate Ctx
+  Ctx --> Svc: checkpoints / guide fix / companions
+  deactivate Ctx
+  Svc --> Ctrl: context map
+  deactivate Svc
+  Ctrl --> UI: 200
+  deactivate Ctrl
+end
+
+UI -> Ctrl: POST /api/v1/incidents/missing-student
+activate Ctrl
+note right of Ctrl: emergency field report
+Ctrl -> Ctrl: validate MissingStudentRequest (@Valid)
+Ctrl -> Svc: handleMissingStudent(request, actorId)
+activate Svc
+alt student/tour not allowed
+  Svc --> Ctrl: 400/403/404
+  Ctrl --> UI: error status + ProblemDetail
+  UI --> Actor: cannot raise alert
+else OK
+  Svc -> Ctx: resolve operational snapshot
+  activate Ctx
+  Ctx --> Svc: last checkpoint, guide-phone context,\ncompanions (not student GPS)
+  deactivate Ctx
+  Svc -> Phone: resolve phone tree
+  activate Phone
+  Phone --> Svc: school/teacher contacts
+  deactivate Phone
+  Svc -> Svc: build LOST_STUDENT / CRITICAL incident
+  Svc -> Repo: save(IncidentReport OPEN)
+  activate Repo
+  Repo -> DB: INSERT incident_reports\n(+ operationalContext JSON)
+  DB --> Repo: ok
+  Repo --> Svc: IncidentReport
+  deactivate Repo
+  Svc -> Events: publish(MissingStudentEscalatedEvent)
+  activate Events
+  Events --> Svc: published
+  deactivate Events
+  Svc -> Notify: notify TM / ops (CRITICAL)
+  activate Notify
+  Notify --> Svc: queued
+  deactivate Notify
+  Svc --> Ctrl: IncidentReportResponse
+  Ctrl --> UI: 201
+  UI --> Actor: missing-student alert raised\n(may open UC-066 search map)
+end
+deactivate Svc
+deactivate Ctrl
+deactivate UI
+
+@enduml

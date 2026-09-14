@@ -1,0 +1,251 @@
+@startuml
+!pragma layout smetana
+title MF05 Operation Management — Main Field Workflow Sequence Diagram
+skinparam shadowing false
+
+actor "Tour Guide / Teacher" as Actor
+participant "MobileApp" as UI
+participant "OperationPlanController" as PlanCtrl
+participant "AttendanceSessionController" as AttCtrl
+participant "FaceVectorController" as FaceCtrl
+participant "IncidentController" as IncCtrl
+participant "TelemetryController" as TelCtrl
+participant "TourMediaController" as MediaCtrl
+participant "TourClosingController" as CloseCtrl
+participant "OperationPlanService" as PlanSvc
+participant "TourMediaService" as MediaSvc
+participant "VehicleInspectionService" as InspSvc
+participant "AttendanceSessionService" as AttSvc
+participant "FaceVectorService" as FaceSvc
+participant "ConsentGateService" as Gate
+participant "ActualHeadcountService" as HeadSvc
+participant "IncidentService" as IncSvc
+participant "TelemetryIngestService" as TelSvc
+participant "TourClosingService" as CloseSvc
+participant "OtpService" as Otp
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+== 1. Start active tour (READY → IN_PROGRESS) ==
+Actor -> UI: start active tour
+activate UI
+UI -> PlanCtrl: POST /api/v1/operation-plans/{id}/start
+activate PlanCtrl
+note right of PlanCtrl: bearer auth — field / ops staff
+PlanCtrl -> PlanCtrl: validate request DTO (@Valid)
+PlanCtrl -> PlanSvc: start(planId, actor)
+activate PlanSvc
+PlanSvc -> DB: UPDATE operation_plans status=IN_PROGRESS\n(+ booking ONGOING)
+DB --> PlanSvc: ok
+PlanSvc --> PlanCtrl: plan IN_PROGRESS
+deactivate PlanSvc
+PlanCtrl --> UI: 200 ApiResponse
+deactivate PlanCtrl
+UI --> Actor: tour started / itinerary visible
+
+== 2. Teacher OTP vehicle inspection (gate before attendance) ==
+Actor -> UI: confirm vehicle inspection
+UI -> AttCtrl: POST .../vehicle-inspection/otp
+activate AttCtrl
+AttCtrl -> InspSvc: sendOtp(teacher, vehicleId)
+activate InspSvc
+InspSvc -> Otp: send verification code
+activate Otp
+Otp --> InspSvc: OTP sent
+deactivate Otp
+InspSvc --> AttCtrl: OTP pending
+deactivate InspSvc
+AttCtrl --> UI: 200 OTP challenged
+deactivate AttCtrl
+
+Actor -> UI: enter OTP + confirm inspection
+UI -> AttCtrl: POST .../vehicle-inspection/confirm
+activate AttCtrl
+AttCtrl -> InspSvc: confirm(otp, vehicleId, actor)
+activate InspSvc
+InspSvc -> Otp: verify(otp)
+activate Otp
+Otp --> InspSvc: valid
+deactivate Otp
+InspSvc -> DB: UPSERT vehicle_inspection confirmation
+DB --> InspSvc: ok
+InspSvc --> AttCtrl: inspection CONFIRMED
+deactivate InspSvc
+AttCtrl --> UI: 200
+deactivate AttCtrl
+UI --> Actor: inspection OK — attendance unlockable
+
+== 3. Open attendance session at current checkpoint ==
+Actor -> UI: open attendance at current stop
+UI -> AttCtrl: POST /api/v1/attendance/sessions
+activate AttCtrl
+AttCtrl -> AttSvc: openSession(plan, vehicle, checkpoint, actor)
+activate AttSvc
+AttSvc -> AttSvc: assertInspectionGate(vehicle)\n+ current checkpoint not completed
+AttSvc -> DB: INSERT attendance_sessions OPEN
+DB --> AttSvc: session
+AttSvc --> AttCtrl: session DTO
+deactivate AttSvc
+AttCtrl --> UI: 200 sessionId
+deactivate AttCtrl
+
+== 4. Face-assisted attendance + staff confirm ==
+Actor -> UI: capture face (on-device embedding)
+note right of UI: embedding computed on-device (ONNX);\nInsightFace service is enrol-only (out of this flow)
+UI -> FaceCtrl: POST .../face/attendance/captures
+activate FaceCtrl
+FaceCtrl -> FaceSvc: matchOnDeviceEmbedding(sessionId, vector, actor)
+activate FaceSvc
+FaceSvc -> AttSvc: assertSessionOpen(sessionId)
+activate AttSvc
+AttSvc --> FaceSvc: OPEN
+deactivate AttSvc
+FaceSvc -> Gate: assertFaceGranted(studentCandidate, planId)
+activate Gate
+alt FACE consent granted + enrolled vector
+  Gate --> FaceSvc: OK
+  deactivate Gate
+  FaceSvc -> DB: match enrolled vectors + write match log
+  DB --> FaceSvc: candidate + score
+  FaceSvc --> FaceCtrl: suggested match DTO
+  FaceCtrl --> UI: 200 suggestion
+  deactivate FaceCtrl
+  Actor -> UI: confirm / override mark
+  UI -> AttCtrl: PATCH .../attendance marks (manual confirm)
+  activate AttCtrl
+  AttCtrl -> AttSvc: markManual / override(reason)
+  activate AttSvc
+  AttSvc -> DB: UPSERT attendance_records
+  DB --> AttSvc: ok
+  AttSvc -> Events: publish(AttendanceMarkedEvent)
+  activate Events
+  Events --> AttSvc: published
+  deactivate Events
+  AttSvc --> AttCtrl: mark saved
+  deactivate AttSvc
+  AttCtrl --> UI: 200
+  deactivate AttCtrl
+else consent missing / denied / no enrol
+  Gate --> FaceSvc: blocked
+  deactivate Gate
+  FaceSvc --> FaceCtrl: 403/422
+  deactivate FaceSvc
+  FaceCtrl --> UI: error — fallback to manual mark
+  deactivate FaceCtrl
+end
+
+== 5. Mandatory actual headcount ==
+Actor -> UI: submit actual headcount (+ optional photo)
+UI -> AttCtrl: POST .../actual-headcount
+activate AttCtrl
+AttCtrl -> HeadSvc: submit(vehicleId, student/teacher/parent counts, photo)
+activate HeadSvc
+HeadSvc -> DB: save headcount confirmation
+DB --> HeadSvc: ok
+HeadSvc --> AttCtrl: submitted
+deactivate HeadSvc
+AttCtrl --> UI: 200
+deactivate AttCtrl
+UI --> Actor: headcount recorded
+
+== 6. Offline queue (attendance / incident commands) ==
+opt device offline then reconnect
+  Actor -> UI: queue attendance / incident commands offline
+  UI -> UI: persist offline command envelope\n(idempotency keys)
+  UI -> AttCtrl: POST .../offline/sync
+  activate AttCtrl
+  AttCtrl -> AttSvc: syncOffline(commands)
+  activate AttSvc
+  AttSvc -> DB: batch apply marks / incident cmds
+  DB --> AttSvc: applied / conflicts
+  AttSvc --> AttCtrl: sync result
+  deactivate AttSvc
+  AttCtrl --> UI: 200 SyncResult
+  deactivate AttCtrl
+  UI --> Actor: synced / conflict to reconcile
+end
+
+== 7. Incident + operational alert (optional, any time) ==
+opt report incident during tour
+  Actor -> UI: report incident (+ optional evidence)
+  UI -> IncCtrl: POST /api/v1/incidents
+  activate IncCtrl
+  IncCtrl -> IncSvc: report(type, severity, locationText, actor)
+  activate IncSvc
+  note right of IncSvc: location context = guide phone / stop;\nnot student GPS tracker
+  IncSvc -> DB: INSERT incident OPEN
+  DB --> IncSvc: IncidentReport
+  IncSvc -> Events: publish(IncidentReportedEvent)
+  activate Events
+  Events --> IncSvc: published
+  deactivate Events
+  IncSvc -> Notify: enqueue TM / ops alert
+  activate Notify
+  Notify --> IncSvc: queued
+  deactivate Notify
+  IncSvc --> IncCtrl: incident DTO
+  deactivate IncSvc
+  IncCtrl --> UI: 200
+  deactivate IncCtrl
+  UI --> Actor: incident submitted
+end
+
+== 8. Guide-phone location context (optional continuous) ==
+opt guide sends location telemetry
+  Actor -> UI: share guide phone GPS for vehicle context
+  UI -> TelCtrl: POST /api/v1/tracking/telemetry
+  activate TelCtrl
+  TelCtrl -> TelSvc: ingestGuidePhoneLocation(planId, lat/lng, recordedAt)
+  activate TelSvc
+  TelSvc -> DB: INSERT telemetry fix (guide phone source)
+  DB --> TelSvc: ok
+  TelSvc --> TelCtrl: accepted
+  deactivate TelSvc
+  TelCtrl --> UI: 200
+  deactivate TelCtrl
+end
+
+== 9. Media capture (optional) ==
+opt upload tour media
+  Actor -> UI: capture / upload tour media
+  UI -> MediaCtrl: POST /api/v1/tour-media
+  activate MediaCtrl
+  MediaCtrl -> MediaSvc: upload(planId, file, actor)
+  activate MediaSvc
+  MediaSvc -> DB: INSERT media PENDING_REVIEW
+  DB --> MediaSvc: ok
+  MediaSvc --> MediaCtrl: media DTO
+  deactivate MediaSvc
+  MediaCtrl --> UI: 200
+  deactivate MediaCtrl
+  note right of UI: parents see media only after moderation
+end
+
+== 10. Complete tour / closing ==
+Actor -> UI: complete tour / open closing checklist
+UI -> PlanCtrl: POST /api/v1/operation-plans/{id}/complete
+activate PlanCtrl
+PlanCtrl -> PlanSvc: complete(planId, actor)
+activate PlanSvc
+PlanSvc -> DB: UPDATE plan COMPLETED (+ booking COMPLETED)
+DB --> PlanSvc: ok
+PlanSvc --> PlanCtrl: plan COMPLETED
+deactivate PlanSvc
+PlanCtrl --> UI: 200
+deactivate PlanCtrl
+
+UI -> CloseCtrl: GET/POST closing checklist / generate report
+activate CloseCtrl
+CloseCtrl -> CloseSvc: loadChecklist / generateReport(planId)
+activate CloseSvc
+CloseSvc -> DB: read attendance, incidents, headcount, feedback gates
+DB --> CloseSvc: closing snapshot
+CloseSvc --> CloseCtrl: checklist / report DTO
+deactivate CloseSvc
+CloseCtrl --> UI: 200
+deactivate CloseCtrl
+UI --> Actor: render success / closing status
+deactivate UI
+
+@enduml

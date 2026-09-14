@@ -1,0 +1,53 @@
+@startuml
+!pragma layout smetana
+title UC-072 View Media / Newsfeed (Parent) Sequence Diagram
+skinparam shadowing false
+
+actor "Parent" as Actor
+participant "MobileApp / WebApp" as UI
+participant "ParentChildController" as ParentCtrl
+participant "TourMediaController" as MediaCtrl
+participant "ParentChildService" as ParentSvc
+participant "TourMediaService" as MediaSvc
+participant "MediaAccessPolicyService" as Acl
+database "PostgreSQL" as DB
+
+Actor -> UI: open child media / newsfeed
+activate UI
+
+alt Parent child newsfeed API
+  UI -> ParentCtrl: GET /api/v1/parents/children/{studentId}/media\n(?tourId, page, size)
+  activate ParentCtrl
+  ParentCtrl -> ParentSvc: getApprovedMedia(...)
+  activate ParentSvc
+  ParentSvc -> ParentSvc: assertTripLinkForMediaAccess(...)
+  ParentSvc -> DB: SELECT APPROVED media\nface-matched to linked child\n(+ retention window)
+  DB --> ParentSvc: media rows
+  ParentSvc --> ParentCtrl: { total, media }
+  ParentCtrl --> UI: 200
+  deactivate ParentSvc
+  deactivate ParentCtrl
+else Tour timeline MY_CHILD filter
+  UI -> MediaCtrl: GET /api/v1/media/tours/{tourId}\n(filter=MY_CHILD, studentId/name)
+  activate MediaCtrl
+  MediaCtrl -> MediaSvc: getTourTimeline(...)
+  activate MediaSvc
+  MediaSvc -> Acl: assertCanViewTourMedia + assertCanViewChildMedia...
+  Acl --> MediaSvc: ok
+  MediaSvc -> DB: findVisibleMediaForStudent\n(status=APPROVED, face match)
+  DB --> MediaSvc: page
+  MediaSvc --> MediaCtrl: Page<MediaItemResponse>
+  MediaCtrl --> UI: 200
+  deactivate MediaSvc
+  deactivate MediaCtrl
+end
+
+UI --> Actor: show photos/videos of own child only
+deactivate UI
+
+note right of ParentSvc
+  No other children's faces in feed.
+  Unmoderated / rejected media hidden.
+end note
+
+@enduml

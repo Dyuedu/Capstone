@@ -1,0 +1,56 @@
+@startuml
+!pragma layout smetana
+title UC-051 Invite Parent / Accompanying Adult Sequence Diagram
+skinparam shadowing false
+
+actor "School Rep / Sales Staff" as Actor
+participant "WebApp" as UI
+participant "ParentInvitationController" as Ctrl
+participant "ParentInvitationService" as Svc
+participant "ParentInvitationRepository" as Repo
+participant "Notification / SMS-Email" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: select roster students\n→ invite parents
+activate UI
+UI -> Ctrl: POST /api/v1/operation-plans/{planId}/parent-invitations\n(rosterStudentIds)
+activate Ctrl
+note right of Ctrl: authenticated staff; service checks invite matrix
+Ctrl -> Svc: invite(actorId, authorities, planId, request)
+activate Svc
+
+loop each rosterStudentId
+  alt already ACTIVE trip link
+    Svc --> Svc: outcome LINKED_EXISTING_ACTIVE
+  else missing parent phone/email
+    Svc --> Svc: outcome SKIPPED_NO_PHONE / FAILED
+  else create / refresh invitation
+    Svc -> Repo: revoke prior PENDING (if any)\n+ save ParentInvitation PENDING
+    activate Repo
+    Repo -> DB: INSERT/UPDATE parent_invitations
+    DB --> Repo: ok
+    Repo --> Svc: invitation
+    deactivate Repo
+    Svc -> Notify: send invite link (SMS/email)
+    activate Notify
+    Notify --> Svc: queued
+    deactivate Notify
+    Svc --> Svc: outcome INVITED / RESENT
+  end
+end
+
+Svc --> Ctrl: ParentInvitationBatchResponse
+Ctrl --> UI: 200 per-student outcomes
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: invitation summary
+deactivate UI
+
+note right of Svc
+  Parent activation of invite creates /
+  refreshes trip access (→ UC-048 path).
+  List statuses:
+  GET .../parent-invitations
+end note
+
+@enduml

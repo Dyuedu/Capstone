@@ -1,0 +1,59 @@
+@startuml
+title MF06.2 Progress View State Diagram
+skinparam shadowing false
+
+state "Parent tour bucket (listChildTours)" as Bucket {
+  [*] --> BK_UPCOMING : linked + not started
+  state "upcoming" as BK_UPCOMING
+  state "live" as BK_LIVE
+  state "past" as BK_PAST
+
+  BK_UPCOMING --> BK_LIVE : plan IN_PROGRESS\n(tour day running)
+  BK_LIVE --> BK_PAST : plan COMPLETED /\nlink EXPIRED
+  BK_PAST --> [*]
+}
+
+state "CheckpointStop.status (vehicle itinerary)" as Cp {
+  [*] --> CP_PENDING : itinerary seeded
+  state "PENDING" as CP_PENDING
+  state "ARRIVED" as CP_ARRIVED
+  state "COMPLETED" as CP_COMPLETED
+
+  CP_PENDING --> CP_ARRIVED : ARRIVAL\n(geofence / manual)
+  CP_ARRIVED --> CP_COMPLETED : DEPARTURE\n(guide complete tick)
+  CP_COMPLETED --> [*]
+}
+
+state "Child attendance_status (parent history)" as Att {
+  [*] --> AT_PENDING : no record yet
+  state "PENDING" as AT_PENDING
+  state "PRESENT" as AT_PRESENT
+  state "ABSENT" as AT_ABSENT
+  state "LATE" as AT_LATE
+
+  AT_PENDING --> AT_PRESENT : latest record PRESENT
+  AT_PENDING --> AT_ABSENT : latest record ABSENT
+  AT_PENDING --> AT_LATE : latest record LATE
+  AT_PRESENT --> [*]
+  AT_ABSENT --> [*]
+  AT_LATE --> [*]
+}
+
+note right of Bucket
+  MF06.2 READ buckets for parent UI.
+  Trip access gate = ACTIVE ParentTripLink
+  (MF06.1).
+end note
+
+note right of Cp
+  Shown on parent live tour card
+  via CheckpointProgressService.
+  Writes belong to MF05.1 / field.
+end note
+
+note right of Att
+  Parent history shows own child's
+  latest final_status only — not full roster.
+end note
+
+@enduml

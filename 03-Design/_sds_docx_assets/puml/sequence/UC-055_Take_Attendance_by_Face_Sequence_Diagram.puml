@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+title UC-055 Take Attendance by Face Recognition Sequence Diagram
+skinparam shadowing false
+
+actor "Tour Guide / Teacher" as Actor
+participant "MobileApp" as UI
+participant "FaceVectorController" as FaceCtrl
+participant "AttendanceSessionController" as AttCtrl
+participant "FaceVectorService" as FaceSvc
+participant "ConsentGateService" as Gate
+participant "AttendanceSessionService" as AttSvc
+database "PostgreSQL" as DB
+
+note over Actor, UI
+  «include» UC-053 — session OPEN.
+  Embedding computed on-device (ONNX);
+  InsightFace service is enrol-only (out of scope).
+end note
+
+Actor -> UI: capture face for attendance
+activate UI
+UI -> UI: compute embedding on-device
+UI -> FaceCtrl: POST /api/v1/attendance/captures\n(embedding + sessionId + model meta)
+activate FaceCtrl
+FaceCtrl -> FaceSvc: captureAttendance(actorId, request)
+activate FaceSvc
+FaceSvc -> FaceSvc: assertAttendanceSessionOpen(sessionId)
+alt session closed / missing
+  FaceSvc --> FaceCtrl: 409 ATT-003
+  FaceCtrl --> UI: 409
+  UI --> Actor: open session first
+else OK
+  FaceSvc -> DB: searchSimilar enrolled vectors\n(same model family, vehicle scope)
+  DB --> FaceSvc: candidates + scores
+  alt no match / low confidence
+    FaceSvc -> DB: audit FACE_MATCH result NOT_MATCHED / MANUAL_REQUIRED
+    FaceSvc --> FaceCtrl: capture response (suggestion empty)
+    FaceCtrl --> UI: 200 suggestion failed
+    UI --> Actor: fallback to UC-054 manual mark
+  else match candidate found
+    FaceSvc -> Gate: assertFaceGranted(matchedStudent, planId)
+    activate Gate
+    alt FACE consent not granted
+      Gate --> FaceSvc: denied
+      deactivate Gate
+      FaceSvc --> FaceCtrl: 403 CONSENT_DENIED
+      FaceCtrl --> UI: 403
+      UI --> Actor: cannot use face for this student
+    else consent OK
+      Gate --> FaceSvc: OK
+      deactivate Gate
+      FaceSvc -> DB: audit FACE_MATCH + return suggestion
+      FaceSvc --> FaceCtrl: FaceAttendanceCaptureResponse
+      FaceCtrl --> UI: 200 suggestion
+      deactivate FaceCtrl
+      Actor -> UI: confirm / correct match
+      UI -> AttCtrl: PUT .../records/{id}/override\n(PRESENT or correction + reason)
+      activate AttCtrl
+      AttCtrl -> AttSvc: overrideRecord(...)
+      activate AttSvc
+      AttSvc -> DB: UPSERT attendance_records
+      DB --> AttSvc: ok
+      AttSvc --> AttCtrl: record
+      deactivate AttSvc
+      AttCtrl --> UI: 200
+      deactivate AttCtrl
+      UI --> Actor: mark confirmed
+    end
+  end
+end
+deactivate FaceSvc
+deactivate UI
+
+@enduml
