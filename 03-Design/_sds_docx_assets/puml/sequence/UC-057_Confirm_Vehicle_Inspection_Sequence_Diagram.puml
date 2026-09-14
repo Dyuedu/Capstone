@@ -1,0 +1,132 @@
+@startuml
+!pragma layout smetana
+title UC-057 Confirm Vehicle Inspection Sequence Diagram
+skinparam shadowing false
+
+actor "Teacher" as Actor
+participant "MobileApp" as UI
+participant "AttendanceSessionController" as Ctrl
+participant "VehicleInspectionService" as Svc
+participant "EmailClient" as Mail
+participant "VehicleInspectionJdbcRepository" as TeachRepo
+participant "OperationPlanItemRepository" as ItemRepo
+database "Redis" as Redis
+database "PostgreSQL" as DB
+
+== 1. Fill safety checklist (UI) ==
+Actor -> UI: open vehicle inspection screen
+activate UI
+Actor -> UI: tick required checks\n(camera, antiForgetAlarm, seatBelts,\nvehicleManager, safeCapacity)
+note right of UI: Checklist stays on-device until confirm.\nOTP is the electronic signature of this checklist.
+
+== 2. Request OTP to sign ==
+Actor -> UI: request OTP
+UI -> Ctrl: POST /api/v1/attendance/active-tours/{tourId}/vehicle-inspection/otp
+activate Ctrl
+note right of Ctrl: bearer auth — Teacher only
+Ctrl -> Ctrl: validate VehicleInspectionOtpRequest (@Valid)
+Ctrl -> Svc: sendOtp(actorId, tourId, planItemId, vehicleId)
+activate Svc
+Svc -> Svc: requireTeacher(actorId)
+Svc -> ItemRepo: findById(planItemId)
+activate ItemRepo
+ItemRepo -> DB: SELECT operation_plan_items
+DB --> ItemRepo: OperationPlanItem
+ItemRepo --> Svc: item
+deactivate ItemRepo
+alt itemKind != VEHICLE_INSPECTION OR tour mismatch
+  Svc --> Ctrl: 400/404 VEHICLE_INSPECTION_*
+  Ctrl --> UI: error status + ProblemDetail
+  UI --> Actor: show item error
+else cooldown active
+  Svc --> Ctrl: 429 VEHICLE_INSPECTION_OTP_COOLDOWN
+  Ctrl --> UI: 429
+  UI --> Actor: wait before resend
+else email missing
+  Svc -> TeachRepo: findTeacherContact(actorId)
+  activate TeachRepo
+  TeachRepo --> Svc: no email
+  deactivate TeachRepo
+  Svc --> Ctrl: 400 VEHICLE_INSPECTION_EMAIL_MISSING
+  Ctrl --> UI: 400
+  UI --> Actor: email required
+else OK
+  Svc -> TeachRepo: findTeacherContact(actorId)
+  activate TeachRepo
+  TeachRepo -> DB: SELECT teacher email
+  DB --> TeachRepo: contact
+  TeachRepo --> Svc: TeacherContactRow
+  deactivate TeachRepo
+  Svc -> Redis: SET otp hash TTL; DEL attempts
+  Redis --> Svc: ok
+  Svc -> Mail: sendOtp(email, otp)
+  activate Mail
+  alt delivery OK
+    Mail --> Svc: sent
+    deactivate Mail
+    Svc -> Redis: SET cooldown
+    Redis --> Svc: ok
+    Svc --> Ctrl: VehicleInspectionOtpResponse
+    Ctrl --> UI: 200
+    UI --> Actor: show masked destination + OTP input
+  else delivery failed
+    Mail --> Svc: error
+    deactivate Mail
+    Svc -> Redis: DEL otp
+    Svc --> Ctrl: 502 VEHICLE_INSPECTION_EMAIL_DELIVERY_FAILED
+    Ctrl --> UI: 502
+    UI --> Actor: retry OTP later
+  end
+end
+deactivate Svc
+deactivate Ctrl
+
+== 3. Confirm = checklist + OTP signature ==
+Actor -> UI: enter OTP and tap Confirm
+UI -> UI: require allChecked AND otpSent AND otp length=6
+UI -> Ctrl: POST /api/v1/attendance/active-tours/{tourId}/vehicle-inspection/confirm\n(otpCode + checks)
+activate Ctrl
+Ctrl -> Ctrl: validate VehicleInspectionConfirmRequest (@Valid)
+Ctrl -> Svc: confirm(actorId, tourId, request)
+activate Svc
+Svc -> Svc: requireTeacher(actorId)
+Svc -> ItemRepo: findById(planItemId)
+activate ItemRepo
+ItemRepo -> DB: SELECT item
+DB --> ItemRepo: item
+ItemRepo --> Svc: item
+deactivate ItemRepo
+Svc -> Redis: GET otp hash
+Redis --> Svc: storedHash?
+alt OTP expired / missing
+  Svc --> Ctrl: 400 VEHICLE_INSPECTION_OTP_EXPIRED
+  Ctrl --> UI: 400
+  UI --> Actor: request OTP again
+else OTP invalid
+  Svc -> Redis: INCR attempts (invalidate if max)
+  Svc --> Ctrl: 400 VEHICLE_INSPECTION_OTP_INVALID
+  Ctrl --> UI: 400
+  UI --> Actor: wrong OTP
+else checklist incomplete
+  Svc --> Ctrl: 400 VEHICLE_INSPECTION_CHECKLIST_INCOMPLETE
+  Ctrl --> UI: 400
+  UI --> Actor: finish all safety checks
+else OTP valid AND all required checks true
+  Svc -> Svc: write confirmations[vehicleKey]\n(checks, confirmedAt, confirmedBy)
+  Svc -> ItemRepo: save(item)
+  activate ItemRepo
+  ItemRepo -> DB: UPDATE vehicle_inspection_config JSON
+  DB --> ItemRepo: ok
+  ItemRepo --> Svc: persisted
+  deactivate ItemRepo
+  Svc -> Redis: DEL otp + attempts
+  Redis --> Svc: ok
+  Svc --> Ctrl: VehicleInspectionConfirmResponse
+  Ctrl --> UI: 200
+  UI --> Actor: inspection confirmed\n(boarding attendance may open — UC-053)
+end
+deactivate Svc
+deactivate Ctrl
+deactivate UI
+
+@enduml

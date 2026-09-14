@@ -1,0 +1,116 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 100
+skinparam ranksep 120
+title MF05.6 Tour Closing Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+class TourClosingController << (C,#C8E6C9) controller >> {
+  -tourClosingService: TourClosingService
+  --
+  +getChecklist(...)
+  +readyCheck(...)
+  +confirmFinalAttendance(...)
+  +refreshIncidents(...)
+  +completeTour(...)
+  +generateReport(...)
+  +exportReport(...)
+  +approveReport(...)
+  +rejectReport(...)
+}
+
+class TourSettlementController << (C,#C8E6C9) controller >> {
+  -tourSettlementService: TourSettlementService
+  --
+  +get(...)
+  +upsert(...)
+  +exportAppendix(...)
+}
+
+class TourClosingService << (C,#FFF9C4) service >> {
+  -operationPlanService: OperationPlanService
+  --
+  +getOrCreate(planId, actorId)
+  +readyCheck(planId)
+  +completeTour(...)
+  +generateReport(...)
+  +exportReportDoc(...)
+  +approveReport(...)
+  +rejectReport(...)
+}
+
+class TourSettlementService << (C,#FFF9C4) service >> {
+  --
+  +getOrPreview(planId)
+  +upsert(planId, actorId, request)
+  +exportAppendixDocx(planId)
+}
+
+class ClosingReportExportService << (C,#FFF9C4) service >> {
+  +exportDoc(snapshot): byte[]
+}
+
+class OperationPlanService << (C,#FFF9C4) service >> {
+  +completeFromClosingChecklist(...)
+  +completeManually(...)
+}
+
+class TourClosingChecklistRepository << (C,#FFE0B2) repository >> {
+  +findByPlanId
+  +save
+}
+
+class TourSettlementRepository << (C,#FFE0B2) repository >> {
+  +findByPlanId
+  +save
+}
+
+class CompleteTourRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+
+class TourClosingChecklistResponse << (C,#E1BEE7) dto >> {
+  +status: String
+  +reportSnapshot: Map
+}
+
+class TourSettlementResponse << (C,#E1BEE7) dto >> {
+  +status: String
+  +figures...
+}
+
+class TourClosingChecklist << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+  +reportSnapshot: JSON
+}
+
+class TourSettlement << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+
+class OperationPlan << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+
+TourClosingController --> TourClosingService
+TourSettlementController --> TourSettlementService
+TourClosingService --> TourClosingChecklistRepository
+TourClosingService --> OperationPlanService
+TourClosingService --> ClosingReportExportService
+TourSettlementService --> TourSettlementRepository
+
+TourClosingService ..> TourClosingChecklist : persists
+TourSettlementService ..> TourSettlement : persists
+OperationPlanService ..> OperationPlan : persists
+TourClosingChecklistRepository ..> TourClosingChecklist : maps
+TourSettlementRepository ..> TourSettlement : maps
+
+TourClosingController ..> CompleteTourRequest : uses
+TourClosingService ..> TourClosingChecklistResponse : returns
+TourSettlementService ..> TourSettlementResponse : returns
+@enduml

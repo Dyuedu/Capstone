@@ -1,0 +1,52 @@
+@startuml
+title MF06.3 Notifications & Moderated Media State Diagram
+skinparam shadowing false
+
+state "TourMedia.status" as Media {
+  [*] --> MD_PENDING : upload (UC-069 / MF05)
+  state "PENDING_REVIEW" as MD_PENDING
+  state "APPROVED" as MD_APPROVED
+  state "REJECTED" as MD_REJECTED
+  state "HIDDEN" as MD_HIDDEN
+  state "DELETED" as MD_DELETED
+
+  MD_PENDING --> MD_APPROVED : moderate APPROVE\n(UC-073)
+  MD_PENDING --> MD_REJECTED : moderate REJECT
+  MD_APPROVED --> MD_HIDDEN : hideByPolicy
+  MD_APPROVED --> MD_DELETED : retention / delete-by-policy
+  MD_REJECTED --> [*]
+  MD_HIDDEN --> MD_DELETED : purge
+  MD_DELETED --> [*]
+}
+
+state "NotificationRecipient (inbox)" as Inbox {
+  [*] --> NR_UNREAD : createInApp /\ndelivered to account
+  state "UNREAD\n(readAt = null)" as NR_UNREAD
+  state "READ\n(readAt set)" as NR_READ
+
+  NR_UNREAD --> NR_READ : markRead /\nmarkAllRead (UC-075)
+  NR_READ --> [*]
+}
+
+state "Push delivery channels" as Push {
+  [*] --> CH_INAPP : Notification + Recipient row
+  state "In-app inbox" as CH_INAPP
+  state "SSE stream" as CH_SSE
+  state "FCM push" as CH_FCM
+
+  CH_INAPP --> CH_SSE : realtimePublisher\n(if browser subscribed)
+  CH_INAPP --> CH_FCM : FcmPushService\n(if device token registered)
+}
+
+note right of Media
+  UC-071 / UC-072 consumers see
+  APPROVED only (privacy + moderation).
+end note
+
+note right of Push
+  UC-076 = SSE; UC-077 = FCM.
+  Both fan out from the same
+  in-app notification create path.
+end note
+
+@enduml

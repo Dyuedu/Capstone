@@ -1,0 +1,93 @@
+@startuml
+!pragma layout smetana
+title UC-078 Close Tour Sequence Diagram
+skinparam shadowing false
+
+actor "Tour Guide / Tour Operator Staff" as Actor
+participant "MobileApp / WebApp" as UI
+participant "TourClosingController" as Ctrl
+participant "TourClosingService" as Svc
+participant "OperationPlanService" as PlanSvc
+participant "TourClosingChecklistRepository" as Repo
+database "PostgreSQL" as DB
+
+== Closing checklist & ready-check ==
+Actor -> UI: open post-tour closing checklist
+activate UI
+UI -> Ctrl: GET /api/v1/operation-plans/{id}/closing
+activate Ctrl
+Ctrl -> Svc: getOrCreate(planId, actorId)
+activate Svc
+Svc -> Repo: find/create checklist
+activate Repo
+Repo -> DB: SELECT/INSERT tour_closing_checklist
+DB --> Repo: checklist
+Repo --> Svc: TourClosingChecklist
+deactivate Repo
+Svc --> Ctrl: TourClosingChecklistResponse
+Ctrl --> UI: 200
+deactivate Ctrl
+
+UI -> Ctrl: GET /api/v1/operation-plans/{id}/closing/ready-check
+activate Ctrl
+Ctrl -> Svc: readyCheck(planId)
+activate Svc
+Svc --> Ctrl: ClosingReadyCheckResponse
+Ctrl --> UI: 200 gates
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: show blocking / ready gates
+
+opt confirm final attendance / refresh incidents
+  Actor -> UI: confirm final attendance
+  UI -> Ctrl: POST .../closing/final-attendance
+  activate Ctrl
+  Ctrl -> Svc: confirmFinalAttendance(...)
+  activate Svc
+  Svc -> Repo: save gate progress
+  Repo -> DB: UPDATE checklist
+  DB --> Repo: ok
+  Svc --> Ctrl: checklist
+  deactivate Svc
+  Ctrl --> UI: 200
+  deactivate Ctrl
+end
+
+== Complete tour ==
+Actor -> UI: complete tour when READY_TO_COMPLETE
+UI -> Ctrl: POST /api/v1/operation-plans/{id}/closing/complete
+activate Ctrl
+note right of Ctrl: OPERATIONPLAN_MANAGE / APPROVE
+Ctrl -> Svc: completeTour(planId, actor, request)
+activate Svc
+alt hard gates not satisfied
+  Svc --> Ctrl: 409 closing precondition failed
+  Ctrl --> UI: 409 ProblemDetail
+  UI --> Actor: finish remaining gates
+else OK
+  Svc -> PlanSvc: completeFromClosingChecklist / COMPLETE
+  activate PlanSvc
+  PlanSvc -> DB: UPDATE operation_plans=COMPLETED\n(+ booking COMPLETED)
+  DB --> PlanSvc: ok
+  PlanSvc --> Svc: plan COMPLETED
+  deactivate PlanSvc
+  Svc -> Repo: checklist status=COMPLETED
+  activate Repo
+  Repo -> DB: UPDATE tour_closing_checklist
+  DB --> Repo: ok
+  deactivate Repo
+  Svc --> Ctrl: CompleteTourResponse
+  Ctrl --> UI: 200
+  UI --> Actor: tour closed
+end
+deactivate Svc
+deactivate Ctrl
+deactivate UI
+
+note right of PlanSvc
+  Alternate lifecycle path:
+  PATCH /api/v1/operation-plans/{id}/complete
+  (MF05.1) without checklist UI.
+end note
+
+@enduml

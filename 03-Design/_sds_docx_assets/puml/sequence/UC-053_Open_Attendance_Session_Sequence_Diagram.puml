@@ -1,0 +1,50 @@
+@startuml
+!pragma layout smetana
+title UC-053 Open Attendance Session Sequence Diagram
+skinparam shadowing false
+
+actor "Tour Guide / Teacher" as Actor
+participant "MobileApp" as UI
+participant "AttendanceSessionController" as Ctrl
+participant "AttendanceSessionService" as Svc
+participant "AttendanceSessionJdbcRepository" as Repo
+database "PostgreSQL" as DB
+
+Actor -> UI: open attendance at current checkpoint
+activate UI
+UI -> Ctrl: POST /api/v1/attendance/sessions/start
+activate Ctrl
+note right of Ctrl: bearer auth — field attendance role
+Ctrl -> Ctrl: validate StartAttendanceSessionRequest (@Valid)
+Ctrl -> Svc: startSession(actorId, request)
+activate Svc
+Svc -> Svc: assert plan/vehicle/checkpoint scope
+alt required vehicle inspection not confirmed (PICKUP)
+  Svc --> Ctrl: 409 ATT_VEHICLE_INSPECTION_REQUIRED
+  Ctrl --> UI: 409
+  UI --> Actor: complete UC-057 first
+else checkpoint already completed / not eligible
+  Svc --> Ctrl: 409 domain error
+  Ctrl --> UI: 409
+  UI --> Actor: cannot open session
+else OK
+  Svc -> Repo: INSERT attendance_sessions status=OPEN\n(+ seed PENDING records)
+  activate Repo
+  Repo -> DB: INSERT session + roster rows
+  DB --> Repo: ok
+  Repo --> Svc: sessionId
+  deactivate Repo
+  Svc --> Ctrl: StartAttendanceSessionResponse
+  Ctrl --> UI: 200
+  UI --> Actor: session OPEN — ready to mark
+end
+deactivate Svc
+deactivate Ctrl
+deactivate UI
+
+note right of Svc
+  First PICKUP session may also
+  auto-START OperationPlan (MF05.1).
+end note
+
+@enduml

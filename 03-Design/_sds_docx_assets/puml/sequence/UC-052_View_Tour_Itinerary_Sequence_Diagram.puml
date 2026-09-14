@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+title UC-052 View Tour Itinerary Sequence Diagram
+skinparam shadowing false
+
+actor "Tour Guide / Teacher" as Actor
+participant "MobileApp" as UI
+participant "AttendanceSessionController" as Ctrl
+participant "AttendanceSessionService" as Svc
+participant "CheckpointProgressService" as Progress
+participant "OperationCheckpointRepository" as Repo
+database "PostgreSQL" as DB
+
+Actor -> UI: open active tour itinerary
+activate UI
+UI -> Ctrl: GET /api/v1/attendance/active-tours/{tourId}/itinerary
+activate Ctrl
+note right of Ctrl: bearer auth — assigned vehicle/plan scope
+Ctrl -> Svc: getActiveTourItinerary(actorId, tourId, vehicleId)
+activate Svc
+Svc -> Repo: find checkpoints by plan / vehicle
+activate Repo
+Repo -> DB: SELECT operation_checkpoints\nORDER BY sort_order
+DB --> Repo: rowset
+Repo --> Svc: checkpoints
+deactivate Repo
+Svc -> Progress: resolve current checkpoint
+activate Progress
+Progress --> Svc: currentCheckpointId / progress
+deactivate Progress
+alt actor assigned to tour/vehicle
+  Svc --> Ctrl: ActiveAttendanceItineraryResponse
+  Ctrl --> UI: 200 ApiResponse
+  UI --> Actor: render ordered stops
+else no field assignment / wrong tour
+  Svc --> Ctrl: 403/404
+  Ctrl --> UI: error status + ProblemDetail
+  UI --> Actor: show access error
+end
+deactivate Svc
+deactivate Ctrl
+deactivate UI
+
+@enduml

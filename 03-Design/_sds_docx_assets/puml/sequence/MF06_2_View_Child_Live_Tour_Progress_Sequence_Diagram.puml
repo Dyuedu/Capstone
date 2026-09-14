@@ -1,0 +1,51 @@
+@startuml
+!pragma layout smetana
+title MF06.2 View Child Live Tour Progress Sequence Diagram
+skinparam shadowing false
+
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "ParentChildController" as Ctrl
+participant "ParentChildService" as Svc
+participant "CheckpointProgressService" as Progress
+participant "ParentChildJdbcRepository" as Repo
+database "PostgreSQL" as DB
+
+Actor -> UI: open linked child\n→ current / live tour
+activate UI
+UI -> Ctrl: GET /api/v1/parents/children/{studentId}/tours/current\n(?tourId optional)
+activate Ctrl
+Ctrl -> Svc: getCurrentTour(parentAccountId, studentId, tourId?)
+activate Svc
+Svc -> Svc: assertActiveTripLink(...)\n(ACTIVE + non-expired)
+alt no active trip link / not found
+  Svc --> Ctrl: empty map
+  Ctrl --> UI: 200 {}
+  UI --> Actor: no live tour
+else OK
+  Svc -> Repo: findCurrentTourForLink(linkId)
+  activate Repo
+  Repo -> DB: SELECT plan / booking / vehicle for link
+  DB --> Repo: tour row
+  Repo --> Svc: tour
+  deactivate Repo
+  Svc -> Progress: getProgress(tourId, operationVehicleId)
+  activate Progress
+  Progress -> DB: checkpoints + journey ARRIVAL/DEPARTURE
+  DB --> Progress: stops
+  Progress --> Svc: CheckpointProgressResponse\n(current / next / stop statuses)
+  deactivate Progress
+  Svc --> Ctrl: tour + checkpoint fields
+  Ctrl --> UI: 200
+  UI --> Actor: show live itinerary progress\n(current stop, next stop)
+end
+deactivate Svc
+deactivate Ctrl
+deactivate UI
+
+note right of Progress
+  Guide-phone / vehicle journey cursor —
+  not student GPS (BR-50 / MF06 privacy).
+end note
+
+@enduml

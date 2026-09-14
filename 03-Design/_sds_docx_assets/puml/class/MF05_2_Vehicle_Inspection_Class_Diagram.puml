@@ -1,0 +1,92 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title MF05.2 Vehicle Inspection Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+class AttendanceSessionController << (C,#C8E6C9) controller >> {
+  -vehicleInspectionService: VehicleInspectionService
+  -attendanceSessionService: AttendanceSessionService
+  --
+  +sendVehicleInspectionOtp(...)
+  +confirmVehicleInspection(...)
+  +openSession(...)
+}
+
+class VehicleInspectionService << (C,#FFF9C4) service >> {
+  -inspectionRepo: VehicleInspectionJdbcRepository
+  -planItemRepository: OperationPlanItemRepository
+  -emailClient: EmailClient
+  -redis: StringRedisTemplate
+  --
+  +sendOtp(actorId, tourId, planItemId, vehicleId)
+  +confirm(actorId, tourId, request)
+}
+
+class AttendanceSessionService << (C,#FFF9C4) service >> {
+  --
+  +assertInspectionGate(planId, checkpointId, vehicleId)
+  +openSession(...)
+}
+
+class EmailClient << (C,#B2EBF2) integration >> {
+  +sendOtp(email, otp)
+}
+
+class VehicleInspectionJdbcRepository << (C,#FFE0B2) repository >> {
+  +findTeacherContact(actorId)
+}
+
+class OperationPlanItemRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+
+class VehicleInspectionOtpRequest << (C,#E1BEE7) dto >> {
+  +planItemId: UUID
+  +operationVehicleId: UUID
+}
+
+class VehicleInspectionConfirmRequest << (C,#E1BEE7) dto >> {
+  +planItemId: UUID
+  +operationVehicleId: UUID
+  +otpCode: String
+  +checks: Map
+}
+
+class VehicleInspectionOtpResponse << (C,#E1BEE7) dto >> {
+  +maskedDestination: String
+  +resendCooldownSeconds: int
+  +channel: String
+}
+
+class VehicleInspectionConfirmResponse << (C,#E1BEE7) dto >> {
+  +confirmed: boolean
+  +confirmedAt: Instant
+  +confirmedBy: UUID
+}
+
+class OperationPlanItem << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +itemKind: String
+  +vehicleInspectionConfig: JSON
+}
+
+AttendanceSessionController --> VehicleInspectionService
+AttendanceSessionController --> AttendanceSessionService
+VehicleInspectionService --> VehicleInspectionJdbcRepository
+VehicleInspectionService --> OperationPlanItemRepository
+VehicleInspectionService --> EmailClient
+AttendanceSessionService ..> VehicleInspectionService : gate before open session
+
+VehicleInspectionService ..> OperationPlanItem : persists confirmations
+OperationPlanItemRepository ..> OperationPlanItem : maps
+
+AttendanceSessionController ..> VehicleInspectionOtpRequest : uses
+AttendanceSessionController ..> VehicleInspectionConfirmRequest : uses
+VehicleInspectionService ..> VehicleInspectionOtpResponse : returns
+VehicleInspectionService ..> VehicleInspectionConfirmResponse : returns
+@enduml

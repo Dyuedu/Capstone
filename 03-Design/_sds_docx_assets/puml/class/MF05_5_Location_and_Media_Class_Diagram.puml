@@ -1,0 +1,142 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 100
+skinparam ranksep 120
+title MF05.5 Location & Media Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+class TelemetryController << (C,#C8E6C9) controller >> {
+  -telemetryIngestService: TelemetryIngestService
+  --
+  +ingestTelemetry(...)
+  +ingestBatch(...)
+}
+
+class TrackingRealtimeController << (C,#C8E6C9) controller >> {
+  -ticketService: TrackingRealtimeTicketService
+  -trackingSseService: TrackingSseService
+  --
+  +createTicket(...)
+  +stream(ticket)
+}
+
+class TrackingOperationController << (C,#C8E6C9) controller >> {
+  --
+  +listOperations(...)
+  +getSnapshot(operationPlanId)
+  +getLocations(...)
+}
+
+class TrackingAlertController << (C,#C8E6C9) controller >> {
+  -trackingAlertService: TrackingAlertService
+  --
+  +getAlerts(...)
+  +acknowledgeAlert(...)
+  +resolveAlert(...)
+}
+
+class TourMediaController << (C,#C8E6C9) controller >> {
+  -tourMediaService: TourMediaService
+  --
+  +upload(...)
+  +uploadBatch(...)
+  +getTourTimeline(...)
+  +getReviewQueue(...)
+}
+
+class TelemetryIngestService << (C,#FFF9C4) service >> {
+  --
+  +ingestTelemetry(request, actorId)
+}
+
+class TrackingSseService << (C,#FFF9C4) service >> {
+  +open(ticket): SseEmitter
+  +publishLocationUpdate(...)
+}
+
+class TrackingAlertService << (C,#FFF9C4) service >> {
+  +getAlertsByPlan(...)
+  +acknowledgeAlert(...)
+  +resolveAlert(...)
+}
+
+class TourMediaService << (C,#FFF9C4) service >> {
+  -mediaStorageService: MediaStorageService
+  --
+  +uploadAsAccompanyingParent(...)
+  +listTimeline(...)
+  +moderate(...)
+}
+
+class MediaStorageService << (C,#B2EBF2) integration >> {
+  +store(...)
+}
+
+class TelemetryRepository << (C,#FFE0B2) repository >> {
+  +saveFix
+}
+
+class TrackingAlertRepository << (C,#FFE0B2) repository >> {
+  +findByPlan
+  +save
+}
+
+class TourMediaRepository << (C,#FFE0B2) repository >> {
+  +save
+  +findByTour
+}
+
+class TelemetryIngestRequest << (C,#E1BEE7) dto >> {
+  +operationPlanId: UUID
+  +lat: double
+  +lng: double
+  +recordedAt: Instant
+}
+
+class MediaUploadResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+
+class TelemetryEvent << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +lat: double
+  +lng: double
+  +source: String
+}
+
+class TrackingAlert << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+  +alertType: String
+}
+
+class TourMedia << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+  +tourId: UUID
+}
+
+TelemetryController --> TelemetryIngestService
+TrackingRealtimeController --> TrackingSseService
+TrackingAlertController --> TrackingAlertService
+TourMediaController --> TourMediaService
+
+TelemetryIngestService --> TelemetryRepository
+TelemetryIngestService ..> TrackingSseService : may publish
+TrackingAlertService --> TrackingAlertRepository
+TourMediaService --> TourMediaRepository
+TourMediaService --> MediaStorageService
+
+TelemetryIngestService ..> TelemetryEvent : persists
+TrackingAlertService ..> TrackingAlert : persists
+TourMediaService ..> TourMedia : persists
+TelemetryRepository ..> TelemetryEvent : maps
+TrackingAlertRepository ..> TrackingAlert : maps
+TourMediaRepository ..> TourMedia : maps
+
+TelemetryController ..> TelemetryIngestRequest : uses
+TourMediaService ..> MediaUploadResponse : returns
+@enduml

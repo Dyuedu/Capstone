@@ -1,0 +1,37 @@
+@startuml
+title MF05.3 Field Attendance State Diagram
+skinparam shadowing false
+
+state "AttendanceSession" as Sess {
+  [*] --> OPEN : startSession()\n(+ inspection gate at PICKUP)
+  OPEN --> OPEN : mark / override / face confirm\n(records update)
+  OPEN --> CLOSED : closeSession()
+  CLOSED --> [*]
+}
+
+state "AttendanceRecord.finalStatus" as Rec {
+  [*] --> PENDING : session opened\n(roster seeded)
+  PENDING --> PRESENT : face confirm / manual override
+  PENDING --> ABSENT : manual override (+ reason)
+  PRESENT --> ABSENT : override
+  ABSENT --> PRESENT : override
+}
+
+note right of OPEN
+  Face capture requires session OPEN.
+  Offline marks queue locally then
+  syncOffline() applies to OPEN session.
+end note
+
+note right of PENDING
+  method may be FACE / MANUAL / OVERRIDE.
+  Staff confirmation remains part of
+  face-assisted path (UC-055 → UC-054 override).
+end note
+
+note bottom of Sess
+  Actual headcount (UC-056) is a separate
+  plan-item confirmation, not a session status.
+end note
+
+@enduml
