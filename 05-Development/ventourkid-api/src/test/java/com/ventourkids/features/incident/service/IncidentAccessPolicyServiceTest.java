@@ -288,6 +288,58 @@ class IncidentAccessPolicyServiceTest {
         // no exception, no repository interaction needed for tour-participant check
     }
 
+    // --- isVisibleOnParentTourList ---
+
+    @Test
+    void isParentRestrictedViewer_roleParentEvenWithIncidentView() {
+        signInAs("ROLE_PARENT", "INCIDENT_VIEW", "INCIDENT_VIEW_CHILD");
+
+        assertThat(service.isParentRestrictedViewer()).isTrue();
+    }
+
+    @Test
+    void isVisibleOnParentTourList_emptyAffected_true() {
+        UUID parentId = UUID.randomUUID();
+        IncidentReport report = incidentReport(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "[]");
+
+        assertThat(service.isVisibleOnParentTourList(parentId, report)).isTrue();
+    }
+
+    @Test
+    void isVisibleOnParentTourList_nullAffected_true() {
+        UUID parentId = UUID.randomUUID();
+        IncidentReport report = incidentReport(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), null);
+
+        assertThat(service.isVisibleOnParentTourList(parentId, report)).isTrue();
+    }
+
+    @Test
+    void isVisibleOnParentTourList_linkedToAffected_true() {
+        UUID parentId = UUID.randomUUID();
+        UUID planId = UUID.randomUUID();
+        UUID bookingId = UUID.randomUUID();
+        UUID childId = UUID.randomUUID();
+        String affectedJson = "[\"" + childId + "\"]";
+        IncidentReport report = incidentReport(bookingId, planId, UUID.randomUUID(), affectedJson);
+        when(parentTripLinkRepository.existsActiveForAnyAffectedStudent(
+                eq(parentId), eq(null), eq(planId), eq(bookingId), eq(affectedJson))).thenReturn(true);
+
+        assertThat(service.isVisibleOnParentTourList(parentId, report)).isTrue();
+    }
+
+    @Test
+    void isVisibleOnParentTourList_notLinkedToAffected_false() {
+        UUID parentId = UUID.randomUUID();
+        UUID planId = UUID.randomUUID();
+        UUID bookingId = UUID.randomUUID();
+        String affectedJson = "[\"" + UUID.randomUUID() + "\"]";
+        IncidentReport report = incidentReport(bookingId, planId, UUID.randomUUID(), affectedJson);
+        when(parentTripLinkRepository.existsActiveForAnyAffectedStudent(
+                eq(parentId), eq(null), eq(planId), eq(bookingId), eq(affectedJson))).thenReturn(false);
+
+        assertThat(service.isVisibleOnParentTourList(parentId, report)).isFalse();
+    }
+
     private IncidentReport incidentReport(UUID bookingId, UUID planId, UUID reporterId, String affectedStudentIdsJson) {
         IncidentReport report = new IncidentReport();
         report.setTourId(bookingId);
@@ -305,9 +357,11 @@ class IncidentAccessPolicyServiceTest {
         return profile;
     }
 
-    private void signInAs(String authority) {
-        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(authority));
+    private void signInAs(String... authorities) {
+        List<GrantedAuthority> granted = java.util.Arrays.stream(authorities)
+                .<GrantedAuthority>map(SimpleGrantedAuthority::new)
+                .toList();
         SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken("user", "pw", authorities));
+                new UsernamePasswordAuthenticationToken("user", "pw", granted));
     }
 }

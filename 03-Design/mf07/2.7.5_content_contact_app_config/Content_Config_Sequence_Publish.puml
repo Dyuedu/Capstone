@@ -1,0 +1,40 @@
+@startuml Content_Config_Sequence_Publish
+title 2.7.5 Content — Sequence 1/3: Publish blog (UC-019)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Admin
+participant "Admin Web\nBlogPostEditorPage" as Client
+participant BlogPostController as Ctrl
+participant BlogPostService as Svc
+database PostgreSQL
+
+Admin -> Client: Publish
+activate Client
+Client -> Ctrl: PATCH /api/v1/blog-posts/{id}/publish
+activate Ctrl
+Ctrl -> Svc: publish(id)
+activate Svc
+Svc -> PostgreSQL: load BlogPost
+
+alt already PUBLISHED
+  Svc --> Ctrl: 409 BLOG_ALREADY_PUBLISHED
+  Ctrl --> Client: 409
+else OK
+  Svc -> PostgreSQL: DRAFT → PUBLISHED
+  Svc --> Ctrl: BlogPostResponse
+  Ctrl --> Client: 200
+  Client --> Admin: live on public blog
+end
+deactivate Svc
+deactivate Ctrl
+deactivate Client
+
+note over Admin, PostgreSQL
+  BLOG_MANAGE only.
+  Create starts as DRAFT.
+  Public GET /api/v1/public/blog-posts lists PUBLISHED.
+end note
+
+@enduml

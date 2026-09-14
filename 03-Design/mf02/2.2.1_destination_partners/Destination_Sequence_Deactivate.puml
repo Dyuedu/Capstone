@@ -1,0 +1,48 @@
+@startuml Destination_Sequence_Deactivate
+title 2.2.1 Destination — Sequence 3/3: Deactivate (UC-016)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Staff
+participant "Web Client\nDestinationDetailPage" as Client
+participant DestinationController as Ctrl
+participant DestinationService as Svc
+database PostgreSQL
+
+Staff -> Client: Ngừng hợp tác
+activate Client
+Client -> Ctrl: PATCH /api/v1/destinations/{id}/deactivate
+activate Ctrl
+Ctrl -> Svc: deactivate(id, actorId)
+activate Svc
+Svc -> PostgreSQL: load Destination
+
+alt already INACTIVE
+  Svc --> Ctrl: 409 DST_ALREADY_INACTIVE
+  Ctrl --> Client: 409
+  Client --> Staff: already inactive
+else ACTIVE
+  Svc -> PostgreSQL: status = INACTIVE
+  Svc --> Ctrl: DestinationResponse
+  Ctrl --> Client: 200
+  Client --> Staff: no new activity may attach
+
+  Staff -> Client: resume partner
+  Client -> Ctrl: PATCH /api/v1/destinations/{id}/activate
+  Ctrl -> Svc: activate(id, actorId)
+  Svc -> PostgreSQL: status = ACTIVE
+  Svc --> Ctrl: DestinationResponse
+  Ctrl --> Client: 200
+  Client --> Staff: can attach activity again
+end
+deactivate Svc
+deactivate Ctrl
+deactivate Client
+
+note over Staff, PostgreSQL
+  No DELETE. Existing activities stay.
+  New Activity requires destination ACTIVE.
+end note
+
+@enduml

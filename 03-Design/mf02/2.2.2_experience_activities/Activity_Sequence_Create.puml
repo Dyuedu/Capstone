@@ -1,0 +1,39 @@
+@startuml Activity_Sequence_Create
+title 2.2.2 Activity — Sequence 1/3: Create (UC-017)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Staff
+participant "Web Client\nActivityDetailPage" as Client
+participant ActivityController as Ctrl
+participant ActivityService as Svc
+database PostgreSQL
+
+Staff -> Client: new activity + pick destination
+activate Client
+Client -> Ctrl: POST /api/v1/activities
+activate Ctrl
+Ctrl -> Svc: create(name, detail, destinationId)
+activate Svc
+Svc -> PostgreSQL: load Destination
+
+alt destination missing
+  Svc --> Ctrl: 404 ACT_DESTINATION_NOT_FOUND
+  Ctrl --> Client: 404
+  Client --> Staff: destination not found
+else destination INACTIVE
+  Svc --> Ctrl: 409 ACT_DESTINATION_NOT_ACTIVE
+  Ctrl --> Client: 409
+  Client --> Staff: pick an ACTIVE partner
+else destination ACTIVE
+  Svc -> PostgreSQL: INSERT activity_templates\nkind = NORMAL, status = ACTIVE
+  Svc --> Ctrl: ActivityResponse
+  Ctrl --> Client: 201
+  Client --> Staff: activity in catalog
+end
+deactivate Svc
+deactivate Ctrl
+deactivate Client
+
+@enduml

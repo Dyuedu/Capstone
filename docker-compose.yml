@@ -3,6 +3,10 @@
 #   cp .env.example .env && docker compose up -d
 #   Face: docker compose --profile face up -d
 #
+# Import a full SQL dump into local Postgres (pgvector):
+#   docker compose -f docker-compose.import-backup.yml up -d
+#   See scripts/IMPORT_BACKUP.md
+#
 # Production / VPS uses a separate file — do not overlay this:
 #   docker compose -f docker-compose.prod.yml up -d
 ###############################################################################
@@ -34,6 +38,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    container_name: ventourkid-redis
     restart: unless-stopped
     command: >
       sh -c 'if [ -n "$$REDIS_PASSWORD" ]; then
@@ -74,6 +79,7 @@ services:
 
   insightface:
     image: ventourkid-insightface:local
+    pull_policy: build
     build:
       context: ./05-Development/insightface-service
       dockerfile: Dockerfile
@@ -108,6 +114,7 @@ services:
 
   ventourkid-api:
     image: ventourkid-api:local
+    pull_policy: build
     build:
       context: ./05-Development/ventourkid-api
       dockerfile: Dockerfile
@@ -117,7 +124,7 @@ services:
     environment:
       # Do not override .env with the optional local postgres service.
       # Local Docker connects to Supabase by default.
-      POSTGRES_URL: ${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}
+      POSTGRES_URL: ${POSTGRES_DOCKER_URL:-${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}}
       POSTGRES_USER: ${POSTGRES_USER:?Set Supabase PostgreSQL user in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set Supabase PostgreSQL password in .env}
       FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase-service-account.json
@@ -300,6 +307,7 @@ services:
 
   ventourkid-web:
     image: ventourkid-web:local
+    pull_policy: build
     build:
       context: ./05-Development/ventourkid-web
       dockerfile: Dockerfile

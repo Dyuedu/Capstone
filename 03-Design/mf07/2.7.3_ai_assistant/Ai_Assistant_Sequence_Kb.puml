@@ -1,0 +1,57 @@
+@startuml Ai_Assistant_Sequence_Kb
+title 2.7.4 AI Assistant — Sequence 2/2: Manage KB (UC-083)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Admin
+participant "Admin Web\nAiKnowledgeChunksPage" as Client
+participant AiChatbotAdminController as Ctrl
+participant AiKnowledgeChunkService as Svc
+database PostgreSQL
+
+Admin -> Client: create chunk
+activate Client
+Client -> Ctrl: POST /api/v1/admin/ai-chatbot/chunks
+activate Ctrl
+Ctrl -> Svc: create(actorId, request)
+activate Svc
+
+alt chunk key exists
+  Svc --> Ctrl: 409 AI_KB_CHUNK_KEY_EXISTS
+  Ctrl --> Client: 409
+else OK
+  Svc -> PostgreSQL: insert AiKnowledgeChunk
+  Svc --> Ctrl: chunk
+  Ctrl --> Client: 200
+end
+deactivate Svc
+deactivate Ctrl
+
+Admin -> Client: disable or update
+Client -> Ctrl: PUT /api/v1/admin/ai-chatbot/chunks/{id}
+activate Ctrl
+Ctrl -> Svc: update(id, actorId, request)
+activate Svc
+Svc -> PostgreSQL: enabled true/false
+Svc --> Ctrl: chunk
+Ctrl --> Client: 200
+deactivate Svc
+deactivate Ctrl
+
+Admin -> Client: reindex
+Client -> Ctrl: POST /api/v1/admin/ai-chatbot/reindex
+activate Ctrl
+Ctrl --> Client: 200
+deactivate Ctrl
+Client --> Admin: KB updated
+deactivate Client
+
+note over Admin, PostgreSQL
+  AI_CHATBOT_MANAGE only.
+  Create/update already reindexes that chunk.
+  RAG loads enabled=true chunks only.
+  Import .md uses POST .../chunks/import-markdown.
+end note
+
+@enduml

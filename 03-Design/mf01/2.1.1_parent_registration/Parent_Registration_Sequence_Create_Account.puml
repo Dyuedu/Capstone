@@ -1,0 +1,58 @@
+@startuml Parent_Registration_Sequence_Create_Account
+title 2.1.1 Parent Registration — Sequence 2/2: Create account
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Parent
+participant "Client\n(Web / Mobile)" as Client
+participant AuthController
+participant AuthService
+participant OtpService
+participant AccountRepository
+database Redis
+database PostgreSQL
+
+Parent -> Client: submit name, password, OTP, terms
+activate Client
+Client -> AuthController: POST /api/v1/auth/register
+activate AuthController
+AuthController -> AuthService: register(request)
+activate AuthService
+AuthService -> AuthService: rejectRole(); check password + terms
+AuthService -> OtpService: hasPending + verifyRegisterOtp()
+activate OtpService
+OtpService -> Redis: read pending / hash / attempts
+
+alt AUTH_OTP_EXPIRED / AUTH_OTP_INVALID
+  OtpService --> AuthService: 400
+  deactivate OtpService
+  AuthService --> AuthController: 400
+  AuthController --> Client: 400
+  Client --> Parent: expired or wrong OTP
+else AUTH_OTP_LOCKED (5 fails)
+  OtpService -> Redis: delete OTP keys
+  OtpService --> AuthService: 429
+  AuthService --> AuthController: 429
+  AuthController --> Client: 429
+  Client --> Parent: too many attempts
+else OTP valid
+  OtpService --> AuthService: verified
+  deactivate OtpService
+  AuthService -> AccountRepository: save(Account ACTIVE, LOCAL)
+  activate AccountRepository
+  AccountRepository -> PostgreSQL: INSERT accounts
+  AccountRepository --> AuthService: Account
+  deactivate AccountRepository
+  AuthService -> PostgreSQL: INSERT account_roles (PARENT)
+  AuthService -> PostgreSQL: INSERT user_profiles (PARENT)
+  AuthService -> OtpService: clearRegisterOtp(email)
+  AuthService --> AuthController: AccountResponse
+  AuthController --> Client: 201 Created
+  Client --> Parent: go to Login
+end
+deactivate AuthService
+deactivate AuthController
+deactivate Client
+
+@enduml
