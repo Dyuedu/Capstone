@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+title Parent Current Tour Dashboard Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "ParentChildController" as Ctrl
+participant "ParentTourDashboardService" as Svc
+participant "ParentLinkRepository" as Link
+participant "OperationPlanRepository" as Plan
+participant "ParentLinkRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: open parent current tour screen
+activate UI
+UI -> Ctrl: GET /api/v1/parent/children/current-tour
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: currentTour(parentProfileId)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Parent Current Tour Dashboard
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Link: check preconditions / collaborate
+  activate Link
+  Link --> Svc: precondition result
+  deactivate Link
+  Svc -> Plan: support step
+  activate Plan
+  Plan --> Svc: OK / data
+  deactivate Plan
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ParentCurrentTourDashboardEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: ParentCurrentTourResponse
+    Ctrl --> UI: 200 ApiResponse
+  else no linked child
+    Svc --> Ctrl: 404 PARENT_CHILD_NOT_LINKED
+    Ctrl --> UI: error status + ProblemDetail
+  else no active tour
+    Svc --> Ctrl: 404 PARENT_NO_ACTIVE_TOUR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

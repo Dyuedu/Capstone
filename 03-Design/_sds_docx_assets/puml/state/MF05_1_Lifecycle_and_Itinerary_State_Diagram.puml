@@ -1,0 +1,48 @@
+@startuml
+title MF05.1 Lifecycle & Itinerary State Diagram
+skinparam shadowing false
+skinparam state {
+  BackgroundColor<<field>> #E8F5E9
+  BorderColor #333333
+}
+
+[*] --> READY : lockToReady\n(pre-tour / out of MF05.1 scope)
+
+state "READY" as READY <<field>>
+state "IN_PROGRESS" as IN_PROGRESS <<field>>
+state "COMPLETED" as COMPLETED <<field>>
+state "CANCELLED" as CANCELLED
+
+READY --> IN_PROGRESS : START\n(manual PATCH .../start\nor auto on first PICKUP attendance)
+READY --> CANCELLED : CANCEL\n(TM/Admin only)
+
+IN_PROGRESS --> COMPLETED : COMPLETE\n(manual PATCH .../complete\nor closing checklist)
+
+note right of IN_PROGRESS
+  While IN_PROGRESS, field staff
+  view / advance itinerary:
+  - GET .../active-tours/{id}/itinerary
+  - POST .../checkpoints/{id}/complete
+  Checkpoint cursor advances per vehicle;
+  does not change OperationPlan.status
+  until COMPLETE.
+end note
+
+note right of COMPLETED
+  Booking cascades to COMPLETED (SYSTEM).
+  Field grants expire.
+  Closing / feedback belong to later slices.
+end note
+
+COMPLETED --> [*]
+CANCELLED --> [*]
+
+note bottom of READY
+  MF05.1 field lifecycle focus:
+  READY → IN_PROGRESS → COMPLETED.
+  Earlier planning states
+  (PENDING_PLANNING … APPROVED)
+  are pre-tour preparation, not this feature.
+end note
+
+@enduml

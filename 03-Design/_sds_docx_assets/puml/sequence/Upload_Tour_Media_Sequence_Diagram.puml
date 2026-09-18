@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Upload Tour Media Sequence Diagram
+skinparam shadowing false
+actor "Tour Guide" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "TourMediaController" as Ctrl
+participant "TourMediaService" as Svc
+participant "MediaStorageService" as S3
+participant "TourMediaRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: upload tour photo/video
+activate UI
+UI -> Ctrl: POST /api/v1/tour-media
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: upload(request, file, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Upload Tour Media
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> S3: check preconditions / collaborate
+  activate S3
+  S3 --> Svc: precondition result
+  deactivate S3
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(UploadTourMediaEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: media PENDING_MODERATION
+    Ctrl --> UI: 200 ApiResponse
+  else file too large / wrong type
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  else plan not IN_PROGRESS
+    Svc --> Ctrl: 409 MEDIA_PRECONDITION_FAILED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

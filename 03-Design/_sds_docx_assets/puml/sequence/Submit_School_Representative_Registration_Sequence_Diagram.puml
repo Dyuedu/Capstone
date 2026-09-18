@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Submit School Representative Registration Sequence Diagram
+skinparam shadowing false
+actor "School Representative" as Actor
+participant "WebApp" as UI
+participant "SchoolRepresentativeRegistrationController" as Ctrl
+participant "SchoolRepresentativeRegistrationService" as Svc
+participant "Map4DPlaceClient" as Map
+participant "OtpService" as Otp
+participant "SchoolRepresentativeRegistrationRequestRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: submit school registration form
+activate UI
+UI -> Ctrl: POST /api/v1/public/school-representative-registrations
+activate Ctrl
+note right of Ctrl: public endpoint — skip bearer auth
+Ctrl -> Ctrl: validate request DTO (@Valid)
+Ctrl -> Svc: submit(request)
+activate Svc
+Svc -> Repo: find / load aggregate for Submit School Representative Registration
+activate Repo
+Repo -> DB: SELECT ...
+DB --> Repo: rowset
+Repo --> Svc: entity / Optional
+deactivate Repo
+Svc -> Map: check preconditions / collaborate
+activate Map
+Map --> Svc: precondition result
+deactivate Map
+Svc -> Otp: support step
+activate Otp
+Otp --> Svc: OK / data
+deactivate Otp
+alt preconditions satisfied
+  Svc -> Svc: apply domain rules
+  Svc -> Repo: save(entity)
+  activate Repo
+  Repo -> DB: INSERT/UPDATE ...
+  DB --> Repo: ok
+  Repo --> Svc: persisted entity
+  deactivate Repo
+  opt side effects
+    Svc -> Events: publish(SubmitSchoolRepresentativeRegistrationEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+    Svc -> Notify: enqueue user/ops notification
+    activate Notify
+    Notify --> Svc: queued
+    deactivate Notify
+  end
+  Svc -> Svc: map entity -> response DTO
+  Svc --> Ctrl: registration PENDING
+  Ctrl --> UI: 200 ApiResponse
+else duplicate phone/email
+  Svc --> Ctrl: 409 REGISTRATION_CONFLICT
+  Ctrl --> UI: error status + ProblemDetail
+else Map4D place invalid
+  Svc --> Ctrl: 422 PLACE_INVALID
+  Ctrl --> UI: error status + ProblemDetail
+end
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

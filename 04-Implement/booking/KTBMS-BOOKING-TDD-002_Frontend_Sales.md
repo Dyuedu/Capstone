@@ -11,6 +11,8 @@
 
 > **⚠ BLOCKED khi implement (chưa đổi khi tài liệu này duyệt):** `ventourkid-web` hiện **không có test infra nào** (không `vitest`/`jest`/`@testing-library/react` trong `package.json`) — toàn bộ test case dưới đây ở trạng thái 🔴 chưa thể chạy, không phải chỉ chưa viết. Quyết định: bỏ qua test tự động FE cho scope hiện tại, ghi nhận là gap cần Tech Lead xác nhận trước khi setup test runner. Xem thêm ghi chú UI redesign (MUI→Tailwind) trong `KTBMS-BOOKING-EDS-002_Frontend_Sales.md` §Header — `BookingStatusPill` ở BKG-FE-SAL-001 dưới đây **không tồn tại**, component thật là `shared/components/ui/StatusPill.jsx` (dùng chung toàn app, không riêng cho booking).
 
+> **⚠ Cập nhật 2026-07-29:** vòng đời hợp đồng đã đổi (ADR-ALT-02) — test contract nên bám `submit-review`/`finalize` (Sales confirm), `ContractStatus` DRAFT/PENDING_REVIEW/APPROVED_FOR_SIGNING/SIGNED/REJECTED; `BookingStatus` 9 giá trị. Xem `KTBMS-BOOKING-EDS-002` banner.
+
 ## 1. Component Unit Tests (RTL)
 
 ### BKG-FE-SAL-001 — `BookingStatusPill` render đủ 10 trạng thái (khắc phục gap L2/EDS-002 §5)

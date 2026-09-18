@@ -5,9 +5,24 @@
 | Field                    | Value                                                                                      |
 | ------------------------ | ------------------------------------------------------------------------------------------ |
 | **Document ID**    | `VTK-TRK-PROD-IMP-001`                                                                   |
-| **Version**        | `1.0`                                                                                    |
-| **Date**           | `2026-06-25`                                                                             |
-| **Status**         | `Approved`                                                                               |
+| **Version**        | `1.1` — đối chiếu code 2026-07-29                                                     |
+| **Date**           | `2026-07-29`                                                                             |
+| **Status**         | `Approved — reconciled to code (surface đã mở rộng)`                                |
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29) — API surface thực tế (12 controller, `features.tracking`)
+> Tài liệu gốc (v1.0, 2026-06-25) đúng về kiến trúc nhưng surface đã lớn hơn nhiều. Endpoint thật (base `/api/v1/tracking`):
+> - **Telemetry ingest** (`TelemetryController`): `POST /telemetry`, `/telemetry/batch`, `/device-telemetry` (device tách khỏi JWT user; HMAC + replay protection). Nguồn: **MQTT** (`MqttTelemetryListener`) + REST. `TelemetryIngestService`/`TelemetrySignatureVerifier`/`TelemetrySyncProcessor`.
+> - **Realtime** (`TrackingRealtimeController`): `POST /realtime-tickets` + `GET /stream` (**SSE**, `TrackingSseService`).
+> - **Location/trail** (`LocationSnapshotController`/`TrackingTrailController`): `GET /locations[/{assignmentId}]`, `/route`, `/assignments/{assignmentId}/trail`.
+> - **Operations** (`TrackingOperationController`): `GET /operations`, `/operations/{opId}/snapshot`, `/staff`, `POST /operations/{opId}/claim`.
+> - **Assignments** (`TrackingAdminController` @ `/assignments`): `GET /operations/{opId}`, `DELETE /{id}`, `POST /replace`, `/{id}/replacement-preview`, `/{id}/replace-device` (`TrackerAssignmentService`/`TrackerReplacementService`).
+> - **Devices** (`TrackingDeviceAdminController` @ `/devices`): **`GET /available`** (MỚI — pull 2026-07, liệt kê device rảnh để gán), `GET /{deviceCode}`, `PATCH /{deviceCode}/credential`, `GET /provisioning-bundle`, `GET /qr`, `POST /broker-sync/retry`, `POST /revoke`. Cấp phát qua **Mosquitto dynamic security** (`MosquittoDynamicSecurityClient`, `BrokerProvisioningWorker`); credential mã hoá (`DeviceCredentialCryptoService`); QR (`DeviceQrCodeService`).
+> - **Alerts** (`TrackingAlertController`): `GET /operations/{opId}/alerts`, acknowledge/resolve (per-op + `/alerts/ack`,`/alerts/resolve`).
+> - **Incidents/SOS** (`TrackingIncidentController`): `POST /incidents`, `/operations/{opId}/incidents`, `/incidents/{id}/resolve`, **`POST /operations/{opId}/sos`**.
+> - **Vehicle journeys** (`VehicleJourneyController`): `POST /journeys/start`, `PATCH /journeys/{id}/status`, `GET /journeys/operations/{opId}`, `POST /operations/{opId}/vehicles/{vId}/journeys/departure`·`/arrival`.
+> - **Policy** (`OperationTrackingPolicyController` @ `/operations/{opId}/policy`); **ETA** (`RouteEtaService`/`TrackingEtaService`, `GeoMath`).
+> - `GpsDevice`: `credentialStatus` (ACTIVE), `provisioningStatus` (READY) — chuỗi. Tracker registry status (AVAILABLE/IN_USE/…) xem `KTBMS-RESOURCE-EDS-004`. F1: `operationPlanId` = `operation_plans.id`. `ddl-auto: none`.
+> Các mục §5–§9 dưới đây là nền tảng ban đầu — đọc kèm surface thực tế ở trên.
 | **Document Owner** | `DuyHV — Tech Lead`                                                                     |
 | **Author**         | `AI Agent — Engineering Spec Generator`                                                 |
 | **Reviewed by**    | `[ ] Pending — Tech Lead`                                                               |
@@ -29,6 +44,8 @@
 | 2026-06-26 | AI Agent            | Resolve second review blockers: remove raw deviceSecret from telemetry payloads, separate device telemetry from JWT user roles, defer phone-as-tracker, standardize error codes, add HMAC/replay protection, clarify school-confirmed authorization, mark geofence as optional/future, tighten role-based DTO visibility and authorization scope. |
 | 2026-06-26 | AI Agent            | Final cleanup: fix REST telemetry PlantUML actor, separate POST telemetry and GET location API samples, propagate resolved Open Questions into ADR/NFR/Data Structure, align gps_devices creation plan, mark geofence consistently as Optional/Future, and clean remaining implementation wording.                                                |
 | 2026-06-26 | AI Agent            | Final consistency cleanup: clarify geofence as Optional/Future in ADR and mobile flow, standardize TIMESTAMPTZ in migration, align telemetry dedup logic with eventId/sequenceNo, update gps_devices assumption, mark GeofenceService interface optional, and split 401 no-JWT from 403 scope-denied samples.                                     |
+| 2026-08-06 | AI Agent            | Vẽ lại PlantUML sequence §6: bắt buộc lifeline (`activate`/`deactivate`); actor luôn tương tác Web/Mobile/GPS Emulator UI trước khi gọi Controller/Service backend.                                                                                                                           |
+| 2026-08-06 | AI Agent            | Vẽ lại Class Diagram §5.1: bổ sung thuộc tính + method; quan hệ `implements` / `extends JpaRepository` / association / dependency; align tên class với code (`TelemetryIngestService`, `TrackingSnapshotService`, …).                                                                              |
 
 ---
 
@@ -447,6 +464,19 @@ Thiết bị IoT gửi telemetry cần được xác thực an toàn và chống
 
 ### 5.1. Class Diagram (PlantUML)
 
+> **Quy ước quan hệ PlantUML**
+>
+> | Ký hiệu | Ý nghĩa |
+> |---------|---------|
+> | `<\|--` / `extends` | Kế thừa class |
+> | `<\|..` / `implements` | Class thực thi interface (nét đứt) |
+> | `-->` | Association / dependency (dùng collaborator) |
+> | `o--` | Aggregation |
+> | `*--` | Composition |
+> | `"1" --> "*"` | Cardinality |
+>
+> Trạng thái domain lưu `String` trên entity; diagram dùng `enum` để biểu diễn tập giá trị hợp lệ (không phải Java `enum` runtime).
+
 ```plantuml
 @startuml TrackingProductIntegration_ClassDiagram
 skinparam classAttributeIconSize 0
@@ -455,166 +485,732 @@ skinparam backgroundColor #FAFAFA
 skinparam ArrowColor #555555
 skinparam ClassBorderColor #2E75B6
 skinparam ClassHeaderBackgroundColor #D5E8F0
+skinparam packageStyle rectangle
+hide empty methods
+hide circle
 
-' === CONTROLLERS ===
-class TelemetryController {
-  + ingestRestTelemetry(dto: RestTelemetryRequest): ApiResponse
+title Tracking Product — Class Diagram (aligned with ventourkid-api)
+
+' =========================================================
+' SPRING DATA BASE
+' =========================================================
+package "Spring Data" <<Frame>> {
+  interface "JpaRepository<T, ID>" as JpaRepository <<Spring>> {
+    + save(entity: T): T
+    + findById(id: ID): Optional<T>
+    + findAll(): List<T>
+    + delete(entity: T): void
+    + existsById(id: ID): boolean
+  }
 }
 
-class LocationSnapshotController {
-  + getAssignedVehicleLocations(operationPlanId: UUID): ApiResponse<List<TrackerLocationDto>>
-  + getTargetTrackerLocation(assignmentId: UUID): ApiResponse<TrackerLocationDto>
-  + getRouteEta(assignmentId: UUID, destinationId: UUID): ApiResponse<RouteEtaDto>
+' =========================================================
+' DOMAIN ENUMS (giá trị String trên DB)
+' =========================================================
+package "Domain Values" <<Rectangle>> {
+  enum DeviceStatus {
+    AVAILABLE
+    UNASSIGNED
+    ASSIGNED
+    RETIRED
+  }
+
+  enum CredentialStatus {
+    ACTIVE
+    ROTATED
+    REVOKED
+  }
+
+  enum SignalStatus {
+    UNKNOWN
+    ONLINE
+    STALE
+    OFFLINE
+    LOW_BATTERY
+  }
+
+  enum IngestionSource {
+    REST
+    MQTT
+  }
+
+  enum SourceType {
+    GPS
+    LBS
+  }
+
+  enum EventType {
+    POSITION
+    HEARTBEAT
+    SOS
+  }
+
+  enum QualityStatus {
+    UNPROCESSED
+    ACCEPTED
+    DEGRADED
+    OUTLIER
+  }
+
+  enum AssignmentTargetType {
+    VEHICLE
+    SELECTED_STUDENT
+    GROUP
+  }
+
+  enum AlertSeverity {
+    INFO
+    WARNING
+    CRITICAL
+  }
+
+  enum AlertStatus {
+    OPEN
+    ACKNOWLEDGED
+    RESOLVED
+    SUPPRESSED
+  }
+
+  enum CheckpointEventType {
+    ARRIVAL
+    DEPARTURE
+  }
+
+  enum CheckpointEventSource {
+    GUIDE
+    GEOFENCE
+    SYSTEM
+  }
+
+  enum JourneyStatus {
+    READY
+    BOARDING
+    IN_TRANSIT
+    AT_CHECKPOINT
+    ARRIVED
+    COMPLETED
+    CANCELLED
+  }
 }
 
-note right of LocationSnapshotController
-  [Optional/Future] getGeofenceStatus(assignmentId): GeofenceStatusDto
-end note
+' =========================================================
+' ENTITIES
+' =========================================================
+package "entities" <<Rectangle>> {
+  class GpsDevice <<Entity>> {
+    - id: UUID
+    - deviceCode: String
+    - credentialRef: String
+    - credentialStatus: String
+    - signalStatus: String
+    - deviceStatus: String
+    - provisioningStatus: String
+    - brokerSyncError: String
+    - lastAuthenticatedAt: Instant
+    - lastSeenAt: Instant
+    - lastMessageReceivedAt: Instant
+    - lastPositionRecordedAt: Instant
+    - lastHeartbeatAt: Instant
+    - batteryLevel: Integer
+    - signalQuality: Integer
+    - ingestionBootId: UUID
+    - ingestionHighestSequenceNo: Long
+    - ingestionHighestRecordedAt: Instant
+    - ingestionLastReceivedAt: Instant
+    - ingestionFirmwareVersion: String
+    - ingestionSequenceGapCount: Long
+    - createdAt: Instant
+    - updatedAt: Instant
+    --
+    + onCreate(): void
+    + onUpdate(): void
+  }
 
-class TrackingAdminController {
-  + getRawTelemetry(deviceId: UUID, from: Instant, to: Instant): ApiResponse<List<TelemetryEventDto>>
+  class GpsDeviceCredential <<Entity>> {
+    - id: UUID
+    - deviceId: UUID
+    - credentialRef: String
+    - encryptedSecret: String
+    - secretHash: String
+    - status: String
+    - protocolVersion: Integer
+    - keyVersion: String
+    - mqttClientId: String
+    - mqttUsername: String
+    - encryptedMqttPassword: String
+    - mqttPasswordHash: String
+    - brokerSyncStatus: String
+    - brokerSyncAttempts: Integer
+    - brokerSyncNextAttemptAt: Instant
+    - brokerSyncedAt: Instant
+    - graceExpiresAt: Instant
+    - revealedAt: Instant
+    - createdAt: Instant
+    - rotatedAt: Instant
+    - revokedAt: Instant
+  }
+
+  class TelemetryEvent <<Entity>> {
+    - id: UUID
+    - deviceId: UUID
+    - credentialId: UUID
+    - assignmentId: UUID
+    - eventId: UUID
+    - ingestionSource: String
+    - sourceType: String
+    - eventType: String
+    - latitude: BigDecimal
+    - longitude: BigDecimal
+    - filteredLatitude: BigDecimal
+    - filteredLongitude: BigDecimal
+    - accuracyMeters: BigDecimal
+    - headingDegrees: BigDecimal
+    - altitudeMeters: BigDecimal
+    - batteryLevel: Integer
+    - signalQuality: Integer
+    - bootId: UUID
+    - sequenceNo: Long
+    - firmwareVersion: String
+    - buffered: boolean
+    - nonceHash: String
+    - signatureHash: String
+    - protocolVersion: Integer
+    - qualityStatus: String
+    - qualityFlags: String
+    - recordedAt: Instant
+    - receivedAt: Instant
+    - processedAt: Instant
+    --
+    + onCreate(): void
+  }
+
+  class TrackerAssignment <<Entity>> {
+    - id: UUID
+    - deviceId: UUID
+    - operationPlanId: UUID
+    - operationVehicleId: UUID
+    - rosterStudentId: UUID
+    - targetId: UUID
+    - assignedByAccountId: UUID
+    - targetType: String
+    - active: boolean
+    - replaced: boolean
+    - schoolConfirmedAuthorization: boolean
+    - selectedTrackerReason: String
+    - version: Long
+    - lastLocation: String <<jsonb>>
+    - geofenceStates: String <<jsonb>>
+    - etaByCheckpoint: String <<jsonb>>
+    - assignedAt: Instant
+    - replacedAt: Instant
+    - createdAt: Instant
+    - updatedAt: Instant
+  }
+
+  class TrackingAlert <<Entity>> {
+    - id: UUID
+    - operationPlanId: UUID
+    - assignmentId: UUID
+    - deviceId: UUID
+    - alertType: String
+    - severity: String
+    - status: String
+    - dedupeKey: String
+    - title: String
+    - message: String
+    - evidence: String <<jsonb>>
+    - firstOccurredAt: Instant
+    - lastOccurredAt: Instant
+    - acknowledgedByAccountId: UUID
+    - acknowledgedAt: Instant
+    - resolvedByAccountId: UUID
+    - resolvedAt: Instant
+    - resolutionNote: String
+    - escalationLevel: Integer
+    - nextEscalationAt: Instant
+    - createdAt: Instant
+    - updatedAt: Instant
+  }
+
+  class OperationCheckpointEvent <<Entity>> {
+    - id: UUID
+    - journeyId: UUID
+    - checkpointId: UUID
+    - telemetryEventId: UUID
+    - actorAccountId: UUID
+    - eventType: String
+    - source: String
+    - idempotencyKey: String
+    - occurredAt: Instant
+    - createdAt: Instant
+  }
+
+  class VehicleJourney <<Entity>> {
+    - id: UUID
+    - operationPlanId: UUID
+    - operationVehicleId: UUID
+    - serviceDate: LocalDate
+    - status: String
+    - departedAt: Instant
+    - arrivedAt: Instant
+    - completedAt: Instant
+    - startedByAccountId: UUID
+    - completedByAccountId: UUID
+    - version: Long
+    - createdAt: Instant
+    - updatedAt: Instant
+  }
 }
 
-' === SERVICES ===
-interface TelemetryIngestionService <<interface>> {
-  + ingestFromRest(dto: RestTelemetryRequest): void
-  + ingestFromMqtt(payload: MqttTelemetryPayload): void
+' Entity → domain value typing (dependency)
+GpsDevice ..> DeviceStatus : deviceStatus
+GpsDevice ..> CredentialStatus : credentialStatus
+GpsDevice ..> SignalStatus : signalStatus
+GpsDeviceCredential ..> CredentialStatus : status
+TelemetryEvent ..> IngestionSource
+TelemetryEvent ..> SourceType
+TelemetryEvent ..> EventType
+TelemetryEvent ..> QualityStatus
+TrackerAssignment ..> AssignmentTargetType : targetType
+TrackingAlert ..> AlertSeverity
+TrackingAlert ..> AlertStatus
+OperationCheckpointEvent ..> CheckpointEventType
+OperationCheckpointEvent ..> CheckpointEventSource
+VehicleJourney ..> JourneyStatus
+
+' Entity associations (FK-level)
+GpsDevice "1" o-- "0..*" GpsDeviceCredential : deviceId
+GpsDevice "1" o-- "0..*" TelemetryEvent : deviceId
+GpsDevice "1" o-- "0..*" TrackerAssignment : deviceId
+TrackerAssignment "1" o-- "0..*" TelemetryEvent : assignmentId
+TrackerAssignment "1" o-- "0..*" TrackingAlert : assignmentId
+VehicleJourney "1" o-- "0..*" OperationCheckpointEvent : journeyId
+TelemetryEvent "0..1" --> "0..*" OperationCheckpointEvent : telemetryEventId
+
+' =========================================================
+' REPOSITORIES (implements / extends JpaRepository)
+' =========================================================
+package "repository" <<Rectangle>> {
+  interface GpsDeviceRepository {
+    + findByDeviceCode(code: String): Optional<GpsDevice>
+    + findByCredentialRef(ref: String): Optional<GpsDevice>
+    + existsByDeviceCode(code: String): boolean
+    + search(keyword: String, credentialStatus: String,\n        deviceStatus: String, pageable: Pageable): Page<GpsDevice>
+  }
+
+  interface GpsDeviceCredentialRepository {
+    + findByCredentialRef(ref: String): Optional<GpsDeviceCredential>
+    + findByMqttUsernameAndStatus(username: String, status: String): Optional<GpsDeviceCredential>
+    + findByDeviceIdAndStatus(deviceId: UUID, status: String): List<GpsDeviceCredential>
+    + findByDeviceIdAndStatusAndCredentialRef(deviceId: UUID,\n        status: String, ref: String): Optional<GpsDeviceCredential>
+    + findPendingBrokerSync(statuses: Collection<String>,\n        now: Instant, pageable: Pageable): Page<GpsDeviceCredential>
+  }
+
+  interface TelemetryEventRepository {
+    + findByNonceHash(hash: String): Optional<TelemetryEvent>
+    + findByDeviceIdOrderByRecordedAtDesc(deviceId: UUID): List<TelemetryEvent>
+    + findByAssignmentIdOrderByRecordedAtAsc(assignmentId: UUID): List<TelemetryEvent>
+    + findByAssignmentIdAndRecordedAtBetween(assignmentId: UUID,\n        from: Instant, to: Instant): List<TelemetryEvent>
+    + deleteByAssignmentId(assignmentId: UUID): void
+  }
+
+  interface TrackerAssignmentRepository {
+    + findByDeviceIdAndActiveTrue(deviceId: UUID): Optional<TrackerAssignment>
+    + findByOperationPlanIdAndActiveTrue(planId: UUID): List<TrackerAssignment>
+    + findByOperationVehicleIdAndActiveTrue(vehicleId: UUID): List<TrackerAssignment>
+    + findByRosterStudentIdAndActiveTrue(studentId: UUID): List<TrackerAssignment>
+    + deactivateActiveByDeviceId(deviceId: UUID, now: Instant): int
+  }
+
+  interface TrackingAlertRepository {
+    + findByOperationPlanId(planId: UUID): List<TrackingAlert>
+    + findByOperationPlanIdAndStatus(planId: UUID, status: String): List<TrackingAlert>
+    + findByOperationPlanIdAndDedupeKeyAndStatus(planId: UUID,\n        dedupeKey: String, status: String): Optional<TrackingAlert>
+  }
+
+  interface OperationCheckpointEventRepository {
+    + findByJourneyId(journeyId: UUID): List<OperationCheckpointEvent>
+    + findByIdempotencyKey(key: String): Optional<OperationCheckpointEvent>
+    + existsByIdempotencyKey(key: String): boolean
+    + findByJourneyIdAndCheckpointIdAndEventType(journeyId: UUID,\n        checkpointId: UUID, eventType: String): Optional<OperationCheckpointEvent>
+  }
+
+  interface VehicleJourneyRepository {
+    + findByOperationPlanId(planId: UUID): List<VehicleJourney>
+    + findByOperationVehicleId(vehicleId: UUID): List<VehicleJourney>
+    + findByOperationVehicleIdAndStatusNotIn(vehicleId: UUID,\n        statuses: Collection<String>): List<VehicleJourney>
+  }
 }
 
-class TelemetryService implements TelemetryIngestionService {
-  - telemetryRepository: TelemetryEventRepository
-  - gpsDeviceRepository: GpsDeviceRepository
-  - trackerAssignmentRepository: TrackerAssignmentRepository
-  - trackerStateService: TrackerStateService
-  - geofenceService: GeofenceService <<Optional/Future>>
-  - trackAsiaAdapter: TrackAsiaAdapter
-  - auditLogService: AuditLogService
+JpaRepository <|-- GpsDeviceRepository
+JpaRepository <|-- GpsDeviceCredentialRepository
+JpaRepository <|-- TelemetryEventRepository
+JpaRepository <|-- TrackerAssignmentRepository
+JpaRepository <|-- TrackingAlertRepository
+JpaRepository <|-- OperationCheckpointEventRepository
+JpaRepository <|-- VehicleJourneyRepository
+
+GpsDeviceRepository ..> GpsDevice : manages
+GpsDeviceCredentialRepository ..> GpsDeviceCredential : manages
+TelemetryEventRepository ..> TelemetryEvent : manages
+TrackerAssignmentRepository ..> TrackerAssignment : manages
+TrackingAlertRepository ..> TrackingAlert : manages
+OperationCheckpointEventRepository ..> OperationCheckpointEvent : manages
+VehicleJourneyRepository ..> VehicleJourney : manages
+
+' =========================================================
+' DTOs
+' =========================================================
+package "dto" <<Rectangle>> {
+  class TelemetryIngestRequest <<DTO>> {
+    + deviceCode: String
+    + credentialRef: String
+    + protocolVersion: Integer
+    + ingestionSource: String
+    + sourceType: String
+    + eventType: String
+    + eventId: UUID
+    + latitude: BigDecimal
+    + longitude: BigDecimal
+    + accuracyMeters: BigDecimal
+    + headingDegrees: BigDecimal
+    + altitudeMeters: BigDecimal
+    + batteryLevel: Integer
+    + signalQuality: Integer
+    + sequenceNo: Long
+    + bootId: UUID
+    + firmwareVersion: String
+    + buffered: Boolean
+    + recordedAt: Instant
+    + cellMcc: Integer
+    + cellMnc: Integer
+    + cellTac: Long
+    + cellId: Long
+    + nonce: String
+    + signature: String
+  }
+
+  class TelemetryIngestResponse <<DTO>> {
+    + eventId: UUID
+    + deviceId: UUID
+    + assignmentId: UUID
+    + signalStatus: String
+    + status: String
+    + message: String
+    + receivedAt: Instant
+  }
+
+  class TrackerLocationView <<DTO>> {
+    + assignmentId: UUID
+    + deviceId: UUID
+    + deviceCode: String
+    + targetType: String
+    + operationVehicleId: UUID
+    + rosterStudentId: UUID
+    + latitude: BigDecimal
+    + longitude: BigDecimal
+    + recordedAt: Instant
+    + locationSource: String
+    + signalStatus: String
+    + batteryLevel: Integer
+  }
+
+  class RouteEtaDto <<record>> {
+    + distanceMeters: Integer
+    + durationSeconds: Integer
+    + summary: String
+    + degraded: boolean
+  }
+
+  class TrackingAlertRaisedEvent <<record>> {
+    + alertId: UUID
+    + operationPlanId: UUID
+    + alertType: String
+    + severity: String
+    + title: String
+    + message: String
+    + occurredAt: Instant
+  }
 }
 
-class TrackerStateService {
-  + calculateState(device: GpsDevice, latestEvent: TelemetryEvent): TrackerState
-  + isStale(lastSeenAt: Instant): boolean
-  + isOffline(lastSeenAt: Instant): boolean
-  + isLowBattery(batteryLevel: int): boolean
+' =========================================================
+' SERVICES
+' =========================================================
+package "service" <<Rectangle>> {
+  class TelemetryIngestService <<Service>> {
+    - gpsDeviceRepository: GpsDeviceRepository
+    - gpsDeviceCredentialRepository: GpsDeviceCredentialRepository
+    - telemetryEventRepository: TelemetryEventRepository
+    - trackerAssignmentRepository: TrackerAssignmentRepository
+    - telemetrySyncProcessor: TelemetrySyncProcessor
+    - signatureVerifier: TelemetrySignatureVerifier
+    - credentialCryptoService: DeviceCredentialCryptoService
+    - unwiredLabsLocationService: UnwiredLabsLocationService
+    --
+    + ingestTelemetry(request: TelemetryIngestRequest): TelemetryIngestResponse
+    - resolveCredential(device: GpsDevice, request: TelemetryIngestRequest): GpsDeviceCredential
+    - validateCoordinates(request: TelemetryIngestRequest, eventType: String): void
+    - validateTimestamp(request: TelemetryIngestRequest): void
+  }
+
+  class TelemetrySignatureVerifier <<Component>> {
+    --
+    + verify(request: TelemetryIngestRequest, secret: String): boolean
+    + sign(request: TelemetryIngestRequest, secret: String): String
+    + signatureHash(signature: String): String
+    + nonceHash(nonce: String): String
+    + resolvedProtocolVersion(request: TelemetryIngestRequest): int
+    + canonicalPayload(request: TelemetryIngestRequest): String
+    - canonicalV2(request: TelemetryIngestRequest): String
+    - hmac(credential: String, canonical: String): byte[]
+  }
+
+  class DeviceCredentialCryptoService <<Service>> {
+    - masterSecret: String
+    --
+    + generateSecret(): String
+    + hashSecret(secret: String): String
+    + encryptSecret(plain: String): String
+    + decryptSecret(encrypted: String): String
+    + verifyHmac(data: String, signature: String, secret: String): boolean
+  }
+
+  class TelemetrySyncProcessor <<Service>> {
+    - trackerAssignmentRepository: TrackerAssignmentRepository
+    - trackingAlertService: TrackingAlertService
+    - trackingSseService: TrackingSseService
+    - trackingEtaService: TrackingEtaService
+    - geofenceCheckpointService: GeofenceCheckpointService
+    - studentVehicleLocationProxyService: StudentVehicleLocationProxyService
+    - geoMath: GeoMath
+    --
+    + processTelemetry(event: TelemetryEvent, device: GpsDevice): void
+    - updateLastLocation(assignment: TrackerAssignment, event: TelemetryEvent): void
+    - processGeofence(assignment: TrackerAssignment, event: TelemetryEvent, device: GpsDevice): void
+  }
+
+  class GeofenceCheckpointService <<Service>> {
+    - operationCheckpointEventRepository: OperationCheckpointEventRepository
+    - vehicleJourneyRepository: VehicleJourneyRepository
+    - trackingSseService: TrackingSseService
+    --
+    + recordArrivalIfEligible(assignment: TrackerAssignment,\n        device: GpsDevice, event: TelemetryEvent,\n        checkpoint: OperationCheckpoint): boolean
+  }
+
+  class TrackingSnapshotService <<Service>> {
+    - trackerAssignmentRepository: TrackerAssignmentRepository
+    - gpsDeviceRepository: GpsDeviceRepository
+    - trackingAlertRepository: TrackingAlertRepository
+    - studentVehicleLocationProxyService: StudentVehicleLocationProxyService
+    --
+    + snapshot(planId: UUID): TrackingSnapshotResponse
+    + locationsForPlan(planId: UUID): List<TrackerLocationView>
+    + locationForAssignment(assignmentId: UUID): TrackerLocationView
+  }
+
+  class TrackingAlertService <<Service>> {
+    - trackingAlertRepository: TrackingAlertRepository
+    --
+    + getAlertsByPlan(planId: UUID, status: String): List<TrackingAlert>
+    + acknowledgeAlert(alertId: UUID, actorId: UUID): TrackingAlert
+    + resolveAlert(alertId: UUID, actorId: UUID, note: String): TrackingAlert
+    + raiseSos(planId: UUID, assignmentId: UUID, deviceId: UUID,\n        evidence: String): TrackingAlert
+  }
+
+  class DeviceRegistryService <<Service>> {
+    - gpsDeviceRepository: GpsDeviceRepository
+    - gpsDeviceCredentialRepository: GpsDeviceCredentialRepository
+    - cryptoService: DeviceCredentialCryptoService
+    --
+    + registerDevice(request: RegisterDeviceRequest): DeviceProvisioningResult
+    + rotateCredential(deviceCode: String): DeviceProvisioningResult
+    + revealProvisioningBundle(deviceCode: String): ProvisioningBundleResponse
+    + retryBrokerSync(deviceCode: String): GpsDevice
+    + revokeDevice(deviceCode: String): GpsDevice
+    + getDeviceByCode(deviceCode: String): GpsDevice
+    + search(...): Page<GpsDevice>
+  }
+
+  class TrackerAssignmentService <<Service>> {
+    - trackerAssignmentRepository: TrackerAssignmentRepository
+    - gpsDeviceRepository: GpsDeviceRepository
+    --
+    + assignTracker(request: AssignTrackerRequest, actorId: UUID): TrackerAssignmentResponse
+    + unassignTracker(assignmentId: UUID): void
+    + getAssignmentsByOperationPlan(planId: UUID): List<TrackerAssignmentResponse>
+  }
+
+  class TrackerReplacementService <<Service>> {
+    --
+    + replaceTracker(request: ReplaceTrackerRequest, actorId: UUID): TrackerAssignmentResponse
+    + previewReplacement(request: ReplaceTrackerRequest): ReplacementPreview
+  }
+
+  class RouteEtaService <<Service>> {
+    - map4dClient: Map4dClient
+    --
+    + routeEta(originLat: BigDecimal, originLng: BigDecimal,\n        destLat: BigDecimal, destLng: BigDecimal): RouteEtaDto
+  }
+
+  class TrackingEtaService <<Service>> {
+    --
+    + refreshEta(assignment: TrackerAssignment, lat: BigDecimal,\n        lng: BigDecimal, deviceId: UUID): void
+  }
+
+  class TrackingSseService <<Service>> {
+    --
+    + open(ticket: String): SseEmitter
+    + publishEvent(planId: UUID, eventName: String, data: Object): void
+  }
+
+  class TrackingRealtimeTicketService <<Service>> {
+    --
+    + create(auth: Authentication, planId: UUID): RealtimeTicketResponse
+    + consume(ticket: String): TicketClaims
+  }
+
+  class GeoMath <<Utility>> {
+    --
+    + {static} calculateDistanceMeters(lat1: double, lon1: double,\n        lat2: double, lon2: double): double
+  }
+
+  class MqttTelemetryListener <<Component>> {
+    - telemetryIngestService: TelemetryIngestService
+    - credentialRepository: GpsDeviceCredentialRepository
+    - deviceRepository: GpsDeviceRepository
+    - objectMapper: ObjectMapper
+    --
+    + handleMessage(topic: String, payload: String): void
+    - extractMqttUsername(topic: String): String
+  }
 }
 
-class TrackingVisibilityService {
-  + canViewVehicleTracking(accountId: UUID, operationPlanId: UUID): boolean
-  + canViewSelectedTracker(accountId: UUID, assignmentId: UUID): boolean
-  + canViewRawTelemetry(accountId: UUID): boolean
-  + sanitizeLocation(event: TelemetryEvent, viewerRole: String): TrackerLocationDto
+' Service collaborations
+TelemetryIngestService --> TelemetrySignatureVerifier
+TelemetryIngestService --> DeviceCredentialCryptoService
+TelemetryIngestService --> TelemetrySyncProcessor
+TelemetryIngestService --> GpsDeviceRepository
+TelemetryIngestService --> GpsDeviceCredentialRepository
+TelemetryIngestService --> TelemetryEventRepository
+TelemetryIngestService --> TrackerAssignmentRepository
+TelemetryIngestService ..> TelemetryIngestRequest : consumes
+TelemetryIngestService ..> TelemetryIngestResponse : returns
+
+TelemetrySyncProcessor --> GeofenceCheckpointService
+TelemetrySyncProcessor --> TrackingAlertService
+TelemetrySyncProcessor --> TrackingSseService
+TelemetrySyncProcessor --> TrackingEtaService
+TelemetrySyncProcessor --> TrackerAssignmentRepository
+TelemetrySyncProcessor --> GeoMath
+
+GeofenceCheckpointService --> OperationCheckpointEventRepository
+GeofenceCheckpointService --> VehicleJourneyRepository
+GeofenceCheckpointService --> TrackingSseService
+GeofenceCheckpointService ..> OperationCheckpointEvent : creates ARRIVAL/GEOFENCE
+
+TrackingSnapshotService --> TrackerAssignmentRepository
+TrackingSnapshotService --> GpsDeviceRepository
+TrackingSnapshotService --> TrackingAlertRepository
+TrackingSnapshotService ..> TrackerLocationView : returns
+
+TrackingAlertService --> TrackingAlertRepository
+TrackingAlertService ..> TrackingAlertRaisedEvent : publishes
+
+DeviceRegistryService --> GpsDeviceRepository
+DeviceRegistryService --> GpsDeviceCredentialRepository
+DeviceRegistryService --> DeviceCredentialCryptoService
+
+TrackerAssignmentService --> TrackerAssignmentRepository
+TrackerAssignmentService --> GpsDeviceRepository
+
+RouteEtaService ..> RouteEtaDto : returns
+MqttTelemetryListener --> TelemetryIngestService
+MqttTelemetryListener --> GpsDeviceCredentialRepository
+MqttTelemetryListener --> GpsDeviceRepository
+
+' =========================================================
+' CONTROLLERS
+' =========================================================
+package "controller" <<Rectangle>> {
+  class TelemetryController <<RestController>> {
+    - telemetryIngestService: TelemetryIngestService
+    --
+    + ingestTelemetry(request: TelemetryIngestRequest): ApiResponse<TelemetryIngestResponse>
+    + ingestBatch(request: TelemetryBatchRequest): ApiResponse<List<TelemetryIngestResponse>>
+  }
+
+  class LocationSnapshotController <<RestController>> {
+    - trackingSnapshotService: TrackingSnapshotService
+    - routeEtaService: RouteEtaService
+    --
+    + locations(operationPlanId: UUID, auth: Authentication): ApiResponse<List<TrackerLocationView>>
+    + location(assignmentId: UUID, auth: Authentication): ApiResponse<TrackerLocationView>
+    + route(originLat: BigDecimal, originLng: BigDecimal,\n        destLat: BigDecimal, destLng: BigDecimal,\n        auth: Authentication): ApiResponse<RouteEtaDto>
+  }
+
+  class TrackingAdminController <<RestController>> {
+    - trackerAssignmentService: TrackerAssignmentService
+    - trackerReplacementService: TrackerReplacementService
+    --
+    + assignTracker(request: AssignTrackerRequest, auth: Authentication): ApiResponse
+    + unassignTracker(assignmentId: UUID): ApiResponse
+    + getAssignmentsByPlan(planId: UUID): ApiResponse
+    + replaceTracker(request: ReplaceTrackerRequest, auth: Authentication): ApiResponse
+    + replacementPreview(request: ReplaceTrackerRequest): ApiResponse
+  }
+
+  class TrackingDeviceAdminController <<RestController>> {
+    - deviceRegistryService: DeviceRegistryService
+    - deviceQrCodeService: DeviceQrCodeService
+    --
+    + listDevices(...): ApiResponse
+    + registerDevice(request: RegisterDeviceRequest): ApiResponse
+    + getDevice(deviceCode: String): ApiResponse
+    + rotateCredential(deviceCode: String): ApiResponse
+    + getProvisioningBundle(deviceCode: String): ApiResponse
+    + retryBrokerSync(deviceCode: String): ApiResponse
+    + revokeDevice(deviceCode: String): ApiResponse
+  }
+
+  class TrackingRealtimeController <<RestController>> {
+    - ticketService: TrackingRealtimeTicketService
+    - trackingSseService: TrackingSseService
+    --
+    + createTicket(request: RealtimeTicketRequest, auth: Authentication): ApiResponse
+    + stream(ticket: String): SseEmitter
+  }
+
+  class TrackingAlertController <<RestController>> {
+    - trackingAlertService: TrackingAlertService
+    --
+    + getAlerts(planId: UUID, status: String): ApiResponse
+    + acknowledgeAlert(alertId: UUID, auth: Authentication): ApiResponse
+    + resolveAlert(alertId: UUID, note: String, auth: Authentication): ApiResponse
+  }
 }
 
-class GeofenceService <<Optional/Future>> {
-  + checkGeofence(lat: double, lng: double, geofences: List<GeofenceZone>): GeofenceCheckResult
-  + isInsideZone(lat: double, lng: double, zone: GeofenceZone, toleranceMeters: double): boolean
-}
+TelemetryController --> TelemetryIngestService
+LocationSnapshotController --> TrackingSnapshotService
+LocationSnapshotController --> RouteEtaService
+TrackingAdminController --> TrackerAssignmentService
+TrackingAdminController --> TrackerReplacementService
+TrackingDeviceAdminController --> DeviceRegistryService
+TrackingRealtimeController --> TrackingRealtimeTicketService
+TrackingRealtimeController --> TrackingSseService
+TrackingAlertController --> TrackingAlertService
 
-class TrackAsiaAdapter {
-  + reverseGeocode(lat: double, lng: double): GeocodingResult
-  + forwardGeocode(address: String): GeocodingResult
-  + calculateRoute(originLat: double, originLng: double, destLat: double, destLng: double): RouteResult
-  + calculateEta(routeResult: RouteResult, currentSpeed: double): EtaResult
-}
-
-class MqttTelemetryListener {
-  + onMessage(topic: String, payload: byte[]): void
-}
-
-' === REPOSITORIES ===
-interface TelemetryEventRepository <<interface>> {
-  + save(event: TelemetryEvent): TelemetryEvent
-  + findLatestByDeviceId(deviceId: UUID): Optional<TelemetryEvent>
-  + findByDeviceIdAndTimeRange(deviceId: UUID, from: Instant, to: Instant): List<TelemetryEvent>
-}
-
-interface GpsDeviceRepository <<interface>> {
-  + findByDeviceCode(code: String): Optional<GpsDevice>
-  + findById(id: UUID): Optional<GpsDevice>
-}
-
-interface TrackerAssignmentRepository <<interface>> {
-  + findActiveByDeviceId(deviceId: UUID): Optional<TrackerAssignment>
-  + findActiveByOperationPlanId(planId: UUID): List<TrackerAssignment>
-}
-
-interface GeofenceZoneRepository <<Optional/Future>> {
-  + findByOperationPlanId(planId: UUID): List<GeofenceZone>
-}
-
-interface RouteCacheRepository <<interface>> {
-  + findByOriginDestination(originLat: double, originLng: double, destLat: double, destLng: double): Optional<CachedRoute>
-  + save(route: CachedRoute): CachedRoute
-}
-
-' === ENTITIES ===
-class TelemetryEvent {
-  + id: UUID
-  + deviceId: UUID
-  + assignmentId: UUID
-  + latitude: BigDecimal
-  + longitude: BigDecimal
-  + accuracyMeters: BigDecimal
-  + sourceType: SourceType
-  + batteryLevel: Integer
-  + signalQuality: Integer
-  + recordedAt: Instant
-  + receivedAt: Instant
-  + ingestionSource: IngestionSource
-}
-
-class GeofenceZone <<Optional/Future>> {
-  + id: UUID
-  + operationPlanId: UUID
-  + name: String
-  + centerLatitude: BigDecimal
-  + centerLongitude: BigDecimal
-  + radiusMeters: Integer
-  + zoneType: GeofenceZoneType
-  + status: String
-}
-
-' === ENUMS ===
-enum TrackerState {
-  ACTIVE
-  STALE
-  OFFLINE
-  LOW_BATTERY
-  REPLACED
-}
-
-enum SourceType {
-  GPS
-  LBS
-  LAST_KNOWN
-}
-
-enum IngestionSource {
-  REST
-  MQTT
-}
-
-enum GeofenceZoneType {
-  CHECKPOINT
-  SAFE_ZONE
-}
-
-' === RELATIONSHIPS ===
-TelemetryController --> TelemetryService
-LocationSnapshotController --> TelemetryService
-LocationSnapshotController --> TrackingVisibilityService
-LocationSnapshotController --> TrackAsiaAdapter
-
-TelemetryService --> TelemetryEventRepository
-TelemetryService --> GpsDeviceRepository
-TelemetryService --> TrackerAssignmentRepository
-TelemetryService --> TrackerStateService
-LocationSnapshotController ..> GeofenceService : optional/future
-TelemetryService ..> GeofenceService : optional/future
-
-GeofenceService ..> GeofenceZoneRepository : optional/future
-TrackAsiaAdapter --> RouteCacheRepository
-MqttTelemetryListener --> TelemetryService
+legend right
+  |= Stereotype |= Meaning |
+  | <<Entity>> | JPA persistent |
+  | <<Service>> / <<Component>> | Spring bean |
+  | <<RestController>> | HTTP API |
+  | <<DTO>> / <<record>> | Transfer object |
+  | <|-- | extends (inheritance) |
+  | <|.. dashed via implements | interface realization |
+  | o-- | aggregation (FK ownership soft) |
+  | --> | uses / association |
+  | ..> | dependency |
+endlegend
 
 @enduml
 ```
@@ -736,6 +1332,8 @@ CREATE TABLE IF NOT EXISTS geofence_events (
 
 ## 6. Dynamic Modeling (Mô hình Động)
 
+> **Quy ước sequence:** mọi diagram dùng `actor` + UI (`Web App` / `Mobile App` / `GPS Emulator`) + backend; mỗi participant có **lifeline** qua `activate` / `deactivate`. Actor **không** gọi thẳng Controller — luôn thao tác trên giao diện trước.
+
 ### 6.1. Sequence Diagram — REST Telemetry Ingestion (Happy Path)
 
 ```plantuml
@@ -743,57 +1341,94 @@ CREATE TABLE IF NOT EXISTS geofence_events (
 skinparam sequenceArrowThickness 2
 skinparam roundcorner 10
 skinparam backgroundColor #FAFAFA
+skinparam maxMessageSize 200
 
-actor "GPS/LBS Device or Synthetic Device Client" as Device
+actor "Field Operator / Dev" as Operator
+participant "GPS Emulator\n(Flutter UI)" as Emulator
 participant "TelemetryController" as Controller
-participant "TelemetryService" as Service
+participant "TelemetryIngestService" as Service
 participant "GpsDeviceRepository" as DeviceRepo
+participant "GpsDeviceCredentialRepository" as CredRepo
 participant "TrackerAssignmentRepository" as AssignRepo
 participant "TelemetryEventRepository" as TelRepo
+participant "TelemetrySyncProcessor" as Sync
 participant "TrackerStateService" as StateService
-participant "[Optional/Future] GeofenceService" as GeoService
+participant "[Optional] GeofenceCheckpointService" as GeoService
 participant "TrackAsiaAdapter" as TrackAsia
-participant "AuditLogService" as Audit
 
-Device -> Controller : POST /api/v1/tracking/device-telemetry\n{deviceCode, signature, nonce, eventId, sequenceNo, lat, lng, ...}
+== Chuẩn bị credential (Web) — một lần ==
+Operator -> Emulator : Mở GPS Emulator\nđiền Host / deviceCode / credentialRef / secret
+activate Emulator
+
+note right of Emulator
+  credentialRef + secret lấy từ
+  Web Tracking Device Admin
+  (issue / reveal) trước đó
+end note
+
+== Gửi telemetry REST ==
+Operator -> Emulator : Bấm "GỬI TOẠ ĐỘ"\n(hoặc auto-send)
+Emulator -> Emulator : Đọc GPS điện thoại\nBuild HMAC v2 canonical\n(recordedAt epoch ms đồng nhất)
+
+Emulator -> Controller : POST /api/v1/tracking/device-telemetry\n{deviceCode, credentialRef, signature,\nnonce, lat, lng, recordedAt, ...}
 activate Controller
 
 Controller -> Controller : Validate DTO (Jakarta Validation)
-Controller -> Service : ingestFromRest(dto)
+Controller -> Service : ingestTelemetry(request)
 activate Service
 
 Service -> DeviceRepo : findByDeviceCode(deviceCode)
+activate DeviceRepo
 DeviceRepo --> Service : gpsDevice
-Service -> Service : validateSignature(dto, device.credential)
+deactivate DeviceRepo
+
+Service -> CredRepo : resolve ACTIVE credentialRef
+activate CredRepo
+CredRepo --> Service : credential + decrypted secret
+deactivate CredRepo
+
+Service -> Service : verify HMAC (canonical v2)
 
 Service -> AssignRepo : findActiveByDeviceId(device.id)
-AssignRepo --> Service : assignment
+activate AssignRepo
+AssignRepo --> Service : assignment (optional)
+deactivate AssignRepo
 
-Service -> Service : normalize(dto) → TelemetryEvent
-Service -> TelRepo : save(telemetryEvent)
+Service -> TelRepo : save(TelemetryEvent)
+activate TelRepo
 TelRepo --> Service : savedEvent
+deactivate TelRepo
 
-Service -> StateService : calculateState(device, savedEvent)
-StateService --> Service : TrackerState.ACTIVE
+Service -> Sync : processTelemetry(event, device)
+activate Sync
+Sync -> StateService : calculateState(device, event)
+activate StateService
+StateService --> Sync : TrackerState.ACTIVE
+deactivate StateService
 
-opt [Optional/Future] Geofence enabled
-  Service -> GeoService : checkGeofence(lat, lng, geofences)
-  GeoService --> Service : GeofenceCheckResult
-  alt Geofence status changed
-    Service -> Service : recordGeofenceEvent(ENTERED/EXITED)
-  end
+opt Geofence / checkpoint enabled
+  Sync -> GeoService : recordArrivalIfEligible(...)
+  activate GeoService
+  GeoService --> Sync : ARRIVAL/GEOFENCE (idempotent)
+  deactivate GeoService
 end
 
 alt Destination/checkpoint exists
-  Service -> TrackAsia : calculateRoute(lat, lng, destLat, destLng)
-  TrackAsia --> Service : RouteResult + ETA
+  Sync -> TrackAsia : calculateRoute(lat, lng, dest)
+  activate TrackAsia
+  TrackAsia --> Sync : RouteResult + ETA
+  deactivate TrackAsia
 end
+deactivate Sync
 
-Service --> Controller : accepted
+Service --> Controller : TelemetryIngestResponse(accepted)
 deactivate Service
 
-Controller --> Device : HTTP 200 OK\n{"status": "accepted"}
+Controller --> Emulator : HTTP 200 OK\n{"status": "accepted"}
 deactivate Controller
+
+Emulator --> Operator : Snackbar "Đã gửi telemetry"
+deactivate Emulator
 @enduml
 ```
 
@@ -803,39 +1438,78 @@ deactivate Controller
 @startuml TrackingProduct_MQTT_Telemetry
 skinparam sequenceArrowThickness 2
 skinparam backgroundColor #FAFAFA
+skinparam maxMessageSize 200
 
-participant "IoT GPS Device" as Device
-participant "Mosquitto Broker" as Mosquitto
+actor "Field Operator / Dev" as Operator
+participant "GPS Emulator\n(Flutter UI)" as Emulator
+participant "Mosquitto Broker\n(dynsec)" as Mosquitto
 participant "MqttTelemetryListener" as Listener
-participant "TelemetryService" as Service
+participant "TelemetryIngestService" as Service
+participant "GpsDeviceCredentialRepository" as CredRepo
 participant "GpsDeviceRepository" as DeviceRepo
 participant "TelemetryEventRepository" as TelRepo
-participant "TrackerStateService" as StateService
+participant "TelemetrySyncProcessor" as Sync
 
-Device -> Mosquitto : PUBLISH ventourkids/tracking/devices/{deviceCode}/telemetry\n{JSON payload}
+Operator -> Emulator : Mở GPS Emulator\nđiền MQTT Host/Port,\ncredentialRef, secret, mqttPassword
+activate Emulator
+
+Operator -> Emulator : Bấm "KẾT NỐI"
+Emulator -> Emulator : Derive mqttUsername =\ndevice_<deviceCode.toLowerCase()>\nclientId = client_<code.lower>
+
+Emulator -> Mosquitto : CONNECT\nauthenticateAs(username, mqttPassword)
+activate Mosquitto
+Mosquitto --> Emulator : CONNACK
+deactivate Mosquitto
+
+Operator -> Emulator : Bật "Gửi tự động mỗi 5 giây"\nhoặc "GỬI TOẠ ĐỘ NGAY"
+Emulator -> Emulator : GPS + HMAC v2 payload\n(credentialRef bắt buộc)
+
+Emulator -> Mosquitto : PUBLISH QoS1\nventourkids/v1/devices/{mqttUsername}/telemetry
+activate Mosquitto
 Mosquitto -> Listener : onMessage(topic, payload)
 activate Listener
+deactivate Mosquitto
 
-Listener -> Listener : parsePayload(bytes → MqttTelemetryPayload)
-alt Invalid JSON
-  Listener -> Listener : log error + discard
-  note right: Dead-letter/log strategy
-else Valid JSON
-  Listener -> Service : ingestFromMqtt(payload)
+Listener -> Listener : parse JSON → TelemetryIngestRequest
+
+alt Invalid JSON / unknown MQTT username
+  Listener -> Listener : log + discard
+  note right of Listener
+    Lookup exact mqttUsername
+    (lowercase) trên credential ACTIVE
+  end note
+else Valid
+  Listener -> CredRepo : findByMqttUsernameAndStatus(ACTIVE)
+  activate CredRepo
+  CredRepo --> Listener : credential
+  deactivate CredRepo
+
+  Listener -> DeviceRepo : findById(credential.deviceId)
+  activate DeviceRepo
+  DeviceRepo --> Listener : deviceCode (canonical)
+  deactivate DeviceRepo
+
+  Listener -> Service : ingestTelemetry(request)\ningestionSource=MQTT
   activate Service
 
-  Service -> DeviceRepo : findByDeviceCode(payload.deviceCode)
-  DeviceRepo --> Service : gpsDevice
-  Service -> Service : validateSignature(payload, device.credential)
+  Service -> Service : verify HMAC + persist event
+  Service -> TelRepo : save(...)
+  activate TelRepo
+  TelRepo --> Service : saved
+  deactivate TelRepo
 
-  Service -> Service : normalize(payload) → TelemetryEvent (ingestionSource=MQTT)
-  Service -> TelRepo : save(telemetryEvent)
-  Service -> StateService : calculateState(device, event)
+  Service -> Sync : processTelemetry(...)
+  activate Sync
+  Sync --> Service : state / SSE / geofence side-effects
+  deactivate Sync
+
   Service --> Listener : accepted
   deactivate Service
 end
 
 deactivate Listener
+Emulator --> Operator : UI trạng thái "Đã kết nối" / đã gửi
+deactivate Emulator
 @enduml
 ```
 
@@ -845,31 +1519,52 @@ deactivate Listener
 @startuml TrackingProduct_WebDashboard
 skinparam sequenceArrowThickness 2
 skinparam backgroundColor #FAFAFA
+skinparam maxMessageSize 200
 
-actor       "Tour Manager"     as User
-participant "Web App"          as Web
+actor "Tour Manager" as User
+participant "Web App\n(/tracking)" as Web
 participant "LocationSnapshotController" as Controller
 participant "TrackingVisibilityService" as Visibility
-participant "TelemetryService" as Service
+participant "TrackingSnapshotService" as Service
 participant "TrackAsiaAdapter" as TrackAsia
+participant "AuditLogService" as Audit
 
-User -> Web : Open tracking dashboard
-Web -> Controller : GET /api/v1/tracking/locations?operationPlanId={id}\nAuthorization: Bearer {JWT}
+User -> Web : Mở Tracking Dashboard\nchọn operation plan
+activate Web
+
+Web -> Web : Hiển thị Loading / skeleton map
+
+Web -> Controller : GET /api/v1/tracking/locations\n?operationPlanId={id}\nAuthorization: Bearer {JWT}
 activate Controller
 
-Controller -> Visibility : canViewVehicleTracking(accountId, operationPlanId)
-Visibility --> Controller : true
+Controller -> Visibility : canViewVehicleTracking(accountId, planId)
+activate Visibility
+Visibility --> Controller : allowed = true
+deactivate Visibility
 
-Controller -> Service : getActiveTrackerLocations(operationPlanId)
-Service --> Controller : List<TrackerLocationDto>
+Controller -> Service : locationsForPlan(planId)
+activate Service
+Service --> Controller : List<TrackerLocationView>
+deactivate Service
 
-Controller -> TrackAsia : reverseGeocode(lat, lng) [cho mỗi tracker]
-TrackAsia --> Controller : address (cached)
+loop Mỗi tracker cần địa chỉ
+  Controller -> TrackAsia : reverseGeocode(lat, lng)
+  activate TrackAsia
+  TrackAsia --> Controller : address (cache / API)
+  deactivate TrackAsia
+end
 
-Controller --> Web : HTTP 200\n[{trackerId, lat, lng, state, battery, signal, address, lastKnownAt, routeSummary, eta}]
+Controller -> Audit : TrackingViewed(accountId, planId)
+activate Audit
+Audit --> Controller : ok
+deactivate Audit
+
+Controller --> Web : HTTP 200\n[{trackerId, lat, lng, state, battery,\nsignal, address, lastKnownAt, eta}]
 deactivate Controller
 
-Web -> Web : Render markers, polyline, ETA\n[Optional/Future] geofence zones if enabled
+Web -> Web : Render markers, polyline, ETA,\nbadge ARRIVED/ACTIVE/STALE
+Web --> User : Bản đồ realtime / last-known
+deactivate Web
 @enduml
 ```
 
@@ -879,55 +1574,103 @@ Web -> Web : Render markers, polyline, ETA\n[Optional/Future] geofence zones if 
 @startuml TrackingProduct_MobileFetch
 skinparam sequenceArrowThickness 2
 skinparam backgroundColor #FAFAFA
+skinparam maxMessageSize 200
 
-actor       "Parent/Teacher" as User
-participant "Mobile App"     as App
+actor "Parent / Teacher / Guide" as User
+participant "Mobile App\n(Tracking map)" as App
 participant "LocationSnapshotController" as Controller
 participant "TrackingVisibilityService" as Visibility
+participant "TrackingSnapshotService" as Service
 
-User -> App : Open tracking map screen
-App -> Controller : GET /api/v1/tracking/locations?operationPlanId={id}\nAuthorization: Bearer {JWT}
+User -> App : Mở màn hình theo dõi tour
+activate App
+
+App -> App : Hiển thị Loading / map placeholder
+
+App -> Controller : GET /api/v1/tracking/locations\n?operationPlanId={id}\nAuthorization: Bearer {JWT}
 activate Controller
 
 Controller -> Visibility : canViewVehicleTracking(accountId, planId)
-alt Authorized
-  Controller --> App : HTTP 200\n[TrackerLocationDto list]
-else Unauthorized
-  Controller --> App : HTTP 403\n{"error": {"code": "TRK_LOCATION_SCOPE_DENIED"}}
-end
-deactivate Controller
+activate Visibility
+Visibility --> Controller : decision
+deactivate Visibility
 
-App -> App : trackasia_gl renders markers, route, ETA\n[Optional/Future] geofence if enabled
+alt Authorized
+  Controller -> Service : locationsForPlan(planId)
+  activate Service
+  Service --> Controller : List<TrackerLocationView>
+  deactivate Service
+  Controller --> App : HTTP 200 [locations]
+  App -> App : map4d / trackasia render\nmarkers, route, ETA
+  App --> User : Hiển thị vị trí xe / học sinh
+else Unauthorized
+  Controller --> App : HTTP 403\nTRK_LOCATION_SCOPE_DENIED
+  App -> App : Màn AccessDenied
+  App --> User : Thông báo không có quyền
+end
+
+deactivate Controller
+deactivate App
 @enduml
 ```
 
-### 6.5. Sequence Diagram — TrackAsia Geocoding/Route
+### 6.5. Sequence Diagram — TrackAsia Geocoding/Route (từ Web UI)
 
 ```plantuml
 @startuml TrackingProduct_TrackAsiaIntegration
 skinparam sequenceArrowThickness 2
 skinparam backgroundColor #FAFAFA
+skinparam maxMessageSize 200
 
-participant "TelemetryService/LocationSnapshotController" as Caller
+actor "Tour Manager" as User
+participant "Web App\n(/tracking)" as Web
+participant "LocationSnapshotController" as Controller
 participant "TrackAsiaAdapter" as Adapter
 participant "RouteCacheRepository" as Cache
 participant "TrackAsia API" as TrackAsia
 
-Caller -> Adapter : reverseGeocode(lat, lng)
+User -> Web : Xem chi tiết tracker / ETA trên dashboard
+activate Web
+
+Web -> Controller : GET locations / route summary\n(Bearer JWT)
+activate Controller
+
+Controller -> Adapter : reverseGeocode(lat, lng)\nhoặc calculateRoute(...)
+activate Adapter
+
 Adapter -> Cache : findByCoordinates(lat, lng)
+activate Cache
+
 alt Cache hit
-  Cache --> Adapter : cachedAddress
-  Adapter --> Caller : GeocodingResult(address)
+  Cache --> Adapter : cachedAddress / route
+  deactivate Cache
+  Adapter --> Controller : GeocodingResult / RouteResult
 else Cache miss
-  Adapter -> TrackAsia : GET /geocode/reverse?lat={}&lng={}
+  Cache --> Adapter : empty
+  deactivate Cache
+  Adapter -> TrackAsia : GET /geocode/reverse\nhoặc directions
+  activate TrackAsia
   alt Success
-    TrackAsia --> Adapter : address JSON
-    Adapter -> Cache : save(lat, lng, address, ttl=30min)
-    Adapter --> Caller : GeocodingResult(address)
+    TrackAsia --> Adapter : address / route JSON
+    Adapter -> Cache : save(..., ttl=30min)
+    activate Cache
+    Cache --> Adapter : saved
+    deactivate Cache
+    Adapter --> Controller : result
   else Timeout / Error
-    Adapter --> Caller : GeocodingResult(null, error="TRACKASIA_TIMEOUT")
+    TrackAsia --> Adapter : error / timeout
+    Adapter --> Controller : null + TRACKASIA_TIMEOUT\n(UI vẫn hiện lat/lng)
   end
+  deactivate TrackAsia
 end
+
+deactivate Adapter
+Controller --> Web : DTO kèm address / ETA
+deactivate Controller
+
+Web -> Web : Cập nhật popup marker / panel ETA
+Web --> User : Địa chỉ + ETA trên UI
+deactivate Web
 @enduml
 ```
 
@@ -937,15 +1680,40 @@ end
 
 ```plantuml
 @startuml TrackingProduct_ErrorPath_InvalidSecret
-actor "GPS/LBS Device or Synthetic Device Client" as Device
-participant "TelemetryController/MqttListener" as Entry
-participant "TelemetryService" as Service
+skinparam sequenceArrowThickness 2
+skinparam backgroundColor #FAFAFA
 
-Device -> Entry : telemetry with invalid signature/credential
-Entry -> Service : ingest(payload)
-Service -> Service : validateSignature() → FAIL
-Service --> Entry : throw AppException(TRK_INVALID_DEVICE_CREDENTIAL)
-Entry --> Device : HTTP 401 / MQTT discard + log
+actor "Field Operator / Dev" as Operator
+participant "GPS Emulator\n(Flutter UI)" as Emulator
+participant "TelemetryController" as Controller
+participant "TelemetryIngestService" as Service
+
+Operator -> Emulator : Paste secret sai / thiếu credentialRef\nbấm "GỬI TOẠ ĐỘ"
+activate Emulator
+
+Emulator -> Emulator : Build payload (signature lệch\nhoặc thiếu credentialRef)
+
+Emulator -> Controller : POST /api/v1/tracking/device-telemetry
+activate Controller
+
+Controller -> Service : ingestTelemetry(request)
+activate Service
+
+Service -> Service : resolveCredential / verify HMAC\n→ FAIL
+
+Service --> Controller : AppException\nINVALID_DEVICE_CREDENTIAL
+deactivate Service
+
+Controller --> Emulator : HTTP 401 Unauthorized
+deactivate Controller
+
+Emulator --> Operator : Snackbar / log lỗi gửi\n(không coi là accepted)
+deactivate Emulator
+
+note over Operator, Service
+  MQTT path tương tự: Emulator PUBLISH → Listener → IngestService
+  → discard + log (không HTTP response)
+end note
 @enduml
 ```
 
@@ -985,35 +1753,71 @@ end note
 @enduml
 ```
 
-### 6.8. [Optional/Future] Geofence Entry/Exit Flow
+### 6.8. Geofence Entry / Checkpoint Arrival (Sequence)
 
 ```plantuml
 @startuml TrackingProduct_GeofenceFlow
+skinparam sequenceArrowThickness 2
 skinparam backgroundColor #FAFAFA
+skinparam maxMessageSize 200
 
-start
-:Nhận telemetry event mới;
-:Load geofence zones cho operation plan;
+actor "Field Operator" as Operator
+participant "GPS Emulator\n(Flutter UI)" as Emulator
+participant "Mosquitto / REST" as Ingress
+participant "TelemetryIngestService" as Ingest
+participant "TelemetrySyncProcessor" as Sync
+participant "GeofenceCheckpointService" as Geo
+participant "TrackingAlertService" as Alert
+participant "NotificationService\n(+ FCM optional)" as Notif
+participant "Web App\n(/tracking SSE)" as Web
+participant "Mobile App\n(Guide)" as Mobile
+actor "Tour Manager / Guide" as Staff
 
-if (Có geofence zones?) then (yes)
-  :Tính khoảng cách từ tracker đến center mỗi zone;
-  if (Khoảng cách <= radius + tolerance?) then (inside)
-    :Kiểm tra trạng thái trước đó;
-    if (Trước đó ở ngoài?) then (yes)
-      :Ghi GeofenceEvent: ENTERED;
-      :Ghi tracking_alert: GEOFENCE_ENTERED;
-    endif
-  else (outside)
-    if (Trước đó ở trong?) then (yes)
-      :Ghi GeofenceEvent: EXITED;
-      :Ghi tracking_alert: GEOFENCE_EXITED;
-    endif
-  endif
-else (no)
-  :Skip geofence check;
-endif
+== Ingest vị trí ==
+Operator -> Emulator : Gửi toạ độ (xe vào vùng checkpoint)
+activate Emulator
+Emulator -> Ingress : MQTT publish / REST POST
+activate Ingress
+Ingress -> Ingest : ingestTelemetry(...)
+activate Ingest
+Ingest -> Sync : processTelemetry(event)
+activate Sync
+deactivate Ingest
 
-stop
+== Geofence / ARRIVAL ==
+Sync -> Geo : recordArrivalIfEligible\n(VEHICLE, CURRENT, ≤150m)
+activate Geo
+
+alt Eligible + chưa có ARRIVAL
+  Geo -> Geo : INSERT operation_checkpoint_events\nARRIVAL / GEOFENCE
+  Geo --> Sync : checkpoint.updated (SSE payload)
+  Sync -> Alert : raise GEOFENCE_ENTER (dedupe OPEN)
+  activate Alert
+  Alert -> Notif : createInApp + push FCM (nếu bật)
+  activate Notif
+  Notif --> Alert : ok
+  deactivate Notif
+  deactivate Alert
+else Không đủ điều kiện / đã ARRIVED
+  Geo --> Sync : skip (idempotent)
+end
+deactivate Geo
+deactivate Sync
+deactivate Ingress
+deactivate Emulator
+
+== Staff xem trên UI ==
+Staff -> Web : Dashboard đang mở / SSE connected
+activate Web
+Web -> Web : Nhận SSE alert.updated /\ncheckpoint.updated
+Web --> Staff : Marker ARRIVED + alert banner
+deactivate Web
+
+Staff -> Mobile : Mở app / nhận FCM (app nền)
+activate Mobile
+Mobile -> Mobile : Inbox + itinerary badge\n"Xe đã đến"
+Mobile --> Staff : Push / in-app notification
+deactivate Mobile
 @enduml
 ```
 
@@ -1965,3 +2769,25 @@ Theo VTK-TRK-PROD-IMP-001 và các ADR/BR liên quan:
 | 4 | Geofence zones được tạo từ đâu: itinerary_items/checkpoints hay cấu hình riêng?     | Optional/Future              | Tech Lead / Product Owner | TBD                                                                                                                                                       |
 | 5 | Phone-as-tracker mode có cần trong tương lai không, và Tour Guide nào có quyền bật? | Deferred/Future              | Product Owner / DPO       | TBD                                                                                                                                                       |
 | 6 | TrackAsia forward geocoding cần dùng cho trường hợp nào?                                | Pending product confirmation | Product Owner             | TBD                                                                                                                                                       |
+
+---
+
+## 🔗 NOTE THÊM MỚI (2026-07-30) — INTEGRATION: Tracking bật/tắt theo vòng đời tour
+
+> **Mục đích:** để giai đoạn vận hành trơn tru, tracking phải **tự bật khi HDV bắt đầu tour và tự dừng + trả thiết bị khi kết thúc**, thay vì chạy độc lập theo telemetry thiết bị. Hub là Operation Plan (`KTBMS-OPPLAN-EDS-002` §NOTE).
+
+### Việc phải làm Ở PHÍA TRACKING (module này)
+1. **Nghe `OperationPlanStartedEvent(planId)`** (do OPPLAN phát khi READY→IN_PROGRESS):
+   - Mở "cửa sổ tracking" cho plan: đánh dấu các `TrackerAssignment` của plan là active; (tuỳ chọn) tự tạo/mở `VehicleJourney` cho từng xe. Từ đây telemetry của thiết bị gán vào plan được nhận/hiển thị realtime.
+   - Hiện: **KHÔNG có listener** — telemetry chạy độc lập, không gắn mốc bắt đầu tour.
+2. **Nghe `OperationPlanCompletedEvent(planId)`** (READY... IN_PROGRESS→COMPLETED):
+   - **Release tracker**: gọi `TrackerAssignmentService.unassignTracker(...)` cho mọi assignment của plan → thiết bị về registry `AVAILABLE` (để chuyến sau dùng). Hiện `unassignTracker` **có sẵn nhưng KHÔNG được gọi từ vòng đời plan** → tracker kẹt `IN_USE`.
+   - Đóng `VehicleJourney` chưa đóng; dừng ingest-gate/alert cho plan.
+3. **(Mục tiêu 6 chiều ngược) Journey DEPARTURE đầu tiên → gợi ý plan START:** khi `VehicleJourneyService` ghi departure đầu tiên của chuyến mà plan còn READY → phát tín hiệu/gọi để OPPLAN auto-`START` (loose coupling: tracking chỉ báo, OPPLAN quyết định).
+4. **(Phục vụ Incident P0) API "vị trí cuối theo `rosterStudentId`":** trả telemetry mới nhất của em (giải qua xe của em trong plan) để Incident điền `TRACKER_SNAPSHOT`. `TrackingSnapshotService` đã có — cần expose theo student, cross-context với OPPLAN (`operation_vehicle_rosters`).
+5. **Scope quyền:** đảm bảo HDV chỉ xem tracking của **xe/chuyến mình phụ trách** (mẫu: livestream `assertCanStartGuide`).
+
+### ⚠️ 3 BƯỚC BẮT BUỘC trước khi code phần integration này
+1. **Đọc lại code tracking hiện tại của bạn trên nhánh** và **so sánh với note này** — liệt kê: có listener nào cho vòng đời plan chưa, `unassignTracker` được gọi ở đâu, journey có sync plan status không, snapshot-theo-student có chưa.
+2. **So sánh với kế hoạch develop của bạn** — cascade start/stop này khớp/xung đột/bổ sung gì với backlog tracking hiện tại?
+3. **Phân tích kỹ note integration** và **cho ý kiến đánh giá**: cơ chế event (Spring event vs Kafka), rủi ro thiết bị không release, thứ tự làm, phối hợp với OPPLAN (ai phát event, payload gì), ước lượng công sức. Gửi đánh giá rồi mới code.

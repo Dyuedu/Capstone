@@ -1,5 +1,7 @@
 # GPS Tracking Production Readiness Checklist
 
+> **✅ Đối chiếu code (2026-07-29):** module `features.tracking` đã triển khai đầy đủ (telemetry MQTT/REST, SSE realtime, device provisioning Mosquitto, assignments/replacement, alerts/incidents/SOS, vehicle journeys, ETA). Endpoint mới `GET /api/v1/tracking/devices/available`. Surface đầy đủ: xem `TRACKING_PRODUCT_INTEGRATION_EDS` v1.1.
+
 Checklist nay duoc lap dua tren schema moi trong
 `05-Development/ventourkid-api/src/main/resources/db/supabase_backup.sql`
 va code tracking hien tai cua API/mobile.

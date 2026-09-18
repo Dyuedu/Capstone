@@ -1,6 +1,27 @@
 # ENGINEERING DESIGN SPECIFICATION
 # Student Roster Import - Booking-Scoped Privacy Model
 
+| Field | Value |
+|-------|-------|
+| **Version** | `2.2` |
+| **Date** | `2026-08-20` |
+| **Status** | `Reconciled to code` |
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29) — module đã MỞ RỘNG nhiều so với tài liệu
+> Tài liệu này (mô hình students-import) vẫn ĐÚNG cho phần import học sinh, nhưng `features.roster` NAY là hệ thống roster-chuyến đầy đủ. Các phần **đã có trong code nhưng CHƯA có trong tài liệu này** (`RosterController` @ `/api/v1/bookings/{bookingId}/rosters`):
+> - **`operation_plan_id NOT NULL` trên `booking_roster_students`** (F2 — gắn roster vào Operation Plan; xem KTBMS-OPPLAN). Bổ sung vào Required fields §2.3.
+> - **Re-import mode + scope:** `POST /import` nhận `reImportMode` (`REPLACE | SKIP_EXISTING(default) | UPDATE_EXISTING`) và `importScope` (`STUDENTS(default) | ACCOMPANYING | VEHICLE_ASSIGNMENT`).
+> - **Người lớn đi kèm (accompanying):** bảng `booking_roster_accompanying` + endpoint `GET/POST /accompanying`, `POST /accompanying/guide`, `DELETE /accompanying/{id}`. Role `AccompanyingParticipantRole = TEACHER | ACCOMPANYING_PARENT | TOUR_GUIDE | MEDICAL_STAFF`; status `AccompanyingRosterStatus = ACTIVE | WITHDRAWN | ANONYMIZED | DELETED`; provision status; xếp xe qua `operation_vehicle_id`.
+> - **Y tế học sinh:** `roster_student_medical` + `GET /students/medical`, `GET/PUT /students/{id}/medical`. `MedicalSeverity = NONE | LOW | MEDIUM | CRITICAL` (nuôi gate G17 dị ứng bữa ăn ở Operation Plan). Các field này (`severity`, `foodAllergies`, `otherAllergies`, `chronicConditions`, `medications`, `dietaryRestrictions`, `emergencyNote`) chỉ **staff** (Sales/TM/Operator có `ROSTER_VIEW` + cross-school permission, hoặc school-rep cùng trường) mới ghi được qua `RosterAuthorizationService.canImportRosterForBooking` — **PARENT không có `ROSTER_VIEW` nên không gọi được endpoint này** (403).
+> - **Ghi chú y tế của phụ huynh (2026-08-20, §9 viết lại):** **KHÔNG có cột/bảng riêng** — phụ huynh ghi thẳng vào cột đã có sẵn `booking_roster_students.notes_encrypted` (cùng cột với ghi chú chung học sinh, dùng chung với staff) qua `PUT /api/v1/parents/children/{studentId}/medical-note` (`ParentChildController` → `ParentChildService.upsertMedicalNote`). Phân quyền qua `ParentChildService.assertActiveTripLink` (parent có `parent_links` ACTIVE + chưa hết hạn cho đúng `rosterStudentId`, lỗi `PAR-005`/403 nếu không khớp) — hoàn toàn tách biệt cơ chế `ROSTER_VIEW` của staff. Ghi xong phát `MedicalNoteChangedEvent` để `MedicalNoteNotificationListener` báo in-app cho HDV + giáo viên trên xe (loại trừ chính người vừa ghi). Xem §9.
+> - **Parent-child links** (`parent_child_links` / `parent_links`) — liên kết phụ huynh↔học sinh (nuôi tracking/livestream/attendance của phụ huynh).
+> - **Query endpoints:** `GET /students` (paged), `/students/notes`, `/students/{id}`, `GET /imports/{batchId}` (batch status), `GET /operation-plan` (ref OperationPlan của booking).
+> - **Mã hoá PII:** `AesStringConverter` (AES) cho các cột `*_encrypted`; `RosterRetentionService` (anonymize theo hạn); `RosterAuthorizationService` (scope quyền); `FileUploadSecurityValidator`.
+> - **`RosterImportStatus` đầy đủ:** `STARTED, SUCCESS, PARTIAL_SUCCESS, FAILED, REJECTED, ANONYMIZED` (§5 chỉ nêu SUCCESS/PARTIAL_SUCCESS).
+> - **Gate import:** `ROSTER_BOOKING_NOT_CONFIRMED` (chỉ import khi booking CONFIRMED), `ROSTER_LOCKED` (sau khi Ops chốt danh sách — `roster_locked_at`).
+> - **Error codes bổ sung** (§7): `ROSTER_CLASS_AUTO_CREATE_FAILED`, `ROSTER_DUPLICATE_ACCOMPANYING`, `ROSTER_INVALID_PARTICIPANT_ROLE`, `ROSTER_INVALID_ACCOMPANYING_PHONE`, `ROSTER_BOOKING_NOT_CONFIRMED`, `ROSTER_LOCKED`. *(`ROSTER_IMPORT_ALREADY_EXISTS` trong §7 không có trong `RosterErrorCode` enum — dedupe file trả lỗi khác.)*
+> `ddl-auto: none` — schema qua SQL tay.
+
 ## 1. Module Overview
 
 Student Roster Import cho phep dai dien truong upload file Excel/CSV danh sach hoc sinh cho mot booking/tour cu the. He thong khong luu hoc sinh nhu master data dai han. Moi dong hoc sinh duoc luu trong `booking_roster_students`, scoped theo `booking_id`, co ma hoa PII, hash phuc vu dedupe trong booking, va co retention/anonymization.
@@ -238,3 +259,52 @@ FROM roster_audit_events
 WHERE booking_id = :booking_id
 ORDER BY created_at DESC;
 ```
+
+## 9. Parent-Authored Medical Note (viết lại 2026-08-20, đối chiếu code thật)
+
+> **Đã sửa (2026-08-20):** bản trước của mục này mô tả 1 thiết kế (migration `V92__roster_student_medical_parent_note.sql`, cột riêng `roster_student_medical.parent_note_encrypted`) **chưa từng được implement thật** — đó là 1 phương án nháp bị bỏ giữa chừng khi đối chiếu lại với nhánh `origin/dev`, nơi tính năng này đã được implement độc lập theo hướng đơn giản hơn (dùng chung cột có sẵn). Nội dung dưới đây mô tả đúng những gì code hiện có đang chạy.
+
+### 9.1 Motivation
+
+Trước đây `PARENT` không có cách nào tự thêm ghi chú y tế cho con mình trong 1 chuyến đi — endpoint `PUT /rosters/students/{id}/medical` chỉ mở cho staff có `ROSTER_VIEW` (§ callout đầu file).
+
+### 9.2 Data Model — dùng lại cột có sẵn, không có bảng/cột mới
+
+**Không có migration `V92` cho tính năng này, không có cột `parent_note_encrypted`.** Phụ huynh ghi thẳng vào cột **đã tồn tại từ trước** `booking_roster_students.notes_encrypted` — đúng cột mà staff dùng để ghi chú chung khi import roster. Lý do (comment trong `ParentChildService.upsertMedicalNote`): *"staff only initialise it at import and never overwrite it, so no separate column is needed"* — staff chỉ khởi tạo giá trị lúc import rồi không đụng lại, nên dùng chung 1 cột là an toàn, không cần tách bảng/cột riêng như phương án nháp trước đó.
+
+### 9.3 API Contract
+
+`PUT /api/v1/parents/children/{studentId}/medical-note` (`ParentChildController` → `ParentChildService.upsertMedicalNote`, `{studentId}` = `roster_student_id`)
+
+Request:
+
+```json
+{ "note": "Bé bị hen suyễn nhẹ, luôn mang theo ống hít trong balo." }
+```
+
+- `note` tối đa theo giới hạn field DTO; `null`/blank xoá ghi chú hiện có (upsert thẳng vào `notes_encrypted`, không phải append).
+
+Authorization (`ParentChildService.assertActiveTripLink` — **khác cơ chế `RosterAuthorizationService` dùng cho staff**):
+
+- Phụ huynh phải có `parent_links` **ACTIVE**, chưa `expires_at`, đúng `roster_student_id`, và Operation Plan của chuyến đó chưa `COMPLETED`/`CANCELLED`.
+- Không thoả → `403 PAR-005 "Parent is not linked to this trip"`.
+
+Response: `ChildProfileResponse` đã cập nhật (giống response của `GET /parents/children/{studentId}`).
+
+### 9.4 Thông báo (event-driven)
+
+Ghi xong, `ParentChildService` publish `MedicalNoteChangedEvent` (`roster/event/MedicalNoteChangedEvent.java`). `MedicalNoteNotificationListener` (`@TransactionalEventListener(phase = AFTER_COMMIT)`) gửi in-app notification (`NotificationCategory.SAFETY`, priority `HIGH`) cho:
+
+- **PARENT ghi** → HDV trên xe + giáo viên trên xe (qua `NotificationRecipientResolver.findVehicleGuideAccountIds`/`findVehicleTeacherAccountIds`).
+- **TEACHER ghi** (khi mở route ghi cho teacher ở tương lai) → phụ huynh có trip-link ACTIVE + HDV trên xe (`findActiveParentAccountIdsByRosterStudent`/`findVehicleGuideAccountIds`).
+- Luôn loại trừ chính người vừa ghi khỏi danh sách nhận.
+
+### 9.5 Read Paths
+
+- **Phụ huynh xem lại ghi chú:** `GET /api/v1/parents/children/{studentId}` / `GET /api/v1/parents/children` — đọc thẳng từ `notes_encrypted` (giải mã qua `decryptRosterValue`), cùng field mà staff cũng thấy khi xem roster.
+- **Staff xem ghi chú:** tab Notes trong Operation Plan (`NotesTab.jsx`) hiển thị qua field `student.notes` **đã có sẵn** — không có field `parentNote` riêng nào ở tầng backend (khác với phương án nháp trước, không tồn tại `RosterStudentMedicalResponse.parentNote`).
+
+### 9.6 Explicitly Out of Scope
+
+- `TEACHER` vẫn **không** ghi được medical note của staff (`PUT /rosters/students/{id}/medical`) dù có `ROSTER_VIEW` — `RosterAuthorizationService.canImportRosterForBooking` fallback sang `SchoolRepresentativeProfileRepository` (`role_type='SCHOOL_REP'`), còn tài khoản `TEACHER` map vào `role_type='TEACHER'` (`TeacherProfile`, không có field `school`) nên không bao giờ khớp. Gap đã biết, chưa sửa trong đợt này.
+- **UI mobile ĐÃ CÓ** (khác thông tin cũ ở đây trước sửa): `parent_dashboard_page.dart` có `_MedicalNoteCard` với `onSave` gọi thẳng `updateMedicalNote()` → `PUT .../medical-note` — phụ huynh ghi được thật từ app, không chỉ read-only.

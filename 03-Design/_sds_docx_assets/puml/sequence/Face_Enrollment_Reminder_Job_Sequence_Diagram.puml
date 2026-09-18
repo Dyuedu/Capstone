@@ -1,0 +1,65 @@
+@startuml
+!pragma layout smetana
+title Face Enrollment Reminder Job Sequence Diagram
+skinparam shadowing false
+actor "Scheduler" as Actor
+participant "WebApp" as UI
+participant "FaceEnrollmentReminderJob" as Ctrl
+participant "FaceEnrollmentReminderService" as Svc
+participant "NotificationService" as Notify
+participant "AuthorizationRecordRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: cron remind parents to enroll face
+activate UI
+UI -> Ctrl: FaceEnrollmentReminderJob.run()
+activate Ctrl
+note right of Ctrl: public endpoint — skip bearer auth
+Ctrl -> Ctrl: validate request DTO (@Valid)
+Ctrl -> Svc: remindMissingEnrollments()
+activate Svc
+Svc -> Repo: find / load aggregate for Face Enrollment Reminder Job
+activate Repo
+Repo -> DB: SELECT ...
+DB --> Repo: rowset
+Repo --> Svc: entity / Optional
+deactivate Repo
+Svc -> Notify: check preconditions / collaborate
+activate Notify
+Notify --> Svc: precondition result
+deactivate Notify
+alt preconditions satisfied
+  Svc -> Svc: apply domain rules
+  Svc -> Repo: save(entity)
+  activate Repo
+  Repo -> DB: INSERT/UPDATE ...
+  DB --> Repo: ok
+  Repo --> Svc: persisted entity
+  deactivate Repo
+  opt side effects
+    Svc -> Events: publish(FaceEnrollmentReminderJobEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+    Svc -> Notify: enqueue user/ops notification
+    activate Notify
+    Notify --> Svc: queued
+    deactivate Notify
+  end
+  Svc -> Svc: map entity -> response DTO
+  Svc --> Ctrl: reminders queued
+  Ctrl --> UI: 200 ApiResponse
+else none missing
+  Svc --> Ctrl: 0 reminders
+  Ctrl --> UI: error status + ProblemDetail
+else notify failure
+  Svc --> Ctrl: 502 NOTIFY_FAILED
+  Ctrl --> UI: error status + ProblemDetail
+end
+deactivate Svc
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

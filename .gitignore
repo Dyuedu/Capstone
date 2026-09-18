@@ -20,6 +20,11 @@ Desktop.ini
 !.env.*.example
 *.local
 
+# Firebase service account (never commit)
+*firebase*adminsdk*.json
+**/secrets/
+firebase-service-account.json
+
 # Logs
 logs/
 *.log
@@ -40,6 +45,18 @@ temp/
 # Test output
 coverage/
 
+# Python virtual environments
+.venv/
+.venv-*/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+
+# GPS Emulator (local tool, not tracked)
+05-Development/gpsemulator/
+
 # BMad method
 _bmad/
 _bmad-output/
@@ -55,10 +72,6 @@ E-Development/
 .codex-logs/
 .claude/data/
 
-# .venv
-.venv
-.venv-headroom
-
 # node_modules
 node_modules
 
@@ -66,3 +79,8 @@ supabase_backup.sql
 
 # .m2
 .m2/
+
+# SRS docx sync-tool backups (large binaries, local working artifacts only — 2026-08-20)
+02-Requirement/Report3_New_Software_Requirement_Specification.docx
+02-Requirement/Report3_New_Software_Requirement_Specification.docx.md
+02-Requirement/Report3_New_Software_Requirement_Specification.docx.pre-*-backup-*

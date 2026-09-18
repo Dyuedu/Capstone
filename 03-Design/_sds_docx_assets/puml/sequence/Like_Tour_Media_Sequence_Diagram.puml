@@ -1,0 +1,65 @@
+@startuml
+!pragma layout smetana
+title Like Tour Media Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "TourMediaController" as Ctrl
+participant "TourMediaService" as Svc
+participant "TourMediaRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: like an approved tour media item
+activate UI
+UI -> Ctrl: POST /api/v1/tour-media/{id}/like
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: toggleLike(mediaId, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Like Tour Media
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(LikeTourMediaEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: liked=true/false
+    Ctrl --> UI: 200 ApiResponse
+  else media not approved
+    Svc --> Ctrl: 409 MEDIA_NOT_APPROVED
+    Ctrl --> UI: error status + ProblemDetail
+  else unauthorized parent
+    Svc --> Ctrl: 403 FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

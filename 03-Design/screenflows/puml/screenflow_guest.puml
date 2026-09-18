@@ -1,0 +1,50 @@
+@startuml
+title Guest (Public)
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 70
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BorderColor #333333
+  FontColor #111111
+  RoundCorner 8
+}
+
+rectangle "START\nTruy cập website" as START #D9EAD3
+rectangle "G-01 Homepage\n/home" as G01 #CFE2F3
+rectangle "G-02 Tour Packages\n/tour-packages" as G02 #CFE2F3
+rectangle "G-03 Package Detail\n/tour-packages/:id" as G03 #CFE2F3
+rectangle "G-04 Blog\n/blog" as G04 #CFE2F3
+rectangle "G-05 Blog Detail\n/blog/:slug" as G05 #CFE2F3
+rectangle "G-06 Contact\n/contact" as G06 #CFE2F3
+rectangle "G-07 AI Assistant\n/ai-assistant" as G07 #CFE2F3
+rectangle "G-08 Login\n/login" as G08 #FFF2CC
+rectangle "G-09 Register\n/register" as G09 #FFF2CC
+rectangle "G-10 School Register\n/register/school" as G10 #FFF2CC
+rectangle "G-11 Forgot/Reset\n/forgot-password" as G11 #FFF2CC
+rectangle "G-12 Invite\n/invite/:token" as G12 #FFF2CC
+rectangle "G-13 Public Consent\n/consent/:token" as G13 #D9D2E9
+rectangle "Dashboard\n(theo role)" as ROLE #C6EFCE
+rectangle "Parent Mobile\nDashboard" as PARENT #FCE5CD
+
+START --> G01
+G01 --> G02
+G01 --> G04
+G01 --> G06
+G01 --> G07
+G01 --> G08
+G02 --> G03
+G04 --> G05
+G03 --> G08 : Book tour
+G03 --> G10 : School Rep
+G08 --> G09
+G08 --> G10
+G08 --> G11
+G08 --> ROLE : Auth OK
+G12 --> G08
+G13 --> PARENT
+@enduml

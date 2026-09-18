@@ -1,0 +1,80 @@
+@startuml
+!pragma layout smetana
+title Create Staff Account Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "AccountAdminController" as Ctrl
+participant "AccountAdminService" as Svc
+participant "PasswordEncoder" as Enc
+participant "RoleRepository" as Role
+participant "AccountRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: provision staff account with role
+activate UI
+UI -> Ctrl: POST /api/v1/admin/accounts/staff
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: createStaff(request, admin)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Create Staff Account
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Enc: check preconditions / collaborate
+  activate Enc
+  Enc --> Svc: precondition result
+  deactivate Enc
+  Svc -> Role: support step
+  activate Role
+  Role --> Svc: OK / data
+  deactivate Role
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(CreateStaffAccountEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: staff Account created
+    Ctrl --> UI: 200 ApiResponse
+  else email exists
+    Svc --> Ctrl: 409 ACCOUNT_EMAIL_EXISTS
+    Ctrl --> UI: error status + ProblemDetail
+  else role invalid
+    Svc --> Ctrl: 400 ROLE_INVALID
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

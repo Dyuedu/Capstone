@@ -1,0 +1,74 @@
+@startuml
+title WF1 - Booking, Proposal & Contract Upload (Detailed)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#BDD7EE|School Rep|
+start
+:1. Create booking request (ONLINE);
+note right
+  BookingStatus: DRAFT -> PENDING (SUBMIT)
+  Offline path: Sales creates the booking
+  on behalf of the school (same target state)
+end note
+|#FFE699|Sales Staff|
+repeat
+  :2. Create / revise proposal version;
+  note right
+    First proposal auto-claims the booking:
+    PENDING -> IN_CONSULTATION (CLAIM).
+    Legacy: no dedicated FE button for a standalone
+    "claim from queue" step; only reachable directly
+    via API or as this internal side-effect.
+  end note
+  :3. Send proposal to school;
+  note right: IN_CONSULTATION -> PROPOSAL_SENT\n(PROPOSAL_CREATED)
+  |#BDD7EE|School Rep|
+  :4. Review proposal details;
+  backward:5. Reject / request changes;
+  note right
+    PROPOSAL_SENT -> IN_CONSULTATION
+    (PROPOSAL_REJECTED, or PROPOSAL_EXPIRED by SYSTEM)
+    Cancelling the booking instead -> CANCELLED
+    (allowed only from DRAFT/PENDING/IN_CONSULTATION)
+  end note
+repeat while (6. Accept proposal?) is (no) not (yes)
+:7. Accept proposal;
+note right: PROPOSAL_SENT -> ACCEPTED (PROPOSAL_ACCEPTED)
+|#FFE699|Sales Staff|
+:8. Upload signed & sealed PDF;
+note right
+  Uploading auto-creates the contract shell (Contract
+  APPROVED_FOR_SIGNING) if none exists yet, then attaches
+  the signed scan -> Contract SIGNED. Legacy self-authored
+  path (DRAFT -> submit-review -> TM approve) is skipped
+  in the standard signed-scan flow; no separate "build
+  contract" step or Word template on the frontend.
+end note
+:9. Extract amounts (OCR);
+:10. Confirm contract amounts;
+:11. Finalize contract;
+note right: Requires Contract = SIGNED
+|#F8CBAD|System|
+:12. Set booking CONFIRMED;
+note right: ACCEPTED -> CONFIRMED (TOUR_CONFIRMED)
+:13. Seed OperationPlan (PENDING_PLANNING);
+stop
+@enduml

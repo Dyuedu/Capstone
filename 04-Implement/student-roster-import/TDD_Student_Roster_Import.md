@@ -1,6 +1,8 @@
 # TEST-DRIVEN DEVELOPMENT SPECIFICATION
 # Student Roster Import - Booking-Scoped Privacy Model
 
+> **⚠ Đối chiếu code (2026-07-29):** TDD này chỉ phủ import HỌC SINH. Module đã mở rộng (xem `EDS_Student_Roster_Import.md` v2.0): cần bổ sung test cho **accompanying adults** (role/dedupe/phone), **medical** (severity, PUT medical), **re-import modes** (REPLACE/SKIP_EXISTING/UPDATE_EXISTING) + **scopes** (STUDENTS/ACCOMPANYING/VEHICLE_ASSIGNMENT), gate `ROSTER_BOOKING_NOT_CONFIRMED`/`ROSTER_LOCKED`, và `operation_plan_id` linkage (F2). Chạy `*Roster*` test.
+
 ## 1. Scope
 
 This TDD covers import of student roster rows into booking-scoped storage:

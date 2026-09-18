@@ -4,11 +4,11 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `VTK-ADMIN-IMP-001` |
-| **Version** | `1.0` |
-| **Date** | `2026-06-27` |
-| **Status** | `Draft` |
+| **Version** | `2.0` |
+| **Date** | `2026-07-29` |
+| **Status** | `Reconciled to code` |
 | **Document Owner** | `Admin Module Team` |
-| **Author** | `Antigravity` |
+| **Author** | `Antigravity` (v1.0) · reconciled by Claude (v2.0) |
 | **Reviewed by** | `Tech Lead` |
 | **DPO Sign-off** | `[ ] Pending` |
 | **Approved by** | `[ ] Pending` |
@@ -22,6 +22,19 @@
 | Ngày | Người thực hiện | Nội dung thay đổi |
 |------|-----------------|-------------------|
 | 2026-06-27 | Antigravity | Tạo tài liệu lần đầu |
+| 2026-07-29 | Claude (AI-assisted) | Đồng bộ với code. Tài liệu gốc dùng template **Prisma/TypeScript** (§5.2 Prisma model, §8.1 TS interface `Promise<>`) — **KHÔNG khớp** stack thật (Java 17 + Spring Boot + Spring Data JPA). Sửa endpoint surface + phân quyền permission-based. Xem banner dưới. |
+
+---
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29) — đọc trước
+> - **Stack là Java/Spring, KHÔNG phải Prisma/Node/TypeScript.** Bỏ qua §5.2 (Prisma model) và §8.1 (TS interface) — chỉ là template gốc. `AuditLog` là JPA `@Entity` (`com.ventourkids.features.identity.entity.AuditLog`), ghi qua service, append-only.
+> - **Phân quyền là PERMISSION-based** (`@PreAuthorize hasAuthority(...)`), KHÔNG phải "role ADMIN". Admin gồm nhiều permission tách biệt: `DASHBOARD_ADMIN_VIEW`, `ROLE_MANAGE`, `AUDIT_LOG_VIEW`, `SYSTEM_POLICY_MANAGE`, `DATA_RETENTION_MANAGE`, `SESSION_MANAGE`, `SCHOOL_MANAGE`, `ACCOUNT_MANAGE`.
+> - **Endpoint surface thật rộng hơn tài liệu** (2 controller):
+>   - `AdminManagementController` (`/api/v1/admin`): `GET /dashboard` · `GET /roles` · `GET /permissions` · **`PUT /roles/{roleId}/permissions`** (cập nhật quyền cho role — KHÔNG có `POST /roles` hay assign-role kiểu cũ) · `GET /audit-logs` (paged, filter domain/action/actor/target) · `GET|PUT /system-policies[/{code}]` · `GET|PUT /retention-policies[/{code}]` · `GET /sessions` + `DELETE /sessions/{id}` · `GET /schools`.
+>   - `AccountAdminController` (`/api/v1/admin/accounts`, class-level `ACCOUNT_MANAGE`): `GET /` (list) · `POST /staff` (tạo tài khoản nhân sự) · `POST /{id}/lock` · `POST /{id}/unlock` · **`PATCH /{id}/role`** (đổi role — 1 role/account) — xem chi tiết `KTBMS-IAM-EDS-003`.
+>   - `S3AdminController` (`/api/v1/admin/media/s3`): quản trị object S3.
+> - **Gán role cho account** dùng `PATCH /accounts/{id}/role` (đổi 1 role), KHÔNG phải `POST /accounts/{id}/roles`. Quản lý quyền của role dùng `PUT /roles/{roleId}/permissions`.
+> - `ddl-auto: none` — schema qua SQL tay `database/sql-reference/V*`.
 
 ---
 
@@ -162,7 +175,7 @@ IAuditLogService --> AuditLog
 @enduml
 ```
 
-### 5.2. Data Structure (Prisma Schema)
+### 5.2. Data Structure (⚠ template Prisma — KHÔNG dùng; thực tế là JPA `@Entity AuditLog` trong Java/Spring, bảng `audit_logs`)
 
 ```prisma
 model AuditLog {
@@ -233,6 +246,8 @@ deactivate Controller
 
 ### 8.1. Service Interface
 
+> ⚠ **Template TypeScript — KHÔNG dùng.** Service thật là Java: `AdminManagementService` (dashboard/roles/permissions/updateRolePermissions/audit-logs/system-policies/retention-policies/sessions/schools) và `AccountManagementService` (listAccounts/createStaffAccount/lock/unlock/changeRole). Xem controller ở banner đầu tài liệu + `KTBMS-IAM-EDS-003`.
+
 ```typescript
 // IRolePermissionService.ts
 // @version 1.0
@@ -257,11 +272,25 @@ export interface IRolePermissionService {
 
 ### 9.1. Endpoints Table
 
-| Method | Path | Auth Level | Required Roles | Rate Limit | Idempotent? |
-|--------|------|------------|----------------|------------|-------------|
-| `GET` | `/api/v1/admin/audit-logs` | JWT Bearer | `ADMIN` | 100/min | Yes |
-| `POST` | `/api/v1/admin/roles` | JWT Bearer | `ADMIN` | 60/min | No |
-| `POST` | `/api/v1/admin/accounts/:id/roles` | JWT Bearer | `ADMIN` | 60/min | Yes |
+> Bảng dưới đã sửa theo controller thật (permission-based `hasAuthority`).
+
+| Method | Path | Permission |
+|--------|------|------------|
+| `GET` | `/api/v1/admin/dashboard` | `DASHBOARD_ADMIN_VIEW` |
+| `GET` | `/api/v1/admin/roles` · `/permissions` | `ROLE_MANAGE` |
+| `PUT` | `/api/v1/admin/roles/{roleId}/permissions` | `ROLE_MANAGE` |
+| `GET` | `/api/v1/admin/audit-logs` (paged; filter domain/action/actorAccountId/targetAccountId) | `AUDIT_LOG_VIEW` |
+| `GET`/`PUT` | `/api/v1/admin/system-policies[/{code}]` | `SYSTEM_POLICY_MANAGE` |
+| `GET`/`PUT` | `/api/v1/admin/retention-policies[/{code}]` | `DATA_RETENTION_MANAGE` |
+| `GET` | `/api/v1/admin/sessions` · `DELETE /sessions/{sessionId}` | `SESSION_MANAGE` |
+| `GET` | `/api/v1/admin/schools` (keyword/status, paged) | `SCHOOL_MANAGE` |
+| `GET` | `/api/v1/admin/accounts` (keyword/status/role, paged) | `ACCOUNT_MANAGE` |
+| `POST` | `/api/v1/admin/accounts/staff` | `ACCOUNT_MANAGE` |
+| `POST` | `/api/v1/admin/accounts/{id}/lock` · `/{id}/unlock` | `ACCOUNT_MANAGE` |
+| `PATCH` | `/api/v1/admin/accounts/{id}/role` | `ACCOUNT_MANAGE` |
+| `*` | `/api/v1/admin/media/s3/**` | (S3 admin) |
+
+*(Bảng cũ `POST /admin/roles` + `POST /admin/accounts/:id/roles` là thiết kế ban đầu — không đúng code.)*
 
 ### 9.2. Request / Response Schemas
 

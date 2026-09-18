@@ -1,5 +1,7 @@
 # KTBMS-FACE-IMP-005 — Luồng Kết Nối Phụ Huynh – Học Sinh
 
+> **⚠ Đối chiếu code (2026-07-29):** bảng canonical là `booking_roster_students` + `face_embedding` + `parent_child_links`/`parent_links` — **KHÔNG dùng** `face_vector.student_face_profile`/`face_sample`/`face_profile` (SHARED-CORE §2 cấm tái lập). Parent liên kết học sinh qua roster (`operation_plan_id` + `roster_student_id`), có **parent face attendance authorization** gắn Operation Plan (commit gần đây). Xem `KTBMS-FACE-MEDIA-SHARED-CORE`.
+
 > Current schema note (2026-07-15): parent/student face enrollment and revoke
 > should update `booking_roster_students`, `face_sample_submissions`, and
 > `face_embedding.status`. References below to `face_vector.student_face_profile`

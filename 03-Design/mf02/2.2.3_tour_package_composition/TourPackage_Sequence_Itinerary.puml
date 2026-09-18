@@ -1,0 +1,53 @@
+@startuml TourPackage_Sequence_Itinerary
+title 2.2.3 Package — Sequence 2/3: Add / update / delete stop (UC-018)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Staff
+participant "Web Client\nTourPackageDetailPage" as Client
+participant TourPackageController as Ctrl
+participant TourPackageService as Svc
+database PostgreSQL
+
+Staff -> Client: add stop
+activate Client
+Client -> Ctrl: POST /api/v1/tour-packages/{id}/itinerary-items
+activate Ctrl
+Ctrl -> Svc: addItineraryItem(kind, dayNo, time)
+activate Svc
+
+alt NORMAL + inactive activity/destination
+  Svc --> Ctrl: 409 PKG_ACTIVITY_NOT_USABLE
+  Ctrl --> Client: 409
+  Client --> Staff: cannot add stop
+else duplicate PICKUP/DROPOFF
+  Svc --> Ctrl: 409 PKG_ANCHOR_SLOT_EXISTS
+  Ctrl --> Client: 409
+  Client --> Staff: one school anchor each
+else OK
+  Svc -> PostgreSQL: INSERT stop\nNORMAL → Activity\nPICKUP/DROPOFF → no activity
+  Svc --> Ctrl: item
+  Ctrl --> Client: 201
+  Client --> Staff: stop added
+end
+
+Staff -> Client: edit day / time
+Client -> Ctrl: PATCH .../itinerary-items/{itemId}
+Ctrl -> Svc: updateItineraryItem()
+Svc -> PostgreSQL: UPDATE dayNo, timeOfDay
+Svc --> Ctrl: item
+Ctrl --> Client: 200
+
+Staff -> Client: delete stop
+Client -> Ctrl: DELETE .../itinerary-items/{itemId}
+Ctrl -> Svc: removeItineraryItem()
+Svc -> PostgreSQL: DELETE composition row
+Svc --> Ctrl: OK
+Ctrl --> Client: 200
+Client --> Staff: stop removed
+deactivate Svc
+deactivate Ctrl
+deactivate Client
+
+@enduml

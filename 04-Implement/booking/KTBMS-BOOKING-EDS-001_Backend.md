@@ -4,13 +4,34 @@
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Document ID** | `KTBMS-BOOKING-EDS-001`                                                                                                                                            |
 | **Parent**      | `KTBMS-BOOKING-EDS-000_Overview.md`                                                                                                                                |
-| **Version**     | `1.0`                                                                                                                                                              |
-| **Date**        | `2026-07-02`                                                                                                                                                       |
-| **Status**      | Approved                                                                                                                                                             |
-| **Applies to**  | `05-development/ventourkid-api`                                                                                                                                    |
-| **Package**     | `com.ventourkids.features.booking` (scaffold hiện có: `controller/dto/entity/event/mapper/repository/service`, hiện toàn bộ rỗng — chỉ có `.gitkeep`) |
+| **Version**     | `2.0`                                                                                                                                                              |
+| **Date**        | `2026-07-29`                                                                                                                                                       |
+| **Status**      | Approved — reconciled to code                                                                                                                                       |
+| **Applies to**  | `05-Development/ventourkid-api`                                                                                                                                    |
+| **Package**     | `com.ventourkids.features.booking` (`controller/dto/entity/repository/service` — đã implement đầy đủ) |
 
-> Tài liệu này hiện thực hoá ADR-02 (data model), ADR-03 (state machine), ADR-04 (contract approval) thành entity/API/service cụ thể. Xem `KTBMS-BOOKING-EDS-000_Overview.md` cho Traceability Matrix, Error Codes, Authorization Matrix dùng chung.
+> Tài liệu này hiện thực hoá ADR-02 (data model), ADR-03 (state machine), **ADR-ALT-02 (vòng đời hợp đồng duyệt-trước-ký)**, ADR-ALT-03 (template/clause diff). Xem `KTBMS-BOOKING-EDS-000_Overview.md` cho Error Codes, Authorization Matrix dùng chung.
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29) — các mục §5.1/§6/§8/§9 dưới đây đã được sửa theo code. Điểm khác chính so với thiết kế 2026-07-02:
+> - **Enum `BookingStatus`** bỏ `CONTRACT_UPLOADED`/`CONTRACT_APPROVED`, thêm `ONGOING` (9 giá trị — §5.1/§6.1).
+> - **Enum `ContractStatus`** = `DRAFT/PENDING_REVIEW/APPROVED_FOR_SIGNING/SIGNED/REJECTED` (+`SUBMITTED`/`APPROVED` @Deprecated). Vòng đời **duyệt nội dung TRƯỚC khi ký** (ADR-ALT-02).
+> - **Contract** thêm `contractTemplate`, `templateVersion`, `clauses` (jsonb `ContractClauseSnapshot`), `variables` (jsonb) — template + clause snapshot để render/diff (ADR-ALT-03).
+> - **Booking confirm** do Sales qua `PATCH /contracts/:id/finalize` (state machine rule `ACCEPTED --TOUR_CONFIRMED--> CONFIRMED` role SALES_STAFF). KHÔNG có `/bookings/:id/confirm`.
+> - **Lịch sử** ghi `AuditLog` (`domain=BOOKING, action=STATUS_CHANGE`); `BookingStatusHistory` entity là legacy (không được ghi).
+> - **`ddl-auto: none`** — SQL tay; **phân quyền permission-based** (`hasAuthority('BOOKING_MANAGE'/'CONTRACT_MANAGE'/'CONTRACT_APPROVE')`).
+> - **Đồng bộ Operation Plan:** `CONFIRMED --TOUR_STARTED(SYSTEM)--> ONGOING --TOUR_COMPLETED(SYSTEM)--> COMPLETED`.
+
+> ### 💡 ĐỀ XUẤT (2026-07-31) — Xem lại `ONGOING`/`COMPLETED` trên Booking
+>
+> **Vấn đề:** `ONGOING`/`COMPLETED` trên Booking chỉ là **bản sao một chiều (mirror)** từ Operation Plan (quan hệ 1:1), do SYSTEM đẩy. Nhưng **mirror này KHÔNG đầy đủ**: state machine chỉ đồng bộ START→ONGOING và COMPLETE→COMPLETED; **Op Plan CANCEL (huỷ ở prep) KHÔNG đồng bộ** — và Booking không có transition CANCEL từ `CONFIRMED`. Hệ quả: **booking đã CONFIRMED mà op plan bị huỷ ở prep sẽ đứng nguyên CONFIRMED (stale)** → phản ánh sai thực trạng, và có thể ảnh hưởng **kích hoạt retention/báo cáo**.
+>
+> **Không có ràng buộc pháp lý** buộc trạng thái vận hành phải nằm trên Booking — trách nhiệm giải trình & kích hoạt retention đã do **AuditLog + vòng đời Op Plan** (nguồn thật) đảm nhận.
+>
+> **Đề xuất (2 lựa chọn):**
+> 1. **(Khuyến nghị) Booking terminal ở `CONFIRMED`** (+`CANCELLED`): bỏ `ONGOING`/`COMPLETED` khỏi Booking; mọi trạng thái runtime (IN_PROGRESS/COMPLETED/huỷ-ở-prep) chỉ sống trên Op Plan; ai cần đọc Op Plan (1:1). Ranh giới sạch, 1 nguồn sự thật.
+> 2. **Giữ mirror nhưng ĐẦY ĐỦ & một chiều rõ ràng:** đồng bộ cả Op Plan CANCEL → Booking (thêm trạng thái phản ánh huỷ-ở-prep), ghi rõ Booking status là *projection read-only* của Op Plan.
+>
+> *Xem luồng lý tưởng `02-Requirement/businessflow/BF-01, BF-03` (đã áp Lựa chọn 1).*
 
 ---
 
@@ -44,11 +65,11 @@ enum BookingStatus {
   IN_CONSULTATION
   PROPOSAL_SENT
   ACCEPTED
-  CONTRACT_UPLOADED
-  CONTRACT_APPROVED
   CONFIRMED
+  ONGOING      ' set externally by Operation Plan (SYSTEM)
   CANCELLED
-  COMPLETED
+  COMPLETED    ' set externally by Operation Plan (SYSTEM)
+  ' (đã bỏ CONTRACT_UPLOADED/CONTRACT_APPROVED — hợp đồng theo contracts.status)
 }
 
 enum BookingVersionStatus {
@@ -59,9 +80,11 @@ enum BookingVersionStatus {
 
 enum ContractStatus {
   DRAFT
-  SUBMITTED
-  APPROVED
+  PENDING_REVIEW        ' chờ TM duyệt nội dung (chưa có scan)
+  APPROVED_FOR_SIGNING  ' nội dung đã duyệt/auto-approve — được in, ký, đính scan
+  SIGNED                ' bản scan đã ký đính kèm — trạng thái cuối
   REJECTED
+  ' SUBMITTED, APPROVED = @Deprecated (vòng đời cũ; V21 map dữ liệu cũ)
 }
 
 enum TransactionType {
@@ -148,8 +171,11 @@ class Contract {
   + id: UUID
   + bookingVersionId: UUID
   + contractTemplateId: UUID?
+  + templateVersion: Integer?                 ' MỚI — mốc diff (ADR-ALT-03)
+  + clauses: List<ContractClauseSnapshot>     ' MỚI — jsonb, body còn {{placeholder}}, nguồn diff
+  + variables: Map<String,String>             ' MỚI — jsonb, giá trị merge (ten_truong, don_gia...) render lúc xuất
   + content: String
-  + signedDocumentId: UUID?  ' đổi từ signedImageUrl (String) — xem ghi chú dưới bảng entity
+  + signedDocumentId: UUID?  ' đổi từ signedImageUrl (String) — presigned S3 15', luôn regenerate
   + status: ContractStatus
   + rejectionReason: String?
   + submittedAt: Instant?
@@ -159,9 +185,11 @@ class Contract {
   + updatedAt: Instant
 }
 
-class ContractTemplate {
+class ContractTemplate {                      ' + ContractTemplateClause (clause chuẩn, editable flag), ContractTemplateStatus
   + id: UUID
   + name: String
+  + version: Integer
+  + status: ContractTemplateStatus            ' ACTIVE/INACTIVE
   + content: String
 }
 
@@ -444,31 +472,31 @@ skinparam StateBorderColor #2E75B6
 
 [*] --> DRAFT : create() [SCHOOL_REPRESENTATIVE | SALES_STAFF]
 
-DRAFT --> PENDING : submit() [BR-02]
-PENDING --> IN_CONSULTATION : claim() [SALES_STAFF]
-IN_CONSULTATION --> PROPOSAL_SENT : createProposal() [SALES_STAFF, BR-08]
-PROPOSAL_SENT --> ACCEPTED : acceptProposal() [SCHOOL_REPRESENTATIVE, BR-112]
-PROPOSAL_SENT --> IN_CONSULTATION : rejectProposal() [SCHOOL_REPRESENTATIVE, BR-110]
-PROPOSAL_SENT --> IN_CONSULTATION : expireProposal() [SYSTEM scheduled job, BR-110]
-ACCEPTED --> CONTRACT_UPLOADED : uploadContract() [SALES_STAFF, BR-11]
-CONTRACT_UPLOADED --> CONTRACT_APPROVED : approveContract() [TOUR_MANAGER, BR-12]
-CONTRACT_UPLOADED --> ACCEPTED : rejectContract() [TOUR_MANAGER, BR-12]
-CONTRACT_APPROVED --> CONFIRMED : confirmTourInstance() [TOUR_MANAGER, BR-13]
+DRAFT --> PENDING : SUBMIT [SCHOOL_REPRESENTATIVE | SALES_STAFF]
+PENDING --> IN_CONSULTATION : CLAIM [SALES_STAFF]
+IN_CONSULTATION --> PROPOSAL_SENT : PROPOSAL_CREATED [SALES_STAFF, BR-08]
+PROPOSAL_SENT --> ACCEPTED : PROPOSAL_ACCEPTED [SCHOOL_REPRESENTATIVE | SALES_STAFF, BR-112]
+PROPOSAL_SENT --> IN_CONSULTATION : PROPOSAL_REJECTED [SCHOOL_REPRESENTATIVE | SALES_STAFF, BR-110]
+PROPOSAL_SENT --> IN_CONSULTATION : PROPOSAL_EXPIRED [SYSTEM, BR-110]
+ACCEPTED --> CONFIRMED : TOUR_CONFIRMED [SALES_STAFF] — khi finalize hợp đồng SIGNED
+CONFIRMED --> ONGOING : TOUR_STARTED [SYSTEM] — đồng bộ từ Operation Plan READY→IN_PROGRESS
+ONGOING --> COMPLETED : TOUR_COMPLETED [SYSTEM] — đồng bộ từ Operation Plan IN_PROGRESS→COMPLETED
 
-DRAFT --> CANCELLED : cancel()
-PENDING --> CANCELLED : cancel()
-IN_CONSULTATION --> CANCELLED : cancel()
-
-CONFIRMED --> COMPLETED : [external — Tour Operations module, ngoài phạm vi service này]
+DRAFT --> CANCELLED : CANCEL
+PENDING --> CANCELLED : CANCEL
+IN_CONSULTATION --> CANCELLED : CANCEL
 
 note right of CONFIRMED
-  Invariant (ADR-03): mọi transition PHẢI đi qua
-  BookingStateMachine.transition() — không có
-  đường tắt nào khác trong service layer.
+  Vòng đời HỢP ĐỒNG nằm trên contracts.status (ADR-ALT-02, duyệt-trước-ký),
+  KHÔNG phải trạng thái booking. Booking chỉ chuyển ACCEPTED→CONFIRMED khi
+  Sales finalize hợp đồng SIGNED (event TOUR_CONFIRMED, role SALES_STAFF).
+  Mọi transition đi qua BookingStateMachine.transition() + ghi AuditLog.
 end note
 
 @enduml
 ```
+
+> **Đối chiếu code** (`BookingStateMachineImpl.RULES` + `BookingTransitionEvent`): event = SUBMIT, CLAIM, PROPOSAL_CREATED, PROPOSAL_ACCEPTED, PROPOSAL_REJECTED, PROPOSAL_EXPIRED, TOUR_CONFIRMED, TOUR_STARTED, TOUR_COMPLETED, CANCEL. Actor role kiểm ngay trong state machine (SYSTEM cho EXPIRED/STARTED/COMPLETED). Ghi `AuditLog(domain=BOOKING, action=STATUS_CHANGE)`.
 
 ### 6.2. Sequence Diagram — Phase 1-3: Create → Claim → Propose → Accept
 
@@ -537,88 +565,59 @@ BCtrl --> SchoolRep -- : 200 OK {status: ACCEPTED}
 @enduml
 ```
 
-### 6.3. Sequence Diagram — Phase 4-5: Contract Upload → TM Approve → Confirm
+### 6.3. Sequence Diagram — Contract (ADR-ALT-02: duyệt NỘI DUNG trước khi ký → Sales finalize confirm booking)
+
+> Thay hoàn toàn sơ đồ cũ (upload-file → TM approve → TM confirm). Vòng đời thực tế: DRAFT → (submit-review) → PENDING_REVIEW/auto APPROVED_FOR_SIGNING → (đính scan) → SIGNED → finalize.
 
 ```plantuml
-@startuml Booking_Seq_ContractToConfirm
+@startuml Booking_Seq_ContractAltFlow
 skinparam backgroundColor #FAFAFA
 
 actor "Sales Staff" as Sales
 actor "Tour Manager" as TM
 participant "ContractController" as CCtrl
-participant "BookingController" as BCtrl
 participant "ContractServiceImpl" as CService
-participant "BookingServiceImpl" as BService
 participant "BookingStateMachine" as SM
-participant "Cloudinary/S3" as Storage
+participant "S3 (DocumentMetadata)" as Storage
 database "PostgreSQL" as DB
 
-== Phase 4a: Create Contract Draft (ADR-04 Amendment 2 — KHÔNG cần file) ==
-Sales -> CCtrl ++ : POST /api/v1/booking-versions/:id/contracts\n(JSON: contractTemplateId?, content?)
-CCtrl -> CService ++ : createDraft(versionId, templateId, content, salesProfileId)
-CService -> CService : validate no active contract exists [ADR-04 §4]
-CService -> CService : resolve content: template -> explicit content -> auto-generate từ BookingVersion/Booking
-CService -> DB ++ : INSERT contracts (status=DRAFT, content, signedDocumentId=null)
-DB --> CService -- : ok
-CService --> CCtrl -- : ContractResponse
-CCtrl --> Sales -- : 201 Created {status: DRAFT, content}
-note right of Sales : Sales Staff in nội dung, mang đi ký tay với nhà trường, scan lại
+== Tạo DRAFT từ template + clause snapshot ==
+Sales -> CCtrl ++ : POST /booking-versions/:id/contracts {contractTemplateId?, content?}
+CCtrl -> CService ++ : createDraft(...) — copy clauses + variables từ template + booking/đề xuất
+CService -> DB : INSERT contracts (status=DRAFT, clauses jsonb, variables jsonb, templateVersion)
+CService --> Sales -- : 201 {status: DRAFT}
+note right of Sales : (tuỳ chọn) PATCH /contracts/:id/clauses — sửa câu chữ clause editable=true
 
-== Phase 4b: Attach Signed File (gọi lại được để redo scan lỗi, chỉ khi còn DRAFT) ==
-Sales -> CCtrl ++ : PATCH /api/v1/contracts/:id/signed-file\n(multipart: file)
-CCtrl -> CService ++ : attachSignedFile(contractId, file, salesProfileId)
-CService -> CService : validate PDF/10MB [BR-61] + status==DRAFT [BKG_CONTRACT_NOT_DRAFT]
-CService -> Storage ++ : upload file [BR-61]
-Storage --> CService -- : documentId (DocumentMetadata, presigned URL hết hạn 15 phút — xem §5.2.1)
-CService -> DB ++ : UPDATE contracts SET signedDocumentId
-DB --> CService -- : ok
-CService --> CCtrl -- : ContractResponse
-CCtrl --> Sales -- : 200 OK {status: DRAFT, signedDocumentId}
+== Gửi TM duyệt NỘI DUNG (trước khi ký) — routing có điều kiện ==
+Sales -> CCtrl ++ : PATCH /contracts/:id/submit-review
+CCtrl -> CService ++ : submitReview(...)
+alt clause khớp template chuẩn → auto-approve
+  CService -> DB : status = APPROVED_FOR_SIGNING
+else có sửa nội dung
+  CService -> DB : status = PENDING_REVIEW
+  TM -> CCtrl : PATCH /contracts/:id/approve  → APPROVED_FOR_SIGNING
+  ' hoặc: PATCH /contracts/:id/reject {reason} → quay về DRAFT (không còn trạng thái cụt)
+end
+CService --> Sales -- : {status}
 
-== Phase 4: Submit for Approval ==
-Sales -> CCtrl ++ : PATCH /api/v1/contracts/:id/submit
-CCtrl -> CService ++ : submit(contractId, salesProfileId)
-CService -> CService : validate signedDocumentId != null [BR-11]
-CService -> DB ++ : UPDATE contracts SET status=SUBMITTED, submittedAt=now
-DB --> CService -- : ok
-CService -> SM ++ : transition(booking, CONTRACT_SUBMITTED, SALES_STAFF)
-SM -> DB ++ : UPDATE bookings SET status=CONTRACT_UPLOADED
-DB --> SM -- : ok
-SM --> CService -- : booking (status=CONTRACT_UPLOADED)
-CService --> CCtrl -- : ContractResponse
-CCtrl --> Sales -- : 200 OK {status: SUBMITTED}
+== Đính bản scan đã ký → SIGNED ==
+Sales -> CCtrl ++ : PATCH /contracts/:id/signed-file (multipart, chỉ khi APPROVED_FOR_SIGNING)
+CCtrl -> CService ++ : attachSignedFile(...) — validate PDF/10MB [BR-61]
+CService -> Storage : upload → documentId (presigned URL 15', regenerate mỗi lần đọc)
+CService -> DB : signedDocumentId, status = SIGNED
+CService --> Sales -- : {status: SIGNED}
 
-== Phase 4: Tour Manager Approve Contract ==
-TM -> CCtrl ++ : PATCH /api/v1/contracts/:id/approve
-CCtrl -> CService ++ : approve(contractId, tmProfileId) [BR-12 — role check ở SecurityConfig + service]
-CService -> DB ++ : UPDATE contracts SET status=APPROVED, reviewedByTourManagerProfileId, reviewedAt
-DB --> CService -- : ok
-CService -> SM ++ : transition(booking, CONTRACT_APPROVED, TOUR_MANAGER)
-SM -> DB ++ : UPDATE bookings SET status=CONTRACT_APPROVED
-DB --> SM -- : ok
-SM --> CService -- : booking (status=CONTRACT_APPROVED)
-CService --> CCtrl -- : ContractResponse
-CCtrl --> TM -- : 200 OK {status: APPROVED}
-
-== Phase 5: Tour Manager Confirm Tour Instance ==
-' ⚠ Đi qua BookingController/BookingServiceImpl, KHÔNG phải ContractController — khớp §8.1 (BookingService.confirm) + §9.1 API table
-TM -> BCtrl ++ : PATCH /api/v1/bookings/:id/confirm
-BCtrl -> BService ++ : confirm(bookingId, tmProfileId)
-BService -> BService : validate contract.status == APPROVED [BR-13]
-BService -> SM ++ : transition(booking, TOUR_CONFIRMED, TOUR_MANAGER)
-SM -> DB ++ : UPDATE bookings SET status=CONFIRMED
-DB --> SM -- : ok
-SM --> BService -- : booking (status=CONFIRMED)
-BService --> BCtrl -- : BookingResponse
-BCtrl --> TM -- : 200 OK {status: CONFIRMED}
-
-note right of TM
-  Downstream: BookingConfirmed event →
-  Operation Planning module bắt đầu (BR-30, ngoài phạm vi tài liệu này)
-end note
+== Hoàn tất → confirm booking (Sales, kênh contract-as-acceptance) ==
+Sales -> CCtrl ++ : PATCH /contracts/:id/finalize
+CCtrl -> CService ++ : finalizeSignedContract(...) — validate status==SIGNED [BKG_CONTRACT_NOT_SIGNED]
+CService -> SM : transition(booking, TOUR_CONFIRMED, SALES_STAFF) → CONFIRMED
+CService -> CService : ensureForConfirmedBooking(...) — tạo/seed Operation Plan (BR-30)
+CService --> Sales -- : {contract SIGNED, booking CONFIRMED}
 
 @enduml
 ```
+
+> **Kênh:** `submit-review` route TM duyệt nếu nội dung sửa lệch template; nếu khớp template chuẩn → auto `APPROVED_FOR_SIGNING` (bỏ qua TM). `finalize` là contract-as-acceptance (offline). Booking confirm là side-effect của finalize, do **Sales** (không phải TM).
 
 ### 6.4. Sequence Diagram — Error: Sales Staff tự duyệt hợp đồng (BR-12 violation)
 
@@ -666,14 +665,16 @@ public interface BookingService {
     List<BookingResponse> findAll(UUID actorProfileId, Set<String> actorRoles);
 
     BookingResponse claim(UUID id, UUID salesProfileId, UUID actorAccountId);
-    BookingResponse confirm(UUID id, UUID tourManagerProfileId, UUID actorAccountId); // BR-13
+    BookingResponse decline(UUID id, UUID salesProfileId, UUID actorAccountId);            // từ chối + reassign
+    BookingResponse recordRejection(UUID id, String reason, UUID salesProfileId, UUID actorAccountId); // ghi hộ trường từ chối (offline)
     BookingResponse cancel(UUID id, String reason, Set<String> actorRoles, UUID actorAccountId);
 
-    /** BR-118 — timeline UI. */
+    /** BR-118 — timeline UI. Đọc từ AuditLog (domain=BOOKING, action=STATUS_CHANGE). */
     List<BookingStatusHistoryResponse> findHistory(UUID bookingId, UUID actorProfileId, Set<String> actorRoles);
 
-    // `performance(...)` (UC-SAL-07) và `BookingPerformanceStat` — chưa implement, không có UI trong
-    // ui_prototype xác nhận được; giữ lại trong backlog, KHÔNG coi là đã có sẵn.
+    // Booking CONFIRMED do ContractServiceImpl.finalizeSignedContract() kích hoạt (event TOUR_CONFIRMED,
+    // role SALES_STAFF) — KHÔNG có BookingService.confirm() / endpoint /bookings/:id/confirm.
+    // `performance(...)` (UC-SAL-07) — chưa implement (backlog).
 }
 
 public interface BookingVersionService {
@@ -686,26 +687,30 @@ public interface BookingVersionService {
     BookingVersionResponse findActiveOrLatest(UUID bookingId, UUID actorProfileId, Set<String> actorRoles);
 }
 
-public interface ContractService {
-    /**
-     * Bổ sung/sửa sau khi test thật (ADR-04 Amendment 2) — thay thế upload() cũ (bắt buộc file
-     * ngay từ đầu, không khớp quy trình thật "sinh nội dung -> in -> ký tay -> scan -> đính kèm").
-     * Tạo Contract DRAFT KHÔNG cần file. Nội dung ưu tiên: contractTemplateId -> content tường
-     * minh -> tự sinh từ BookingVersion/Booking nếu cả 2 đều thiếu.
-     */
+public interface ContractService {  // chữ ký thật — ADR-ALT-02 (duyệt nội dung trước khi ký)
+    /** Tạo Contract DRAFT từ template (copy clauses + variables) hoặc content tường minh/tự sinh. */
     ContractResponse createDraft(UUID bookingVersionId, UUID contractTemplateId, String content,
-            UUID salesProfileId, UUID actorAccountId); // BR-61, ADR-04 §4
+            UUID salesProfileId, UUID actorAccountId);
 
-    /** Bổ sung — đính kèm/thay signedDocumentId cho Contract đang DRAFT; gọi lại được để redo scan lỗi. */
-    ContractResponse attachSignedFile(UUID contractId, MultipartFile file, UUID salesProfileId, UUID actorAccountId);
+    /** Sửa câu chữ clause khi còn DRAFT (clause editable=true); lệch snapshot → BKG_CONTRACT_CLAUSE_MISMATCH. */
+    ContractResponse updateClauses(UUID contractId, UpdateContractClausesRequest req, UUID profileId, UUID actorAccountId);
 
-    ContractResponse submit(UUID contractId, UUID salesProfileId, UUID actorAccountId); // BR-11
-    ContractResponse approve(UUID contractId, UUID tourManagerProfileId, UUID actorAccountId); // BR-12
-    ContractResponse reject(UUID contractId, String reason, UUID tourManagerProfileId, UUID actorAccountId); // BR-12
+    /** Gửi TM duyệt NỘI DUNG trước khi ký — routing có điều kiện: khớp template chuẩn → auto APPROVED_FOR_SIGNING. */
+    ContractResponse submitReview(UUID contractId, UUID salesProfileId, UUID actorAccountId);
+
+    ContractResponse approve(UUID contractId, UUID tourManagerProfileId, UUID actorAccountId); // PENDING_REVIEW→APPROVED_FOR_SIGNING
+    ContractResponse reject(UUID contractId, String reason, UUID tourManagerProfileId, UUID actorAccountId); // →DRAFT + reason
+
+    /** Đính/thay bản scan đã ký (chỉ khi APPROVED_FOR_SIGNING) → SIGNED. Sales hoặc School Rep. */
+    ContractResponse attachSignedFile(UUID contractId, MultipartFile file, UUID profileId, Set<String> roles, UUID actorAccountId);
+
+    /** Hoàn tất SIGNED → booking CONFIRMED (Sales) + seed Operation Plan (BR-30). */
+    ContractResponse finalizeSignedContract(UUID contractId, UUID salesProfileId, UUID actorAccountId);
+
     ContractResponse findById(UUID contractId, UUID actorProfileId, Set<String> actorRoles);
-
-    /** Bổ sung sau — Tour Manager "Pending Contracts" queue (status=SUBMITTED). */
-    List<ContractResponse> findByStatus(ContractStatus status);
+    ContractResponse findActiveByBookingVersion(UUID bookingVersionId, UUID actorProfileId, Set<String> actorRoles);
+    List<ContractResponse> findByStatus(ContractStatus status); // TM queue, default PENDING_REVIEW
+    byte[] exportDoc(UUID contractId); // xuất .doc render server-side
 }
 
 // Domain service — thực thi ADR-03, dùng nội bộ bởi BookingService/BookingVersionService/ContractService
@@ -812,27 +817,32 @@ public interface BookingStatusHistoryRepository extends JpaRepository<BookingSta
 
 | Method    | Path                                       | Permission           | Roles                                                                   |
 | --------- | ------------------------------------------ | -------------------- | ----------------------------------------------------------------------- |
-| `POST`  | `/api/v1/bookings`                       | `BOOKING_CREATE`   | `SCHOOL_REPRESENTATIVE`, `SALES_STAFF`                              |
-| `GET`   | `/api/v1/bookings`                       | `BOOKING_VIEW_OWN` | `SCHOOL_REPRESENTATIVE`, `SALES_STAFF`, `TOUR_MANAGER`, `ADMIN` |
+| `POST`  | `/api/v1/bookings`                       | `BOOKING_MANAGE` \| `TOUR_REQUEST_CREATE` | SchoolRep (own), Sales (thay mặt) |
+| `GET`   | `/api/v1/bookings`                       | *(auth + scope BR-49)* | SchoolRep own · Sales assigned+unclaimed · TM/Admin all |
 | `GET`   | `/api/v1/bookings/:id`                   | `BOOKING_VIEW_OWN` | Scoped theo BR-49                                                       |
-| `PATCH` | `/api/v1/bookings/:id/claim`             | `BOOKING_MANAGE`   | `SALES_STAFF`                                                         |
-| `PATCH` | `/api/v1/bookings/:id/confirm`           | `BOOKING_CONFIRM`  | `TOUR_MANAGER`                                                        |
-| `PATCH` | `/api/v1/bookings/:id/cancel`            | `BOOKING_MANAGE`   | `SCHOOL_REPRESENTATIVE`, `SALES_STAFF`, `TOUR_MANAGER`            |
-| `GET`   | `/api/v1/bookings/performance`           | `BOOKING_VIEW_OWN` | `SALES_STAFF`, `TOUR_MANAGER`, `ADMIN`                            |
-| `POST`  | `/api/v1/bookings/:id/versions`          | `PROPOSAL_MANAGE`  | `SALES_STAFF`                                                         |
-| `PATCH` | `/api/v1/booking-versions/:id/accept`    | `PROPOSAL_DECIDE`  | `SCHOOL_REPRESENTATIVE`                                               |
-| `PATCH` | `/api/v1/booking-versions/:id/reject`    | `PROPOSAL_DECIDE`  | `SCHOOL_REPRESENTATIVE`                                               |
-| `POST`  | `/api/v1/booking-versions/:id/contracts` | `CONTRACT_MANAGE`  | `SALES_STAFF`  — tạo Contract DRAFT (JSON `{contractTemplateId?, content?}`), KHÔNG cần file (ADR-04 Amendment 2, đổi từ `multipart/form-data` bắt buộc file ban đầu) |
-| `PATCH` | `/api/v1/contracts/:id/signed-file`      | `CONTRACT_MANAGE`  | `SALES_STAFF` — bổ sung (ADR-04 Amendment 2); đính kèm/thay file scan đã ký (multipart), chỉ khi Contract đang DRAFT (`BKG_CONTRACT_NOT_DRAFT` nếu không) |
-| `PATCH` | `/api/v1/contracts/:id/submit`           | `CONTRACT_MANAGE`  | `SALES_STAFF`                                                         |
-| `PATCH` | `/api/v1/contracts/:id/approve`          | `CONTRACT_APPROVE` | `TOUR_MANAGER`                                                        |
-| `PATCH` | `/api/v1/contracts/:id/reject`           | `CONTRACT_APPROVE` | `TOUR_MANAGER`                                                        |
-| `GET`   | `/api/v1/contracts/:id`                  | `CONTRACT_VIEW`    | Scoped                                                                  |
-| `GET`   | `/api/v1/bookings/:id/history`           | `BOOKING_VIEW_OWN` | Scoped theo BR-49 (bổ sung — BR-118 timeline UI)                       |
-| `GET`   | `/api/v1/bookings/:id/versions/active`   | `PROPOSAL_VIEW`    | Scoped theo BR-49 (bổ sung — xem đề xuất hiện hành, `findActiveOrLatest`) |
-| `GET`   | `/api/v1/contracts?status=`              | `CONTRACT_VIEW`    | `TOUR_MANAGER` (bổ sung — hàng đợi "Pending Contracts")             |
+| `PATCH` | `/api/v1/bookings/:id/claim`             | `BOOKING_MANAGE`   | Sales — nhận việc                                                    |
+| `PATCH` | `/api/v1/bookings/:id/decline`           | `BOOKING_MANAGE`   | Sales — từ chối + reassign (MỚI)                                    |
+| `PATCH` | `/api/v1/bookings/:id/record-rejection`  | `BOOKING_MANAGE`   | Sales — ghi hộ trường từ chối, offline (MỚI)                       |
+| `PATCH` | `/api/v1/bookings/:id/cancel`            | *(auth + scope)*   | SchoolRep own · Sales · TM                                            |
+| `POST`  | `/api/v1/bookings/:id/versions`          | `BOOKING_MANAGE`   | Sales                                                                  |
+| `GET`   | `/api/v1/bookings/:id/proposal-template` | `BOOKING_MANAGE`   | Sales — prefill từ tour package (MỚI)                               |
+| `PATCH` | `/api/v1/booking-versions/:id/accept`    | `hasRole('SCHOOL_REPRESENTATIVE')`  | SchoolRep own                                       |
+| `PATCH` | `/api/v1/booking-versions/:id/reject`    | `hasRole('SCHOOL_REPRESENTATIVE')`  | SchoolRep own                                       |
+| `POST`  | `/api/v1/booking-versions/:id/contracts` | `CONTRACT_MANAGE`  | Sales — tạo DRAFT từ template `{contractTemplateId?, content?}`      |
+| `PATCH` | `/api/v1/contracts/:id/clauses`          | `CONTRACT_MANAGE`  | Sales — sửa câu chữ clause khi DRAFT (MỚI)                          |
+| `PATCH` | `/api/v1/contracts/:id/submit-review`    | `CONTRACT_MANAGE`  | Sales — gửi TM duyệt nội dung (auto-approve nếu khớp template)      |
+| `PATCH` | `/api/v1/contracts/:id/approve`          | `CONTRACT_APPROVE` | TM — PENDING_REVIEW→APPROVED_FOR_SIGNING                             |
+| `PATCH` | `/api/v1/contracts/:id/reject`           | `CONTRACT_APPROVE` | TM — →DRAFT + rejectionReason                                        |
+| `PATCH` | `/api/v1/contracts/:id/signed-file`      | `CONTRACT_MANAGE` \| `hasRole('SCHOOL_REPRESENTATIVE')` | đính scan đã ký (chỉ khi APPROVED_FOR_SIGNING) → SIGNED |
+| `PATCH` | `/api/v1/contracts/:id/finalize`         | `CONTRACT_MANAGE`  | Sales — SIGNED → booking CONFIRMED + seed Operation Plan (MỚI)      |
+| `GET`   | `/api/v1/contracts/:id`                  | *(auth + scope)*   | Scoped                                                                 |
+| `GET`   | `/api/v1/contracts/:id/export`           | *(public)*         | trả file `.doc` (không bọc ApiResponse)                             |
+| `GET`   | `/api/v1/booking-versions/:id/contract`  | *(auth + scope)*   | hợp đồng active của version                                         |
+| `GET`   | `/api/v1/bookings/:id/history`           | *(auth + scope)*   | BR-118 timeline (đọc AuditLog)                                        |
+| `GET`   | `/api/v1/bookings/:id/versions/active` · `/versions` | *(auth + scope)* | `findActiveOrLatest` / tất cả version               |
+| `GET`   | `/api/v1/contracts?status=`              | `CONTRACT_APPROVE` | TM queue (default `PENDING_REVIEW`)                                  |
 
-> **Cột "Permission" mang tính lịch sử/thiết kế ban đầu — KHÔNG được implement thành seed bảng `permissions`/`role_permissions`.** Cơ chế phân quyền thật dùng `@PreAuthorize("hasRole('X')")` cấp method trên từng controller (xem §11.1 "ĐÃ ĐỔI HƯỚNG"), không có bảng permission code nào được seed. Cột này chỉ để tham chiếu ý định thiết kế ban đầu — đọc cột "Roles" để biết chính xác role nào được phép.
+> **Phân quyền thật = PERMISSION-based** (`@PreAuthorize("hasAuthority('<PERMISSION>')")`, `@EnableMethodSecurity`) — ghi chú cũ "chỉ dùng hasRole, không seed permission" đã LỖI THỜI. Permission seed qua Role & Permission (admin). Endpoint không có `@PreAuthorize` chỉ yêu cầu đăng nhập + scope BR-49 trong service. `GET /bookings/performance` **chưa implement**.
 
 ### 9.2. Request/Response mẫu
 

@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+title Upload Signed Contract Sequence Diagram
+skinparam shadowing false
+actor "Sales Staff" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "ContractController" as Ctrl
+participant "ContractService" as Svc
+participant "ContractStorageService" as S3
+participant "ContractStateMachine" as SM
+participant "ContractRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: upload signed contract PDF
+activate UI
+UI -> Ctrl: POST /api/v1/contracts/{id}/upload-signed (multipart)
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt authorized
+  Sec --> Ctrl: principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate file type/size
+  Ctrl -> Svc: uploadSigned(id, file, actor)
+  activate Svc
+  Svc -> Repo: findById(contractId)
+  activate Repo
+  Repo -> DB: SELECT contract
+  DB --> Repo: Contract
+  Repo --> Svc: Contract
+  deactivate Repo
+  alt contract state allows upload
+    Svc -> S3: putObject(key, bytes)
+    activate S3
+    alt S3 OK
+      S3 --> Svc: objectKey + etag
+      deactivate S3
+      Svc -> SM: transition(UPLOAD_SIGNED)
+      activate SM
+      SM --> Svc: SIGNED_UPLOADED
+      deactivate SM
+      Svc -> Repo: save(metadata)
+      activate Repo
+      Repo -> DB: UPDATE contract file fields
+      DB --> Repo: ok
+      Repo --> Svc: Contract
+      deactivate Repo
+      Svc -> Events: publish(ContractSignedUploadedEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc --> Ctrl: file stored + metadata
+      Ctrl --> UI: 200
+    else storage failure
+      S3 --> Svc: STORAGE_ERROR
+      deactivate S3
+      Svc --> Ctrl: 502 STORAGE_ERROR
+      Ctrl --> UI: 502
+    end
+  else invalid state / bad file
+    Svc --> Ctrl: 400/409 CONTRACT_FILE_INVALID
+    Ctrl --> UI: 400/409
+  end
+  deactivate Svc
+else auth failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401/403
+end
+deactivate Ctrl
+UI --> Actor: upload result
+deactivate UI
+@enduml

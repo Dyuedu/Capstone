@@ -4,9 +4,11 @@
 | --------------------- | ------------------------------------------------------------------- |
 | **Document ID** | `KTBMS-ACTIVITY-EDS-001`                                          |
 | **Parent**      | `KTBMS-ACTIVITY-EDS-000_Overview.md`                              |
-| **Version**     | `1.0`                                                             |
-| **Date**        | `2026-07-02`                                                      |
-| **Status**      | Approved                                                            |
+| **Version**     | `1.1`                                                             |
+| **Date**        | `2026-07-29`                                                      |
+| **Status**      | Approved — verified against code                                    |
+
+> **✅ Đối chiếu code (2026-07-29):** khớp `ActivityController` (`com.ventourkids.management.activity`): endpoint/permission/error (`ACT_*`) đúng như §9/§10. `ActivityStatus{ACTIVE, INACTIVE}`, `ActivityKind{NORMAL, PICKUP, DROPOFF}`, no DELETE (soft state). `ddl-auto: none`.
 | **Applies to**  | `05-Development/ventourkid-api`                                   |
 | **Package**     | `com.ventourkids.management.activity` (scaffold hiện có, rỗng) |
 

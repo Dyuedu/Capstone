@@ -1,0 +1,41 @@
+@startuml
+title KTBMS Screen Flows — End-to-End (Actors)
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 70
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BorderColor #333333
+  FontColor #111111
+  RoundCorner 8
+}
+
+rectangle "Guest\nWeb catalog" as G #CFE2F3
+rectangle "School Rep\nBooking" as SR #BDD7EE
+rectangle "Sales\nProposal/Contract" as SS #FFE699
+rectangle "Operator\nPlan workspace" as TO #A2C4C9
+rectangle "Manager\nReview/Incidents" as TM #FFF2CC
+rectangle "Admin\nRBAC/CMS" as AD #EAD1DC
+rectangle "Parent\nMobile follow" as P #D9D2E9
+rectangle "Guide\nField ops" as TG #B6D7A8
+rectangle "Teacher\nSupervise" as TE #A4C2F4
+
+G --> SR
+SR --> SS : WF1
+SS --> TO : WF1→WF2
+TO --> TM : Review
+TM --> TG : READY
+TM --> TE : READY
+TO --> P : Consent
+TG --> TM : Closing
+TE --> TM : Feedback
+P --> TM : Feedback
+AD --> SR
+AD --> SS
+AD --> TO
+AD --> TM
+@enduml

@@ -1,0 +1,40 @@
+@startuml 02-user
+' VentourKid - UCD: User (authenticated base actor, inherits Guest)
+' All concrete role actors inherit User.
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+title UCD - User (authenticated base actor)
+
+actor "Guest" as G
+actor "User" as U
+actor "Email Service (Gmail SMTP)" as MAIL
+
+U --|> G
+
+rectangle "VentourKid" {
+  usecase "UC-006 Log in" as IAM01
+  usecase "UC-008 Reset forgotten password" as IAM03
+  usecase "UC-010 View profile" as IAM05
+  usecase "UC-075 View notifications" as NTF01
+  usecase "UC-084 View role-based dashboard" as ANL01
+  usecase "UC-012 Verify OTP" as IAM07
+}
+
+U --> IAM01
+U --> IAM03
+U --> IAM05
+U --> NTF01
+U --> ANL01
+
+' Password reset always confirms an OTP (delivered by email).
+IAM03 ..> IAM07 : <<include>>
+IAM07 -- MAIL
+
+note bottom of U
+  Inherited by SR, SS, TM, TOS, AD, TG, TC, PR.
+  Also inherits Guest's public browsing.
+  UC-010 (View profile) is implemented:
+  web ProfilePage + api ProfileController + mobile profile_page.
+end note
+@enduml

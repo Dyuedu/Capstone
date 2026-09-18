@@ -1,0 +1,50 @@
+@startuml
+title School Representative
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 70
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BorderColor #333333
+  FontColor #111111
+  RoundCorner 8
+}
+
+rectangle "Login" as LOGIN #FFF2CC
+rectangle "SR-01 Dashboard\n/dashboard" as SR01 #BDD7EE
+rectangle "SR-02 Bookings\n/school-rep/bookings" as SR02 #BDD7EE
+rectangle "SR-03 New Booking\n/bookings/new" as SR03 #BDD7EE
+rectangle "SR-04 Book Package\n/tours/:id/book" as SR04 #CFE2F3
+rectangle "SR-05 Booking Detail\n/bookings/:id" as SR05 #BDD7EE
+rectangle "SR-06 Proposal\n/proposal" as SR06 #FFF2CC
+rectangle "SR-07 Op Plan\n/plan" as SR07 #A2C4C9
+rectangle "SR-08 Roster\n/students" as SR08 #D0E0E3
+rectangle "SR-09 Tracking\n/tracking" as SR09 #A2C4C9
+rectangle "SR-10 Live Ops\n/operations/live" as SR10 #A2C4C9
+rectangle "SR-11 Livestream\n/livestream" as SR11 #A2C4C9
+rectangle "Sales WF1\nProposal/Contract" as SALES #FCE5CD
+rectangle "Plan READY\n(WF2→WF3)" as READY #C6EFCE
+rectangle "Placeholders\n/schedule…" as SRP #EEEEEE
+
+LOGIN --> SR01
+SR01 --> SR02
+SR01 --> SR08
+SR01 --> SR09
+SR01 --> SR04 : Catalog
+SR01 --> SRP
+SR02 --> SR03
+SR02 --> SR05
+SR03 --> SR05
+SR04 --> SR05
+SR05 --> SR06
+SR05 --> SR07
+SR05 --> SR08
+SR06 --> SALES : Accepted
+SR07 --> READY
+SR09 --> SR10
+SR10 --> SR11
+@enduml

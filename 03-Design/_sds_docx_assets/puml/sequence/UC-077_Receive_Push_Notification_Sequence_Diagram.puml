@@ -1,0 +1,52 @@
+@startuml
+!pragma layout smetana
+title UC-077 Receive Push Notification Sequence Diagram
+skinparam shadowing false
+
+actor "Tour Guide / Teacher / Parent" as Actor
+participant "MobileApp" as UI
+participant "NotificationController" as Ctrl
+participant "DeviceTokenService" as TokenSvc
+participant "NotificationService" as NotiSvc
+participant "FcmPushService" as Fcm
+participant "Firebase Cloud Messaging" as FCM
+database "PostgreSQL" as DB
+
+Actor -> UI: enable push on device
+activate UI
+UI -> Ctrl: POST /api/v1/notifications/device-tokens\n(token, platform)
+activate Ctrl
+Ctrl -> TokenSvc: register(accountId, request)
+activate TokenSvc
+TokenSvc -> DB: UPSERT device_tokens
+DB --> TokenSvc: DeviceToken
+TokenSvc --> Ctrl: saved
+deactivate TokenSvc
+Ctrl --> UI: 200 registered
+deactivate Ctrl
+
+... later: in-app notification created for account ...
+
+NotiSvc -> Fcm: pushToAccounts({accountId}, notification)
+activate Fcm
+Fcm -> TokenSvc: findTokensForAccounts(...)
+TokenSvc --> Fcm: device tokens
+alt FCM disabled / no credentials / no tokens
+  Fcm --> Fcm: skip (in-app + SSE still work)
+else OK
+  Fcm -> FCM: send message(s)
+  activate FCM
+  FCM --> UI: push payload
+  deactivate FCM
+  UI --> Actor: show system push
+end
+deactivate Fcm
+deactivate UI
+
+note right of Fcm
+  Optional channel. Inbox (UC-075)
+  and SSE (UC-076) remain primary
+  when FCM is off.
+end note
+
+@enduml

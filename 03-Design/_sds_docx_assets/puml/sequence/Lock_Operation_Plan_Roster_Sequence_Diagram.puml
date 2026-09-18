@@ -1,0 +1,80 @@
+@startuml
+!pragma layout smetana
+title Lock Operation Plan Roster Sequence Diagram
+skinparam shadowing false
+actor "Ops Lead" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "OperationPlanController" as Ctrl
+participant "OperationPlanService" as Svc
+participant "OperationPlanStateMachine" as SM
+participant "BookingRosterStudentRepository" as Roster
+participant "OperationPlanRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: lock roster after school confirmation
+activate UI
+UI -> Ctrl: POST /api/v1/operation-plans/{id}/lock-roster
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: lockRoster(planId, actor, request)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Lock Operation Plan Roster
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> SM: check preconditions / collaborate
+  activate SM
+  SM --> Svc: precondition result
+  deactivate SM
+  Svc -> Roster: support step
+  activate Roster
+  Roster --> Svc: OK / data
+  deactivate Roster
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(LockOperationPlanRosterEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: rosterLockedAt set
+    Ctrl --> UI: 200 ApiResponse
+  else empty roster
+    Svc --> Ctrl: 409 OPPLAN_ROSTER_EMPTY
+    Ctrl --> UI: error status + ProblemDetail
+  else school not confirmed / phone attestation required
+    Svc --> Ctrl: 409 OPPLAN_ROSTER_NOT_CONFIRMED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

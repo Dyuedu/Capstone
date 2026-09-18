@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Manage Operation Prep Tasks Sequence Diagram
+skinparam shadowing false
+actor "Tour Operator Staff" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "OperationPrepTaskController" as Ctrl
+participant "OperationPrepTaskService" as Svc
+participant "OperationPrepTaskService" as Prep
+participant "OperationPlanItemRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: create/update prep task
+activate UI
+UI -> Ctrl: PUT /api/v1/operation-plans/{id}/prep-tasks
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: updatePrepTasks(id, tasks, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Manage Operation Prep Tasks
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Prep: check preconditions / collaborate
+  activate Prep
+  Prep --> Svc: precondition result
+  deactivate Prep
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ManageOperationPrepTasksEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: prep checklist updated
+    Ctrl --> UI: 200 ApiResponse
+  else unknown task code
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  else plan not editable
+    Svc --> Ctrl: 409 OPPLAN_INVALID_STATE
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

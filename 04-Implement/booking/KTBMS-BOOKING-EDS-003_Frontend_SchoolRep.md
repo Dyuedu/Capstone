@@ -4,13 +4,19 @@
 | -------------------------- | -------------------------------------------------------------- |
 | **Document ID**      | `KTBMS-BOOKING-EDS-003`                                      |
 | **Parent**           | `KTBMS-BOOKING-EDS-000_Overview.md`                          |
-| **Version**          | `1.0`                                                        |
-| **Date**             | `2026-07-02`                                                 |
-| **Status**           | Approved                                                       |
-| **Applies to**       | `05-development/ventourkid-web` — `src/features/booking/` |
+| **Version**          | `2.0`                                                        |
+| **Date**             | `2026-07-29`                                                 |
+| **Status**           | Approved — reconciled to code                                 |
+| **Applies to**       | `05-Development/ventourkid-web` — `src/features/booking/pages/schoolRep/*` |
 | **Design reference** | `03-Design/ui_prototype/src/routes/school-rep/`              |
 
 > Stack & convention giống `KTBMS-BOOKING-EDS-002_Frontend_Sales.md` §Header — không lặp lại ở đây.
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29)
+> Trang School Rep thực tế: `BookingListPage`, `BookingDetailPage`, `CreateBookingRequestPage`, `ProposalReviewPage` (quyết định accept/reject nằm trong trang này, không tách `ProposalDecisionPage`). Điểm cần sửa so với §2/§4 dưới (giữ làm lịch sử):
+> - **`BookingStatus` có 9 giá trị** (`DRAFT, PENDING, IN_CONSULTATION, PROPOSAL_SENT, ACCEPTED, CONFIRMED, ONGOING, CANCELLED, COMPLETED`) — **KHÔNG có** `CONTRACT_UPLOADED`/`CONTRACT_APPROVED`. Filter/gating §4.2/§4.3 phải bỏ 2 giá trị này.
+> - School Rep **có thể đính bản scan hợp đồng đã ký** (`PATCH /contracts/:id/signed-file` cho `hasRole('SCHOOL_REPRESENTATIVE')`) — luồng ký ADR-ALT-02.
+> - Permission thật: `hasRole('SCHOOL_REPRESENTATIVE')` cho accept/reject (không có `PROPOSAL_DECIDE`/`BOOKING_CREATE` permission code như §2).
 
 > **⚠ SUPERSEDED (2026-07-02) — UI đã redesign theo `ui_prototype` (Tailwind, không MUI).** Xem ghi chú đầy đủ trong `KTBMS-BOOKING-EDS-002_Frontend_Sales.md` §Header (áp dụng tương tự cho School Rep). Bổ sung riêng cho School Rep:
 > - **2 route mới** không có trong §2 gốc: `/school-rep/bookings/new` (`CreateBookingRequestPage`, không cần `packageId` — nút "Tạo yêu cầu mới" trên `BookingListPage`) và `/tour-requests`, `/tour-requests/new` (alias cũ, cùng trỏ `BookingListPage`/`CreateBookingRequestPage`, giữ để tương thích ngược với route cũ đã tồn tại trước khi có `/school-rep/bookings/*`).

@@ -3,13 +3,15 @@
 | Field            | Value                                                |
 | ---------------- | ---------------------------------------------------- |
 | Document ID      | `KTBMS-AUTH-BASIC-IMP-001`                           |
-| Version          | `1.4`                                                |
-| Date             | `2026-06-21`                                         |
-| Status           | `Revised`                                            |
+| Version          | `1.5`                                                |
+| Date             | `2026-07-29`                                         |
+| Status           | `Reconciled to code`                                 |
 | Scope            | API, Web va Mobile auth session lifecycle            |
 | Runtime          | `Java 17`, `Spring Boot 3.5.15`, `Spring Security 6` |
 | Storage          | `PostgreSQL`, `Redis 7`                              |
 | SMS Provider     | `HTTP SMS Gateway via Termux + Cloudflare Tunnel`    |
+
+> **✅ Đối chiếu code (2026-07-29):** register/login/refresh/logout mô tả ở đây khớp code (Redis TTL/blacklist, BCrypt, opaque refresh rotation, refresh session lưu **Redis**). Bổ sung so với tài liệu: đã có **quên/đặt lại mật khẩu** (`POST /api/v1/auth/password-reset/otp/send` → `POST /api/v1/auth/password-reset`, error `AUTH_PASSWORD_RESET_INVALID`/`AUTH_PASSWORD_CONFIRM_MISMATCH`) và **Google login** (`/google-login`). Chi tiết đầy đủ + error code: `KTBMS-IAM-EDS-004` v1.1. `ddl-auto: none`.
 
 ## 1. Scope
 
@@ -22,8 +24,8 @@ Tai lieu nay mo ta implementation auth basic cho `ventourkid-api`, chi gom:
 - Refresh access token bang opaque refresh token.
 - Swagger/OpenAPI cho nhom API auth.
 - JWT access token, refresh token rotation.
-- Redis cho OTP TTL, resend cooldown, OTP attempts, rate-limit, JWT blacklist.
-- PostgreSQL cho account va refresh session.
+- Redis cho OTP TTL, resend cooldown, OTP attempts, rate-limit, JWT blacklist **và refresh session** (`RefreshTokenService` dùng `StringRedisTemplate`).
+- PostgreSQL cho account/RBAC. *(Entity `RefreshSession` còn tồn tại nhưng runtime refresh session dùng Redis — xem EDS-004 §5.2.)*
 
 Ngoai pham vi:
 

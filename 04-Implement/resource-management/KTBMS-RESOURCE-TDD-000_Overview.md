@@ -1,5 +1,7 @@
 # KTBMS-RESOURCE-TDD-000 — Resource Management Test Plan Overview
 
+> **⚠ Đối chiếu code (2026-07-29):** 4 registry khớp code (permission `TOURGUIDE_/TRANSPORT_PROVIDER_/VEHICLE_/TRACKER_ MANAGE|VIEW`). Cần cập nhật: **`TrackerStatus` có `IN_USE`** (5 giá trị AVAILABLE/IN_USE/MAINTENANCE/LOST/RETIRED); **permission seed qua `RbacBootstrapRunner`** (không phải `ResourcePermissionSeeder`); `TOUR_OPERATOR_STAFF` có MANAGE (self-service). Xem `KTBMS-RESOURCE-EDS-000/004` v2.0.
+
 | Field | Value |
 | --------------- | ---------------------------------------- |
 | **Document ID** | `KTBMS-RESOURCE-TDD-000` |

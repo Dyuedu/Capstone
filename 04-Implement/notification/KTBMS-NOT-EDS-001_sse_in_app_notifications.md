@@ -3,9 +3,16 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | `KTBMS-NOT-IMP-001` |
-| **Version** | `2.1` |
-| **Date** | `2026-07-26` |
-| **Status** | `Draft` |
+| **Version** | `2.2` — đối chiếu code 2026-07-29 |
+| **Date** | `2026-07-29` |
+| **Status** | `Reconciled to code` |
+
+> ## ✅ ĐỐI CHIẾU CODE (2026-07-29)
+> Tài liệu KHỚP `features.notification`. Xác nhận + bổ sung:
+> - **API (`NotificationController` @ `/api/v1/notifications`, tự-scope theo accountId, không `@PreAuthorize`):** `GET /` (list, `filter=ALL|UNREAD|ACTIVITY|SAFETY`, page/size) · `GET /unread-count` · `GET /stream` (SSE) · `PATCH /{recipientId}/read` · `PATCH /read-all` · `POST /demo`.
+> - **Enum khớp:** `NotificationType{BOOKING_UPDATE, ATTENDANCE_ALERT, INCIDENT_ALERT, MISSING_STUDENT, TRACKER_ALERT, MEDIA_APPROVED, PAYMENT_UPDATE, SYSTEM}`; `NotificationCategory{ACTIVITY, SAFETY, SYSTEM}`; `NotificationPriority{CRITICAL, HIGH, NORMAL, LOW}`; `NotificationFilter{ALL, UNREAD, ACTIVITY, SAFETY}`.
+> - **Bổ sung (tài liệu chưa mô tả đầy đủ):** vòng đời gửi **`DeliveryStatus{PENDING, DELIVERED, FAILED, RETRYING, ESCALATED}`** (trên `NotificationRecipient`); **tích hợp domain event → notification** qua `@EventListener` — vd `IncidentNotificationListener` (incident/missing-student → notification, xem `EDS-INCIDENT-001` BR-103). `ParentNotificationRecipientResolver` resolve người nhận là phụ huynh. Realtime qua `NotificationRealtimePublisher` (`SseEmitter`).
+> - `ddl-auto: none`. Payload không lưu PII học sinh trong body.
 | **Document Owner** | `Notification Module Team` |
 | **Author** | `Cursor Agent — Technical Assistant` |
 | **Reviewed by** | `[ ] Tech Lead — Pending` |
@@ -668,3 +675,23 @@ Khi AI implement từ EDS này, **bắt buộc**:
 - `02-Requirement/business_rule.md` — BR-01, BR-53
 - `03-Design/ADR/ADR-01.md` §5.7
 - `04-Implement/notification/KTBMS-NOT-TDD-001_sse_in_app_notifications.md`
+
+---
+
+## 🔗 NOTE THÊM MỚI (2026-07-30) — INTEGRATION: Notification cho vận hành tour
+
+> **Mục đích:** trong lúc vận hành, các sự kiện quan trọng (tour bắt đầu/kết thúc, livestream phát, mất học sinh) phải đẩy notification kịp thời cho đúng người. Notification là **consumer** của domain event từ các module. Hub: Operation Plan (`KTBMS-OPPLAN-EDS-002` §NOTE).
+
+### Việc phải làm Ở PHÍA NOTIFICATION (module này)
+1. **Thêm listener cho các event mới** (nhân bản pattern `IncidentNotificationListener` đã có ✅):
+   - `OperationPlanStartedEvent` → báo phụ huynh/ops "tour đã bắt đầu" (`NotificationType.SYSTEM`/mới).
+   - `OperationPlanCompletedEvent` → báo "tour đã kết thúc".
+   - `LivestreamStartedEvent` → báo phụ huynh **theo audience** (recipient = `LivestreamAccessService.resolveNotificationRecipientAccountIds(session)`, đã có). `NotificationType.MEDIA_APPROVED`? → cân nhắc thêm `LIVESTREAM_STARTED` vào enum.
+   - `AttendanceMismatchEvent` (nếu Incident không nuốt trọn) → báo ops.
+2. **Người nhận đúng phạm vi:** dùng `ParentNotificationRecipientResolver` (đã có) + audience scope của livestream để không gửi nhầm phụ huynh khác đoàn.
+3. **Giữ nguyên (đã đúng):** SSE inbox (`/stream`), `DeliveryStatus{PENDING,DELIVERED,FAILED,RETRYING,ESCALATED}`, filter ALL/UNREAD/ACTIVITY/SAFETY.
+
+### ⚠️ 3 BƯỚC BẮT BUỘC trước khi code phần integration này
+1. **Đọc lại code notification hiện tại của bạn trên nhánh** và **so sánh với note này** — liệt kê: đã có listener nào (ngoài incident), enum `NotificationType` có giá trị cho livestream/plan chưa.
+2. **So sánh với kế hoạch develop của bạn** — các listener mới khớp/xung đột/bổ sung gì với backlog?
+3. **Phân tích kỹ note integration** và **cho ý kiến đánh giá**: cơ chế nghe event (Spring `@EventListener` vs Kafka), tránh spam notification, mapping event→NotificationType/Category/Priority, ước lượng công sức. Gửi đánh giá rồi mới code.

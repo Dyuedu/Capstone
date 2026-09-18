@@ -1,0 +1,105 @@
+### Tour Catalog — REST Client (Cursor / VS Code)
+### 1) Run: .\login.ps1   (fills http-client.env.json)
+### 2) Select env "local" in REST Client, then Send requests below
+### Docker default BASE_URL = http://localhost:18080
+### Local Spring Boot: change BASE_URL to http://localhost:8080
+
+@BASE_URL = {{BASE_URL}}
+@ACCESS_TOKEN = {{ACCESS_TOKEN}}
+@DESTINATION_ID = {{DESTINATION_ID}}
+@ACTIVITY_ID = {{ACTIVITY_ID}}
+
+### Login (TM) — optional if login.ps1 already ran
+# @name login
+POST {{BASE_URL}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "identifier": "tm.seed@seed.vn",
+  "password": "123456",
+  "deviceId": "integration-test-cat"
+}
+
+###
+# After Send on login, copy data.accessToken into http-client.env.json ACCESS_TOKEN
+# or re-run login.ps1
+
+### Session
+GET {{BASE_URL}}/api/v1/auth/session
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+### CAT-01 Create Destination
+# @name createDestination
+POST {{BASE_URL}}/api/v1/destinations
+Authorization: Bearer {{ACCESS_TOKEN}}
+Content-Type: application/json
+
+{
+  "name": "CAT01 Destination Vinpearl Nha Trang",
+  "contactFullName": "Nguyen Van A",
+  "phone": "0901001001",
+  "email": "cat01.destination@seed.vn",
+  "address": "Hon Tre Island, Nha Trang, Khanh Hoa",
+  "lastUpdatedPrice": 1500000,
+  "latitude": 12.2167,
+  "longitude": 109.2167
+}
+
+### CAT-02 Update Destination
+PATCH {{BASE_URL}}/api/v1/destinations/{{DESTINATION_ID}}
+Authorization: Bearer {{ACCESS_TOKEN}}
+Content-Type: application/json
+
+{
+  "name": "CAT01 Destination Vinpearl Nha Trang (Updated)",
+  "contactFullName": "Tran Thi B",
+  "phone": "0901001002",
+  "email": "cat01.destination.updated@seed.vn",
+  "address": "Hon Tre Island Gate 2, Nha Trang",
+  "lastUpdatedPrice": 1750000,
+  "latitude": 12.22,
+  "longitude": 109.22
+}
+
+### CAT-03 List Destinations
+GET {{BASE_URL}}/api/v1/destinations?page=0&size=20&status=ACTIVE
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+### Get Destination detail
+GET {{BASE_URL}}/api/v1/destinations/{{DESTINATION_ID}}
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+### CAT-04 Create Activity
+# @name createActivity
+POST {{BASE_URL}}/api/v1/activities
+Authorization: Bearer {{ACCESS_TOKEN}}
+Content-Type: application/json
+
+{
+  "name": "CAT04 Activity Team Building Sand Castle",
+  "detail": "Kids build sand castles in teams; 45 minutes; ages 6-12.",
+  "destinationId": "{{DESTINATION_ID}}"
+}
+
+### CAT-05 Update Activity
+PATCH {{BASE_URL}}/api/v1/activities/{{ACTIVITY_ID}}
+Authorization: Bearer {{ACCESS_TOKEN}}
+Content-Type: application/json
+
+{
+  "name": "CAT04 Activity Team Building Sand Castle (Updated)",
+  "detail": "Updated: 60 minutes; includes prize ceremony.",
+  "destinationId": "{{DESTINATION_ID}}"
+}
+
+### CAT-06 List Activities by Destination
+GET {{BASE_URL}}/api/v1/destinations/{{DESTINATION_ID}}/activities?page=0&size=20
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+### List Activities filter destinationId
+GET {{BASE_URL}}/api/v1/activities?page=0&size=20&destinationId={{DESTINATION_ID}}
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+### Get Activity detail
+GET {{BASE_URL}}/api/v1/activities/{{ACTIVITY_ID}}
+Authorization: Bearer {{ACCESS_TOKEN}}

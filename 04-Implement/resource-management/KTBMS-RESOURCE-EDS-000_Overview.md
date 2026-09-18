@@ -3,9 +3,15 @@
 | Field                 | Value                                                                                                                                                                                                 |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Document ID** | `KTBMS-RESOURCE-EDS-000`                                                                                                                                                                            |
-| **Version**     | `1.1` — rev sau merge origin/dev (V38–V42): seed permission chuyển sang SQL theo pattern V39, số file SQL đổi V38→V43                                                                        |
-| **Date**        | `2026-07-18`                                                                                                                                                                                        |
-| **Status**      | Approved                                                                                                                                                                                              |
+| **Version**     | `2.0` — đối chiếu code 2026-07-29                                                                                                                                                                |
+| **Date**        | `2026-07-29`                                                                                                                                                                                        |
+| **Status**      | Approved — reconciled to code                                                                                                                                                                        |
+
+> ## ⚠ HIỆN TRẠNG CODE (2026-07-29) — 2 điểm cần sửa
+> - **Seed permission KHÔNG qua `ResourcePermissionSeeder` (class này KHÔNG tồn tại) và cũng KHÔNG qua SQL riêng.** Thực tế: permission resource codes (`TOURGUIDE_/TRANSPORT_PROVIDER_/VEHICLE_/TRACKER_ VIEW|MANAGE`) khai báo trong **`PermissionCatalog`** (metadata) + gán role qua **`RbacBootstrapRunner.ROLE_GRANTS`** (Java, `identity.config`). Post-pull `RbacBootstrapRunner` **merge additive** default grants vào role (không xoá tuỳ biến admin). Bỏ mọi tham chiếu "ResourcePermissionSeeder"/"seed qua SQL V39".
+> - **Không còn "admin-first" thuần:** `TOUR_OPERATOR_STAFF` NAY được cấp `TOURGUIDE_MANAGE` (2026-07-24), `VEHICLE_MANAGE`, `TRACKER_MANAGE` (V46) để **tự đăng ký** HDV/xe/tracker ngoài biên chế công ty. Cập nhật Authorization Matrix §3 (operator có MANAGE, không chỉ ADMIN).
+> - **TrackerStatus** thực tế có **5 giá trị**: `AVAILABLE, IN_USE, MAINTENANCE, LOST, RETIRED` — `IN_USE` **có tồn tại** (khác EDS-004 §cũ). Xem EDS-004 v2.0.
+> Phần còn lại (CRUD + activate/deactivate cho guide/vehicle/provider; `PATCH /trackers/{id}/status`; permission codes; error prefix `TGD_/TSP_/VHC_/TRK_`) đã khớp code. `@EnableMethodSecurity` đã bật; `ddl-auto: none`.
 | **Applies to**  | `05-Development/ventourkid-api`                                                                                                                                                                     |
 | **ADRs**        | `ADR-RESOURCE-00` (permission admin-first), `ADR-RESOURCE-01` (Tour Guide), `ADR-RESOURCE-02` (Transport Provider), `ADR-RESOURCE-03` (Vehicle & Vehicle Type), `ADR-RESOURCE-04` (Tracker) |
 | **Children**    | `KTBMS-RESOURCE-EDS-001..004`, `KTBMS-RESOURCE-TDD-000..004`                                                                                                                                      |
@@ -58,7 +64,7 @@
 
 ## 3. Authorization Matrix (ADR-RESOURCE-00 — admin-first)
 
-Cơ chế: `@PreAuthorize("hasAuthority('<CODE>'))` — permission codes nằm trong JWT, đọc từ DB (`account_roles ⋈ role_permissions`) lúc issue token. Seeder: `ResourcePermissionSeeder` (ApplicationRunner idempotent, pattern `CatalogPermissionSeeder`).
+Cơ chế: `@PreAuthorize("hasAuthority('<CODE>'))` — permission codes nằm trong JWT, đọc từ DB (`account_roles ⋈ role_permissions`) lúc issue token. **Seed/merge grant: `RbacBootstrapRunner`** (`identity.config`, ApplicationRunner, merge additive default grants; metadata ở `PermissionCatalog`) — KHÔNG phải `ResourcePermissionSeeder` (không tồn tại).
 
 | Permission code               | ADMIN (seed mặc định) | TOUR_MANAGER | TOUR_OPERATOR_STAFF | TOUR_GUIDE | Khác |
 | ----------------------------- | ------------------------ | ------------ | ------------------- | ---------- | ----- |
@@ -198,7 +204,7 @@ CREATE TABLE IF NOT EXISTS trackers (
 );
 ```
 
-Permission seed **KHÔNG nằm trong SQL** — đi qua `ResourcePermissionSeeder` (ADR-RESOURCE-00 §AI Prompt Constraint 2).
+Permission seed/merge đi qua **`RbacBootstrapRunner`** (Java, `identity.config` — merge additive default grants; metadata `PermissionCatalog`). *(`ResourcePermissionSeeder` không tồn tại — xem banner đầu tài liệu.)*
 
 ---
 

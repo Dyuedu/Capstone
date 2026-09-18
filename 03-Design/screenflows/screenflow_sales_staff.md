@@ -1,8 +1,16 @@
-# Screen Flow — Sales Staff (Nhân viên Kinh doanh)
+# Screen Flow — Sales Staff
 
 **Project:** VentourKids (KTBMS) | **Group:** SEP490-G70
-**Platform:** Web Portal
-**Last Updated:** 2026-06-30
+**Platform:** Web — ventourkid-web
+**Last Updated:** 2026-08-09
+
+**Sources**
+- Report4 SDS web/mobile packages (`03-Design/Report4_Software_Design_Specification.md`)
+- `05-Development/ventourkid-web/src/app/router.jsx`
+- `05-Development/ventourkid-mobile/lib/app/router.dart`
+- SRS actors EP01–EP15 / UC-01…UC-114
+
+**Diagram style:** PlantUML rectangles, **orthogonal** connectors (`linetype ortho`), colored by screen type.
 
 ---
 
@@ -10,124 +18,104 @@
 
 | Thuộc tính | Nội dung |
 |---|---|
-| Actor | Sales Staff |
-| Platform | Web |
-| Authentication | Bắt buộc |
-| Phạm vi truy cập | Chỉ booking được assign cho mình (BR-03, BR-49) |
-| Mục tiêu chính | Xử lý booking request, tạo đề xuất/báo giá, upload hợp đồng, theo dõi hiệu suất |
+| Actor | Sales Staff (`SALES_STAFF`) |
+| Platform | Web — ventourkid-web |
+| Mục tiêu chính | Claim booking, proposal, upload/OCR contract |
 
 ---
-
 ## Screen Inventory
 
-| ID | Tên màn hình | Mô tả | Use Cases |
-|---|---|---|---|
-| SAL-01 | Dashboard | Tổng quan: booking đang xử lý, KPIs | – |
-| SAL-02 | Booking Queue | Danh sách booking được assign | UC-SAL-02 |
-| SAL-03 | Booking Detail | Chi tiết booking + lịch sử | UC-SAL-02 |
-| SAL-04 | Update Booking | Cập nhật thông tin booking, đổi trạng thái | UC-SAL-03 |
-| SAL-05 | Create Proposal | Form tạo đề xuất/báo giá | UC-SAL-04 |
-| SAL-06 | Proposal Detail | Xem đề xuất đã tạo | UC-SAL-04 |
-| SAL-07 | Upload Contract | Upload file hợp đồng | UC-SAL-05 |
-| SAL-08 | Submit for Approval | Gửi hợp đồng để TourManager duyệt | UC-SAL-06 |
-| SAL-09 | Sales Performance | Dashboard theo dõi doanh số | UC-SAL-07 |
-| SAL-10 | Notification Center | Danh sách thông báo | UC-NOT-01 |
-| SAL-11 | Profile | Thông tin tài khoản | UC-ACC-01 |
-
----
-
+| ID | Screen | Route | Mô tả | Use Cases |
+|---|---|---|---|---|
+| SS-01 | Sales Dashboard | `/dashboard` | Overview | UC-73 |
+| SS-02 | Booking Queue | `/sales/bookings` | Claim queue | UC-14, UC-15 |
+| SS-03 | Offline Booking | `/sales/bookings/new` | Tạo offline | UC-13, UC-91 |
+| SS-04 | Booking Detail | `/sales/bookings/:id` | Detail | UC-14–UC-16 |
+| SS-05 | Create Proposal | `/sales/bookings/:id/proposal/new` | Proposal | UC-17 |
+| SS-06 | Upload Contract | `/sales/bookings/:id/contract/upload` | Upload+OCR | UC-21, UC-22 |
+| SS-07 | Submit Approval | `/sales/contracts/:id/submit` | TM review | UC-23, UC-92 |
+| SS-08 | Contract Revenue | `/sales/contract-revenue` | Revenue | UC-73 |
+| SS-09 | Sales Analytics | `/sales/analytics` | Analytics | UC-73 |
+| SS-10 | Catalogs | `/destinations…` | Catalog CRUD | UC-74–UC-75 |
 ## Screen Flow Diagram
 
-```mermaid
-flowchart TD
-    LOGIN([Login]) --> SAL01[SAL-01: Dashboard]
+![Screen Flow](png/screenflow_sales_staff.png)
 
-    SAL01 --> SAL02[SAL-02: Booking Queue]
-    SAL01 --> SAL09[SAL-09: Sales Performance]
-    SAL01 --> SAL10[SAL-10: Notifications]
+<details>
+<summary>PlantUML source</summary>
 
-    SAL02 --> SAL03[SAL-03: Booking Detail]
+```plantuml
+@startuml
+title Sales Staff
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 70
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BorderColor #333333
+  FontColor #111111
+  RoundCorner 8
+}
 
-    SAL03 -->|Update info| SAL04[SAL-04: Update Booking]
-    SAL03 -->|Create proposal| SAL05[SAL-05: Create Proposal]
-    SAL03 -->|View existing proposal| SAL06[SAL-06: Proposal Detail]
-    SAL03 -->|Upload contract| SAL07[SAL-07: Upload Contract]
+rectangle "Login" as LOGIN #FFF2CC
+rectangle "SS-01 Dashboard\n/dashboard" as SS01 #FFE699
+rectangle "SS-02 Booking Queue\n/sales/bookings" as SS02 #FFE699
+rectangle "SS-03 Offline Booking\n/bookings/new" as SS03 #FFE699
+rectangle "SS-04 Booking Detail\n/bookings/:id" as SS04 #FFE699
+rectangle "SS-05 Proposal\n/proposal/new" as SS05 #FFF2CC
+rectangle "SS-06 Upload Contract\n/contract/upload" as SS06 #D0E0E3
+rectangle "SS-07 Submit Approval\n/contracts/:id/submit" as SS07 #FFF2CC
+rectangle "SS-08 Revenue\n/contract-revenue" as SS08 #FFE699
+rectangle "SS-09 Analytics\n/sales/analytics" as SS09 #FFE699
+rectangle "SS-10 Catalogs\ndestinations/packages" as SS10 #CFE2F3
+rectangle "Tour Manager\nContract review" as TM #FCE5CD
+rectangle "CONFIRMED\nSeed OperationPlan" as WF2 #C6EFCE
 
-    SAL04 --> SAL03
-    SAL05 -->|Proposal created| SAL06
-    SAL06 -->|Proposal VOID/EXPIRED| SAL05
-    SAL06 --> SAL03
-
-    SAL07 -->|File uploaded| SAL08[SAL-08: Submit for Approval]
-    SAL08 --> SAL03
-
-    SAL03 -->|Status: CONFIRMED| END([Tour Confirmed - Handoff to TourManager])
+LOGIN --> SS01
+SS01 --> SS02
+SS01 --> SS09
+SS01 --> SS08
+SS01 --> SS10
+SS02 --> SS03
+SS02 --> SS04 : Claim
+SS03 --> SS04
+SS04 --> SS05
+SS05 --> SS06 : School accept
+SS06 --> SS07 : OCR confirm
+SS07 --> TM
+SS07 --> WF2 : Finalized
+@enduml
 ```
 
----
+</details>
 
+### Color legend
+
+| Color | Meaning |
+|---|---|
+| Green | Start / end / success handoff |
+| Light blue | Public / school browse |
+| Yellow | Auth / review |
+| Teal / mint | Ops / guide field |
+| Purple | Parent |
+| Pink | Admin |
+| Orange | Cross-role handoff |
+| Gray | Placeholder / deferred |
+
+---
 ## Detailed Screen Flows
 
-### Luồng 1: Nhận và Xử lý Booking Request
-1. **SAL-01 Dashboard** hiển thị badge số booking PENDING chưa xử lý
-2. **SAL-02**: Danh sách booking được assign (chỉ thấy booking của mình – BR-49)
-   - Filter theo trạng thái, ngày, trường
-   - Sort theo thời gian tạo
-3. Click vào booking → **SAL-03**
-4. **SAL-03**: Xem chi tiết:
-   - Thông tin trường, số HS dự kiến, ngày tour, gói tour
-   - Lịch sử trạng thái (BR-118)
-   - Tabs: Info | Proposal | Contract | Roster
+### WF1 chain
+1. Queue → claim → proposal → upload contract (OCR) → submit TM → finalize CONFIRMED.
+2. Offline booking dùng cùng chuỗi sau khi tạo.
+## Navigation Rules
 
-### Luồng 2: Cập nhật Booking & Chuyển trạng thái
-1. **SAL-03** → click "Cập nhật" → **SAL-04**
-2. **SAL-04**: Đổi status `PENDING → IN_CONSULTATION`
-   - Ghi chú tư vấn, xác nhận thông tin với trường
-   - Lưu → Audit log ghi nhận (BR-65)
-3. Quay về **SAL-03**
-
-### Luồng 3: Tạo Đề xuất/Báo giá
-**Điều kiện:** Booking status = `PENDING` hoặc `IN_CONSULTATION` (BR-08)
-1. **SAL-03** → "Tạo đề xuất" → **SAL-05**
-2. **SAL-05**: Điền thông tin (BR-09):
-   - Tham chiếu gói tour
-   - Giá ước tính, đặt cọc
-   - Hạn thanh toán, điều khoản thanh toán
-   - Thời hạn hiệu lực đề xuất
-3. Submit → Proposal `SENT` → Booking `PROPOSAL_SENT`
-4. SchoolRep nhận notification
-5. → **SAL-06**: Xem đề xuất đã tạo
-
-**Lưu ý:** Chỉ 1 proposal active tại 1 thời điểm (BR-10). Nếu cần tạo mới phải void cái cũ.
-
-### Luồng 4: Upload Hợp đồng
-**Điều kiện:** Proposal status = `ACCEPTED` (SchoolRep đã chấp nhận)
-1. **SAL-03** → tab "Hợp đồng" → "Upload" → **SAL-07**
-2. **SAL-07**: Upload file PDF hợp đồng (BR-11, BR-61)
-   - File được lưu lên Cloudinary/S3
-3. **SAL-08**: Gửi đến TourManager để duyệt
-   - Sales Staff không thể tự duyệt (BR-12)
-4. Booking `CONTRACT_UPLOADED → CONTRACT_APPROVED` (chờ TM duyệt)
-
-### Luồng 5: Theo dõi Hiệu suất
-1. **SAL-09**: Xem dashboard:
-   - Số booking theo trạng thái
-   - Tỷ lệ chốt hợp đồng
-   - Doanh thu theo tháng
-   - Chỉ xem dữ liệu của mình (BR-49)
-
----
-
-## Business Rules Applied
-
-| BR-ID | Màn hình | Mô tả |
+| Từ | Đến | Điều kiện / ghi chú |
 |---|---|---|
-| BR-08 | SAL-05 | Proposal chỉ tạo khi PENDING/IN_CONSULTATION |
-| BR-09 | SAL-05 | Proposal phải đủ các trường bắt buộc |
-| BR-10 | SAL-05 | Chỉ 1 active proposal/booking |
-| BR-11 | SAL-07, SAL-08 | Contract phải upload trước khi submit approval |
-| BR-12 | SAL-08 | Sales Staff không thể tự approve |
-| BR-49 | SAL-02 | Chỉ xem booking của mình |
-| BR-65 | SAL-04 | Mọi thay đổi phải được audit log |
-| BR-117 | SAL-04 | Status transition tuần tự |
-| BR-118 | SAL-03 | Lịch sử trạng thái luôn hiển thị |
+| SS-02 | SS-04 | Claim |
+| SS-04 | SS-05 | Create proposal |
+| SS-06 | SS-07 | Submit review |

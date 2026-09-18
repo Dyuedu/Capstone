@@ -1,0 +1,48 @@
+---
+description: SQL, JDBC, and native queries belong in repositories, not services
+globs: 05-Development/ventourkid-api/**/*.java
+alwaysApply: false
+---
+
+# Persistence stays in repositories
+
+Do not put SQL, JDBC, JPQL, or Hibernate native queries in `*Service`, `*Processor`, `*Scheduler`, controllers, or listeners. Data access lives in `*Repository` (Spring Data JPA or `*JdbcRepository`).
+
+Services orchestrate: call repository methods, apply rules, raise events. They do not know table/column names.
+
+## Forbidden in services
+
+- `JdbcTemplate`, `NamedParameterJdbcTemplate`, `EntityManager`
+- Raw SQL strings, `"""SELECT ..."""`, `jdbcTemplate.query/update/execute` for data
+- `@Query`, `createNativeQuery`, `createQuery`, Criteria API
+
+Schema/DDL bootstraps (`ApplicationRunner` altering constraints) are not query logic; keep them out of services anyway.
+
+## Required shape
+
+```java
+// BAD — query in service
+@Service
+class GpsSignalWatchService {
+  private final JdbcTemplate jdbc;
+  void scan() {
+    jdbc.query("SELECT ... FROM operation_vehicles ...", rowMapper);
+  }
+}
+
+// GOOD — SQL in repository, service uses typed API
+@Repository
+class GpsSignalWatchRepository {
+  List<GuideFixRow> findInProgressGuideFixes() { /* JDBC / @Query here */ }
+}
+
+@Service
+class GpsSignalWatchService {
+  private final GpsSignalWatchRepository repo;
+  void scan() {
+    for (GuideFixRow row : repo.findInProgressGuideFixes()) { apply(row); }
+  }
+}
+```
+
+Prefer Spring Data derived methods when they fit; use `@Query` or JDBC **only** in a repository when the join/aggregation needs SQL.

@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+title Import Roster Spreadsheet Sequence Diagram
+skinparam shadowing false
+actor "School Representative" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "RosterController" as Ctrl
+participant "RosterImportService" as Svc
+participant "RosterSpreadsheetParser" as Xlsx
+participant "RosterRowValidator" as Val
+participant "BookingRosterStudentRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: upload roster spreadsheet
+activate UI
+UI -> Ctrl: POST /api/v1/rosters/{planId}/import
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: importSpreadsheet(planId, file, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Import Roster Spreadsheet
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Xlsx: check preconditions / collaborate
+  activate Xlsx
+  Xlsx --> Svc: precondition result
+  deactivate Xlsx
+  Svc -> Val: support step
+  activate Val
+  Val --> Svc: OK / data
+  deactivate Val
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ImportRosterSpreadsheetEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: imported student rows + report
+    Ctrl --> UI: 200 ApiResponse
+  else schema validation errors
+    Svc --> Ctrl: 400 ROSTER_IMPORT_INVALID
+    Ctrl --> UI: error status + ProblemDetail
+  else roster locked
+    Svc --> Ctrl: 409 ROSTER_LOCKED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

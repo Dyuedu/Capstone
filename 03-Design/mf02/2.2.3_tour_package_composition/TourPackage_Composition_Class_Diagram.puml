@@ -1,0 +1,74 @@
+@startuml TourPackage_Composition_Class_Diagram
+title 2.2.3 Tour Package Composition — Class Diagram
+scale 0.85
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontSize 12
+hide circle
+hide empty members
+
+class "Web Client" as Client <<Boundary>> {
+  +createDraft()
+  +add / update / delete stop()
+  +upload / reorder images()
+}
+
+class TourPackageController <<Controller>> {
+  +createWithImages()
+  +addItineraryItem()
+  +updateItineraryItem()
+  +removeItineraryItem()
+  +addImages()
+  +reorderImages()
+}
+
+class TourPackageService <<Service>> {
+  +createWithImages()
+  +addItineraryItem()
+  +updateItineraryItem()
+  +removeItineraryItem()
+  +addImages()
+  +reorderImages()
+}
+
+class MediaStorageService <<Service>> {
+  +uploadTourPackageImage()
+}
+
+class TourPackage <<Entity>> {
+  name
+  targetGrade
+  durationDays
+  basePrice
+  status = DRAFT
+}
+
+class TourPackageItineraryItem <<Entity>> {
+  kind
+  dayNo
+  timeOfDay
+}
+
+class TourPackageImage <<Entity>> {
+  sortOrder
+  isCover
+}
+
+class Activity <<Entity>> {
+  status
+}
+
+Client ..> TourPackageController : REST
+TourPackageController --> TourPackageService
+TourPackageService --> MediaStorageService
+TourPackageService --> TourPackage
+TourPackage "1" --> "*" TourPackageItineraryItem
+TourPackage "1" --> "*" TourPackageImage
+TourPackageItineraryItem "*" --> "0..1" Activity
+
+note bottom of TourPackage
+  Reusable template. No calendar date.
+  Absolute date is set on booking proposal.
+end note
+
+@enduml

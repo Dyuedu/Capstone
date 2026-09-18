@@ -1,0 +1,42 @@
+###############################################################################
+# Local PostgreSQL restored from scripts/public_backup_0909.sql
+#
+# Usage:
+#   docker compose -f docker-compose.local-db.yml up -d
+#   # wait until healthy (first start imports the dump)
+#   docker compose -f docker-compose.local-db.yml logs -f postgres
+#
+# Re-import from scratch (destroys local volume):
+#   docker compose -f docker-compose.local-db.yml down -v
+#   docker compose -f docker-compose.local-db.yml up -d
+#
+# Do not start together with the `local-postgres` profile in docker-compose.yml
+# (same host port 5432 by default). See scripts/local-postgres/README.md.
+###############################################################################
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: ventourkid-local-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ventourkids}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ventourkid_local_backup_pgdata:/var/lib/postgresql/data
+      - ./scripts/public_backup_0909.sql:/backup/public_backup_0909.sql:ro
+      - ./scripts/local-postgres/00_extensions.sql:/docker-entrypoint-initdb.d/00_extensions.sql:ro
+      - ./scripts/local-postgres/01_restore_public_backup.sh:/docker-entrypoint-initdb.d/01_restore_public_backup.sh:ro
+      - ./scripts/local-postgres/02_apply_sql_reference_delta.sh:/docker-entrypoint-initdb.d/02_apply_sql_reference_delta.sh:ro
+      - ./05-Development/ventourkid-api/database/sql-reference:/sql-reference:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-ventourkids}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
+volumes:
+  ventourkid_local_backup_pgdata:

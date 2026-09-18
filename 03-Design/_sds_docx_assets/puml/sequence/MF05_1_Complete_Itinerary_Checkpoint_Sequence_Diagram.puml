@@ -1,0 +1,51 @@
+@startuml
+!pragma layout smetana
+title MF05.1 Complete Itinerary Checkpoint Sequence Diagram\n(advance stop; supports UC-052 field progress)
+skinparam shadowing false
+
+actor "Tour Guide / Teacher" as Actor
+participant "MobileApp" as UI
+participant "AttendanceSessionController" as Ctrl
+participant "AttendanceSessionService" as Svc
+participant "CheckpointProgressService" as Progress
+participant "OperationCheckpointRepository" as Repo
+database "PostgreSQL" as DB
+
+Actor -> UI: complete current itinerary stop
+activate UI
+UI -> Ctrl: POST /api/v1/attendance/active-tours/{tourId}/vehicles/{vehicleId}/checkpoints/{checkpointId}/complete
+activate Ctrl
+note right of Ctrl: bearer auth — assigned guide/teacher
+Ctrl -> Svc: completeActiveTourCheckpoint(actorId, tourId, vehicleId, checkpointId)
+activate Svc
+Svc -> Progress: completeStop(planId, vehicleId, checkpointId)
+activate Progress
+alt plan IN_PROGRESS AND checkpoint is current / eligible
+  Progress -> Repo: mark progress / advance cursor
+  activate Repo
+  Repo -> DB: UPSERT checkpoint progress
+  DB --> Repo: ok
+  Repo --> Progress: next checkpoint
+  deactivate Repo
+  Progress --> Svc: CompleteCheckpointResponse
+  deactivate Progress
+  Svc --> Ctrl: ok
+  Ctrl --> UI: 200
+  UI --> Actor: advance to next stop
+else already completed / wrong stop / plan not active
+  Progress --> Svc: 409 / 422 domain error
+  deactivate Progress
+  Svc --> Ctrl: error
+  Ctrl --> UI: error status + ProblemDetail
+  UI --> Actor: show error
+end
+deactivate Svc
+deactivate Ctrl
+deactivate UI
+
+note right of Progress
+  Does not change OperationPlan.status;
+  only vehicle checkpoint cursor advances.
+end note
+
+@enduml

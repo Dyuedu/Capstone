@@ -2,9 +2,11 @@
 # Mẫu Đặc tả Kiểm thử Hướng Phát triển
 
 **Document ID:** `VTK-ADMIN-TDD-001`
-**Version:** `1.0`
-**Date:** `2026-06-27`
-**Status:** `Draft`
+**Version:** `2.0`
+**Date:** `2026-07-29`
+**Status:** `Reconciled to code`
+
+> **⚠ Đối chiếu code (2026-07-29):** stack là **Java/Spring** (không phải Prisma/TS như EDS-001 template). Test bám endpoint & permission thật: `AdminManagementController` (`dashboard`/`roles`/`permissions`/`PUT roles/{id}/permissions`/`audit-logs`/`system-policies`/`retention-policies`/`sessions`/`schools`) + `AccountAdminController` (`accounts`/`staff`/`lock`/`unlock`/`PATCH {id}/role`). Phân quyền `hasAuthority('DASHBOARD_ADMIN_VIEW'/'ROLE_MANAGE'/'AUDIT_LOG_VIEW'/'SYSTEM_POLICY_MANAGE'/'DATA_RETENTION_MANAGE'/'SESSION_MANAGE'/'SCHOOL_MANAGE'/'ACCOUNT_MANAGE')`. Xem `KTBMS-ADMIN-EDS-001` v2.0.
 **Standard:** ISO/IEC/IEEE 29119-3:2021 — Software Testing Part 3: Test Documentation
 **Author:** `Antigravity`
 **Reviewed by:** `[ ] Pending`

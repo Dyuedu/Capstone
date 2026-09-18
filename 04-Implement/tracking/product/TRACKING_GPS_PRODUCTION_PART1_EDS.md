@@ -2,6 +2,8 @@
 
 # Đặc tả Kỹ thuật — GPS Tracking Production Readiness Part 1
 
+> **✅ Đối chiếu code (2026-07-29):** kiến trúc GPS production (MQTT ingest qua `MqttTelemetryListener`, telemetry HMAC/replay, Mosquitto dynamic security provisioning, device credential crypto/QR) khớp `features.tracking`. API surface đầy đủ + endpoint mới (`GET /devices/available`): xem banner `TRACKING_PRODUCT_INTEGRATION_EDS` v1.1. `ddl-auto: none`.
+
 | Field | Value |
 | --- | --- |
 | **Document ID** | `VTK-TRK-GPS-PROD-P1-EDS-001` |

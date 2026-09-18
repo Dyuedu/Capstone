@@ -1,0 +1,58 @@
+@startuml
+title MF06.4 Feedback & School Read-outs State Diagram
+skinparam shadowing false
+
+state "Post-tour report visibility" as Report {
+  [*] --> RP_NONE : plan not COMPLETED\n/ snapshot missing
+  state "NOT_READY" as RP_NONE
+  state "SNAPSHOT_READY" as RP_READY
+  state "APPROVED" as RP_APPROVED
+
+  RP_NONE --> RP_READY : staff generateReport\n(MF05.6 / UC-044)
+  RP_READY --> RP_APPROVED : staff approveReport
+  RP_READY --> RP_NONE : reject → regenerate
+  RP_APPROVED --> [*]
+}
+
+state "Feedback entry (per actor)" as Fb {
+  [*] --> FB_ELIGIBLE : plan COMPLETED\n+ actor School/Parent/Teacher
+  state "ELIGIBLE" as FB_ELIGIBLE
+  state "SUBMITTED" as FB_SUBMITTED
+
+  FB_ELIGIBLE --> FB_SUBMITTED : POST .../closing/feedback\n(rating 1-5)
+  FB_SUBMITTED --> FB_SUBMITTED : resubmit replaces\nsame account entry
+}
+
+state "IncidentReport.status (school READ)" as Inc {
+  state "OPEN" as INC_OPEN
+  state "ACKNOWLEDGED" as INC_ACK
+  state "ESCALATED" as INC_ESC
+  state "RESOLVED" as INC_RES
+  state "CLOSED" as INC_CLOSED
+
+  [*] --> INC_OPEN : field create (MF05.4)
+  INC_OPEN --> INC_ACK : TM acknowledge
+  INC_ACK --> INC_ESC : escalate / timer
+  INC_ACK --> INC_RES : resolve
+  INC_ESC --> INC_RES : resolve
+  INC_OPEN --> INC_RES : low-severity resolve
+  INC_RES --> INC_CLOSED : post-tour archive
+  INC_CLOSED --> [*]
+}
+
+note right of Report
+  UC-080 school/TM view + export
+  when snapshot exists.
+end note
+
+note right of Fb
+  UC-024 — append-only JSON array
+  on TourClosingChecklist.feedbacks.
+end note
+
+note right of Inc
+  UC-067 school list/detail is READ.
+  Coordinates may be redacted for school.
+end note
+
+@enduml

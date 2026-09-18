@@ -11,6 +11,8 @@
 
 > **⚠ BLOCKED khi implement:** `ventourkid-web` không có test infra (không `vitest`/RTL trong `package.json`) — chi tiết xem `KTBMS-BOOKING-TDD-002_Frontend_Sales.md` §Header. Toàn bộ test dưới đây ở trạng thái 🔴 chưa thể chạy.
 
+> **⚠ Cập nhật 2026-07-29:** `BookingStatus` 9 giá trị (bỏ `CONTRACT_UPLOADED/CONTRACT_APPROVED`); School Rep có thể đính bản scan hợp đồng (`/contracts/:id/signed-file`). Xem `KTBMS-BOOKING-EDS-003` banner.
+
 ## 1. Component Unit Tests (RTL)
 
 ### BKG-FE-SCH-001 — `CreateBookingRequestPage`: `desiredTourDate` trong quá khứ → lỗi validate, không submit

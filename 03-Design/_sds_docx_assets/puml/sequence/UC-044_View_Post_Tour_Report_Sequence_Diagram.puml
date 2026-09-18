@@ -1,0 +1,86 @@
+@startuml
+!pragma layout smetana
+title UC-044 View Post-Tour Report Sequence Diagram
+skinparam shadowing false
+
+actor "Tour Manager / Tour Operator Staff" as Actor
+participant "WebApp" as UI
+participant "TourClosingController" as Ctrl
+participant "TourClosingService" as Svc
+participant "ClosingReportExportService" as Export
+participant "TourClosingChecklistRepository" as Repo
+database "PostgreSQL" as DB
+
+Actor -> UI: open post-tour report workspace
+activate UI
+UI -> Ctrl: GET /api/v1/operation-plans/{id}/closing
+activate Ctrl
+Ctrl -> Svc: getOrCreate(planId, actorId)
+activate Svc
+Svc -> Repo: load checklist + reportSnapshot?
+activate Repo
+Repo -> DB: SELECT tour_closing_checklist
+DB --> Repo: checklist
+Repo --> Svc: data
+deactivate Repo
+Svc --> Ctrl: TourClosingChecklistResponse
+Ctrl --> UI: 200
+deactivate Ctrl
+
+alt snapshot missing — generate
+  Actor -> UI: generate report snapshot
+  UI -> Ctrl: POST .../closing/report/generate
+  activate Ctrl
+  Ctrl -> Svc: generateReport(planId, actorId)
+  activate Svc
+  alt closing gates not ready (BR-105)
+    Svc --> Ctrl: 409
+    Ctrl --> UI: 409
+    UI --> Actor: complete closing gates first
+  else OK
+    Svc -> Repo: save reportSnapshot JSON
+    activate Repo
+    Repo -> DB: UPDATE report_snapshot
+    DB --> Repo: ok
+    deactivate Repo
+    Svc --> Ctrl: checklist with snapshot
+    Ctrl --> UI: 200
+  end
+  deactivate Svc
+  deactivate Ctrl
+end
+
+UI --> Actor: view attendance / incidents / feedback sections
+
+opt export Word
+  Actor -> UI: download report
+  UI -> Ctrl: GET .../closing/report/export
+  activate Ctrl
+  Ctrl -> Svc: exportReportDoc(planId)
+  activate Svc
+  Svc -> Export: exportDoc(snapshot)
+  activate Export
+  Export --> Svc: .doc bytes
+  deactivate Export
+  Svc --> Ctrl: bytes
+  deactivate Svc
+  Ctrl --> UI: 200 file
+  deactivate Ctrl
+end
+
+opt approve / reject report
+  Actor -> UI: approve or reject
+  UI -> Ctrl: POST .../closing/report/approve\nor .../report/reject
+  activate Ctrl
+  Ctrl -> Svc: approveReport / rejectReport
+  activate Svc
+  Svc -> Repo: update checklist status
+  Repo -> DB: UPDATE
+  Svc --> Ctrl: checklist
+  deactivate Svc
+  Ctrl --> UI: 200
+  deactivate Ctrl
+end
+deactivate UI
+
+@enduml

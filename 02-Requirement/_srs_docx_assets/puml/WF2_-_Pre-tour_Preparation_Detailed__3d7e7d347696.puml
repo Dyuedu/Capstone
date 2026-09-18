@@ -1,0 +1,79 @@
+@startuml
+title WF2 - Pre-tour Preparation (Detailed)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#C6EFCE|Tour Operator|
+start
+:1. Claim operation plan;
+note right: PENDING_PLANNING -> PLANNING (CLAIM)
+:2. Import & confirm roster;
+note right
+  One Excel upload (single merged sheet) carries:
+  students + parent contact + medical notes,
+  accompanying adults (PH / GVCN / GV),
+  and vehicle grouping (So xe / Loai Xe).
+  Then confirm & lock the roster.
+end note
+:3. Assign resources per vehicle;
+note right
+  Per operation_vehicles row (field-management unit,
+  seeded from booking_version_vehicles):
+  real vehicle + plate, driver (name / phone),
+  tour guide, tracking device.
+end note
+:4. Upload & verify insurance; manage prep tasks;
+:5. Dispatch consent & invitations;
+note right
+  Fan-out to 3 services: parent consent package,
+  parent account invitations, accompanying field invitations.
+end note
+|#DDEBF7|Parent|
+:6. Accept invitation & link child (OTP);
+:7. Submit public / trip consents;
+:8. Enroll linked student face;
+|#E2EFDA|Teacher|
+:9. Enroll student face (fallback);
+|#F8CBAD|System|
+:10. Face consent deadline auto-decline;
+:11. Invitation expiry & face reminder jobs;
+|#C6EFCE|Tour Operator|
+repeat
+  :12. Submit operation plan for review;
+  note right: PLANNING -> IN_REVIEW (SUBMIT)
+  |#FFF2CC|Tour Manager|
+  :13. Review operation plan;
+  backward:14. Return plan for rework;
+  note right: IN_REVIEW -> PLANNING (RETURN)
+repeat while (15. Approved?) is (no) not (yes)
+:16. Approve operation plan;
+note right: IN_REVIEW -> APPROVED (APPROVE)
+|#C6EFCE|Tour Operator|
+repeat
+  :17. Run ready-check (hard gate);
+  backward:18. Fix missing items;
+repeat while (19. Ready-check passed?) is (no) not (yes)
+:20. Lock plan to READY;
+note right
+  APPROVED -> READY (LOCK)
+  GPS vehicle/tracker assignments become active at READY
+end note
+stop
+@enduml

@@ -2,71 +2,43 @@
 # LOCAL development stack only
 #   cp .env.example .env && docker compose up -d
 #   Face: docker compose --profile face up -d
-#   LiveKit self-host: docker compose --profile livekit up -d
+#
+# Import a full SQL dump into local Postgres (pgvector):
+#   docker compose -f docker-compose.import-backup.yml up -d
+#   See scripts/IMPORT_BACKUP.md
 #
 # Production / VPS uses a separate file — do not overlay this:
 #   docker compose -f docker-compose.prod.yml up -d
 ###############################################################################
 services:
-  mqtt-init:
-    build:
-      context: ./mosquitto
-      dockerfile: Dockerfile.init
-    restart: "no"
-    environment:
-      MQTT_DYNSEC_ADMIN_USERNAME: ${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}
-      MQTT_DYNSEC_ADMIN_PASSWORD: ${MQTT_DYNSEC_ADMIN_PASSWORD:-local-mqtt-service-password-change-me}
-      MQTT_TLS_TRUSTSTORE_PASSWORD: ${MQTT_TLS_TRUSTSTORE_PASSWORD:-local-mqtt-truststore-password-change-me}
-    volumes:
-      - ventourkid_mqtt_certs:/mosquitto/certs
-      - ventourkid_mqtt_dynsec:/mosquitto/dynamic-security
-      - ventourkid_mqtt_data:/mosquitto/data
 
-  mqtt:
-    image: eclipse-mosquitto:2.0.22
-    container_name: ventourkid-mqtt
+  # Optional empty local database (init_database_redesigned.sql). Default stack
+  # uses POSTGRES_* in .env. To restore public_backup_0909.sql instead, use
+  # docker-compose.local-db.yml — do not start both on port 5432.
+  postgres:
+    profiles: ["local-postgres"]
+    image: postgres:17-alpine
+    container_name: ventourkid-postgres
     restart: unless-stopped
     environment:
-      MQTT_DYNSEC_ADMIN_USERNAME: ${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}
-      MQTT_DYNSEC_ADMIN_PASSWORD: ${MQTT_DYNSEC_ADMIN_PASSWORD:-local-mqtt-service-password-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-ventourkids}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports:
-      - "${TRACKING_MQTT_TLS_PORT:-8883}:8883"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-      - ventourkid_mqtt_certs:/mosquitto/certs:ro
-      - ventourkid_mqtt_dynsec:/mosquitto/dynamic-security
-      - ventourkid_mqtt_data:/mosquitto/data
-    depends_on:
-      mqtt-init:
-        condition: service_completed_successfully
+      - ventourkid_postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_database_redesigned.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
     healthcheck:
-      test: [ "CMD-SHELL", "mosquitto_sub -h localhost -p 8883 --cafile /mosquitto/certs/ca.crt --insecure -u \"$${MQTT_DYNSEC_ADMIN_USERNAME}\" -P \"$${MQTT_DYNSEC_ADMIN_PASSWORD}\" -t '$$SYS/broker/uptime' -C 1 -W 5 >/dev/null" ]
-      interval: 10s
-      timeout: 7s
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-ventourkids}" ]
+      interval: 5s
+      timeout: 3s
       retries: 10
-      start_period: 10s
-
-  livekit:
-    image: livekit/livekit-server:latest
-    container_name: ventourkid-livekit
-    profiles:
-      - livekit
-    restart: unless-stopped
-    command: --config /etc/livekit.yaml
-    ports:
-      - "7880:7880" # HTTP (API + WebSocket signaling)
-      - "7881:7881" # TURN over TLS
-      - "7882:7882/udp" # RTC / UDP media
-    volumes:
-      - ./livekit.yaml:/etc/livekit.yaml:ro
-    depends_on:
-      - redis
-    environment:
-      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-devkey}: ${LIVEKIT_API_SECRET:-dev-local-livekit-secret-1234567890}"
-      LIVEKIT_REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      start_period: 5s
 
   redis:
     image: redis:7-alpine
+    container_name: ventourkid-redis
     restart: unless-stopped
     command: >
       sh -c 'if [ -n "$$REDIS_PASSWORD" ]; then
@@ -76,8 +48,8 @@ services:
       fi'
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-    expose:
-      - "6379"
+    ports:
+      - "6379:6379"
     volumes:
       - ventourkid_redis_data:/data
     healthcheck:
@@ -107,6 +79,7 @@ services:
 
   insightface:
     image: ventourkid-insightface:local
+    pull_policy: build
     build:
       context: ./05-Development/insightface-service
       dockerfile: Dockerfile
@@ -119,8 +92,8 @@ services:
       INSIGHTFACE_PROVIDERS: ${INSIGHTFACE_PROVIDERS:-CPUExecutionProvider}
       INSIGHTFACE_DET_WIDTH: ${INSIGHTFACE_DET_WIDTH:-960}
       INSIGHTFACE_DET_HEIGHT: ${INSIGHTFACE_DET_HEIGHT:-960}
-      INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.63}
-      INSIGHTFACE_CANDIDATE_THRESHOLD: ${INSIGHTFACE_CANDIDATE_THRESHOLD:-0.50}
+      INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.55}
+      INSIGHTFACE_CANDIDATE_THRESHOLD: ${INSIGHTFACE_CANDIDATE_THRESHOLD:-0.45}
       INSIGHTFACE_TOP_K: ${INSIGHTFACE_TOP_K:-1}
       INSIGHTFACE_DB_SEARCH_ENABLED: ${INSIGHTFACE_DB_SEARCH_ENABLED:-true}
       POSTGRES_URL: ${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}
@@ -138,8 +111,10 @@ services:
       timeout: 5s
       retries: 20
       start_period: 45s
+
   ventourkid-api:
     image: ventourkid-api:local
+    pull_policy: build
     build:
       context: ./05-Development/ventourkid-api
       dockerfile: Dockerfile
@@ -147,9 +122,12 @@ services:
     env_file:
       - .env
     environment:
-      POSTGRES_URL: ${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}
+      # Do not override .env with the optional local postgres service.
+      # Local Docker connects to Supabase by default.
+      POSTGRES_URL: ${POSTGRES_DOCKER_URL:-${POSTGRES_URL:?Set Supabase PostgreSQL JDBC URL in .env}}
       POSTGRES_USER: ${POSTGRES_USER:?Set Supabase PostgreSQL user in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set Supabase PostgreSQL password in .env}
+      FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase-service-account.json
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
@@ -174,9 +152,6 @@ services:
       EMAIL_OTP_FROM_NAME: ${EMAIL_OTP_FROM_NAME:-${OTP_MAIL_FROM_NAME:-VentourKids}}
       EMAIL_OTP_SUBJECT: ${EMAIL_OTP_SUBJECT:-${OTP_MAIL_SUBJECT:-Mã xác thực VentourKids}}
       EMAIL_OTP_TEXT_TEMPLATE: ${EMAIL_OTP_TEXT_TEMPLATE:-${OTP_MAIL_TEXT_TEMPLATE:-Mã xác thực VentourKids của bạn là %s.}}
-      LIVEKIT_SERVER_URL: ${LIVEKIT_SERVER_URL:?Set LIVEKIT_SERVER_URL in .env}
-      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY in .env}
-      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET in .env}
       AWS_ACCESS_KEY: ${AWS_ACCESS_KEY:?Set AWS_ACCESS_KEY in .env}
       AWS_SECRET_KEY: ${AWS_SECRET_KEY:?Set AWS_SECRET_KEY in .env}
       AWS_REGION: ${AWS_REGION:-ap-southeast-1}
@@ -191,18 +166,10 @@ services:
       MAP4D_DETAIL_PATH: ${MAP4D_DETAIL_PATH:-place/detail/{id}}
       MAP4D_DEFAULT_SIZE: ${MAP4D_DEFAULT_SIZE:-5}
       MAP4D_TIMEOUT_SECONDS: ${MAP4D_TIMEOUT_SECONDS:-10}
-      # SMS
-      SMS_GATEWAY_URL: ${SMS_GATEWAY_URL:-}
-      SMS_GATEWAY_TOKEN: ${SMS_GATEWAY_TOKEN:-}
-      SMS_GATEWAY_TIMEOUT_SECONDS: ${SMS_GATEWAY_TIMEOUT_SECONDS:-30}
-      SMS_OTP_TEMPLATE: ${SMS_OTP_TEMPLATE:-VK %s}
       # Parent invitation
       PARENT_INVITE_PUBLIC_BASE_URL: ${PARENT_INVITE_PUBLIC_BASE_URL:-https://ventourkids.io.vn}
       PARENT_INVITE_TTL_HOURS: ${PARENT_INVITE_TTL_HOURS:-72}
       PARENT_INVITE_CHALLENGE_TTL_SECONDS: ${PARENT_INVITE_CHALLENGE_TTL_SECONDS:-900}
-      PARENT_INVITE_SMS_OBFUSCATE_URL: ${PARENT_INVITE_SMS_OBFUSCATE_URL:-true}
-      PARENT_INVITE_SMS_TEMPLATE: ${PARENT_INVITE_SMS_TEMPLATE:-}
-      PARENT_INVITE_FIELD_SMS_TEMPLATE: ${PARENT_INVITE_FIELD_SMS_TEMPLATE:-}
       # OpenAI / AI
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com}
@@ -214,7 +181,9 @@ services:
       AI_CACHE_ENABLED: ${AI_CACHE_ENABLED:-true}
       AI_CACHE_FILE_PATH: ${AI_CACHE_FILE_PATH:-./data/ai-knowledge-vectors.json}
       INSIGHTFACE_ENABLED: ${INSIGHTFACE_ENABLED:-true}
-      INSIGHTFACE_BASE_URL: ${INSIGHTFACE_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_BASE_URL: ${INSIGHTFACE_DOCKER_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_DOCKER_BASE_URL: ${INSIGHTFACE_DOCKER_BASE_URL:-http://insightface:8088}
+      INSIGHTFACE_FALLBACK_BASE_URLS: ${INSIGHTFACE_FALLBACK_BASE_URLS:-http://host.docker.internal:${INSIGHTFACE_PORT:-8088},http://localhost:${INSIGHTFACE_PORT:-8088}}
       INSIGHTFACE_API_KEY: ${INSIGHTFACE_API_KEY:-}
       INSIGHTFACE_MATCH_THRESHOLD: ${INSIGHTFACE_MATCH_THRESHOLD:-0.63}
       ELASTICSEARCH_HOST: elasticsearch
@@ -228,35 +197,27 @@ services:
       # Kafka (in-compose hostname)
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_ENABLED: ${KAFKA_ENABLED:-true}
-      # MQTT — always Docker Mosquitto TLS (ignore local tcp://localhost from .env)
-      TRACKING_MQTT_ENABLED: ${TRACKING_MQTT_ENABLED:-true}
-      TRACKING_MQTT_BROKER_URL: ssl://mqtt:8883
-      TRACKING_MQTT_TOPIC: ${TRACKING_MQTT_TOPIC:-$$share/ventourkids-ingestors/ventourkids/v1/devices/+/telemetry}
-      TRACKING_MQTT_CLIENT_ID: ${TRACKING_MQTT_CLIENT_ID:-ventourkids-api-tracking-ingestion}
-      TRACKING_MQTT_USERNAME: ${TRACKING_MQTT_USERNAME:-${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}}
-      TRACKING_MQTT_PASSWORD: ${TRACKING_MQTT_PASSWORD:-${MQTT_DYNSEC_ADMIN_PASSWORD:-local-mqtt-service-password-change-me}}
-      TRACKING_MQTT_QOS: ${TRACKING_MQTT_QOS:-1}
-      TRACKING_MQTT_COMPLETION_TIMEOUT_MILLIS: ${TRACKING_MQTT_COMPLETION_TIMEOUT_MILLIS:-5000}
-      TRACKING_MQTT_REQUIRE_TLS: "true"
-      TRACKING_MQTT_TRUST_STORE: /run/mqtt-certs/truststore.p12
-      TRACKING_MQTT_TRUST_STORE_PASSWORD: ${TRACKING_MQTT_TRUST_STORE_PASSWORD:-${MQTT_TLS_TRUSTSTORE_PASSWORD:-local-mqtt-truststore-password-change-me}}
-      TRACKING_MQTT_TRUST_STORE_TYPE: PKCS12
-      TRACKING_BROKER_PROVISIONING_ENABLED: ${TRACKING_BROKER_PROVISIONING_ENABLED:-true}
-      MQTT_DYNSEC_ADMIN_USERNAME: ${MQTT_DYNSEC_ADMIN_USERNAME:-ventourkids-api}
-      MQTT_DYNSEC_ADMIN_PASSWORD: ${MQTT_DYNSEC_ADMIN_PASSWORD:-local-mqtt-service-password-change-me}
+
     expose:
       - "8080"
+    ports:
+      - "${API_PORT:-8080}:8080"
     volumes:
       - ventourkid_api_data:/app/data
-      - ventourkid_mqtt_certs:/run/mqtt-certs:ro
+      # The Firebase Admin key stays outside the repository. Mount it read-only
+      # because a Windows host path is not valid inside the Linux API container.
+      - type: bind
+        source: ${FIREBASE_CREDENTIALS_PATH:?Set FIREBASE_CREDENTIALS_PATH in .env}
+        target: /run/secrets/firebase-service-account.json
+        read_only: true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       redis:
         condition: service_healthy
       kafka:
         condition: service_healthy
       elasticsearch:
-        condition: service_healthy
-      mqtt:
         condition: service_healthy
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP" ]
@@ -346,6 +307,7 @@ services:
 
   ventourkid-web:
     image: ventourkid-web:local
+    pull_policy: build
     build:
       context: ./05-Development/ventourkid-web
       dockerfile: Dockerfile
@@ -353,16 +315,18 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-local}
       WEB_APP_ENV: ${WEB_APP_ENV:-${APP_ENV:-local}}
-      # Behind compose nginx use /api; override in .env for direct Vite → API
-      API_BASE_URL: ${API_BASE_URL:-/api}
-      WEB_API_BASE_URL: ${WEB_API_BASE_URL:-${API_BASE_URL:-/api}}
+      API_BASE_URL: ${API_BASE_URL:-http://localhost:8080/api}
+      WEB_API_BASE_URL: ${WEB_API_BASE_URL:-${API_BASE_URL:-http://localhost:8080/api}}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-${VITE_GOOGLE_CLIENT_ID:-}}
       VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
       MAP4D_WEB_API_KEY: ${MAP4D_WEB_API_KEY:-${WEB_MAP4D_API_KEY:-}}
-      APK_DOWNLOAD_URL: ${APK_DOWNLOAD_URL:-}
-      VITE_APK_DOWNLOAD_URL: ${VITE_APK_DOWNLOAD_URL:-${APK_DOWNLOAD_URL:-}}
     expose:
       - "80"
+    ports:
+      - "${WEB_PORT:-5173}:80"
+    depends_on:
+      ventourkid-api:
+        condition: service_healthy
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null" ]
       interval: 15s
@@ -489,20 +453,8 @@ services:
     depends_on:
       - prometheus
 
-  nginx:
-    image: nginx:alpine
-    restart: unless-stopped
-    ports:
-      - "${HTTP_PORT:-18080}:80"
-    volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-    depends_on:
-      ventourkid-api:
-        condition: service_healthy
-      ventourkid-web:
-        condition: service_healthy
-
 volumes:
+  ventourkid_postgres_data:
   ventourkid_redis_data:
   ventourkid_kafka_data:
   ventourkid_prometheus_data:
@@ -510,6 +462,3 @@ volumes:
   ventourkid_insightface_models:
   ventourkid_es_data:
   ventourkid_api_data:
-  ventourkid_mqtt_certs:
-  ventourkid_mqtt_dynsec:
-  ventourkid_mqtt_data:

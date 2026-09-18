@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+title Parent Submit Trip Consents Sequence Diagram
+skinparam shadowing false
+actor "Parent" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "ParentChildController" as Ctrl
+participant "ParentConsentService" as Svc
+participant "ParentLinkRepository" as Link
+participant "AuthorizationRecordRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: parent submits trip consent scopes in-app
+activate UI
+UI -> Ctrl: POST /api/v1/parent/trip-consents
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: submitTripConsents(request, parent)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Parent Submit Trip Consents
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Link: check preconditions / collaborate
+  activate Link
+  Link --> Svc: precondition result
+  deactivate Link
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ParentSubmitTripConsentsEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: scopes GRANTED/DENIED
+    Ctrl --> UI: 200 ApiResponse
+  else child not linked
+    Svc --> Ctrl: 403 PARENT_CHILD_NOT_LINKED
+    Ctrl --> UI: error status + ProblemDetail
+  else tour not eligible
+    Svc --> Ctrl: 409 CONSENT_PRECONDITION_FAILED
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

@@ -1,0 +1,44 @@
+@startuml Rbac_Staff_State_Diagram
+title 2.1.5 RBAC & Staff Accounts
+skinparam shadowing false
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam ArrowThickness 1.4
+
+skinparam state {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+    FontName Arial
+    FontSize 15
+    AttributeFontSize 12
+    AttributeFontColor black
+}
+
+skinparam arrow {
+    Color black
+    FontColor black
+    FontName Arial
+    FontSize 13
+}
+
+[*] --> Active
+Active --> Locked : lock
+Locked --> [*]
+
+state Active
+Active : status = ACTIVE
+Active : one of 8 roles
+Active : [create staff] start here
+Active : [change role] stay
+Active : [save permissions] stay
+Active : [ANONYMIZED] cannot modify
+
+state Locked
+Locked : status = LOCKED
+Locked : all refresh revoked
+Locked : login blocked
+Locked : [unlock] back to Active
+
+@enduml

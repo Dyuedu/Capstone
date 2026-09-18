@@ -1,9 +1,11 @@
-# KTBMS-DESTINATION-TDD-003 — TrackAsia Autocomplete Test Specification
+# KTBMS-DESTINATION-TDD-003 — Map Autocomplete Test Specification
 
 **Document ID:** `KTBMS-DESTINATION-TDD-003`
-**Version:** `1.0`
-**Date:** `2026-07-15`
-**Status:** `Draft`
+**Version:** `2.0`
+**Date:** `2026-07-29`
+**Status:** `Reconciled to code — TrackAsia → Map4D`
+
+> **⚠ Đối chiếu code (2026-07-29):** nhà cung cấp bản đồ thực tế là **Map4D** (`features/destination/api/map4dApi.js` + `map4dApi.test.js`), KHÔNG phải TrackAsia. Test bám `map4dApi` (autocomplete + place details → fill address/lat/long). Backend không có endpoint autocomplete (FE-only). Xem `KTBMS-DESTINATION-EDS-003` v2.0.
 **Standard:** ISO/IEC/IEEE 29119-3:2021
 **Author:** `Codex — Engineering Assistant`
 **Reviewed by:** `[ ] Pending`

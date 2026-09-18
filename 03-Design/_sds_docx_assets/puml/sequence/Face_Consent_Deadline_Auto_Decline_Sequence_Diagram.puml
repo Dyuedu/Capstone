@@ -1,0 +1,59 @@
+@startuml
+!pragma layout smetana
+title Face Consent Deadline Auto-Decline Sequence Diagram
+skinparam shadowing false
+actor "Scheduler" as Actor
+participant "FaceConsentDeadlineJob" as Job
+participant "FaceConsentDeadlineService" as Svc
+participant "AuthorizationRecordRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+participant "AuditLogService" as Audit
+
+Actor -> Job: cron trigger (scheduled)
+activate Job
+Job -> Svc: autoDeclineExpired()
+activate Svc
+Svc -> Repo: findExpiredPendingFace(now)
+activate Repo
+Repo -> DB: SELECT authorization_records WHERE FACE_ATTENDANCE PENDING AND deadline_at < now
+DB --> Repo: pending rows
+Repo --> Svc: List<AuthorizationRecord>
+deactivate Repo
+alt expired PENDING FACE rows exist
+  loop each expired authorization_record
+    Svc -> Svc: mark DENIED (default-deny)
+    Svc -> Repo: save(record status=DENIED)
+    activate Repo
+    Repo -> DB: UPDATE status=DENIED, decided_at
+    DB --> Repo: ok
+    Repo --> Svc: updated
+    deactivate Repo
+    opt notify parent contact
+      Svc -> Notify: consentAutoDeclined(record)
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+  end
+  Svc -> Repo: saveAll batch flush
+  activate Repo
+  Repo --> Svc: declinedCount
+  deactivate Repo
+  Svc -> Events: publish(FaceConsentAutoDeclinedEvent)
+  activate Events
+  Events --> Svc: published
+  deactivate Events
+  Svc -> Audit: writeJobResult(declinedCount)
+  activate Audit
+  Audit --> Svc: logged
+  deactivate Audit
+  Svc --> Job: declinedCount > 0
+else no expired rows
+  Svc --> Job: declinedCount = 0 (no-op)
+end
+deactivate Svc
+Job --> Actor: job finished
+deactivate Job
+@enduml

@@ -1,0 +1,82 @@
+@startuml
+title WF3 - Tour Execution & Safety Monitoring
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  FontSize 11
+  FontName Arial
+}
+skinparam arrow {
+  Color #222222
+  Thickness 1.25
+}
+skinparam swimlane {
+  BorderThickness 2.5
+  BorderColor #000000
+  TitleFontStyle bold
+  TitleFontSize 12
+}
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #222222
+|#DDEBF7|Guide / Teacher|
+|#FFF2CC|Tour Manager|
+start
+:1. Start operation plan;
+note right: READY -> IN_PROGRESS (START); Booking -> ONGOING (SYSTEM)
+|#DDEBF7|Guide / Teacher|
+:2. Update pre-trip checklist;
+:3. Confirm vehicle inspection;
+|#F8CBAD|System|
+:4. Validate start gates;
+note right: roster / ready / locks
+:5. Provision GPS device & ingest telemetry;
+:6. Update location snapshot & stream realtime tracking;
+note right: Continuous SSE, bounded to [START, END]
+fork
+  |#DDEBF7|Guide / Teacher|
+  repeat
+    partition "Per checkpoint" {
+      :7. Start attendance session;
+      :8. Capture face attendance;
+      :9. Override attendance record;
+      :10. Complete attendance checkpoint;
+      :11. Close attendance session;
+      fork
+        :12. Upload tour media;
+      fork again
+        :13. Start livestream;
+        :14. Broadcast to authorized parents;
+        :15. Stop livestream;
+      end fork
+    }
+  repeat while (16. More checkpoints?) is (yes) not (no)
+  :17. Record vehicle departure / arrival;
+fork again
+  |#DDEBF7|Guide / Teacher|
+  fork
+    :18. Replace tracker by QR scan;
+  fork again
+    :19. Report incident;
+    note right: Event-driven, any time, independent of tracking.\nTypes: medical / injury / behavioral / lost student / delay / ...\nSnapshots last_checkpoint_id + tracker (context, not checkpoint-scoped).
+    |#FFF2CC|Tour Manager|
+    :20. Acknowledge -> escalate (if needed) -> resolve;
+    note right: OPEN -> ACKNOWLEDGED -> (ESCALATED) -> RESOLVED -> CLOSED
+    :21. View incident statistics;
+    |#F8CBAD|System|
+    :22. Notify affected parents;
+  end fork
+fork again
+  |#C6EFCE|Parent|
+  :23. Monitor own child on tour: location / livestream / media / alerts;
+  note right: Row-level scope - own child only
+end fork
+|#F8CBAD|System|
+:24. Moderate media queue;
+:25. Accept offline sync when reconnected;
+|#DDEBF7|Guide / Teacher|
+:26. Press END;
+note right: -> WF5 Tour Closing & Evaluation
+stop
+@enduml

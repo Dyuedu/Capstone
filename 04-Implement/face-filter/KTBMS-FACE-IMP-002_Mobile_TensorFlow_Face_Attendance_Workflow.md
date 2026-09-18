@@ -1,5 +1,38 @@
 # KTBMS-FACE-IMP-002 - Mobile Local ONNX Face Attendance Workflow
 
+> **⚠ Đối chiếu code (2026-07-29):** model canonical là **InsightFace ONNX 512-dim `buffalo_l`** (SHARED-CORE §3) — mobile phải xuất embedding **InsightFace-compatible 512-dim** (không phải mobilefacenet 192-dim của bản kế hoạch cũ `photoAlbum-mobilefacenet192-worker-plan`). **Mobile upload parity:** mobile có thể GỬI ẢNH để server tính embedding (`POST /api/v1/face/enrollments/image`, `/attendance/captures/image`) HOẶC gửi embedding on-device (`POST /enrollments` JSON) — cả 2 phải cùng không gian 512-dim. *(mobile Flutter + insightface-service Python ngoài phạm vi đối chiếu này.)*
+
+> **⚠ Đối chiếu code (2026-08-21) — vá lỗi pipeline camera/detection Android, xác nhận trên thiết
+> bị thật (log `[FaceTiming]`/`[FaceScan]`, không phải suy đoán):**
+> - **Độ phân giải camera** (`live_face_capture_panel.dart::_startCamera()`): trước đây thử
+>   `ResolutionPreset.low` trước (log xác nhận ra ảnh 240x320 — quá nhỏ để ML Kit định landmark ổn
+>   định), lý do ban đầu là né lỗi CameraX "no supported surface combination" khi kết hợp
+>   `ImageAnalysis` (stream) + `ImageCapture`. Từ khi Android bị rollback hẳn về vòng lặp chụp tĩnh
+>   định kỳ (không còn dùng `startImageStream`, xem điểm tiếp theo), rủi ro đó không còn áp dụng —
+>   đã đổi thứ tự thử thành `medium` trước, `low` chỉ còn là phương án cuối.
+> - **`_startScanLoop()` — đã thử bật `startImageStream` cho Android (né §6.3 cũ), rồi ĐẢO NGƯỢC
+>   sau khi lộ lỗi thật trên máy:** ảnh từ stream khiến vùng nhận diện bị lệch tâm (phải đưa mặt
+>   lệch trái-trên mới bắt được) và chập chờn ổn định/mất ngay sau đó — nguyên nhân là
+>   `controller.value.deviceOrientation` (dùng để tính góc xoay ảnh cho ML Kit) không ổn định
+>   trên CameraX Android trong thực tế, khác hẳn đường `takePicture()`→JPEG (đọc góc xoay từ EXIF,
+>   tin cậy). Android hiện **quay lại vĩnh viễn** vòng lặp chụp tĩnh (không còn là "chưa làm", mà
+>   là "đã thử, không dùng được, quay lại có chủ đích") — §6.3 của `IMP-007` nên coi là đã trả lời.
+> - **Bug EXIF orientation bake-2-lần**: `assessImage()`/`createEmbedding()` từng để ML Kit tự đọc
+>   EXIF của file gốc (có thể chưa bake) trong khi phần code tính `imageWidth`/`imageHeight` lại tự
+>   bake riêng — 2 bên không đảm bảo cùng hệ quy chiếu (pitfall đã biết của `camera` plugin, xem
+>   flutter/flutter#28180/#35334/#153667) → landmark/vector méo. Sửa bằng `_bakeOrientationOnce()`
+>   dùng chung 1 lần, cả ML Kit lẫn code tự tính đều đọc từ ảnh đã bake sẵn.
+> - **Khung theo dõi mặt không bao giờ hiện** — không phải lỗi camera/ML Kit, mà lỗi Flutter
+>   framework thật: `AnimatedPositioned` phải là con trực tiếp của `Stack`, code cũ đặt nó trong
+>   `LayoutBuilder` (chen giữa `Stack` cha) → Flutter từ chối render, im lặng không báo UI. Đã sửa
+>   bằng cách lồng thêm 1 `Stack` bên trong `LayoutBuilder`.
+> - **Bỏ upscale-lên-720px** trong `normalizeJpegForUpload()` — không còn ý nghĩa vì (a) ảnh luôn
+>   bị crop xuống 112x112 trước khi vào model dù gốc to hay nhỏ, (b) ảnh không còn gửi lên server
+>   nữa (xem `IMP-007` — fallback ảnh đã tắt) nên không cần kích thước tối thiểu để hiển thị.
+>
+> Chi tiết đầy đủ + phần rollout/Kafka liên quan: xem `KTBMS-FACE-IMP-007` (khối "Đối chiếu code
+> 2026-08-21").
+
 > Current implementation direction (2026-07-15): mobile attendance should use
 > local InsightFace-compatible ONNX inference and the shared face core described
 > in `KTBMS-FACE-MEDIA-SHARED-CORE.md`. Existing TensorFlow Lite references and

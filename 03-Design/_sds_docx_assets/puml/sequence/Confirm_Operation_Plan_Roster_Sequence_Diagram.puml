@@ -1,0 +1,86 @@
+@startuml
+!pragma layout smetana
+title Confirm Operation Plan Roster Sequence Diagram
+skinparam shadowing false
+actor "Tour Operator Staff" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "OperationPlanController" as Ctrl
+participant "OperationPlanService" as Svc
+participant "SchoolAuthorizationService" as School
+participant "PhoneAttestationService" as Attest
+participant "RosterConfirmValidator" as Val
+participant "OperationPlanRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: confirm operation plan roster
+activate UI
+UI -> Ctrl: POST /api/v1/operation-plans/{id}/confirm-roster
+activate Ctrl
+Ctrl -> Sec: authenticate
+activate Sec
+alt authenticated
+  Sec --> Ctrl: principal
+  deactivate Sec
+  Ctrl -> Svc: confirmRoster(id, actor)
+  activate Svc
+  Svc -> Repo: getOrThrow(planId)
+  activate Repo
+  Repo -> DB: SELECT plan + roster
+  DB --> Repo: aggregate
+  Repo --> Svc: OperationPlan
+  deactivate Repo
+  alt ONLINE school-rep path
+    Svc -> School: assertRepOfSchool(actor, schoolId)
+    activate School
+    School --> Svc: OK / FORBIDDEN
+    deactivate School
+  else OFFLINE phone attestation path
+    Svc -> Attest: verifyPhoneAttestation(actor, plan)
+    activate Attest
+    Attest --> Svc: OK / FORBIDDEN
+    deactivate Attest
+  end
+  Svc -> Val: validateRosterConfirmable(plan)
+  activate Val
+  alt roster complete (students + medical)
+    Val --> Svc: OK
+    deactivate Val
+    Svc -> Repo: save(rosterConfirmed=true)
+    activate Repo
+    Repo -> DB: UPDATE
+    DB --> Repo: ok
+    Repo --> Svc: OperationPlan
+    deactivate Repo
+    Svc -> Events: publish(RosterConfirmedEvent)
+    activate Events
+    Events --> Svc: published
+    deactivate Events
+    Svc -> Notify: notifyOps(rosterConfirmed)
+    activate Notify
+    Notify --> Svc: queued
+    deactivate Notify
+    Svc --> Ctrl: rosterConfirmed=true
+    Ctrl --> UI: 200
+  else empty/incomplete roster
+    Val --> Svc: ROSTER_NOT_CONFIRMABLE
+    deactivate Val
+    Svc --> Ctrl: 409 ROSTER_NOT_CONFIRMABLE
+    Ctrl --> UI: 409
+  end
+  opt auth/attestation failed
+    Svc --> Ctrl: 403 ROSTER_CONFIRM_FORBIDDEN
+    Ctrl --> UI: 403
+  end
+  deactivate Svc
+else auth failed
+  Sec --> Ctrl: 401
+  deactivate Sec
+  Ctrl --> UI: 401
+end
+deactivate Ctrl
+UI --> Actor: confirmed / error
+deactivate UI
+@enduml

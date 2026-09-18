@@ -5,8 +5,15 @@
 | Document ID | `KTBMS-FACE-MEDIA-SHARED-CORE` |
 | Module | Face Attendance / Media / Search |
 | Feature | Shared face profile, embedding, model, preprocessing, and similarity contract |
-| Status | Current implementation reference |
-| Date | 2026-07-15 |
+| Status | Current implementation reference — reconciled to code 2026-07-29 |
+| Date | 2026-07-29 |
+
+> **✅ Đối chiếu code (2026-07-29):** tài liệu này KHỚP code. Xác nhận:
+> - **Face matching = pgvector** (`FaceVectorService` + `JdbcTemplate`, bảng `face_embedding`, cosine `<=>`, InsightFace **512-dim** `buffalo_l`). **Image/photo search = Elasticsearch** (feature riêng `features.search`, sync qua Kafka `elasticsearch_sync_outbox` — chỉ metadata media đã duyệt). Đây là 2 thứ KHÁC nhau (khớp §5/§7). Embedding qua `InsightFaceClient` (gọi insightface-service) hoặc mobile on-device gửi embedding 512-dim.
+> - **API surface (`FaceVectorController` @ `/api/v1/face`):** `GET /students/{id}/status` · `POST /enrollments` (JSON embedding) · `/enrollments/image` (multipart) · `/enrollments/multi-angle` + `/multi-angle/update` (center/right/left/up/down) · `POST /search` · `GET /offline/active-tours/{tourId}/embeddings` · `POST /attendance/captures` + `/captures/image`.
+> - **RBAC (mới):** endpoint attendance + offline-templates gác bằng `AttendanceSecurityExpressions.CAN_OPERATE_ATTENDANCE` (role hoặc `ATTENDANCE_OPERATE`, merge JWT khi thiếu DB grant); có **parent face attendance authorization** gắn Operation Plan (commits gần đây). Enrollment không gác `@PreAuthorize` (chỉ Authentication).
+> - Bảng khớp: `face_embedding`, `face_attendance_match_log`, `media_face_matches`, `attendance_records`. `ddl-auto: none`.
+> *(insightface-service Python + mobile Flutter nằm ngoài phạm vi đối chiếu này.)*
 
 ## 1. Purpose
 

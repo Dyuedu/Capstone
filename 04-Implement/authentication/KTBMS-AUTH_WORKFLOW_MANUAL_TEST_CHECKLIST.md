@@ -1,5 +1,7 @@
 # AUTH WORKFLOW MANUAL TEST CHECKLIST
 
+> **✅ Đối chiếu code (2026-07-29):** các flow REGISTER/LOGIN/REFRESH/LOGOUT/REQUEST-API dưới đây khớp code hiện tại. Bổ sung cần test thêm: **PASSWORD RESET** (`/auth/password-reset/otp/send` → `/auth/password-reset`, OTP + `newPassword`/`confirmPassword`, thu hồi refresh session sau reset) và **GOOGLE LOGIN** (`/auth/google-login`). Refresh session lưu **Redis** (không phải Postgres). Chi tiết: `KTBMS-IAM-EDS-004` v1.1.
+
 ## 1. Ket luan doi chieu nhanh
 
 | Flow | Tieu chi | Trang thai sau update |

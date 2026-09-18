@@ -1,0 +1,1 @@
+Quick local non-functional run at 2026-08-11T14:30:15.8337667+07:00. k6 uses grafana/k6 Docker image. BASE_URL=http://ventourkid-api:8080. Web URL=http://localhost:18080. Supabase DB, no Postgres Docker.

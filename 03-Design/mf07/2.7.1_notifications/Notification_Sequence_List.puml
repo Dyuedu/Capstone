@@ -1,0 +1,55 @@
+@startuml Notification_Sequence_List
+title 2.7.1 Notifications — Sequence 1/3: List & mark-read (UC-075)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor User
+participant "Web / Mobile\nNotificationsPage" as Client
+participant NotificationController as Ctrl
+participant NotificationService as Svc
+database PostgreSQL
+
+User -> Client: open inbox
+activate Client
+Client -> Ctrl: GET /api/v1/notifications?filter=ALL
+activate Ctrl
+Ctrl -> Svc: listInbox(accountId, filter)
+activate Svc
+Svc -> PostgreSQL: recipients for this account
+Svc --> Ctrl: page + unreadCount
+Ctrl --> Client: 200
+deactivate Svc
+deactivate Ctrl
+Client --> User: list
+
+User -> Client: open item
+Client -> Ctrl: PATCH /api/v1/notifications/{recipientId}/read
+activate Ctrl
+Ctrl -> Svc: markRead(accountId, recipientId)
+activate Svc
+Svc -> PostgreSQL: load recipient
+
+alt not this account
+  Svc --> Ctrl: 404 NOT_RECIPIENT_NOT_FOUND
+  Ctrl --> Client: 404
+else already READ
+  Svc --> Ctrl: current row
+  Ctrl --> Client: 200
+  Client --> User: stay READ
+else OK
+  Svc -> PostgreSQL: set readAt
+  Svc --> Ctrl: read=true
+  Ctrl --> Client: 200
+  Client --> User: UNREAD → READ
+end
+deactivate Svc
+deactivate Ctrl
+deactivate Client
+
+note over User, PostgreSQL
+  Filter ALL / UNREAD / ACTIVITY / SAFETY.
+  PATCH /read-all sets every row READ.
+end note
+
+@enduml

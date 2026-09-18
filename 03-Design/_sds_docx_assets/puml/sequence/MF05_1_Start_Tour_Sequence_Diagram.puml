@@ -1,0 +1,62 @@
+@startuml
+!pragma layout smetana
+title MF05.1 Start Tour Sequence Diagram\n(READY → IN_PROGRESS; no dedicated catalogue UC)
+skinparam shadowing false
+
+actor "Tour Operator Staff / Tour Manager" as Actor
+participant "WebApp / MobileApp" as UI
+participant "OperationPlanController" as Ctrl
+participant "OperationPlanService" as Svc
+participant "OperationPlanStateMachine" as SM
+participant "OperationPlanRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: start READY operation plan
+activate UI
+UI -> Ctrl: PATCH /api/v1/operation-plans/{id}/start
+activate Ctrl
+note right of Ctrl: OPERATIONPLAN_MANAGE / APPROVE
+Ctrl -> Ctrl: validate StartPlanRequest (@Valid)
+Ctrl -> Svc: startManually(planId, actor, reason)
+activate Svc
+Svc -> Repo: findById(planId)
+activate Repo
+Repo -> DB: SELECT operation_plans
+DB --> Repo: OperationPlan
+Repo --> Svc: plan
+deactivate Repo
+alt status == READY
+  Svc -> SM: transition(plan, START)
+  activate SM
+  SM --> Svc: IN_PROGRESS
+  deactivate SM
+  Svc -> Repo: save(plan)
+  activate Repo
+  Repo -> DB: UPDATE status=IN_PROGRESS\n(+ booking ONGOING)
+  DB --> Repo: ok
+  Repo --> Svc: persisted
+  deactivate Repo
+  Svc -> Events: publish(OperationPlanStartedEvent)
+  activate Events
+  Events --> Svc: published
+  deactivate Events
+  Svc --> Ctrl: OperationPlanDetailResponse
+  Ctrl --> UI: 200
+  UI --> Actor: tour started
+else status != READY
+  Svc --> Ctrl: 409 OPPLAN_INVALID_STATUS_TRANSITION
+  Ctrl --> UI: 409 ProblemDetail
+  UI --> Actor: cannot start
+end
+deactivate Svc
+deactivate Ctrl
+deactivate UI
+
+note right of Svc
+  Alternative (system): first PICKUP
+  attendance session may auto-START
+  when manual start is not used.
+end note
+
+@enduml

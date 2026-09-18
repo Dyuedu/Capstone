@@ -1,0 +1,57 @@
+@startuml Closing_Report_Sequence_Report
+title 2.7.3 Closing — Sequence 3/3: Generate report (UC-080)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor TM
+participant "Staff Web\nCompletedTourReportDetailPage" as Client
+participant TourClosingController as Ctrl
+participant TourClosingService as Svc
+database PostgreSQL
+
+TM -> Client: open completed tour
+activate Client
+Client -> Ctrl: GET /api/v1/operation-plans/{id}/closing
+activate Ctrl
+Ctrl -> Svc: getOrCreate(id)
+activate Svc
+Svc -> PostgreSQL: checklist + reportSnapshot
+Svc --> Ctrl: checklist
+Ctrl --> Client: 200
+deactivate Svc
+deactivate Ctrl
+
+TM -> Client: generate / download
+Client -> Ctrl: POST /api/v1/operation-plans/{id}/closing/report/generate
+activate Ctrl
+Ctrl -> Svc: generateReport()
+activate Svc
+
+alt plan not COMPLETED
+  Svc --> Ctrl: 409 CLS-011
+  Ctrl --> Client: 409
+else open attendance sessions
+  Svc --> Ctrl: 409 CLS-012
+  Ctrl --> Client: 409
+else OK
+  Svc -> PostgreSQL: write reportSnapshot
+  Svc --> Ctrl: checklist
+  Ctrl --> Client: 200
+  Client -> Ctrl: GET .../closing/report/export
+  Ctrl -> Svc: exportReportDoc()
+  Svc --> Ctrl: .doc bytes
+  Ctrl --> Client: file
+  Client --> TM: Word report
+end
+deactivate Svc
+deactivate Ctrl
+deactivate Client
+
+note over TM, PostgreSQL
+  Snapshot also auto-writes on close.
+  School / Parent / Teacher POST .../feedback
+  after plan COMPLETED (JSONB, one row per account).
+end note
+
+@enduml

@@ -2,9 +2,11 @@
 # Mẫu Đặc tả Kiểm thử Hướng Phát triển
 
 **Document ID:** `VTK-IAM-TDD-002`
-**Version:** `1.0`
-**Date:** `2026-06-28`
-**Status:** `Draft`
+**Version:** `1.1`
+**Date:** `2026-07-29`
+**Status:** `⚠ Feature CHƯA implement`
+
+> **⚠ Đối chiếu code (2026-07-29):** luồng Admin duyệt đại diện trường **chưa được build** — code auto-approve sau xác minh SĐT (`SchoolRepresentativeRegistrationService.verifyPhoneOtp` → ACTIVE + role + APPROVED). Không có endpoint `/api/v1/admin/school-registrations/*` để test. Các test-case dưới là cho THIẾT KẾ tương lai (`KTBMS-IAM-EDS-002` banner). Test hiện có nên phủ luồng auto-approve + `KTBMS-IAM-TDD-001` (registration).
 **Standard:** ISO/IEC/IEEE 29119-3:2021 — Software Testing Part 3: Test Documentation
 **Author:** `Antigravity`
 

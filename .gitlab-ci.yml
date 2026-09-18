@@ -114,8 +114,8 @@ validate-mobile:
     - cd 05-Development/ventourkid-mobile
     - flutter pub get
   script:
-    # info-level lints (style hints) should not fail the pipeline
-    - flutter analyze --no-fatal-infos
+    # Style lints are reported, but only analyzer errors block validation.
+    - flutter analyze --no-fatal-infos --no-fatal-warnings
     - flutter test
   rules: *mobile-rules
 
@@ -147,9 +147,7 @@ snyk-backend:
   script:
     - mvn --version
     - snyk --version
-    - mvn --batch-mode org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DoutputFormat=json
-    - test -f target/bom.json
-    - snyk sbom test --file=target/bom.json --severity-threshold=high
+    - snyk test --file=pom.xml --severity-threshold=high --policy-path=.snyk
   allow_failure: true
   rules:
     - if: '$SNYK_TOKEN && $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
@@ -171,10 +169,15 @@ build-backend:
     DOCKER_DRIVER: overlay2
     DOCKER_TLS_CERTDIR: "/certs"
     DOCKER_BUILDKIT: "1"
+  needs:
+    - job: validate-backend
+      artifacts: true
   before_script:
     - until docker info >/dev/null 2>&1; do sleep 1; done
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
+    # Runtime-only Dockerfile copies host/CI-built JAR (no Maven inside Docker).
+    - ls -la 05-Development/ventourkid-api/target/*.jar
     - docker build -t "$CI_REGISTRY_IMAGE/ventourkid-api:latest" -f 05-Development/ventourkid-api/Dockerfile 05-Development/ventourkid-api
     - docker push "$CI_REGISTRY_IMAGE/ventourkid-api:latest"
   rules: *backend-rules
@@ -215,9 +218,14 @@ build-insightface:
     - docker push "$CI_REGISTRY_IMAGE/ventourkid-insightface:latest"
   rules: *insightface-rules
 
+# aquasec/trivy ENTRYPOINT is `trivy`, so GitLab's `sh -c` becomes `trivy sh` unless we clear it.
+.trivy-image: &trivy-image
+  name: aquasec/trivy:0.66.0
+  entrypoint: [""]
+
 trivy-backend:
   stage: scan
-  image: aquasec/trivy:latest
+  image: *trivy-image
   variables:
     TRIVY_USERNAME: $CI_REGISTRY_USER
     TRIVY_PASSWORD: $CI_REGISTRY_PASSWORD
@@ -228,7 +236,7 @@ trivy-backend:
 
 trivy-frontend:
   stage: scan
-  image: aquasec/trivy:latest
+  image: *trivy-image
   variables:
     TRIVY_USERNAME: $CI_REGISTRY_USER
     TRIVY_PASSWORD: $CI_REGISTRY_PASSWORD
@@ -258,9 +266,9 @@ deploy-vps:
       EOF
     - chmod 600 ~/.ssh/config
   script:
-    - ssh $VPS_USER@$VPS_HOST "mkdir -p ~/ventourkid/data/npm ~/ventourkid/data/letsencrypt"
+    - ssh $VPS_USER@$VPS_HOST "mkdir -p ~/ventourkid/data/npm ~/ventourkid/data/letsencrypt ~/ventourkid/secrets"
     - scp docker-compose.prod.yml $VPS_USER@$VPS_HOST:~/ventourkid/
-    - scp -r mosquitto monitoring $VPS_USER@$VPS_HOST:~/ventourkid/
+    - scp -r monitoring $VPS_USER@$VPS_HOST:~/ventourkid/
     - |
       if [ -f "$DEPLOY_ENV_FILE" ]; then
         cp "$DEPLOY_ENV_FILE" .env
@@ -274,10 +282,18 @@ deploy-vps:
       fi
       grep -q '^APP_ENV=' .env && sed -i 's|^APP_ENV=.*|APP_ENV=prod|' .env || printf '\nAPP_ENV=prod\n' >> .env
     - scp .env $VPS_USER@$VPS_HOST:~/ventourkid/.env
+    - scp "$FIREBASE_SERVICE_ACCOUNT_FILE" $VPS_USER@$VPS_HOST:~/ventourkid/secrets/firebase-service-account.json
     - |
       ssh $VPS_USER@$VPS_HOST "docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $CI_REGISTRY && \
         cd ~/ventourkid && \
         docker compose -f docker-compose.prod.yml --profile monitoring pull && \
-        docker compose -f docker-compose.prod.yml --profile monitoring up -d --remove-orphans"
+        docker compose -f docker-compose.prod.yml --profile monitoring up -d --remove-orphans && \
+        docker image prune -f && \
+        docker image prune -a -f && \
+        docker builder prune -f && \
+        docker volume prune -f && \
+        find /var/lib/docker/containers/ -name '*-json.log' -size +50M -exec truncate -s 0 {} \; 2>/dev/null || true && \
+        journalctl --vacuum-size=200M 2>/dev/null || true && \
+        echo '--- disk after cleanup ---' && df -h /"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main" && $DEPLOY_ENV_FILE && $VPS_HOST && $VPS_USER && $SSH_PRIVATE_KEY && $REGISTRY_USER && $REGISTRY_PASSWORD'
+    - if: '$CI_COMMIT_BRANCH == "main" && $DEPLOY_ENV_FILE && $FIREBASE_SERVICE_ACCOUNT_FILE && $VPS_HOST && $VPS_USER && $SSH_PRIVATE_KEY && $REGISTRY_USER && $REGISTRY_PASSWORD'

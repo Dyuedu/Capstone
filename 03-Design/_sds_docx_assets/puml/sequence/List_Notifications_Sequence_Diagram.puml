@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+title List Notifications Sequence Diagram
+skinparam shadowing false
+actor "User" as Actor
+participant "MobileApp" as UI
+participant "SecurityFilter" as Sec
+participant "NotificationController" as Ctrl
+participant "NotificationService" as Svc
+participant "NotificationPreferenceService" as Pref
+participant "NotificationRecipientRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: list notifications
+activate UI
+UI -> Ctrl: GET /api/v1/notifications
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: listForUser(actor, page)
+  activate Svc
+  Svc -> Repo: find / load aggregate for List Notifications
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Pref: check preconditions / collaborate
+  activate Pref
+  Pref --> Svc: precondition result
+  deactivate Pref
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ListNotificationsEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: paged NotificationResponse
+    Ctrl --> UI: 200 ApiResponse
+  else unauthorized
+    Svc --> Ctrl: 401 UNAUTHORIZED
+    Ctrl --> UI: error status + ProblemDetail
+  else invalid page params
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

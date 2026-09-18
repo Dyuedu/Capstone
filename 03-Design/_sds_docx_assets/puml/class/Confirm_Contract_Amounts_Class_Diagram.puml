@@ -1,0 +1,51 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 140
+title Confirm Contract Amounts Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+class ContractController << (C,#C8E6C9) controller >> {
+  -contractService: ContractService
+  --
+  +create(CreateContractRequest): ResponseEntity~ApiResponse~ContractResponse~~
+  +findById(UUID id): ResponseEntity~ApiResponse~ContractResponse~~
+  +findByBooking(UUID bookingId): ResponseEntity~ApiResponse~ContractResponse~~
+  +uploadSigned(UUID id, MultipartFile file): ResponseEntity~ApiResponse~ContractResponse~~
+  +extractAmounts(UUID id): ResponseEntity~ApiResponse~ContractResponse~~
+  +review(UUID id, ReviewContractRequest): ResponseEntity~ApiResponse~ContractResponse~~
+  +finalize(UUID id): ResponseEntity~ApiResponse~ContractResponse~~
+}
+interface ContractService << (I,#B3E5FC) >> {
+  +confirmAmounts
+  +submitReview
+  +export
+}
+class ContractServiceImpl << (C,#FFF9C4) service >> {
+  +confirmAmounts
+  +submitReview
+}
+class ContractRepository << (C,#FFE0B2) repository >> {
+  +findById
+  +save
+}
+class ContractRequest << (C,#E1BEE7) dto >> {
+  +payload fields...
+}
+class ContractResponse << (C,#E1BEE7) dto >> {
+  +id: UUID
+  +status: String
+}
+class Contract << (C,#BBDEFB) entity >> {
+  +id: UUID
+  +status: String
+}
+ContractServiceImpl ..|> ContractService
+ContractController --> ContractService
+ContractServiceImpl --> ContractRepository
+ContractServiceImpl ..> Contract : persists
+ContractRepository ..> Contract : maps
+ContractController ..> ContractRequest : uses
+ContractServiceImpl ..> ContractResponse : returns
+@enduml

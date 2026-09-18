@@ -1,0 +1,55 @@
+@startuml TourPackage_Sequence_Lifecycle
+title 2.2.4 Catalogue — Sequence 2/3: Deactivate / archive (UC-018)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Staff
+participant "Staff Web\nTourPackageDetailPage" as Client
+participant TourPackageController as Ctrl
+participant TourPackageService as Svc
+database PostgreSQL
+
+Staff -> Client: Ngừng đăng
+activate Client
+Client -> Ctrl: PATCH /api/v1/tour-packages/{id}/deactivate
+activate Ctrl
+Ctrl -> Svc: deactivate(id, actorId)
+activate Svc
+Svc -> PostgreSQL: load TourPackage
+
+alt not PUBLISHED
+  Svc --> Ctrl: 409 PKG_INVALID_STATUS_TRANSITION
+  Ctrl --> Client: 409
+  Client --> Staff: cannot deactivate
+else OK
+  Svc -> PostgreSQL: status = DEACTIVATED
+  Svc --> Ctrl: TourPackageResponse
+  Ctrl --> Client: 200
+  Client --> Staff: hidden from public
+
+  Staff -> Client: Đăng lại
+  Client -> Ctrl: PATCH .../reactivate
+  Ctrl -> Svc: reactivate(id, actorId)
+  Svc -> PostgreSQL: status = PUBLISHED
+  Svc --> Ctrl: TourPackageResponse
+  Ctrl --> Client: 200
+end
+
+Staff -> Client: Lưu trữ
+Client -> Ctrl: PATCH /api/v1/tour-packages/{id}/archive
+Ctrl -> Svc: archive(id, actorId)
+alt already ARCHIVED
+  Svc --> Ctrl: 409
+  Ctrl --> Client: 409
+else DRAFT / PUBLISHED / DEACTIVATED
+  Svc -> PostgreSQL: status = ARCHIVED
+  Svc --> Ctrl: TourPackageResponse
+  Ctrl --> Client: 200
+  Client --> Staff: terminal, no reverse
+end
+deactivate Svc
+deactivate Ctrl
+deactivate Client
+
+@enduml

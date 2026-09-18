@@ -2,9 +2,11 @@
 # Mẫu Đặc tả Kiểm thử Hướng Phát triển
 
 **Document ID:** `VTK-IAM-TDD-003`  
-**Version:** `1.0`  
-**Date:** `2026-06-29`  
-**Status:** `Draft`  
+**Version:** `1.1`  
+**Date:** `2026-07-29`  
+**Status:** `Reconciled to code`  
+
+> **✅ Đối chiếu code (2026-07-29):** khớp `AccountAdminController` (`/api/v1/admin/accounts`, `hasAuthority('ACCOUNT_MANAGE')`): list · `PATCH /{id}/role` (1 role trong `AccountRole`) · `POST /{id}/lock` · `/unlock` · **`POST /staff`** (bổ sung). Xem `KTBMS-IAM-EDS-003` v1.1.
 **Standard:** `ISO/IEC/IEEE 29119-3:2021`  
 **Author:** `Codex — Technical Writer`  
 **Reviewed by:** `[ ] Tech Lead — Pending`  

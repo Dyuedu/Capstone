@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Manage Activity Template Sequence Diagram
+skinparam shadowing false
+actor "Admin" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "ActivityController" as Ctrl
+participant "ActivityService" as Svc
+participant "DestinationRepository" as Dest
+participant "ActivityTemplateRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+database "PostgreSQL" as DB
+
+Actor -> UI: create activity template for destination
+activate UI
+UI -> Ctrl: POST /api/v1/activities
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: create(request)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Manage Activity Template
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> Dest: check preconditions / collaborate
+  activate Dest
+  Dest --> Svc: precondition result
+  deactivate Dest
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ManageActivityTemplateEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: ActivityTemplateResponse
+    Ctrl --> UI: 200 ApiResponse
+  else destination missing
+    Svc --> Ctrl: 404 DESTINATION_NOT_FOUND
+    Ctrl --> UI: error status + ProblemDetail
+  else validation
+    Svc --> Ctrl: 400 VALIDATION_ERROR
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

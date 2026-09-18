@@ -4,9 +4,9 @@
 | --- | --- |
 | **Document ID** | `KTBMS-BOOKING-ALT-EDS-002` |
 | **Parent** | `KTBMS-BOOKING-ALT-EDS-000_Overview.md` |
-| **Version** | `0.1` |
-| **Date** | `2026-07-09` |
-| **Status** | `Draft — Proposed` |
+| **Version** | `1.0` |
+| **Date** | `2026-07-29` |
+| **Status** | ✅ **IMPLEMENTED** — UI luồng hợp đồng chính (`pages/sales/UploadContractPage`+`SubmitApprovalPage`, `pages/tourManager/*`). |
 | **Spec backend** | `KTBMS-BOOKING-ALT-EDS-001_Backend.md` |
 | **Extends** | `KTBMS-BOOKING-EDS-002/004` — chỉ mô tả delta; toàn bộ text UI tiếng Việt, "chuyến tham quan" thay cho "tour" (quy ước 2026-07-09) |
 

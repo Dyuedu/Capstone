@@ -31,7 +31,7 @@ export default function DashboardLayout({
             <p className="text-sm font-semibold text-neutral-900">{roleLabel}</p>
             <p className="text-xs text-neutral-400">{roleSubLabel}</p>
           </div>
-          <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+          <nav className="sidebar-scroll-hide flex-1 space-y-5 overflow-y-auto px-3 py-4">
             {navGroups.map((group, gi) => (
               <div key={gi}>
                 {group.title && (

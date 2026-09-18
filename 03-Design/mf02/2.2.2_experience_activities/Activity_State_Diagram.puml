@@ -1,0 +1,44 @@
+@startuml Activity_State_Diagram
+title 2.2.2 Experience Activities
+skinparam shadowing false
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam ArrowThickness 1.4
+
+skinparam state {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+    FontName Arial
+    FontSize 15
+    AttributeFontSize 12
+    AttributeFontColor black
+}
+
+skinparam arrow {
+    Color black
+    FontColor black
+    FontName Arial
+    FontSize 13
+}
+
+[*] --> Active
+Active --> Inactive : deactivate
+Inactive --> [*]
+
+state Active
+Active : status = ACTIVE
+Active : kind = NORMAL
+Active : destination must be ACTIVE
+Active : [update] stay
+Active : [INACTIVE destination] blocked
+
+state Inactive
+Inactive : status = INACTIVE
+Inactive : no DELETE
+Inactive : not for new itinerary
+Inactive : [already INACTIVE] stay
+Inactive : [activate] back to Active
+
+@enduml

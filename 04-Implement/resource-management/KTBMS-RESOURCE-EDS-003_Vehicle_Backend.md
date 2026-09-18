@@ -1,5 +1,7 @@
 # KTBMS-RESOURCE-EDS-003 — Vehicle & Vehicle Type Management: Backend Specification
 
+> **✅ Đối chiếu code (2026-07-29):** KHỚP `VehicleController` (`/api/v1/vehicles`): CRUD + `PATCH /{id}/activate`·`/deactivate`, no DELETE. Permission `VEHICLE_MANAGE`/`VEHICLE_VIEW`; `TOUR_OPERATOR_STAFF` cũng có `VEHICLE_MANAGE` (tự đăng ký xe, V46). Status ACTIVE/INACTIVE. Error `VHC_VEHICLE_NOT_FOUND`, `VHC_PLATE_DUPLICATE`, `VHC_PROVIDER_NOT_ACTIVE` (gán xe vào provider phải ACTIVE). `ddl-auto: none`.
+
 | Field                 | Value                                                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------- |
 | **Document ID** | `KTBMS-RESOURCE-EDS-003`                                                                        |

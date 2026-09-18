@@ -34,6 +34,7 @@ Prometheus scrapes only:
 | `prometheus` | `localhost:9090` | Prometheus self-monitoring |
 
 Alert rules live in `monitoring/prometheus/rules/ventourkids-alerts.yml`.
+Recording rules live in `monitoring/prometheus/rules/ventourkids-recording-rules.yml`.
 
 ## Optional old/heavy exporters
 
@@ -64,3 +65,11 @@ signals should come from the API and managed-provider dashboards.
 
 Keep labels low-cardinality and privacy-safe. Do not add labels such as
 `studentId`, `mediaId`, `accountId`, `filename`, face vectors, or signed S3 URLs.
+
+## Enterprise Readiness Recommendations
+
+- **Prometheus Recording Rules**: Tối ưu hiệu năng truy vấn bằng cách cấu hình Recording Rules (`record: job:http_requests_p95:rate5m`) cho các biểu thức tính toán p95/p99 latency và rate HTTP requests phức tạp, giảm tải CPU cho Prometheus và giúp Grafana load tức thì.
+- **Tích hợp bộ ba Observability (Metrics + Logs + Traces)**:
+  - **Logs**: Grafana Loki + Promtail/Fluentbit để truy vết log trực tiếp từ metric lỗi 5xx trên Grafana.
+  - **Distributed Tracing**: OpenTelemetry (OTel) + Tempo/Jaeger để truy vết end-to-end 1 request từ Web/Mobile → API Gateway → Spring Boot → Supabase/Kafka/AI Service.
+

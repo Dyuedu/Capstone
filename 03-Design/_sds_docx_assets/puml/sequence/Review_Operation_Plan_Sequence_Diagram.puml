@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+title Review Operation Plan Sequence Diagram
+skinparam shadowing false
+actor "Tour Manager" as Actor
+participant "WebApp" as UI
+participant "SecurityFilter" as Sec
+participant "OperationPlanController" as Ctrl
+participant "OperationPlanService" as Svc
+participant "OperationPlanStateMachine" as SM
+participant "OperationPlanRepository" as Repo
+participant "ApplicationEventPublisher" as Events
+participant "NotificationService" as Notify
+database "PostgreSQL" as DB
+
+Actor -> UI: approve or request changes
+activate UI
+UI -> Ctrl: POST /api/v1/operation-plans/{id}/review
+activate Ctrl
+Ctrl -> Sec: authenticate + authorize
+activate Sec
+alt JWT valid and role permitted
+  Sec --> Ctrl: Authentication principal
+  deactivate Sec
+  Ctrl -> Ctrl: validate request DTO (@Valid)
+  Ctrl -> Svc: review(id, decision, actor)
+  activate Svc
+  Svc -> Repo: find / load aggregate for Review Operation Plan
+  activate Repo
+  Repo -> DB: SELECT ...
+  DB --> Repo: rowset
+  Repo --> Svc: entity / Optional
+  deactivate Repo
+  Svc -> SM: check preconditions / collaborate
+  activate SM
+  SM --> Svc: precondition result
+  deactivate SM
+  alt preconditions satisfied
+    Svc -> Svc: apply domain rules
+    Svc -> Repo: save(entity)
+    activate Repo
+    Repo -> DB: INSERT/UPDATE ...
+    DB --> Repo: ok
+    Repo --> Svc: persisted entity
+    deactivate Repo
+    opt side effects
+      Svc -> Events: publish(ReviewOperationPlanEvent)
+      activate Events
+      Events --> Svc: published
+      deactivate Events
+      Svc -> Notify: enqueue notification
+      activate Notify
+      Notify --> Svc: queued
+      deactivate Notify
+    end
+    Svc -> Svc: map entity -> response DTO
+    Svc --> Ctrl: APPROVED or CHANGES_REQUESTED
+    Ctrl --> UI: 200 ApiResponse
+  else not IN_REVIEW
+    Svc --> Ctrl: 409 OPPLAN_INVALID_STATE
+    Ctrl --> UI: error status + ProblemDetail
+  else reviewer unauthorized
+    Svc --> Ctrl: 403 OPPLAN_FORBIDDEN
+    Ctrl --> UI: error status + ProblemDetail
+  end
+  deactivate Svc
+else authentication/authorization failed
+  Sec --> Ctrl: 401/403
+  deactivate Sec
+  Ctrl --> UI: 401 UNAUTHORIZED / 403 FORBIDDEN
+end
+deactivate Ctrl
+UI --> Actor: render success / error toast
+deactivate UI
+@enduml

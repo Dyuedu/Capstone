@@ -1,0 +1,50 @@
+@startuml TourPackage_Sequence_Images
+title 2.2.3 Package — Sequence 3/3: Upload / reorder images (UC-018)
+skinparam shadowing false
+skinparam maxmessagesize 180
+autonumber
+
+actor Staff
+participant "Web Client\nTourPackageDetailPage" as Client
+participant TourPackageController as Ctrl
+participant TourPackageService as Svc
+participant MediaStorageService as S3
+database PostgreSQL
+
+Staff -> Client: pick JPEG / PNG / WebP
+activate Client
+Client -> Ctrl: POST /api/v1/tour-packages/{id}/images
+activate Ctrl
+Ctrl -> Svc: addImages(files, coverIndex)
+activate Svc
+
+alt too many / too large / bad type
+  Svc --> Ctrl: 400 PKG_IMAGE_*
+  Ctrl --> Client: 400
+  Client --> Staff: fix files
+else OK
+  Svc -> S3: uploadTourPackageImage()
+  S3 --> Svc: S3 object + metadata
+  Svc -> PostgreSQL: INSERT images (sortOrder, cover)
+  Svc --> Ctrl: image list
+  Ctrl --> Client: 201
+  Client --> Staff: gallery updated
+end
+
+Staff -> Client: drag to reorder
+Client -> Ctrl: PATCH .../images/reorder
+Ctrl -> Svc: reorderImages(all ids)
+alt missing an image
+  Svc --> Ctrl: 400 PKG_IMAGE_REORDER_MISMATCH
+  Ctrl --> Client: 400
+else OK
+  Svc -> PostgreSQL: UPDATE sortOrder
+  Svc --> Ctrl: image list
+  Ctrl --> Client: 200
+  Client --> Staff: new order saved
+end
+deactivate Svc
+deactivate Ctrl
+deactivate Client
+
+@enduml
