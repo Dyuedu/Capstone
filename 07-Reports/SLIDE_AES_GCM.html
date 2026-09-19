@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AES-GCM — Mã hóa và giải mã PII trong VentourKids</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --color-primary: #2DD4BF;
+      --color-secondary: #60A5FA;
+      --color-accent: #A78BFA;
+      --color-warn: #FBBF24;
+      --color-danger: #F87171;
+      --color-ok: #34D399;
+      --color-background: #07111C;
+      --color-surface: #0E1C2B;
+      --color-surface-2: #132536;
+      --color-text: #F4F7FB;
+      --color-muted: #9BB0C3;
+      --color-line: rgba(255,255,255,0.09);
+      --slide-bg: var(--color-background);
+      --typography-font-heading: 'Sora', sans-serif;
+      --typography-font-body: 'Be Vietnam Pro', sans-serif;
+      --primitive-gradient-primary: linear-gradient(135deg, #2DD4BF, #60A5FA);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #03080E; color: var(--color-text); font-family: var(--typography-font-body); overflow: hidden; }
+    h1, h2, h3 { font-family: var(--typography-font-heading); font-weight: 600; }
+    .progress-bar { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--primitive-gradient-primary); z-index: 1000; transition: width .3s; }
+    .slide-deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    @media (min-width: 769px) {
+      .slide-deck { max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); margin: auto; position: absolute; inset: 0; background: var(--slide-bg); box-shadow: 0 0 80px rgba(45,212,191,.08); }
+    }
+    .slide {
+      position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+      padding: 52px 60px 70px; opacity: 0; visibility: hidden; transition: opacity .32s ease; overflow: hidden;
+      background: radial-gradient(900px 420px at 10% -12%, rgba(45,212,191,.10), transparent 55%),
+                  radial-gradient(700px 380px at 100% 110%, rgba(96,165,250,.10), transparent 50%), var(--slide-bg);
+    }
+    .slide.active { opacity: 1; visibility: visible; }
+    .slide-content { width: 100%; max-width: 1140px; max-height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; }
+    .kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--color-primary); font-weight: 600; }
+    .chapter { display: inline-block; border: 1px solid var(--color-line); background: rgba(45,212,191,.08); color: var(--color-primary); border-radius: 999px; padding: 4px 12px; font-size: 12px; letter-spacing: .08em; }
+    .slide-title { font-size: clamp(32px, 4.2vw, 56px); line-height: 1.12; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    h2 { font-size: clamp(24px, 2.9vw, 38px); line-height: 1.2; }
+    .lede { color: var(--color-muted); font-size: clamp(14px, 1.4vw, 18px); max-width: 820px; line-height: 1.55; }
+    .hint { color: var(--color-muted); font-size: 13px; opacity: .85; }
+    .grid-2, .grid-3, .grid-4 { display: grid; gap: 14px; width: 100%; text-align: left; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 16px; padding: 18px 18px 16px; }
+    .card h3 { font-size: 16px; margin: 6px 0 8px; }
+    .card p, .card li { color: var(--color-muted); font-size: 14px; line-height: 1.5; }
+    .card ul { padding-left: 18px; }
+    .accent-teal { border-top: 3px solid var(--color-primary); }
+    .accent-blue { border-top: 3px solid var(--color-secondary); }
+    .accent-purple { border-top: 3px solid var(--color-accent); }
+    .accent-warn { border-top: 3px solid var(--color-warn); }
+    .accent-ok { border-top: 3px solid var(--color-ok); }
+    .accent-danger { border-top: 3px solid var(--color-danger); }
+    .term-name { font-family: var(--typography-font-heading); font-size: 18px; color: var(--color-text); }
+    .term-en { color: var(--color-primary); font-size: 12px; letter-spacing: .04em; }
+    .pipeline { display: flex; align-items: stretch; gap: 8px; width: 100%; }
+    .pipe { flex: 1; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; padding: 14px 10px; min-height: 104px; }
+    .pipe .n { font-family: var(--typography-font-heading); color: var(--color-primary); font-size: 12px; letter-spacing: .08em; }
+    .pipe b { display: block; margin: 5px 0 4px; font-size: 14px; }
+    .pipe span { color: var(--color-muted); font-size: 12px; line-height: 1.4; }
+    .arrow { align-self: center; color: var(--color-primary); font-size: 20px; opacity: .7; flex: 0 0 auto; }
+    .bytes { display: grid; grid-template-columns: 170px 1fr 180px; width: 100%; border-radius: 16px; overflow: hidden; border: 1px solid var(--color-line); }
+    .bytes div { padding: 20px 14px; font-size: 15px; }
+    .b-iv { background: rgba(96,165,250,.18); }
+    .b-ct { background: rgba(45,212,191,.16); }
+    .b-tag { background: rgba(167,139,250,.18); }
+    .bytes small { display: block; margin-top: 6px; color: var(--color-muted); font-size: 13px; }
+    .formula { width: 100%; background: var(--color-surface-2); border: 1px solid var(--color-line); border-radius: 14px; padding: 14px 18px; font-family: ui-monospace, Consolas, monospace; font-size: clamp(12px, 1.25vw, 16px); color: #D7F6EF; text-align: left; line-height: 1.55; }
+    .vsteps { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+    .vsteps li { list-style: none; display: grid; grid-template-columns: 42px 1fr; gap: 12px; align-items: start; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 12px; padding: 10px 14px; }
+    .vsteps .n { font-family: var(--typography-font-heading); color: var(--color-primary); font-size: 16px; padding-top: 2px; }
+    .vsteps b { display: block; font-size: 15px; }
+    .vsteps span { color: var(--color-muted); font-size: 13px; line-height: 1.45; }
+    .xor { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: center; }
+    .xor .box { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; padding: 18px 12px; }
+    .xor .op { font-family: var(--typography-font-heading); font-size: 28px; color: var(--color-primary); }
+    .xor b { display: block; margin-bottom: 6px; font-size: 15px; }
+    .xor span { color: var(--color-muted); font-size: 13px; }
+    .takeaways { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 10px; }
+    .takeaways li { list-style: none; background: var(--color-surface); border-left: 4px solid var(--color-primary); border-radius: 12px; padding: 12px 16px; font-size: 16px; line-height: 1.45; }
+    .chart-wrap { width: min(520px, 70%); height: 220px; }
+    .toc { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
+    .toc article { display: flex; gap: 14px; align-items: flex-start; }
+    .toc .num { font-family: var(--typography-font-heading); font-size: 28px; color: var(--color-primary); line-height: 1; }
+    .mono { font-family: ui-monospace, Consolas, monospace; }
+    .nav-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 1000; }
+    .nav-btn { background: rgba(255,255,255,.08); border: 1px solid var(--color-line); color: #fff; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+    .nav-btn:hover { background: rgba(255,255,255,.16); }
+    .slide-counter { color: rgba(255,255,255,.55); font-size: 13px; }
+    .notes-panel { position: fixed; right: 16px; bottom: 70px; width: min(440px, 36vw); max-height: 40vh; overflow: auto; background: rgba(7,17,28,.95); border: 1px solid var(--color-line); border-radius: 14px; padding: 14px 16px; z-index: 1100; display: none; text-align: left; }
+    .notes-panel.open { display: block; }
+    .notes-panel h4 { color: var(--color-primary); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; }
+    .notes-panel p { color: var(--color-muted); font-size: 13px; line-height: 1.55; }
+    .animate-stagger > * { opacity: 0; animation: fadeUp .48s ease-out forwards; }
+    .animate-stagger > *:nth-child(1) { animation-delay: .05s; }
+    .animate-stagger > *:nth-child(2) { animation-delay: .12s; }
+    .animate-stagger > *:nth-child(3) { animation-delay: .19s; }
+    .animate-stagger > *:nth-child(4) { animation-delay: .26s; }
+    .animate-stagger > *:nth-child(5) { animation-delay: .33s; }
+    .animate-stagger > *:nth-child(6) { animation-delay: .4s; }
+    .animate-stagger > *:nth-child(7) { animation-delay: .47s; }
+    .animate-fade-up { animation: fadeUp .5s ease-out; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 900px) {
+      .slide { padding: 28px 16px 78px; }
+      .grid-2, .grid-3, .grid-4, .toc, .xor, .pipeline, .bytes { grid-template-columns: 1fr; display: grid; }
+      .pipeline { gap: 8px; }
+      .arrow, .xor .op { transform: rotate(90deg); justify-self: center; }
+      .notes-panel { width: calc(100vw - 24px); right: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="slide-deck">
+
+    <div class="slide active" data-notes="Đây là bài riêng về AES-GCM. Không nói Elasticsearch trong bài này. Mục tiêu: hội đồng hiểu từng thuật ngữ, hiểu AES, hiểu GCM, rồi đi hết luồng mã hóa và luồng giải mã đúng như code AesStringConverter.">
+      <div class="slide-content animate-fade-up">
+        <p class="kicker">VentourKids · Bảo mật dữ liệu at-rest</p>
+        <h1 class="slide-title">AES-GCM</h1>
+        <p class="lede">Mã hóa và giải mã PII roster: thuật ngữ, AES, GCM, flow encrypt/decrypt, và căn cứ Luật 91/2025, NĐ 356/2025, Luật Trẻ em.</p>
+        <p class="hint">38 slide · ← → hoặc Space · N hiện lời thuyết trình</p>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Năm chương, đi tuần tự. Không nhảy cóc. Chương 1 thống nhất ngôn ngữ. Chương 2 giải thích AES. Chương 3 giải thích GCM. Chương 4 và 5 mới vào flow dự án. VentourKids không tự viết AES; Java Cipher làm toán. Dự án chọn mode, quản lý khóa, IV và chỗ gắn vào JPA.">
+      <div class="slide-content">
+        <p class="chapter">Lộ trình</p>
+        <h2>Năm chương, một thuật toán</h2>
+        <div class="toc animate-stagger">
+          <article><div class="num">01</div><div><h3>Thuật ngữ</h3><p class="lede" style="max-width:none">Plaintext, ciphertext, key, IV, tag, Base64, AEAD</p></div></article>
+          <article><div class="num">02</div><div><h3>AES là gì</h3><p class="lede" style="max-width:none">Mã hóa khối đối xứng, 16 byte một lần, số round theo độ dài khóa</p></div></article>
+          <article><div class="num">03</div><div><h3>GCM là gì</h3><p class="lede" style="max-width:none">Mode vừa che dữ liệu vừa gắn tem toàn vẹn</p></div></article>
+          <article><div class="num">04</div><div><h3>Encryption</h3><p class="lede" style="max-width:none">Từ tên học sinh trong RAM đến cột *_encrypted</p></div></article>
+          <article><div class="num">05</div><div><h3>Decryption</h3><p class="lede" style="max-width:none">Từ Base64 trong DB về plaintext, hoặc fail nếu bị sửa</p></div></article>
+          <article><div class="num">+</div><div><h3>Áp dụng + pháp lý</h3><p class="lede" style="max-width:none">JPA, trường PII, Luật 91 Đ.12, Luật Trẻ em Đ.21</p></div></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Mở bài toán trước thuật toán. VentourKids lưu danh sách học sinh của chuyến đi: tên, ngày sinh, phụ huynh, dị ứng. Đây là PII và dữ liệu nhạy cảm của trẻ em. PostgreSQL là nơi lưu lâu. Nếu ai đó copy backup hoặc đọc cột bằng SQL client, họ không được thấy chữ thường.">
+      <div class="slide-content">
+        <p class="chapter">Bối cảnh dự án</p>
+        <h2>Dữ liệu nào cần che?</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-teal"><h3>Học sinh</h3><p>Họ tên, ngày sinh, tên / SĐT / email phụ huynh, ghi chú.</p></article>
+          <article class="card accent-blue"><h3>Người đi kèm</h3><p>Họ tên, điện thoại, email.</p></article>
+          <article class="card accent-purple"><h3>Hồ sơ y tế</h3><p>Dị ứng, bệnh nền, thuốc, hạn chế ăn uống, ghi chú khẩn cấp.</p></article>
+        </div>
+        <p class="lede">PII = thông tin nhận diện được một người. Với trẻ em, đây là dữ liệu phải khóa khi nằm trong database.</p>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Từ 01/01/2026 khung chính là Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP. Nghị định 13/2023 đã bị thay. Em không trích NĐ 13 như văn bản còn hiệu lực. Luật Trẻ em 2016 Điều 21 và NĐ 56/2017 Điều 33 vẫn còn. Luật An toàn thông tin mạng 2015 Điều 17 yêu cầu biện pháp quản lý và kỹ thuật khi xử lý thông tin cá nhân. Nguồn đối chiếu nội bộ: KTBMS-LEGAL-001 và LEGAL-002.">
+      <div class="slide-content">
+        <p class="chapter">Căn cứ pháp lý</p>
+        <h2>Em đã tham khảo những văn bản nào?</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card accent-teal"><h3>Khung dữ liệu cá nhân</h3><p><b>Luật 91/2025/QH15</b> — bảo vệ dữ liệu cá nhân, hiệu lực 01/01/2026.<br><b>NĐ 356/2025/NĐ-CP</b> — hướng dẫn chi tiết, danh mục dữ liệu cơ bản và nhạy cảm.</p></article>
+          <article class="card accent-blue"><h3>Trẻ em & an toàn thông tin</h3><p><b>Luật Trẻ em 2016</b> Điều 21 — bí mật đời tư.<br><b>NĐ 56/2017/NĐ-CP</b> Điều 33, 36.<br><b>Luật ATTT mạng 2015</b> Điều 17 — biện pháp kỹ thuật.</p></article>
+        </div>
+        <p class="lede">NĐ 13/2023 đã được thay. Khi hội đồng hỏi “NĐ 13 Điều nào”, em chuyển sang số điều tương ứng trong Luật 91.</p>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Điều 12 Luật 91 là căn cứ trực tiếp cho chức năng mã hóa. Khoản 1 định nghĩa mã hóa là chuyển dữ liệu sang dạng không nhận biết được nếu không giải mã; dữ liệu sau khi mã hóa vẫn là dữ liệu cá nhân. Vì vậy ciphertext AES-GCM vẫn là PII, vẫn phải phân quyền, vẫn phải xóa khi hết hạn. Khoản 3: tổ chức được quyết định việc mã hóa, giải mã phù hợp với hoạt động xử lý. Dự án chọn AES-GCM at-rest cho roster. Code: AesStringConverter. LEGAL-002 map đúng Đ.12 K.1 và K.3.">
+      <div class="slide-content">
+        <p class="chapter">Luật 91/2025/QH15 · Điều 12</p>
+        <h2>Vì sao phải có chức năng mã hóa / giải mã?</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card accent-teal"><h3>Khoản 1 — định nghĩa</h3><p>Mã hóa là chuyển dữ liệu cá nhân sang dạng <b>không nhận biết được nếu không giải mã</b>. Dữ liệu sau khi mã hóa <b>vẫn là dữ liệu cá nhân</b>.</p></article>
+          <article class="card accent-blue"><h3>Khoản 3 — quyết định kỹ thuật</h3><p>Cơ quan, tổ chức, cá nhân <b>quyết định việc mã hóa, giải mã</b> phù hợp với hoạt động xử lý dữ liệu cá nhân.</p></article>
+        </div>
+        <p class="lede">AES-GCM khớp khoản 1. Ciphertext không “hết là PII”. Vẫn cần RBAC, retention, không log plaintext.</p>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Điều 3 khoản 4 Luật 91: thực hiện đồng bộ biện pháp thể chế, kỹ thuật, con người. AES-GCM là lớp kỹ thuật. Luật ATTT mạng 2015 Điều 17: tổ chức xử lý thông tin cá nhân phải áp dụng biện pháp quản lý và kỹ thuật để bảo vệ. NĐ 356 Điều 4 khoản 2: khi xử lý dữ liệu nhạy cảm phải phân quyền giới hạn truy cập và biện pháp bảo mật. Bộ kỹ thuật của roster: AES-GCM cộng mask cộng hash cộng RBAC cộng audit.">
+      <div class="slide-content">
+        <p class="chapter">Biện pháp kỹ thuật bắt buộc</p>
+        <h2>Luật yêu cầu bảo vệ, không chỉ thu thập</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-teal"><h3>Luật 91 · Đ.3 K.4</h3><p>Đồng bộ biện pháp thể chế, <b>kỹ thuật</b>, con người để bảo vệ dữ liệu cá nhân.</p></article>
+          <article class="card accent-blue"><h3>Luật ATTT mạng 2015 · Đ.17</h3><p>Tổ chức xử lý thông tin cá nhân phải áp dụng biện pháp <b>quản lý và kỹ thuật</b>.</p></article>
+          <article class="card accent-purple"><h3>NĐ 356 · Đ.4 K.2</h3><p>Xử lý dữ liệu <b>nhạy cảm</b>: phân quyền giới hạn truy cập, quy trình, biện pháp bảo mật.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Phân loại để giải thích vì sao y tế mã hóa toàn bộ. NĐ 356 Điều 3: họ tên, ngày sinh, SĐT là dữ liệu cá nhân cơ bản. Điều 4 khoản 1 điểm d: tình trạng sức khỏe là dữ liệu nhạy cảm. Luật 91 Điều 26 khoản 1 điểm a, b: thông tin sức khỏe phải có đồng ý, trừ Điều 19, và áp dụng đầy đủ quy định bảo vệ. Điều 2 Luật 91: dữ liệu cá nhân gồm cơ bản và nhạy cảm. Roster medical mã hóa toàn bộ food_allergies, chronic_conditions, medications.">
+      <div class="slide-content">
+        <p class="chapter">Phân loại dữ liệu</p>
+        <h2>Cơ bản và nhạy cảm — cùng mã hóa, khác mức rủi ro</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card accent-blue"><h3>NĐ 356/2025 · Điều 3</h3><p><b>Cơ bản:</b> họ tên; ngày sinh; giới tính; số điện thoại; thông tin gia đình. → roster tên, DOB, SĐT phụ huynh.</p></article>
+          <article class="card accent-purple"><h3>NĐ 356/2025 · Điều 4 K.1</h3><p><b>Nhạy cảm:</b> điểm d tình trạng sức khỏe; điểm đ sinh trắc; điểm h vị trí. → hồ sơ y tế mã hóa toàn bộ. Luật 91 <b>Điều 26</b> siết thêm lớp sức khỏe.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Luật Trẻ em 2016 Điều 21: trẻ em có quyền bất khả xâm phạm về đời sống riêng tư, bí mật cá nhân. NĐ 56/2017 Điều 33 liệt kê: tên, tuổi, đặc điểm nhận dạng, tình trạng sức khỏe và đời tư trong bệnh án, thông tin thành viên gia đình người chăm sóc, số điện thoại, nơi ở. Roster khớp gần trọn danh mục này. Luật 91 Điều 24 khoản 2: người đại diện theo pháp luật thay mặt trẻ thực hiện quyền chủ thể. Điều 24 không được AES thay thế — mã hóa không phải giấy đồng ý của cha mẹ. GAP consent roster em nêu trung thực nếu bị hỏi.">
+      <div class="slide-content">
+        <p class="chapter">Dữ liệu trẻ em</p>
+        <h2>Bí mật đời tư trẻ — danh mục Điều 33</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-ok"><h3>Luật Trẻ em 2016 · Đ.21</h3><p>Quyền bất khả xâm phạm về đời sống riêng tư, bí mật cá nhân.</p></article>
+          <article class="card accent-teal"><h3>NĐ 56/2017 · Đ.33</h3><p>Tên, tuổi; sức khỏe/bệnh án; gia đình người chăm sóc; SĐT; nơi ở. Roster khớp danh mục này.</p></article>
+          <article class="card accent-warn"><h3>Luật 91 · Đ.24 K.2</h3><p>Người đại diện thay mặt trẻ thực hiện quyền. AES <b>không thay</b> sự đồng ý của cha mẹ.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Phân biệt hai thời điểm. Khi phụ huynh gửi form, HTTPS/TLS bảo vệ đường truyền. Khi JPA đã ghi xong, dữ liệu nằm trên đĩa: TLS không còn giúp. AES-GCM bảo vệ at-rest. Không nói AES thay TLS, cũng không nói TLS đã mã hóa cột database.">
+      <div class="slide-content">
+        <p class="chapter">Hai thời điểm bảo vệ</p>
+        <h2>Đang truyền khác lúc đang lưu</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card accent-blue"><p class="term-en">In-transit</p><h3>HTTPS / TLS</h3><p>Bảo vệ dữ liệu lúc client gửi tới API và lúc API trả về. Hết phiên truyền là hết lớp này.</p></article>
+          <article class="card accent-teal"><p class="term-en">At-rest</p><h3>AES-GCM</h3><p>Bảo vệ giá trị khi đã nằm trong PostgreSQL, backup, snapshot. Đây là chủ đề bài này.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Ba từ gốc. Plaintext là chữ người đọc được, ví dụ Nguyễn Văn A, đang nằm trong RAM API sau khi đã qua TLS. Ciphertext là bytes sau AES, nhìn như nhiễu. Key là bí mật dùng cả hai chiều. AES là đối xứng nên encrypt và decrypt cùng một khóa. Mất khóa thì mất luôn khả năng đọc PII đã lưu.">
+      <div class="slide-content">
+        <p class="chapter">Chương 1 · Thuật ngữ</p>
+        <h2>Ba từ gốc của mọi phép mã hóa</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-ok"><p class="term-en">Plaintext</p><p class="term-name">Bản rõ</p><p>Dữ liệu đọc được. Ví dụ họ tên <span class="mono">Nguyễn Văn A</span> trong RAM sau khi API nhận request.</p></article>
+          <article class="card accent-teal"><p class="term-en">Ciphertext</p><p class="term-name">Bản mã</p><p>Bytes đã bị che. Mắt người không đọc được. Decode Base64 cũng không ra tên.</p></article>
+          <article class="card accent-warn"><p class="term-en">Secret key</p><p class="term-name">Khóa AES</p><p>Bí mật dùng để khóa và mở. Không lưu trong cùng cột với dữ liệu. Lấy từ biến môi trường.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="IV hay nonce là số phiên cho đúng một lần encrypt. Hình dung khóa là chìa nhà dùng lâu, IV là số thứ tự mỗi lần khóa cửa. IV không cần giấu: attacker biết IV vẫn không đọc được nếu không có key. Nhưng với GCM, tái sử dụng cùng IV cùng key là lỗi nghiêm trọng: có thể lộ quan hệ plaintext và làm hỏng bảo đảm integrity.">
+      <div class="slide-content">
+        <p class="chapter">Chương 1 · Thuật ngữ</p>
+        <h2>IV / nonce — số phiên của một lần mã hóa</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card accent-blue">
+            <p class="term-en">Initialization Vector</p>
+            <p class="term-name">IV không phải khóa</p>
+            <p>Cùng plaintext, cùng key, IV khác → ciphertext khác. Người đọc DB không biết hai hàng có cùng tên hay không.</p>
+          </article>
+          <article class="card accent-danger">
+            <p class="term-en">Quy tắc vàng GCM</p>
+            <p class="term-name">Không reuse IV với cùng key</p>
+            <p>Reuse có thể phá tính toàn vẹn và lộ quan hệ dữ liệu. Code dùng SecureRandom 12 byte mỗi lần, không dùng timestamp hay IV hardcode.</p>
+          </article>
+        </div>
+        <div class="formula">IV trong dự án: 12 bytes (96 bit) · lưu kèm ciphertext · không bí mật · phải unique</div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Tag là tem kiểm tra do GCM sinh lúc encrypt. Không phải password, không phải AES key, không phải chữ ký RSA. Base64 chỉ là cách viết bytes thành chữ để nhét cột text: ai cũng decode được. AEAD nghĩa là vừa mã hóa vừa xác thực trong một thiết kế. At-rest là lúc dữ liệu nằm yên trên đĩa.">
+      <div class="slide-content">
+        <p class="chapter">Chương 1 · Thuật ngữ</p>
+        <h2>Tag, Base64, AEAD</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-purple"><p class="term-en">Authentication tag</p><p class="term-name">Tem toàn vẹn</p><p>16 byte do GCM tạo. Sửa ciphertext, IV hoặc tag → decrypt thất bại. Không trả plaintext giả.</p></article>
+          <article class="card accent-blue"><p class="term-en">Base64</p><p class="term-name">Chữ hóa bytes</p><p>Encoding, không phải mã hóa. Cột DB là Base64 của IV + ciphertext + tag.</p></article>
+          <article class="card accent-teal"><p class="term-en">AEAD</p><p class="term-name">Vừa che vừa kiểm</p><p>Authenticated Encryption with Associated Data. Một lần gọi cho confidentiality và integrity.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="AES thuộc mã hóa đối xứng: một khóa dùng hai chiều. Khác RSA/ECDSA dùng cặp public/private. Vì vậy AES-GCM không cho non-repudiation kiểu chữ ký số. Ai có cùng roster key đều encrypt và decrypt được. Đó là lý do key phải nằm secret manager, không commit Git, không đưa xuống browser.">
+      <div class="slide-content">
+        <p class="chapter">Chương 2 · AES</p>
+        <h2>AES là mã hóa đối xứng</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card accent-teal">
+            <h3>Đối xứng — AES</h3>
+            <p>Cùng một khóa để mã hóa và giải mã. Nhanh, phù hợp khối dữ liệu lớn trong database. VentourKids dùng kiểu này cho PII.</p>
+          </article>
+          <article class="card accent-purple">
+            <h3>Bất đối xứng — RSA / ECDSA</h3>
+            <p>Khóa công khai và khóa bí mật khác nhau. Dùng cho chữ ký, bắt tay TLS. Không phải cơ chế roster đang trình bày.</p>
+          </article>
+        </div>
+        <p class="lede">Câu đúng: “Ai giữ roster AES key đều đọc được PII.” Không nói AES-GCM là chữ ký số.</p>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="AES là Advanced Encryption Standard, chuẩn NIST năm 2001, chọn từ thuật toán Rijndael. Đây là block cipher: luôn xử lý từng khối đúng 16 byte, tức 128 bit, dù khóa dài bao nhiêu. Dự án không tự cài S-box. Gọi Cipher.getInstance AES/GCM/NoPadding. Tuyên bố trung thực: dùng chuẩn, không tự invent cipher.">
+      <div class="slide-content">
+        <p class="chapter">Chương 2 · AES</p>
+        <h2>AES là gì?</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-teal"><h3>Chuẩn</h3><p><b>Advanced Encryption Standard</b>. NIST 2001. Tên gốc Rijndael. Thư viện Java/JCE thực hiện.</p></article>
+          <article class="card accent-blue"><h3>Block cipher</h3><p>Luôn ăn <b>16 byte</b> một khối, bất kể plaintext dài bao nhiêu. Dữ liệu dài hơn phải cắt/xử lý theo mode.</p></article>
+          <article class="card accent-ok"><h3>Trong dự án</h3><p>Không tự viết AES. Gọi <span class="mono">Cipher.getInstance("AES/GCM/NoPadding")</span>.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Ba kích thước khóa hợp lệ. Code decode Base64 rồi bắt buộc 16, 24 hoặc 32 byte, tương ứng AES-128, 192, 256. Số round tăng theo khóa: 10, 12, 14. Production nên dùng 32 byte, lệnh openssl rand -base64 32. Không dùng password tự gõ hay JWT secret làm AES key.">
+      <div class="slide-content">
+        <p class="chapter">Chương 2 · AES</p>
+        <h2>Khóa dài hơn thì nhiều vòng hơn</h2>
+        <div class="chart-wrap"><canvas id="roundChart"></canvas></div>
+        <p class="lede">VentourKids nhận cả ba. Ưu tiên 32 byte = AES-256. Block size luôn 128 bit; cái đổi là số round và độ dài khóa.</p>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Một round AES gồm bốn phép. AddRoundKey XOR khối với round key. SubBytes thay từng byte theo S-box phi tuyến. ShiftRows xoay hàng. MixColumns trộn cột để khuếch tán. Round cuối bỏ MixColumns. Không cần thuộc công thức; cần hiểu AES xáo trộn từng khối 16 byte có kiểm soát, rồi GCM mới ráp các khối thành thông điệp dài.">
+      <div class="slide-content">
+        <p class="chapter">Chương 2 · AES</p>
+        <h2>Một khối 16 byte được xáo như thế nào</h2>
+        <div class="pipeline animate-stagger">
+          <div class="pipe"><div class="n">1</div><b>AddRoundKey</b><span>XOR với khóa vòng</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">2</div><b>SubBytes</b><span>Thay byte theo S-box</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">3</div><b>ShiftRows</b><span>Xoay các hàng</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">4</div><b>MixColumns</b><span>Trộn cột; bỏ ở round cuối</span></div>
+        </div>
+        <p class="lede">Lặp 10 / 12 / 14 round tùy khóa. Đây là ý tưởng; toán do thư viện làm. Dự án không implement S-box.</p>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="AES chỉ biết 16 byte. Tên học sinh UTF-8 dài hơn một khối. Phải có mode of operation. ECB mã từng khối độc lập, khối giống nhau ra ciphertext giống nhau, lộ pattern. GCM là mode được chọn: vừa sinh keystream cho dữ liệu dài, vừa tính tem. NoPadding vì GCM/CTR không cần PKCS padding.">
+      <div class="slide-content">
+        <p class="chapter">Chương 2 · AES</p>
+        <h2>AES một mình chưa mã hóa được cả tên</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card accent-warn">
+            <h3>Vấn đề</h3>
+            <p>AES chỉ nuốt 16 byte. Họ tên, ghi chú y tế dài hơn. Nếu cắt khối rồi mã độc lập kiểu ECB, khối lặp sẽ lộ hình dạng dữ liệu.</p>
+          </article>
+          <article class="card accent-ok">
+            <h3>Cần một mode</h3>
+            <p>Mode bảo AES cách xử lý thông điệp dài. VentourKids chọn <b>GCM</b>. Tên đầy đủ trong code: <span class="mono">AES/GCM/NoPadding</span>.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="GCM là Galois/Counter Mode, NIST SP 800-38D. Không phải cipher mới. Vẫn dùng AES bên trong. Counter Mode phụ trách confidentiality: che plaintext. Galois/GHASH phụ trách authenticity: sinh tag. Galois lấy tên từ toán trên trường hữu hạn GF(2^128). Hội đồng chỉ cần nhớ: một mode, hai việc.">
+      <div class="slide-content">
+        <p class="chapter">Chương 3 · GCM</p>
+        <h2>GCM là gì?</h2>
+        <p class="lede"><b>Galois/Counter Mode</b> — cách dùng AES để vừa mã hóa vừa xác thực trên dữ liệu dài.</p>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-teal"><h3>Galois</h3><p>Tính authentication tag bằng GHASH trên trường GF(2<sup>128</sup>). Đổi 1 byte ciphertext → tag không còn khớp.</p></article>
+          <article class="card accent-blue"><h3>Counter</h3><p>Sinh luồng khóa từ AES(IV + bộ đếm). XOR với plaintext ra ciphertext. Độ dài ciphertext ≈ plaintext.</p></article>
+          <article class="card accent-purple"><h3>Mode, không phải AES mới</h3><p>Chuẩn NIST SP 800-38D. AES vẫn là máy xáo 16 byte. GCM là kịch bản dùng máy đó.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Hai nửa GCM. Trái: Counter tạo keystream rồi XOR. Phải: Galois tóm tắt ciphertext thành tag 128 bit. Làm cùng một lần encrypt. Decrypt phải có đủ ciphertext và tag. Thiếu tag hoặc cắt tag là hỏng gói tin.">
+      <div class="slide-content">
+        <p class="chapter">Chương 3 · GCM</p>
+        <h2>Một mode, hai nửa</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card accent-teal">
+            <h3>Nửa Counter — che chữ</h3>
+            <p>Mục tiêu: confidentiality. Người không có key không đọc plaintext.</p>
+            <p style="margin-top:8px"><span class="mono">ciphertext = plaintext XOR keystream</span></p>
+          </article>
+          <article class="card accent-purple">
+            <h3>Nửa Galois — dán tem</h3>
+            <p>Mục tiêu: integrity. Biết dữ liệu có bị sửa sau khi mã hóa hay không.</p>
+            <p style="margin-top:8px"><span class="mono">tag = 128 bit gắn với key, IV, ciphertext</span></p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Chi tiết Counter Mode. Lấy IV 12 byte, ghép bộ đếm 4 byte, đưa vào AES với key, ra 16 byte keystream. XOR từng khối plaintext. Tăng counter, lặp đến hết. XOR hai lần ra plaintext gốc: vì vậy decrypt CTR không cần AES-decrypt theo nghĩa đảo round, mà sinh lại cùng keystream rồi XOR. GCM chuẩn dùng J0 = IV || 0x00000001 rồi tăng counter từ đó.">
+      <div class="slide-content">
+        <p class="chapter">Chương 3 · GCM · Counter</p>
+        <h2>Che dữ liệu bằng keystream, không mã từng khối độc lập</h2>
+        <div class="xor animate-stagger">
+          <div class="box"><b>IV + bộ đếm</b><span>12 byte IV, counter tăng dần</span></div>
+          <div class="op">→</div>
+          <div class="box"><b>AES(key, block)</b><span>Ra 16 byte keystream</span></div>
+          <div class="op">⊕</div>
+          <div class="box"><b>Plaintext</b><span>Ra ciphertext cùng độ dài</span></div>
+        </div>
+        <div class="formula">keystream_i = AES_encrypt(key, IV ∥ counter_i)<br>ciphertext_i = plaintext_i ⊕ keystream_i<br>decrypt: plaintext_i = ciphertext_i ⊕ keystream_i &nbsp;&nbsp;// cùng keystream, XOR lần nữa</div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="GHASH nhân đa thức trên GF(2^128), tóm ciphertext và AAD thành một giá trị, rồi trộn với AES(key, J0) ra tag. Code hiện không truyền AAD, nên tag chỉ bảo vệ IV/ciphertext của chính field PII đó. Tag 128 bit = 16 byte. Java Cipher.doFinal khi encrypt trả ciphertext cộng tag dính sau, converter không tách cột riêng.">
+      <div class="slide-content">
+        <p class="chapter">Chương 3 · GCM · Galois</p>
+        <h2>Tag sinh ra lúc mã hóa, kiểm lúc giải mã</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card accent-purple">
+            <h3>GHASH làm gì</h3>
+            <p>Tóm tắt ciphertext thành một giá trị 128 bit, gắn với khóa và IV. Đổi bất kỳ byte nào trong gói tin → tóm tắt khác → tem không khớp.</p>
+          </article>
+          <article class="card accent-blue">
+            <h3>Trong code hiện tại</h3>
+            <p><span class="mono">TAG_BITS = 128</span> → 16 byte. Không dùng AAD. Java trả <span class="mono">ciphertext ∥ tag</span> trong một mảng.</p>
+          </article>
+        </div>
+        <div class="formula">encrypt(key, IV, plaintext) → ciphertext + tag<br>decrypt(key, IV, ciphertext + tag) → plaintext &nbsp; hoặc &nbsp; lỗi xác thực</div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="AEAD = Authenticated Encryption with Associated Data. Confidentiality: không có key không đọc. Integrity: sửa thì fail. Associated Data nếu có sẽ được xác thực nhưng không mã hóa, ví dụ tenantId. Converter chưa truyền AAD. Đây là chỗ nâng cấp sau, không phải trạng thái hiện có. Không bắt exception GCM rồi trả chuỗi rỗng như dữ liệu hợp lệ.">
+      <div class="slide-content">
+        <p class="chapter">Chương 3 · GCM</p>
+        <h2>AEAD: một lần gọi, hai bảo đảm</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-teal"><h3>Confidentiality</h3><p>Che nội dung. Backup DB không hiện tên, SĐT, dị ứng.</p></article>
+          <article class="card accent-purple"><h3>Integrity</h3><p>Phát hiện bị sửa. Sai tag thì không có plaintext tin cậy.</p></article>
+          <article class="card accent-warn"><h3>AAD — chưa dùng</h3><p>Dữ liệu kèm theo được xác thực, không bị mã hóa. Code roster hiện không truyền AAD.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Bốn nguyên liệu. Key bí mật lâu dài. IV công khai, unique mỗi lần. Plaintext vào. Ra ciphertext và tag. Thiếu một trong các thứ này decrypt không thành. IV lưu cùng dữ liệu vì lúc đọc phải có lại đúng IV. Key không lưu cùng dữ liệu.">
+      <div class="slide-content">
+        <p class="chapter">Chương 3 · GCM</p>
+        <h2>Bốn nguyên liệu bắt buộc</h2>
+        <div class="pipeline animate-stagger">
+          <div class="pipe"><div class="n">KEY</div><b>Khóa AES</b><span>Bí mật · env · 16/24/32 byte</span></div>
+          <div class="arrow">+</div>
+          <div class="pipe"><div class="n">IV</div><b>12 byte mới</b><span>Không bí mật · cấm trùng</span></div>
+          <div class="arrow">+</div>
+          <div class="pipe"><div class="n">PT</div><b>Plaintext</b><span>UTF-8 PII trong RAM</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">CT</div><b>Ciphertext</b><span>Nội dung đã che</span></div>
+          <div class="arrow">+</div>
+          <div class="pipe"><div class="n">TAG</div><b>16 byte</b><span>Tem kiểm tra</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Khóa dự án. Ưu tiên VENTOURKIDS_ROSTER_ENCRYPTION_KEY, có fallback APP_ENCRYPTION_KEY. Giá trị là Base64, decode ra đúng 16/24/32 byte rồi SecretKeySpec AES. Cache trong process. Không ghi khóa xuống DB. Production: openssl rand -base64 32, GitLab masked variable. Không dùng mật khẩu người gõ.">
+      <div class="slide-content">
+        <p class="chapter">Nguyên liệu · Key</p>
+        <h2>Khóa nằm ngoài database</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card accent-warn">
+            <h3>Lấy từ đâu</h3>
+            <p>Ưu tiên <span class="mono">VENTOURKIDS_ROSTER_ENCRYPTION_KEY</span>. Fallback <span class="mono">APP_ENCRYPTION_KEY</span>. Thiếu key → không ghi PII được.</p>
+          </article>
+          <article class="card accent-ok">
+            <h3>Tạo key AES-256</h3>
+            <p class="mono" style="color:var(--color-text)">openssl rand -base64 32</p>
+            <p style="margin-top:8px">Lưu secret manager. Không commit. Không log. Không đưa xuống client.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="IV 12 byte vì đó là kích thước khuyến nghị GCM, 96 bit. Sinh SecureRandom.nextBytes mỗi convertToDatabaseColumn. Lưu 12 byte đầu payload. Decrypt cắt đúng 12 byte đầu. Không bảng IV riêng. IV biết rồi vẫn không decrypt được. Reuse IV cùng key: lộ XOR của hai plaintext và có thể giả tag. Không thay SecureRandom bằng timestamp, UUID cắt, counter reset khi restart.">
+      <div class="slide-content">
+        <p class="chapter">Nguyên liệu · IV</p>
+        <h2>Mỗi lần mã hóa, một IV mới</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-blue"><h3>12 byte</h3><p>96 bit — kích thước khuyến nghị cho GCM. Code: <span class="mono">IV_BYTES = 12</span>.</p></article>
+          <article class="card accent-teal"><h3>SecureRandom</h3><p>Sinh mới trong <span class="mono">convertToDatabaseColumn</span>. Không tái sử dụng, không hardcode.</p></article>
+          <article class="card accent-purple"><h3>Lưu ở đầu payload</h3><p>Không bí mật. Decrypt cần đúng IV đó. Không cần bảng IV riêng.</p></article>
+        </div>
+        <p class="lede">Cùng tên, hai lần lưu → hai ciphertext khác nhau. Đây là hành vi đúng, không phải lỗi.</p>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Nhấn mạnh tag không phải chữ ký số. Chữ ký RSA dùng khóa riêng, đối phương verify bằng khóa công khai, có non-repudiation. Tag GCM: mọi bên có cùng AES key đều tạo tag hợp lệ. Tag chỉ nói gói tin còn nguyên với key đó. 16 byte cuối output doFinal. Cắt tag, đổi tag sang record khác, hay sửa ciphertext: đều authentication failure.">
+      <div class="slide-content">
+        <p class="chapter">Nguyên liệu · Tag</p>
+        <h2>Tag không phải chữ ký số</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-purple"><h3>Là gì</h3><p>Mã kiểm tra 128 bit do GCM tính từ key + IV + ciphertext.</p></article>
+          <article class="card accent-danger"><h3>Không phải</h3><p>Không phải AES key, password, IV, hay chữ ký RSA/ECDSA.</p></article>
+          <article class="card accent-ok"><h3>Bắt buộc</h3><p>Decrypt phải đưa đủ ciphertext ∥ tag. Sai hoặc thiếu → fail, không đoán plaintext.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Sang chương encryption. Năm bước trong AesStringConverter.convertToDatabaseColumn. Null hoặc blank không mã hóa, trả null. Còn lại: IV mới, init ENCRYPT_MODE với GCMParameterSpec 128 bit và IV, doFinal UTF-8 bytes, ghép IV phía trước, Base64. Đây là lúc PII biến thành cột text vô nghĩa với người không có key.">
+      <div class="slide-content">
+        <p class="chapter">Chương 4 · Encryption</p>
+        <h2>Năm bước khi ghi database</h2>
+        <div class="pipeline animate-stagger">
+          <div class="pipe"><div class="n">01</div><b>Plaintext</b><span>PII UTF-8 trong RAM</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">02</div><b>IV 12 B</b><span>SecureRandom mới</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">03</div><b>AES-GCM</b><span>Key + tag 128 bit</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">04</div><b>Ghép</b><span>IV ∥ CT ∥ tag</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">05</div><b>Base64</b><span>Cột *_encrypted</span></div>
+        </div>
+        <div class="formula">convertToDatabaseColumn(plaintext)<br>→ Base64( IV_12 ∥ ciphertext ∥ GCM_tag_16 )</div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Đi chậm ví dụ Nguyễn Văn A. TLS đã xong, API đang giữ plaintext. JPA sắp INSERT. Converter lấy key từ env, không ghi key xuống SQL. Sinh IV. Encrypt. Ghép. Base64. PostgreSQL chỉ thấy chuỗi Base64. Không có cột full_name plaintext. Base64 ví dụ trên slide là minh họa, không phải ciphertext thật.">
+      <div class="slide-content">
+        <p class="chapter">Chương 4 · Encryption</p>
+        <h2>Ví dụ: khóa họ tên trước khi INSERT</h2>
+        <ol class="vsteps animate-stagger">
+          <li><div class="n">1</div><div><b>API đang có plaintext</b><span class="mono">fullName = "Nguyễn Văn A"</span></div></li>
+          <li><div class="n">2</div><div><b>JPA gọi converter</b><span class="mono">AesStringConverter.convertToDatabaseColumn(...)</span></div></li>
+          <li><div class="n">3</div><div><b>Lấy khóa + sinh IV</b><span>Key từ env. <span class="mono">SecureRandom.nextBytes(12)</span></span></div></li>
+          <li><div class="n">4</div><div><b>AES-GCM encrypt</b><span class="mono">cipher.init(ENCRYPT_MODE, key, GCMParameterSpec(128, iv))</span></div></li>
+          <li><div class="n">5</div><div><b>Lưu DB</b><span>Cột <span class="mono">full_name_encrypted</span> = Base64(IV ∥ ciphertext ∥ tag). Không lưu "Nguyễn Văn A".</span></div></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Vẽ payload như thanh bytes. 12 đầu là IV. Giữa là ciphertext, dài xấp xỉ UTF-8 plaintext. 16 cuối là tag. Cả thanh được Base64. Người mở DBeaver copy cột, decode Base64, vẫn chỉ thấy nhiễu. Muốn plaintext phải có key, đúng IV, tag còn nguyên, và đi qua decrypt.">
+      <div class="slide-content">
+        <p class="chapter">Chương 4 · Encryption</p>
+        <h2>Cột database trông như thế nào</h2>
+        <div class="bytes animate-stagger">
+          <div class="b-iv"><b>IV · 12 byte</b><small>Số phiên. Cắt ra khi decrypt.</small></div>
+          <div class="b-ct"><b>Ciphertext</b><small>Nội dung đã XOR với keystream.</small></div>
+          <div class="b-tag"><b>Tag · 16 byte</b><small>Tem GHASH. Java dính sau ciphertext.</small></div>
+        </div>
+        <div class="formula">storedValue = Base64( IV[0..11]  ∥  ciphertext  ∥  tag[16 bytes] )<br>Base64 chỉ để nhét bytes vào cột text — decode Base64 ≠ decrypt</div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Sang decryption. convertToEntityAttribute. Null/blank trả null. Nếu chuỗi không giống Base64 payload mã hóa, converter cho đi qua nguyên trạng — đường legacy, không chứng minh mọi hàng cũ đã mã hóa. Payload chuẩn: decode, 12 byte IV, phần còn lại ciphertext+tag, init DECRYPT_MODE, doFinal. Java tự verify tag trước khi trả UTF-8.">
+      <div class="slide-content">
+        <p class="chapter">Chương 5 · Decryption</p>
+        <h2>Năm bước khi đọc entity</h2>
+        <div class="pipeline animate-stagger">
+          <div class="pipe"><div class="n">01</div><b>Đọc cột</b><span>PostgreSQL trả Base64</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">02</div><b>Decode</b><span>Ra bytes gốc</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">03</div><b>Tách IV</b><span>Đúng 12 byte đầu</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">04</div><b>GCM check</b><span>Key + IV + CT + tag</span></div>
+          <div class="arrow">→</div>
+          <div class="pipe"><div class="n">05</div><b>UTF-8</b><span>Plaintext trong RAM</span></div>
+        </div>
+        <div class="formula">convertToEntityAttribute(dbValue)<br>→ plaintext &nbsp; hoặc &nbsp; RosterEncryptionException</div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Đi chậm chiều đọc. SELECT trả Base64. Converter decode. buffer.get 12 byte IV. remaining là encrypted gồm tag. Cùng key lúc ghi. GCMParameterSpec 128, iv. doFinal: nếu tag khớp, ra bytes UTF-8 Nguyễn Văn A. Service/API chỉ thấy plaintext vì JPA đã convert. JDBC thuần không chạy @Convert — một số chỗ phải gọi converter tay.">
+      <div class="slide-content">
+        <p class="chapter">Chương 5 · Decryption</p>
+        <h2>Ví dụ: mở họ tên sau khi SELECT</h2>
+        <ol class="vsteps animate-stagger">
+          <li><div class="n">1</div><div><b>DB trả Base64</b><span>Cột <span class="mono">full_name_encrypted</span>, không có chữ Nguyễn.</span></div></li>
+          <li><div class="n">2</div><div><b>Tách nguyên liệu</b><span class="mono">iv = raw[0..11]; encrypted = raw[12..end]  // gồm tag</span></div></li>
+          <li><div class="n">3</div><div><b>Init decrypt</b><span class="mono">cipher.init(DECRYPT_MODE, key, GCMParameterSpec(128, iv))</span></div></li>
+          <li><div class="n">4</div><div><b>Thư viện kiểm tag</b><span>Khớp → UTF-8 plaintext. Lệch → ném lỗi, không trả tên giả.</span></div></li>
+          <li><div class="n">5</div><div><b>Chỉ trong process được phép</b><span>Authorization vẫn quyết định ai được gọi API đọc roster.</span></div></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Ba case fail để hội đồng thấy integrity. Sửa một byte ciphertext, giữ nguyên tag: GHASH khác, fail. Lấy tag record khác dán vào: fail. Sai key, kể cả IV đúng: fail. Hành vi đúng là exception. Không catch rồi return empty string. Trên production không thử corrupt dữ liệu thật.">
+      <div class="slide-content">
+        <p class="chapter">Chương 5 · Decryption</p>
+        <h2>Sửa một byte là hết plaintext</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-danger"><h3>Đổi ciphertext</h3><p>Còn nguyên IV và tag cũ. GHASH không khớp. <b>Authentication failure.</b></p></article>
+          <article class="card accent-danger"><h3>Dán tag record khác</h3><p>Tag T2 không được tính từ C1. <b>Failure.</b></p></article>
+          <article class="card accent-danger"><h3>Sai AES key</h3><p>Key rotation làm ẩu, dữ liệu cũ không mở được. Cũng fail — cần kế hoạch re-encrypt.</p></article>
+        </div>
+        <p class="lede">Đây là lý do GCM hơn mode chỉ che chữ: phát hiện can thiệp, không im lặng ra chữ rác.</p>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Gắn vào JPA. @Convert trên field entity. Service làm việc với String plaintext. Hibernate gọi converter lúc flush và lúc load. Tên hàm: convertToDatabaseColumn = encryption, convertToEntityAttribute = decryption. ThreadLocal Cipher vì Cipher không thread-safe. RosterEncryptionException nếu thiếu key hoặc GCM fail.">
+      <div class="slide-content">
+        <p class="chapter">Áp dụng VentourKids</p>
+        <h2>JPA converter: mã hóa trong suốt</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card accent-teal">
+            <h3>Khi ghi</h3>
+            <p class="mono">convertToDatabaseColumn(String plaintext)</p>
+            <p style="margin-top:8px">Entity setter nhận tên thường. Hibernate tự gọi encrypt trước SQL INSERT/UPDATE.</p>
+          </article>
+          <article class="card accent-blue">
+            <h3>Khi đọc</h3>
+            <p class="mono">convertToEntityAttribute(String dbData)</p>
+            <p style="margin-top:8px">SQL SELECT ra Base64. Getter entity đã là plaintext. JDBC thuần thì phải decrypt tay.</p>
+          </article>
+        </div>
+        <p class="lede">File: <span class="mono">AesStringConverter.java</span> · Cipher không thread-safe nên dùng <span class="mono">ThreadLocal</span>.</p>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Liệt kê field. Học sinh, accompanying, medical. Cột hậu tố _encrypted là ciphertext. Cột _masked là che UI, ví dụ H***n, ****1234 — không phải AES. Cột _hash dùng để tra cứu SĐT/email mà không lưu plaintext. Hash một chiều, không decrypt được. Ba cơ chế khác nhau: encrypt, mask, hash.">
+      <div class="slide-content">
+        <p class="chapter">Áp dụng VentourKids</p>
+        <h2>Ba nhóm cột, ba cách bảo vệ</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-teal"><h3>*_encrypted</h3><p>AES-GCM. Tên, ngày sinh, SĐT, email, ghi chú, dị ứng, thuốc, bệnh nền.</p></article>
+          <article class="card accent-warn"><h3>*_masked</h3><p>Che hiển thị. <span class="mono">H***n</span>, <span class="mono">****1234</span>. Không phải mã hóa, không thay AES.</p></article>
+          <article class="card accent-blue"><h3>*_hash</h3><p>Tra cứu một chiều, ví dụ SĐT phụ huynh. Hash không đảo ngược thành plaintext.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Bảng ánh xạ nhanh để hội đồng đối chiếu. Họ tên ngày sinh SĐT: NĐ 356 Điều 3 cộng NĐ 56 Điều 33 cộng AES-GCM. Y tế: NĐ 356 Điều 4 khoản 1 điểm d, Luật 91 Điều 26, mã hóa toàn bộ. CCCD chỉ hash, không plaintext, khớp tinh thần hạn chế dữ liệu định danh. Mask phục vụ tối thiểu hóa hiển thị, Điều 3 khoản 2 Luật 91 đúng phạm vi mục đích. LEGAL-001 mục 5A.2 là nguồn đầy đủ.">
+      <div class="slide-content">
+        <p class="chapter">Ánh xạ điều → code</p>
+        <h2>Mỗi nhóm trường bám một cụm điều luật</h2>
+        <div class="grid-3 animate-stagger">
+          <article class="card accent-teal"><h3>Tên, DOB, SĐT PH</h3><p>NĐ 356 Đ.3 mục 1, 2, 7, 9 · NĐ 56 Đ.33 · AES-GCM + mask + hash SĐT.</p></article>
+          <article class="card accent-purple"><h3>Hồ sơ y tế</h3><p>NĐ 356 Đ.4 K.1.d · Luật 91 Đ.26 · mã hóa toàn bộ cột medical.</p></article>
+          <article class="card accent-blue"><h3>CCCD / mã HS</h3><p>Chỉ lưu hash, không plaintext. Luật 91 Đ.3 K.2 — chỉ xử lý đúng mục đích, phạm vi.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Bảng không nhầm. TLS in-transit. HMAC ký GPS, không che tọa độ. BCrypt cho mật khẩu, không decrypt. SHA-256 OTP/token. AES-GCM PII at-rest. Câu cần nói: HMAC không mã hóa GPS. Hash không phải mã hóa. Mask không phải mã hóa.">
+      <div class="slide-content">
+        <p class="chapter">Ranh giới</p>
+        <h2>AES-GCM không làm hộ các lớp khác</h2>
+        <div class="grid-2 animate-stagger">
+          <article class="card"><h3>HTTPS / TLS</h3><p>Đường truyền. Không khóa cột PostgreSQL.</p></article>
+          <article class="card"><h3>HMAC-SHA256</h3><p>Ký telemetry GPS. Không che nội dung, không phải AES.</p></article>
+          <article class="card"><h3>BCrypt / SHA-256</h3><p>Mật khẩu và token. Một chiều, không decrypt.</p></article>
+          <article class="card"><h3>RBAC / consent</h3><p>Ai được gọi API đọc roster. AES không thay phân quyền.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Giới hạn trung thực. Ciphertext không search SQL theo tên. Một key toàn roster, blast radius lớn. Converter hiện không lưu key version, đổi key rồi restart là vỡ dữ liệu cũ. Attacker nắm process API và env thì decrypt được. Legacy plaintext có thể lọt vì looksLikeEncryptedPayload. Không tuyên bố mọi backup lịch sử đã mã hóa.">
+      <div class="slide-content">
+        <p class="chapter">Giới hạn</p>
+        <h2>Nói đúng những gì AES-GCM không làm</h2>
+        <ul class="takeaways animate-stagger">
+          <li>Không tìm được <span class="mono">WHERE full_name_encrypted = 'Nguyễn Văn A'</span> — IV làm ciphertext luôn khác.</li>
+          <li>Không cứu được nếu khóa môi trường lộ, hoặc API đang chạy bị chiếm.</li>
+          <li>Đổi key tùy ý sẽ không mở được dữ liệu cũ — rotation cần re-encrypt có kiểm soát.</li>
+          <li>Không thay <b>đồng ý cha mẹ</b> (Luật 91 Đ.24) hay quyền xóa (Đ.14). Mã hóa là biện pháp kỹ thuật, không phải cơ sở pháp lý để thu thập.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="slide" data-notes="Chốt 25 giây. AES là block cipher đối xứng 16 byte. GCM là mode vừa XOR keystream vừa dán tag. Encrypt: IV mới, AES-GCM, Base64 IV-ciphertext-tag. Decrypt: tách IV, kiểm tag, mới trả tên. VentourKids gắn việc đó vào JPA cho PII trẻ em. Elasticsearch là bài khác, không trộn vào đây.">
+      <div class="slide-content animate-fade-up">
+        <p class="chapter">Kết</p>
+        <h2>Bốn câu để nhớ AES-GCM</h2>
+        <ul class="takeaways">
+          <li><b>AES</b> xáo từng khối 16 byte bằng một khóa dùng được cả hai chiều.</li>
+          <li><b>GCM</b> lấy AES để vừa che (Counter) vừa dán tem (Galois).</li>
+          <li><b>Encrypt:</b> IV ngẫu nhiên 12 byte → ciphertext + tag → Base64 vào PostgreSQL.</li>
+          <li><b>Decrypt:</b> tách IV → kiểm tag → plaintext chỉ khi gói tin còn nguyên và đúng khóa.</li>
+        </ul>
+        <p class="lede">File chứng minh: <span class="mono">AesStringConverter.java</span></p>
+      </div>
+    </div>
+
+  </div>
+
+  <aside class="notes-panel" id="notesPanel">
+    <h4>Lời thuyết trình</h4>
+    <p id="notesText"></p>
+  </aside>
+  <div class="nav-controls">
+    <button class="nav-btn" type="button" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">0</span></span>
+    <button class="nav-btn" type="button" onclick="nextSlide()">→</button>
+  </div>
+  <script>
+    let current = 1, roundChart;
+    const slides = document.querySelectorAll('.slide');
+    const total = slides.length;
+    document.getElementById('total').textContent = total;
+
+    function renderNotes() {
+      document.getElementById('notesText').textContent = slides[current - 1].dataset.notes || '';
+    }
+    function showSlide(n) {
+      if (n < 1) n = 1;
+      if (n > total) n = total;
+      current = n;
+      slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+      document.getElementById('current').textContent = n;
+      document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+      renderNotes();
+      if (slides[n - 1].querySelector('#roundChart')) ensureChart();
+    }
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+    function ensureChart() {
+      if (roundChart) return;
+      const ctx = document.getElementById('roundChart');
+      if (!ctx) return;
+      roundChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['AES-128 (16 byte key)', 'AES-192 (24 byte key)', 'AES-256 (32 byte key)'],
+          datasets: [{
+            label: 'Số round',
+            data: [10, 12, 14],
+            backgroundColor: ['#60A5FA', '#A78BFA', '#2DD4BF'],
+            borderRadius: 8,
+            barPercentage: 0.55
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#9BB0C3' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+            y: { min: 0, max: 16, ticks: { color: '#9BB0C3', stepSize: 2 }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+      if (e.key === 'n' || e.key === 'N') document.getElementById('notesPanel').classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.nav-controls') && !e.target.closest('.notes-panel')) nextSlide();
+    });
+    showSlide(1);
+  </script>
+</body>
+</html>
