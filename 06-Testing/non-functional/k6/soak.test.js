@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, BASE_URL, STAGES, checkOk, jsonHeaders, authenticateSetup, thinkTime } from './config.js';
+import { API_BASE, HEALTH_URL, STAGES, checkOk, jsonHeaders, authenticateSetup, thinkTime } from './config.js';
 
 export const options = {
   stages: STAGES.soak,
@@ -38,7 +38,7 @@ export default function (data) {
   });
 
   group('observability', () => {
-    const metrics = http.get(`${BASE_URL}/actuator/prometheus`, { tags: { name: 'actuator_prometheus' } });
+    const metrics = http.get(`${HEALTH_URL}/actuator/prometheus`, { tags: { name: 'actuator_prometheus' } });
     checkOk(metrics, 'prometheus scrape');
   });
 

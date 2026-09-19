@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, BASE_URL, checkOk, jsonHeaders, login, thinkTime } from '../k6/config.js';
+import { API_BASE, HEALTH_URL, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../k6/config.js';
 
 export const options = {
   stages: [
@@ -15,9 +15,13 @@ export const options = {
   },
 };
 
-export default function () {
+export function setup() {
+  return { token: authenticateSetup() };
+}
+
+export default function (data) {
   group('booking', () => {
-    const token = login();
+    const token = data ? data.token : null;
     if (!token) {
       return;
     }
@@ -30,7 +34,7 @@ export default function () {
   });
 
   group('observability', () => {
-    http.get(`${BASE_URL}/actuator/prometheus`, { tags: { name: 'db_pool_metrics_scrape' } });
+    http.get(`${HEALTH_URL}/actuator/prometheus`, { tags: { name: 'db_pool_metrics_scrape' } });
   });
 
   thinkTime(0.02, 0.15);

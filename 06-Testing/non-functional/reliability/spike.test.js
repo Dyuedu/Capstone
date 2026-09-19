@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, STAGES, checkOk, jsonHeaders, login, thinkTime } from '../k6/config.js';
+import { API_BASE, STAGES, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../k6/config.js';
 
 export const options = {
   stages: STAGES.spike,
@@ -10,9 +10,13 @@ export const options = {
   },
 };
 
-export default function () {
+export function setup() {
+  return { token: authenticateSetup() };
+}
+
+export default function (data) {
   group('tracking', () => {
-    const token = login();
+    const token = data ? data.token : null;
     if (!token) {
       return;
     }

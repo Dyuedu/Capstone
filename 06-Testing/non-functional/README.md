@@ -1,15 +1,20 @@
 # Non-Functional Testing — VentourKids
 
-Tài liệu này mô tả chiến lược và hướng dẫn thực thi **Non-Functional Testing (NFT)** toàn diện cho hệ thống VentourKids, bao gồm:
+**Kịch bản test (catalog):** [`NFT-TEST-SCENARIOS.md`](./NFT-TEST-SCENARIOS.md)  
+**Excel Report 6:** `06-Testing/Report6_Non_Functional_Test_Cases.xlsx`  
+**Cách chạy stack/tool:** [`FULL-RUN-GUIDE.md`](./FULL-RUN-GUIDE.md)
 
-| Thư mục          | Loại kiểm thử             | Tool                |
-| ------------------ | ---------------------------- | ------------------- |
-| `k6/`            | Performance & Load Testing   | k6                  |
-| `security/`      | Security Testing             | OWASP ZAP, curl     |
-| `reliability/`   | Reliability & Stress Testing | k6, Docker          |
-| `scalability/`   | Scalability Testing          | k6, Prometheus      |
-| `observability/` | Observability Verification   | Prometheus, Grafana |
-| `usability/`     | Usability Testing            | Manual checklist    |
+Bộ NFT đo toàn hệ thống VentourKids (API, Web, Mobile, LiveKit, observability). Không thay integration/unit.
+
+| Thư mục          | Loại kiểm thử             | Tool                | Case prefix |
+| ------------------ | ---------------------------- | ------------------- | --- |
+| `k6/`            | Performance & Load Testing   | k6                  | `NFT-PERF`, `NFT-LOAD` |
+| `security/`      | Security Testing             | OWASP ZAP, curl     | `NFT-SEC` |
+| `reliability/`   | Reliability & Stress Testing | k6, Docker          | `NFT-REL`, `NFT-SCALE` |
+| `scalability/`   | Scalability Testing          | k6, Prometheus      | `NFT-SCALE` |
+| `observability/` | Observability Verification   | Prometheus, Grafana | `NFT-OBS` |
+| `usability/`     | Usability Testing            | Manual checklist    | `NFT-UX` |
+| `web/` / `mobile/` / `webrtc/` | Client NFT | Playwright, Flutter, Node | `NFT-WEB`, `NFT-MOB`, `NFT-RTC` |
 
 ---
 
@@ -59,11 +64,11 @@ docker compose --profile monitoring up -d prometheus grafana
 ### Kiểm tra sức khoẻ
 
 ```bash
-# API health
-curl http://localhost:18080/actuator/health
+# API health (direct — nginx does not proxy /actuator)
+curl http://localhost:8080/actuator/health
 
 # Prometheus metrics
-curl http://localhost:18080/actuator/prometheus | head -50
+curl http://localhost:8080/actuator/prometheus | head -50
 ```
 
 ---
@@ -82,27 +87,20 @@ curl http://localhost:18080/actuator/prometheus | head -50
 
 ## 🔑 Tài khoản test
 
-Tạo tài khoản test trong DB trước khi chạy load tests:
+Dùng **seed** (`06-Testing/seed_data_example/ACCOUNTS.md`), password `123456`. Login field là `identifier`, không phải `email`.
 
-```bash
-# Đăng ký tài khoản test qua API
-curl -X POST http://localhost:18080/api/v1/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "loadtest@ventourkids.local",
-    "password": "LoadTest@123",
-    "fullName": "Load Test User",
-    "otpToken": "<otp-token-from-send-otp>"
-  }'
+```powershell
+$env:TEST_USER_IDENTIFIER="admin.demo@seed.vn"
+$env:TEST_USER_PASSWORD="123456"
+$env:GUIDE_USER_IDENTIFIER="guide1.seed@seed.vn"
+$env:GUIDE_USER_PASSWORD="123456"
 ```
 
-Hoặc set biến môi trường để scripts tự dùng:
+Fallback: `admin@test.vn` / `123456`. Không dùng `loadtest@ventourkids.local` trừ khi user đó đã được tạo.
 
-```bash
-# .env hoặc set trong terminal
-set TEST_USER_EMAIL=loadtest@ventourkids.local
-set TEST_USER_PASSWORD=LoadTest@123
-```
+Health check **bắt buộc** `http://localhost:8080/actuator/health`. Nginx chỉ proxy `/api/` nên `http://localhost:18080/actuator/health` không phải API health.
+
+Load test: login **một lần** trong `setup()`, VU chỉ gọi API có token. Login lặp sẽ dính 429 (NFT-SEC-04), không phải fail performance.
 
 ---
 
@@ -162,13 +160,15 @@ non-functional/
 
 ## ▶️ Thứ tự chạy test khuyến nghị
 
+Theo kịch bản v2 (`NFT-ENV` → `NFT-SEC` → `NFT-PERF`/`NFT-LOAD` → `NFT-SCALE` → client → `NFT-OBS` → `NFT-REL`):
+
 ```
-1. Smoke tests (5 phút)     → kiểm tra cơ bản
-2. Security tests           → trước khi load test
-3. Load tests (20 phút)     → performance baseline
-4. Scalability tests        → quan sát metrics
-5. Stress tests             → tìm điểm gãy
-6. Soak tests (30 phút)     → memory leak
-7. Chaos/Reliability        → resilience
-8. Observability verify     → alert & dashboard
+1. Smoke tests (NFT-ENV)    → health :8080 + seed login
+2. Security tests (NFT-SEC) → JWT, rate-limit; đợi window trước load
+3. Load tests (NFT-PERF)    → performance baseline theo domain
+4. Mixed + soak (NFT-LOAD)  → full-app; soak Report 5 phút hoặc Full 30 phút
+5. Scalability (NFT-SCALE)  → Hikari, Kafka burst, stress, spike
+6. Web / Mobile / WebRTC
+7. Observability (NFT-OBS)  → metrics + Grafana
+8. Chaos/Reliability        → Redis/Kafka/API restart; không stop Postgres
 ```

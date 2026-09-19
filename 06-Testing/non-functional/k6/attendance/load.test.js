@@ -8,7 +8,7 @@ export const options = {
 };
 
 export function setup() {
-  const token = authenticateSetup(__ENV.GUIDE_USER_IDENTIFIER || 'guide@ventourkids.local', __ENV.GUIDE_USER_PASSWORD || '123456');
+  const token = authenticateSetup(__ENV.GUIDE_USER_IDENTIFIER || 'guide1.seed@seed.vn', __ENV.GUIDE_USER_PASSWORD || '123456');
   return { token };
 }
 

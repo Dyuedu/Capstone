@@ -1,15 +1,23 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, THRESHOLDS, STAGES, checkOk, jsonHeaders, login, thinkTime } from '../config.js';
+import { API_BASE, THRESHOLDS, STAGES, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../config.js';
 
 export const options = {
   stages: STAGES.load,
   thresholds: THRESHOLDS,
 };
 
-export default function () {
+export function setup() {
+  const token = authenticateSetup(
+    __ENV.ADMIN_USER_IDENTIFIER || 'admin.demo@seed.vn',
+    __ENV.ADMIN_USER_PASSWORD || '123456'
+  );
+  return { token };
+}
+
+export default function (data) {
   group('admin', () => {
-    const token = login(__ENV.ADMIN_USER_IDENTIFIER, __ENV.ADMIN_USER_PASSWORD);
+    const token = data ? data.token : null;
     if (!token) {
       return;
     }

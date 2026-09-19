@@ -1,0 +1,342 @@
+{
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                        "login status 200": {
+                            "fails": 0,
+                            "name": "login status 200",
+                            "path": "::setup::login status 200",
+                            "id": "17a4a3f3d5dbad586fefc48e40f4a9ab",
+                            "passes": 1
+                        },
+                        "login has accessToken": {
+                            "passes": 1,
+                            "fails": 0,
+                            "name": "login has accessToken",
+                            "path": "::setup::login has accessToken",
+                            "id": "16b7735dceb6c47aae8ceb5ce7e6505b"
+                        }
+                    }
+            },
+            "public-surface": {
+                "name": "public-surface",
+                "path": "::public-surface",
+                "id": "ad4224090c515d1d5a2ec42d23afa1e1",
+                "groups": {},
+                "checks": {
+                        "/public/tour-packages?page=0&size=12 status expected": {
+                            "id": "08a6bb9b55a6abe7ca2ae5d6828e2f89",
+                            "passes": 1927,
+                            "fails": 0,
+                            "name": "/public/tour-packages?page=0&size=12 status expected",
+                            "path": "::public-surface::/public/tour-packages?page=0&size=12 status expected"
+                        },
+                        "/public/blog-posts?page=0&size=6 status expected": {
+                            "passes": 1927,
+                            "fails": 0,
+                            "name": "/public/blog-posts?page=0&size=6 status expected",
+                            "path": "::public-surface::/public/blog-posts?page=0&size=6 status expected",
+                            "id": "3943078fad22a065504cdfff03046f9f"
+                        },
+                        "/ai/config status expected": {
+                            "path": "::public-surface::/ai/config status expected",
+                            "id": "e5535b27345a89be371965ec6f6bf71e",
+                            "passes": 1927,
+                            "fails": 0,
+                            "name": "/ai/config status expected"
+                        }
+                    }
+            },
+            "authenticated-surface": {
+                "name": "authenticated-surface",
+                "path": "::authenticated-surface",
+                "id": "0e1f0e9eee582e0ea1570562ad504f7b",
+                "groups": {},
+                "checks": {
+                        "/auth/session status 200": {
+                            "passes": 1927,
+                            "fails": 0,
+                            "name": "/auth/session status 200",
+                            "path": "::authenticated-surface::/auth/session status 200",
+                            "id": "88287e920eeb46af7e7e2b143af440a3"
+                        },
+                        "/auth/session has data": {
+                            "name": "/auth/session has data",
+                            "path": "::authenticated-surface::/auth/session has data",
+                            "id": "2e443169d46d8705f6a9bc4d69fe75d1",
+                            "passes": 1927,
+                            "fails": 0
+                        },
+                        "/bookings status 200": {
+                            "name": "/bookings status 200",
+                            "path": "::authenticated-surface::/bookings status 200",
+                            "id": "d216fd78a2ba043889367aebc6149528",
+                            "passes": 1927,
+                            "fails": 0
+                        },
+                        "/bookings has data": {
+                            "fails": 0,
+                            "name": "/bookings has data",
+                            "path": "::authenticated-surface::/bookings has data",
+                            "id": "96f6dd5600a422c741725b2d231b19e6",
+                            "passes": 1927
+                        },
+                        "/tour-packages?page=0&size=20 status 200": {
+                            "name": "/tour-packages?page=0&size=20 status 200",
+                            "path": "::authenticated-surface::/tour-packages?page=0&size=20 status 200",
+                            "id": "a5c7d71ac9dccbc107c2b6e473fd3c7e",
+                            "passes": 1927,
+                            "fails": 0
+                        },
+                        "/tour-packages?page=0&size=20 has data": {
+                            "name": "/tour-packages?page=0&size=20 has data",
+                            "path": "::authenticated-surface::/tour-packages?page=0&size=20 has data",
+                            "id": "bd6e7aeb0b42a34b1b470b9b65a7b82f",
+                            "passes": 1927,
+                            "fails": 0
+                        },
+                        "/operation-plans?page=0&size=20 status 200": {
+                            "name": "/operation-plans?page=0&size=20 status 200",
+                            "path": "::authenticated-surface::/operation-plans?page=0&size=20 status 200",
+                            "id": "b83cd764ae50922e7d32c6fa39b453f8",
+                            "passes": 0,
+                            "fails": 1927
+                        },
+                        "/operation-plans?page=0&size=20 has data": {
+                            "passes": 0,
+                            "fails": 1927,
+                            "name": "/operation-plans?page=0&size=20 has data",
+                            "path": "::authenticated-surface::/operation-plans?page=0&size=20 has data",
+                            "id": "8732f793faba29cfe08078b4549a847d"
+                        },
+                        "/tracking/operations?page=0&size=20 status 200": {
+                            "id": "b16f4b6ec90bdbcf06acdd3a16e8be4f",
+                            "passes": 1927,
+                            "fails": 0,
+                            "name": "/tracking/operations?page=0&size=20 status 200",
+                            "path": "::authenticated-surface::/tracking/operations?page=0&size=20 status 200"
+                        },
+                        "/tracking/operations?page=0&size=20 has data": {
+                            "name": "/tracking/operations?page=0&size=20 has data",
+                            "path": "::authenticated-surface::/tracking/operations?page=0&size=20 has data",
+                            "id": "3476ddee23fd1469ae2fd42b86aa4bff",
+                            "passes": 1927,
+                            "fails": 0
+                        },
+                        "/attendance/active-tours status 200": {
+                            "name": "/attendance/active-tours status 200",
+                            "path": "::authenticated-surface::/attendance/active-tours status 200",
+                            "id": "eb6e5e9f0acbd7f953b14feb1bb491ba",
+                            "passes": 1927,
+                            "fails": 0
+                        },
+                        "/attendance/active-tours has data": {
+                            "path": "::authenticated-surface::/attendance/active-tours has data",
+                            "id": "a5d036bb48cd12f83742db7ccd2b7deb",
+                            "passes": 1927,
+                            "fails": 0,
+                            "name": "/attendance/active-tours has data"
+                        },
+                        "/notifications/unread-count status 200": {
+                            "path": "::authenticated-surface::/notifications/unread-count status 200",
+                            "id": "394d0b213c85acfa708b4b2d2f83ac8d",
+                            "passes": 1927,
+                            "fails": 0,
+                            "name": "/notifications/unread-count status 200"
+                        },
+                        "/notifications/unread-count has data": {
+                            "name": "/notifications/unread-count has data",
+                            "path": "::authenticated-surface::/notifications/unread-count has data",
+                            "id": "1c6ebeb15248f22a05e0c31837537382",
+                            "passes": 1927,
+                            "fails": 0
+                        },
+                        "/media/review-queue?page=0&size=20 status 200": {
+                            "name": "/media/review-queue?page=0&size=20 status 200",
+                            "path": "::authenticated-surface::/media/review-queue?page=0&size=20 status 200",
+                            "id": "00c581a39a27411b7689e03a67dd1ddd",
+                            "passes": 1927,
+                            "fails": 0
+                        },
+                        "/media/review-queue?page=0&size=20 has data": {
+                            "name": "/media/review-queue?page=0&size=20 has data",
+                            "path": "::authenticated-surface::/media/review-queue?page=0&size=20 has data",
+                            "id": "0d5fc806210b1eee2f19593710ab1170",
+                            "passes": 1927,
+                            "fails": 0
+                        }
+                    }
+            }
+        },
+        "checks": {},
+        "name": ""
+    },
+    "metrics": {
+        "http_req_duration{group:::booking}": {
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "thresholds": {
+                "p(95)<700": false
+            }
+        },
+        "http_req_receiving": {
+            "avg": 0.2003364214076805,
+            "min": 0.027901,
+            "med": 0.162708,
+            "max": 9.072151,
+            "p(90)": 0.3174463999999999,
+            "p(95)": 0.4001346999999998
+        },
+        "http_req_failed": {
+            "passes": 1927,
+            "fails": 19271,
+            "thresholds": {
+                "rate<0.01": true
+            },
+            "value": 0.09090480233984338
+        },
+        "http_req_connecting": {
+            "max": 0.513025,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.002212871969053684,
+            "min": 0,
+            "med": 0
+        },
+        "group_duration": {
+            "p(95)": 110.34237325,
+            "avg": 45.164371563829796,
+            "min": 7.168537,
+            "med": 51.334016500000004,
+            "max": 661.747012,
+            "p(90)": 86.9480992
+        },
+        "http_reqs": {
+            "rate": 176.53298309085557,
+            "count": 21198
+        },
+        "http_req_sending": {
+            "med": 0.020001,
+            "max": 9.075951,
+            "p(90)": 0.049402,
+            "p(95)": 0.057603,
+            "avg": 0.028082697424285114,
+            "min": 0.0054
+        },
+        "iteration_duration": {
+            "max": 1543.622871,
+            "p(90)": 1012.9381973999999,
+            "p(95)": 1051.9846732,
+            "avg": 697.9315082376753,
+            "min": 265.277432,
+            "med": 702.208206
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 20
+        },
+        "http_req_duration{expected_response:true}": {
+            "min": 1.009057,
+            "med": 3.787485,
+            "max": 212.217255,
+            "p(90)": 24.407809,
+            "p(95)": 31.431386,
+            "avg": 8.223669442841555
+        },
+        "vus_max": {
+            "value": 20,
+            "min": 20,
+            "max": 20
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0
+        },
+        "checks": {
+            "passes": 32761,
+            "fails": 3854,
+            "value": 0.8947425918339479
+        },
+        "http_req_duration{group:::tracking}": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "thresholds": {
+                "p(95)<300": false
+            }
+        },
+        "data_sent": {
+            "count": 22528772,
+            "rate": 187615.40364816212
+        },
+        "http_req_blocked": {
+            "med": 0.004601,
+            "max": 1.246374,
+            "p(90)": 0.0082,
+            "p(95)": 0.0097,
+            "avg": 0.008751002453061606,
+            "min": 0.0018
+        },
+        "iterations": {
+            "rate": 16.04769593433714,
+            "count": 1927
+        },
+        "data_received": {
+            "count": 133766021,
+            "rate": 1113978.4283104083
+        },
+        "http_req_duration": {
+            "avg": 7.811308597650693,
+            "min": 1.009057,
+            "med": 3.64948,
+            "max": 212.217255,
+            "p(90)": 22.835971999999995,
+            "p(95)": 30.3967227,
+            "thresholds": {
+                "p(99)<1500": false,
+                "p(95)<500": false
+            }
+        },
+        "http_req_duration{group:::auth}": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "thresholds": {
+                "p(95)<400": false
+            }
+        },
+        "http_req_waiting": {
+            "min": 0.896844,
+            "med": 3.4469765,
+            "max": 211.735831,
+            "p(90)": 22.59273179999999,
+            "p(95)": 30.05221,
+            "avg": 7.582889478818775
+        }
+    },
+    "setup_data": {
+        "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJqdGkiOiJiN2Q3NDM0ZC00YTc3LTQ3NzMtYjRiZi0xNjI1MzJiMTQ0YTMiLCJwaG9uZU51bWJlciI6Iis4NDkyMDAwMDAwMSIsInJvbGVzIjpbIkFETUlOIl0sInBlcm1pc3Npb25zIjpbIkFDQ09VTlRfTUFOQUdFIiwiQUlfQ0hBVEJPVF9NQU5BR0UiLCJBUFBST1ZBTF9WSUVXIiwiQVRURU5EQU5DRV9PUEVSQVRFIiwiQVVESVRfTE9HX1ZJRVciLCJCTE9HX01BTkFHRSIsIkRBU0hCT0FSRF9BRE1JTl9WSUVXIiwiREFUQV9SRVRFTlRJT05fTUFOQUdFIiwiRE9DVU1FTlRfUkVWSUVXIiwiSU5DSURFTlRfTUFOQUdFIiwiSU5DSURFTlRfUkVQT1JUIiwiSU5DSURFTlRfVklFVyIsIklOQ0lERU5UX1ZJRVdfQ0hJTEQiLCJNRURJQV9NQU5BR0UiLCJNRURJQV9NT0RFUkFURSIsIk1FRElBX1NFQVJDSF9BTExfU1RVREVOVFMiLCJNRURJQV9VUExPQUQiLCJNRURJQV9WSUVXIiwiTUVTU0FHRV9WSUVXIiwiUFJPRklMRV9SRUFEIiwiUFJPRklMRV9VUERBVEUiLCJST0xFX01BTkFHRSIsIlJPU1RFUl9WSUVXIiwiU0NIT09MX01BTkFHRSIsIlNFU1NJT05fTUFOQUdFIiwiU1lTVEVNX1BPTElDWV9NQU5BR0UiLCJURUFDSEVSX1ZJRVciLCJUT1VSR1VJREVfTUFOQUdFIiwiVE9VUkdVSURFX1ZJRVciLCJUT1VSUEFDS0FHRV9NQU5BR0UiLCJUT1VSUEFDS0FHRV9WSUVXIiwiVE9VUl9SRVFVRVNUX1JFVklFVyIsIlRPVVJfUkVRVUVTVF9WSUVXIiwiVE9VUl9SRVFVRVNUX1ZJRVdfQVNTSUdORUQiLCJUT1VSX1JFUVVFU1RfVklFV19PV04iLCJUT1VSX1ZJRVciLCJVU0VSX01BTkFHRSJdLCJpYXQiOjE3ODk4MzI1OTEsImV4cCI6MTc4OTgzMzQ5MX0.NXWtX4Cxpnyvdt0AQ0uvrFOKOFkB2CKhgeIDTuqKRD3WEDF0-SYdH_w2gNkgPBeMQQWGIEqQUuNXv6xOh8-Lag"
+    }
+}

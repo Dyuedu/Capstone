@@ -1,6 +1,6 @@
 # VentourKids Non-Functional Testing Runbook
 
-For the complete end-to-end guide, use `06-Testing/non-functional/FULL-RUN-GUIDE.md`.
+For the complete end-to-end guide, use `06-Testing/non-functional/FULL-RUN-GUIDE.md`. Test cases: `NFT-TEST-SCENARIOS.md` and `06-Testing/Report6_Non_Functional_Test_Cases.xlsx`.
 
 ## 1. Tooling
 

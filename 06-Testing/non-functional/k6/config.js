@@ -10,12 +10,13 @@
 // Override: k6 run -e BASE_URL=http://localhost:8080 script.js
 export const BASE_URL = __ENV.BASE_URL || 'http://localhost:18080';
 export const API_BASE = `${BASE_URL}/api/v1`;
+export const HEALTH_URL = __ENV.HEALTH_URL || 'http://localhost:8080';
 
 // ─── Tài khoản test ─────────────────────────────────────────────────────────
 export const TEST_CREDENTIALS = {
-  email: __ENV.TEST_USER_EMAIL || 'loadtest@ventourkids.local',
-  identifier: __ENV.TEST_USER_IDENTIFIER || __ENV.TEST_USER_EMAIL || 'loadtest@ventourkids.local',
-  password: __ENV.TEST_USER_PASSWORD || 'LoadTest@123',
+  email: __ENV.TEST_USER_EMAIL || 'admin.demo@seed.vn',
+  identifier: __ENV.TEST_USER_IDENTIFIER || __ENV.TEST_USER_EMAIL || 'admin.demo@seed.vn',
+  password: __ENV.TEST_USER_PASSWORD || '123456',
 };
 
 // ─── Thresholds (SLA) ────────────────────────────────────────────────────────
@@ -78,7 +79,7 @@ export function login(email, password) {
 export function authenticateSetup(email, password) {
   let token = login(email || TEST_CREDENTIALS.identifier, password || TEST_CREDENTIALS.password);
   if (!token && (!email || email === TEST_CREDENTIALS.identifier)) {
-    token = login('loadtest@ventourkids.local', '123456');
+    token = login('admin.demo@seed.vn', '123456');
   }
   if (!token) {
     token = login('admin@test.vn', '123456');
