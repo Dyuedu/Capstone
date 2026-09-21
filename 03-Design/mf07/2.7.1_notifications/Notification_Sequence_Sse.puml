@@ -5,10 +5,10 @@ skinparam maxmessagesize 180
 autonumber
 
 actor User
-participant "Web\nEventSource" as Client
-participant NotificationController as Ctrl
-participant NotificationRealtimePublisher as SSE
-participant NotificationService as Svc
+boundary "Web\n:EventSource" as Client
+control ":NotificationController" as Ctrl
+control ":NotificationRealtimePublisher" as SSE
+control ":NotificationService" as Svc
 
 User -> Client: keep session open
 activate Client

@@ -1,10 +1,13 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, THRESHOLDS, STAGES, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../config.js';
+import { API_BASE, selectedStages, selectedThresholds, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../config.js';
 
 export const options = {
-  stages: STAGES.load,
-  thresholds: THRESHOLDS,
+  stages: selectedStages('load'),
+  thresholds: {
+    ...selectedThresholds('load'),
+    'http_req_duration{group:::tracking}': ['p(95)<300'],
+  },
 };
 
 export function setup() {

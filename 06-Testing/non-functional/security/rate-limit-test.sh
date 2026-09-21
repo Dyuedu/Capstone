@@ -3,7 +3,7 @@ set -euo pipefail
 
 BASE_URL="${BASE_URL:-http://localhost:18080}"
 API_BASE="$BASE_URL/api/v1"
-IDENTIFIER="${TEST_USER_IDENTIFIER:-${TEST_USER_EMAIL:-loadtest@ventourkids.local}}"
+IDENTIFIER="${TEST_USER_IDENTIFIER:-${TEST_USER_EMAIL:-admin.demo@seed.vn}}"
 ATTEMPTS="${ATTEMPTS:-25}"
 
 echo "[RateLimit] Sending $ATTEMPTS bad login attempts for $IDENTIFIER"

@@ -1,0 +1,232 @@
+{
+    "root_group": {
+        "groups": {
+            "setup": {
+                "checks": {
+                    "login status 200": {
+                        "fails": 0,
+                        "name": "login status 200",
+                        "path": "::setup::login status 200",
+                        "id": "17a4a3f3d5dbad586fefc48e40f4a9ab",
+                        "passes": 1
+                    },
+                    "login has accessToken": {
+                        "fails": 0,
+                        "name": "login has accessToken",
+                        "path": "::setup::login has accessToken",
+                        "id": "16b7735dceb6c47aae8ceb5ce7e6505b",
+                        "passes": 1
+                    }
+                },
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {}
+            },
+            "auth": {
+                "id": "7974aac4a665813eaeed4ec3fc0411a7",
+                "groups": {},
+                "checks": {
+                        "http://ventourkid-api:8080/api/v1/auth/session status 200": {
+                            "name": "http://ventourkid-api:8080/api/v1/auth/session status 200",
+                            "path": "::auth::http://ventourkid-api:8080/api/v1/auth/session status 200",
+                            "id": "4b802e27910020b79cdd34531f88adc8",
+                            "passes": 2626,
+                            "fails": 0
+                        },
+                        "http://ventourkid-api:8080/api/v1/auth/session has data": {
+                            "fails": 0,
+                            "name": "http://ventourkid-api:8080/api/v1/auth/session has data",
+                            "path": "::auth::http://ventourkid-api:8080/api/v1/auth/session has data",
+                            "id": "ea674e8f06ff15e4353bc9d34545d553",
+                            "passes": 2626
+                        },
+                        "http://ventourkid-api:8080/api/v1/bookings status 200": {
+                            "name": "http://ventourkid-api:8080/api/v1/bookings status 200",
+                            "path": "::auth::http://ventourkid-api:8080/api/v1/bookings status 200",
+                            "id": "13b80504649a154103a2c46375beaba9",
+                            "passes": 2626,
+                            "fails": 0
+                        },
+                        "http://ventourkid-api:8080/api/v1/bookings has data": {
+                            "passes": 2626,
+                            "fails": 0,
+                            "name": "http://ventourkid-api:8080/api/v1/bookings has data",
+                            "path": "::auth::http://ventourkid-api:8080/api/v1/bookings has data",
+                            "id": "c4051148d499400e05b7084c834a3698"
+                        },
+                        "http://ventourkid-api:8080/api/v1/tracking/operations?page=0&size=10 status 200": {
+                            "name": "http://ventourkid-api:8080/api/v1/tracking/operations?page=0&size=10 status 200",
+                            "path": "::auth::http://ventourkid-api:8080/api/v1/tracking/operations?page=0&size=10 status 200",
+                            "id": "fcd8df2212bc25d857f70b74101482c2",
+                            "passes": 2626,
+                            "fails": 0
+                        },
+                        "http://ventourkid-api:8080/api/v1/tracking/operations?page=0&size=10 has data": {
+                            "path": "::auth::http://ventourkid-api:8080/api/v1/tracking/operations?page=0&size=10 has data",
+                            "id": "ce34108c4e268bf42c179394a29365c1",
+                            "passes": 2626,
+                            "fails": 0,
+                            "name": "http://ventourkid-api:8080/api/v1/tracking/operations?page=0&size=10 has data"
+                        }
+                    },
+                "name": "auth",
+                "path": "::auth"
+            },
+            "observability": {
+                "id": "92bbb4463798e382ef564a4f34492006",
+                "groups": {},
+                "checks": {
+                        "prometheus scrape status 200": {
+                            "fails": 0,
+                            "name": "prometheus scrape status 200",
+                            "path": "::observability::prometheus scrape status 200",
+                            "id": "070c82468eb2c9f88db2b96d528799f7",
+                            "passes": 2626
+                        },
+                        "prometheus scrape has data": {
+                            "name": "prometheus scrape has data",
+                            "path": "::observability::prometheus scrape has data",
+                            "id": "04e17137627113bf4e03998e7d7a23dd",
+                            "passes": 2626,
+                            "fails": 0
+                        }
+                    },
+                "name": "observability",
+                "path": "::observability"
+            }
+        },
+        "checks": {},
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "metrics": {
+        "http_req_waiting": {
+            "avg": 11.785897802950991,
+            "min": 1.9538,
+            "med": 8.740824,
+            "max": 135.930716,
+            "p(90)": 28.654935000000002,
+            "p(95)": 33.629026999999994
+        },
+        "http_req_blocked": {
+            "avg": 0.01043636049500237,
+            "min": 0.0021,
+            "med": 0.0049,
+            "max": 2.305119,
+            "p(90)": 0.0091,
+            "p(95)": 0.012301
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 10505,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "data_received": {
+            "count": 1799465810,
+            "rate": 4601134.106199043
+        },
+        "http_reqs": {
+            "rate": 26.86070139094276,
+            "count": 10505
+        },
+        "iterations": {
+            "rate": 6.714536111624531,
+            "count": 2626
+        },
+        "http_req_receiving": {
+            "avg": 0.48674553012850874,
+            "min": 0.043802,
+            "med": 0.263113,
+            "max": 65.375762,
+            "p(90)": 1.1343914000000006,
+            "p(95)": 1.7767621999999994
+        },
+        "group_duration": {
+            "avg": 25.715691284272648,
+            "min": 9.115072,
+            "med": 27.6873755,
+            "max": 174.164949,
+            "p(90)": 44.99532860000002,
+            "p(95)": 52.815098599999985
+        },
+        "http_req_duration": {
+            "p(90)": 29.0434042,
+            "p(95)": 34.03850619999999,
+            "avg": 12.300578365540204,
+            "min": 2.123008,
+            "med": 9.426269,
+            "max": 137.340884,
+            "thresholds": {
+                "p(95)<750": false,
+                "p(99)<2000": false
+            }
+        },
+        "iteration_duration": {
+            "avg": 1322.8924946896439,
+            "min": 546.167482,
+            "med": 1328.3824945000001,
+            "max": 2110.409131,
+            "p(90)": 1925.9198065,
+            "p(95)": 1987.6629679999999
+        },
+        "data_sent": {
+            "count": 11394429,
+            "rate": 29134.921931394434
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 9.426269,
+            "max": 137.340884,
+            "p(90)": 29.0434042,
+            "p(95)": 34.03850619999999,
+            "avg": 12.300578365540204,
+            "min": 2.123008
+        },
+        "vus_max": {
+            "max": 10,
+            "value": 10,
+            "min": 10
+        },
+        "http_req_connecting": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.0029742524512137067,
+            "min": 0,
+            "med": 0,
+            "max": 1.257862
+        },
+        "http_req_sending": {
+            "p(95)": 0.064404,
+            "avg": 0.027935032460733027,
+            "min": 0.0061,
+            "med": 0.0166,
+            "max": 0.657632,
+            "p(90)": 0.05136240000000004
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0
+        },
+        "checks": {
+            "passes": 21010,
+            "fails": 0,
+            "value": 1
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 10
+        }
+    },
+    "setup_data": {
+        "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJqdGkiOiIyNDhiNmIxYy1mNWFhLTQ3M2EtYmU2My1mNDA4ODNjOTRiNjAiLCJwaG9uZU51bWJlciI6Iis4NDkyMDAwMDAwMSIsInJvbGVzIjpbIkFETUlOIl0sInBlcm1pc3Npb25zIjpbIkFDQ09VTlRfTUFOQUdFIiwiQUlfQ0hBVEJPVF9NQU5BR0UiLCJBUFBST1ZBTF9WSUVXIiwiQVRURU5EQU5DRV9PUEVSQVRFIiwiQVVESVRfTE9HX1ZJRVciLCJCTE9HX01BTkFHRSIsIkRBU0hCT0FSRF9BRE1JTl9WSUVXIiwiREFUQV9SRVRFTlRJT05fTUFOQUdFIiwiRE9DVU1FTlRfUkVWSUVXIiwiSU5DSURFTlRfTUFOQUdFIiwiSU5DSURFTlRfUkVQT1JUIiwiSU5DSURFTlRfVklFVyIsIklOQ0lERU5UX1ZJRVdfQ0hJTEQiLCJNRURJQV9NQU5BR0UiLCJNRURJQV9NT0RFUkFURSIsIk1FRElBX1NFQVJDSF9BTExfU1RVREVOVFMiLCJNRURJQV9VUExPQUQiLCJNRURJQV9WSUVXIiwiTUVTU0FHRV9WSUVXIiwiUFJPRklMRV9SRUFEIiwiUFJPRklMRV9VUERBVEUiLCJST0xFX01BTkFHRSIsIlJPU1RFUl9WSUVXIiwiU0NIT09MX01BTkFHRSIsIlNFU1NJT05fTUFOQUdFIiwiU1lTVEVNX1BPTElDWV9NQU5BR0UiLCJURUFDSEVSX1ZJRVciLCJUT1VSR1VJREVfTUFOQUdFIiwiVE9VUkdVSURFX1ZJRVciLCJUT1VSUEFDS0FHRV9NQU5BR0UiLCJUT1VSUEFDS0FHRV9WSUVXIiwiVE9VUl9SRVFVRVNUX1JFVklFVyIsIlRPVVJfUkVRVUVTVF9WSUVXIiwiVE9VUl9SRVFVRVNUX1ZJRVdfQVNTSUdORUQiLCJUT1VSX1JFUVVFU1RfVklFV19PV04iLCJUT1VSX1ZJRVciLCJVU0VSX01BTkFHRSJdLCJpYXQiOjE3ODk4MzI3MTIsImV4cCI6MTc4OTgzMzYxMn0.Z9wqjUMutkC65QruVmQAkTtLpLIceCdlfpVLpV-2pK4mAXTJtN7211BwfCEGahk1cEA_iHQ8es5Aqyvy950HNg"
+    }
+}

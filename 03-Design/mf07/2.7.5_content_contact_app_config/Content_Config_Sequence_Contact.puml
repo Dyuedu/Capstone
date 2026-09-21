@@ -5,10 +5,10 @@ skinparam maxmessagesize 180
 autonumber
 
 actor Admin
-participant "Admin Web\nContactSiteManagementPage" as Client
-participant AdminContactConfigController as Ctrl
-participant ContactSiteConfigService as Svc
-database PostgreSQL
+boundary "Admin Web\n:ContactSiteManagementPage" as Client
+control ":AdminContactConfigController" as Ctrl
+control ":ContactSiteConfigService" as Svc
+database ":PostgreSQL" as PostgreSQL
 
 Admin -> Client: save contact
 activate Client

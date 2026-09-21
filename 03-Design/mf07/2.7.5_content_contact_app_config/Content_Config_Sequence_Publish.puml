@@ -5,10 +5,10 @@ skinparam maxmessagesize 180
 autonumber
 
 actor Admin
-participant "Admin Web\nBlogPostEditorPage" as Client
-participant BlogPostController as Ctrl
-participant BlogPostService as Svc
-database PostgreSQL
+boundary "Admin Web\n:BlogPostEditorPage" as Client
+control ":BlogPostController" as Ctrl
+control ":BlogPostService" as Svc
+database ":PostgreSQL" as PostgreSQL
 
 Admin -> Client: Publish
 activate Client

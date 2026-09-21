@@ -5,11 +5,11 @@ skinparam maxmessagesize 180
 autonumber
 
 actor Staff
-participant "Staff / Admin Web" as Client
-participant FeatureController as Ctrl
-participant FeatureService as Feat
-participant AuditEventService as Audit
-database PostgreSQL
+boundary "Staff / Admin Web\n:WebClient" as Client
+control ":FeatureController" as Ctrl
+control ":FeatureService" as Feat
+control ":AuditEventService" as Audit
+database ":PostgreSQL" as PostgreSQL
 
 Staff -> Client: sensitive action
 activate Client

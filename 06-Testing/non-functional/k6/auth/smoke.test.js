@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import { check, group } from 'k6';
-import { API_BASE, BASE_URL, TEST_CREDENTIALS, THRESHOLDS, jsonHeaders, login, thinkTime } from '../config.js';
+import { API_BASE, HEALTH_URL, SKIP_ACTUATOR, THRESHOLDS, jsonHeaders, authenticateSetup, thinkTime } from '../config.js';
 
 export const options = {
   vus: Number(__ENV.VUS || 5),
@@ -8,14 +8,20 @@ export const options = {
   thresholds: THRESHOLDS,
 };
 
-export default function () {
-  group('auth', () => {
-    const health = http.get(`${BASE_URL}/actuator/health`, { tags: { name: 'actuator_health' } });
-    check(health, {
-      'health is up': (r) => r.status === 200 && r.body.includes('UP'),
-    });
+export function setup() {
+  return { token: authenticateSetup() };
+}
 
-    const token = login(TEST_CREDENTIALS.identifier, TEST_CREDENTIALS.password);
+export default function (data) {
+  group('auth', () => {
+    if (!SKIP_ACTUATOR) {
+      const health = http.get(`${HEALTH_URL}/actuator/health`, { tags: { name: 'actuator_health' } });
+      check(health, {
+        'health is up': (r) => r.status === 200 && r.body.includes('UP'),
+      });
+    }
+
+    const token = data ? data.token : null;
     if (token) {
       const session = http.get(`${API_BASE}/auth/session`, {
         headers: jsonHeaders(token),
