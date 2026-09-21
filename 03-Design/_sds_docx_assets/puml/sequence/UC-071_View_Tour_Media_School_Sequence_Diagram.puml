@@ -2,15 +2,17 @@
 !pragma layout smetana
 title UC-071 View Tour Media (School) Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "School Representative" as Actor
-participant "WebApp" as UI
-participant "TourMediaController" as Ctrl
-participant "TourMediaService" as Svc
-participant "MediaAccessPolicyService" as Acl
-participant "SchoolTourAccessService" as SchoolAcl
-participant "TourMediaRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":TourMediaGalleryPage" as UI
+control ":TourMediaController" as Ctrl
+control ":TourMediaService" as Svc
+control ":MediaAccessPolicyService" as Acl
+control ":SchoolTourAccessService" as SchoolAcl
+entity ":TourMediaRepository" as Repo
+database ":PostgreSQL" as DB
 
 Actor -> UI: open school tour media gallery
 activate UI
@@ -42,6 +44,7 @@ else OK
   Ctrl --> UI: 200
   UI --> Actor: show moderated school tour gallery
 end
+
 deactivate Svc
 deactivate Ctrl
 deactivate UI

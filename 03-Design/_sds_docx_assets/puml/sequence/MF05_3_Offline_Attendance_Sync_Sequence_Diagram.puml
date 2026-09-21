@@ -1,25 +1,28 @@
 @startuml
 !pragma layout smetana
-title MF05.3 Offline Attendance Sync Sequence Diagram\n(mode within UC-054 / UC-055 — not a separate catalogue UC)
+title MF05.3 Offline Attendance Sync Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Guide / Teacher" as Actor
-participant "MobileApp" as UI
-participant "OfflineSyncController" as Ctrl
-participant "AttendanceSessionService" as Svc
-participant "AttendanceSessionJdbcRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":OfflineAttendancePage" as UI
+control ":OfflineSyncController" as Ctrl
+control ":AttendanceSessionService" as Svc
+entity ":AttendanceSessionJdbcRepository" as Repo
+database ":PostgreSQL" as DB
 
 Actor -> UI: capture marks while offline
 activate UI
 UI -> UI: queue attendance commands\n(idempotency keys)
-note right of UI: May also queue incident cmds\nin same envelope (MF05.4).
+note right of UI
+  May also queue incident cmds
+  in same envelope (MF05.4).
+end note
 
 Actor -> UI: reconnect / auto-sync
 UI -> Ctrl: POST /api/v1/offline/sync
 activate Ctrl
-note right of Ctrl: field attendance (or incident) authority
-Ctrl -> Ctrl: validate OfflineSyncRequest (@Valid)
 Ctrl -> Svc: syncOffline(actorId, request)
 activate Svc
 Svc -> Repo: batch validate sessions + apply marks
@@ -28,6 +31,7 @@ Repo -> DB: batch UPSERT attendance_records\n(skip CLOSED / conflicts)
 DB --> Repo: applied / rejected rows
 Repo --> Svc: batch result
 deactivate Repo
+
 alt all applied
   Svc --> Ctrl: OfflineSyncResponse success
   Ctrl --> UI: 200
@@ -37,8 +41,14 @@ else partial conflicts
   Ctrl --> UI: 200 + conflict details
   UI --> Actor: reconcile failed items
 end
+
 deactivate Svc
 deactivate Ctrl
 deactivate UI
+
+note right of Svc
+  Mode within UC-054 / UC-055 —
+  not a separate catalogue UC.
+end note
 
 @enduml

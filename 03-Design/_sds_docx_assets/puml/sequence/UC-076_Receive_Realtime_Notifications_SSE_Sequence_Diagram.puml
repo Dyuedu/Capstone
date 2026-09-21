@@ -2,13 +2,15 @@
 !pragma layout smetana
 title UC-076 Receive Real-time Notifications (SSE) Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "User" as Actor
-participant "WebApp" as UI
-participant "NotificationController" as Ctrl
-participant "NotificationService" as Svc
-participant "NotificationRealtimePublisher" as Sse
-participant "Domain event / createInApp" as Producer
+boundary ":NotificationBellPopover" as UI
+control ":NotificationController" as Ctrl
+control ":NotificationService" as Svc
+control ":NotificationRealtimePublisher" as Sse
+control ":DomainEventProducer" as Producer
 
 Actor -> UI: keep session open\n(subscribe notification stream)
 activate UI

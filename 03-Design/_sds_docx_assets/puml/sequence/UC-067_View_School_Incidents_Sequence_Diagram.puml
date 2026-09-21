@@ -2,21 +2,25 @@
 !pragma layout smetana
 title UC-067 View School Incidents Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "School Representative" as Actor
-participant "WebApp" as UI
-participant "IncidentManagementController" as MgmtCtrl
-participant "IncidentController" as FieldCtrl
-participant "IncidentReviewService" as ReviewSvc
-participant "IncidentService" as IncSvc
-participant "SchoolTourAccessService" as SchoolAcl
-database "PostgreSQL" as DB
+boundary ":SchoolTourIncidentsPage" as UI
+control ":IncidentManagementController" as MgmtCtrl
+control ":IncidentController" as FieldCtrl
+control ":IncidentReviewService" as ReviewSvc
+control ":IncidentService" as IncSvc
+control ":SchoolTourAccessService" as SchoolAcl
+database ":PostgreSQL" as DB
 
 Actor -> UI: open school incidents\n(? pick tour)
 activate UI
 UI -> MgmtCtrl: GET /api/v1/management/incidents\n(?tourId, ?status)
 activate MgmtCtrl
-note right of MgmtCtrl: INCIDENT_VIEW (school-scoped)
+note right of MgmtCtrl
+  INCIDENT_VIEW (school-scoped)
+end note
 MgmtCtrl -> ReviewSvc: listIncidents(tourId, status, actorId)
 activate ReviewSvc
 ReviewSvc -> SchoolAcl: resolveSchoolId / tenancy check
@@ -40,7 +44,10 @@ opt open detail
   activate FieldCtrl
   FieldCtrl -> IncSvc: getIncidentById(id, actorId)
   activate IncSvc
-  note right of IncSvc: school viewer may get\nredacted coordinates
+  note right of IncSvc
+    school viewer may get
+    redacted coordinates
+  end note
   IncSvc -> DB: load incident + policy check
   DB --> IncSvc: report
   IncSvc --> FieldCtrl: IncidentReportResponse

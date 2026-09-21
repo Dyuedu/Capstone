@@ -1,15 +1,17 @@
 @startuml
 !pragma layout smetana
-title UC-044 View Post-Tour Report Sequence Diagram
+title UC-044 View Post Tour Report Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Manager / Tour Operator Staff" as Actor
-participant "WebApp" as UI
-participant "TourClosingController" as Ctrl
-participant "TourClosingService" as Svc
-participant "ClosingReportExportService" as Export
-participant "TourClosingChecklistRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":ClosingTab" as UI
+control ":TourClosingController" as Ctrl
+control ":TourClosingService" as Svc
+control ":ClosingReportExportService" as Export
+entity ":TourClosingChecklistRepository" as Repo
+database ":PostgreSQL" as DB
 
 Actor -> UI: open post-tour report workspace
 activate UI
@@ -74,13 +76,17 @@ opt approve / reject report
   activate Ctrl
   Ctrl -> Svc: approveReport / rejectReport
   activate Svc
-  Svc -> Repo: update checklist status
-  Repo -> DB: UPDATE
+  Svc -> Repo: update report gate
+  activate Repo
+  Repo -> DB: UPDATE checklist gates
+  DB --> Repo: ok
+  deactivate Repo
   Svc --> Ctrl: checklist
   deactivate Svc
   Ctrl --> UI: 200
   deactivate Ctrl
 end
+
 deactivate UI
 
 @enduml

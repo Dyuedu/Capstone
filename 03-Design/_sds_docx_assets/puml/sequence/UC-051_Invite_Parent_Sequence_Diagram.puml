@@ -1,21 +1,22 @@
 @startuml
 !pragma layout smetana
-title UC-051 Invite Parent / Accompanying Adult Sequence Diagram
+title UC-051 Invite Parent Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "School Rep / Sales Staff" as Actor
-participant "WebApp" as UI
-participant "ParentInvitationController" as Ctrl
-participant "ParentInvitationService" as Svc
-participant "ParentInvitationRepository" as Repo
-participant "Notification / SMS-Email" as Notify
-database "PostgreSQL" as DB
+boundary ":OperationPlanWorkspacePage" as UI
+control ":ParentInvitationController" as Ctrl
+control ":ParentInvitationService" as Svc
+entity ":ParentInvitationRepository" as Repo
+control ":NotificationService" as Notify
+database ":PostgreSQL" as DB
 
-Actor -> UI: select roster students\n→ invite parents
+Actor -> UI: select roster students → invite parents
 activate UI
-UI -> Ctrl: POST /api/v1/operation-plans/{planId}/parent-invitations\n(rosterStudentIds)
+UI -> Ctrl: POST /api/v1/operation-plans/{planId}/parent-invitations
 activate Ctrl
-note right of Ctrl: authenticated staff; service checks invite matrix
 Ctrl -> Svc: invite(actorId, authorities, planId, request)
 activate Svc
 
@@ -25,7 +26,7 @@ loop each rosterStudentId
   else missing parent phone/email
     Svc --> Svc: outcome SKIPPED_NO_PHONE / FAILED
   else create / refresh invitation
-    Svc -> Repo: revoke prior PENDING (if any)\n+ save ParentInvitation PENDING
+    Svc -> Repo: revoke prior PENDING +\nsave ParentInvitation PENDING
     activate Repo
     Repo -> DB: INSERT/UPDATE parent_invitations
     DB --> Repo: ok
@@ -47,10 +48,8 @@ UI --> Actor: invitation summary
 deactivate UI
 
 note right of Svc
-  Parent activation of invite creates /
-  refreshes trip access (→ UC-048 path).
-  List statuses:
-  GET .../parent-invitations
+  Parent activation → trip access (UC-048).
+  List: GET .../parent-invitations
 end note
 
 @enduml

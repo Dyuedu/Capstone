@@ -1,21 +1,22 @@
 @startuml
 !pragma layout smetana
-title UC-060 Monitor Real-time Location Sequence Diagram
+title UC-060 Monitor Realtime Location Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Operator Staff / Tour Manager" as Actor
-participant "WebApp" as UI
-participant "TrackingRealtimeController" as RtCtrl
-participant "TrackingOperationController" as OpCtrl
-participant "TrackingSseService" as Sse
-participant "Map4D" as Map
-database "PostgreSQL" as DB
+boundary ":TrackingPage" as UI
+control ":TrackingRealtimeController" as RtCtrl
+control ":TrackingOperationController" as OpCtrl
+control ":TrackingSseService" as Sse
+control ":Map4D" as Map
+database ":PostgreSQL" as DB
 
 Actor -> UI: open live tracking dashboard
 activate UI
 UI -> OpCtrl: GET /api/v1/tracking/operations/{planId}/snapshot
 activate OpCtrl
-note right of OpCtrl: ops/TM only — parents do not get raw GPS (BR-50)
 OpCtrl -> DB: load last guide-phone fixes + vehicles
 DB --> OpCtrl: snapshot
 OpCtrl --> UI: 200 snapshot
@@ -23,7 +24,7 @@ deactivate OpCtrl
 
 UI -> RtCtrl: POST /api/v1/tracking/realtime-tickets
 activate RtCtrl
-RtCtrl --> UI: ticket
+RtCtrl --> UI: RealtimeTicketResponse
 deactivate RtCtrl
 
 UI -> RtCtrl: GET /api/v1/tracking/stream?ticket=...
@@ -51,6 +52,12 @@ else actor leaves page
   deactivate Sse
   UI --> Actor: monitoring stopped
 end
+
 deactivate UI
+
+note right of OpCtrl
+  Ops/TM only — parents do not get
+  raw GPS (BR-50).
+end note
 
 @enduml

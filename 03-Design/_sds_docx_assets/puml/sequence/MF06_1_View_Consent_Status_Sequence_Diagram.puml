@@ -2,16 +2,18 @@
 !pragma layout smetana
 title MF06.1 View Consent Status Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Ops / School Rep / Parent" as Actor
-participant "WebApp / MobileApp" as UI
-participant "ParentConsentController" as ConsentCtrl
-participant "AuthorizationRecordController" as AuthCtrl
-participant "ParentChildController" as ParentCtrl
-participant "ParentConsentInvitationService" as ConsentSvc
-participant "AuthorizationRecordService" as AuthSvc
-participant "ParentChildService" as ParentSvc
-database "PostgreSQL" as DB
+boundary ":ConsentStatusPanel" as UI
+control ":ParentConsentController" as ConsentCtrl
+control ":AuthorizationRecordController" as AuthCtrl
+control ":ParentChildController" as ParentCtrl
+control ":ParentConsentInvitationService" as ConsentSvc
+control ":AuthorizationRecordService" as AuthSvc
+control ":ParentChildService" as ParentSvc
+database ":PostgreSQL" as DB
 
 Actor -> UI: open consent / authorization board\nfor a tour (privacy-scoped)
 activate UI
@@ -44,7 +46,6 @@ else School Representative
   activate ConsentCtrl
   ConsentCtrl -> ConsentSvc: statusesForSchool(planId, schoolProfileId)
   activate ConsentSvc
-  note right of ConsentSvc: school tenancy check
   ConsentSvc -> DB: scoped roster consent summary
   DB --> ConsentSvc: rows
   ConsentSvc --> ConsentCtrl: List<Map>
@@ -53,7 +54,7 @@ else School Representative
   deactivate ConsentCtrl
 
 else Parent (own linked child only)
-  UI -> ParentCtrl: GET /api/v1/parents/children/{studentId}/trip-consents\n?operationPlanId=
+  UI -> ParentCtrl: GET .../children/{studentId}/trip-consents\n?operationPlanId=
   activate ParentCtrl
   ParentCtrl -> ParentSvc: getTripConsents(...)
   activate ParentSvc
@@ -70,13 +71,13 @@ else Parent (own linked child only)
   deactivate ParentCtrl
 end
 
-UI --> Actor: show PENDING / GRANTED / DECLINED\n(+ trip-access readiness)
+UI --> Actor: show PENDING / GRANTED / DECLINED
 deactivate UI
 
 note right of ConsentSvc
   Monitoring READ slice of MF06.1.
   Writes are UC-049 / deadline job;
-  trip access establishment is UC-048/051.
+  trip access is UC-048 / UC-051.
 end note
 
 @enduml

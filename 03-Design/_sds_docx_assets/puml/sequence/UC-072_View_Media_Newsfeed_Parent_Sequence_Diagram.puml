@@ -2,15 +2,17 @@
 !pragma layout smetana
 title UC-072 View Media / Newsfeed (Parent) Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Parent" as Actor
-participant "MobileApp / WebApp" as UI
-participant "ParentChildController" as ParentCtrl
-participant "TourMediaController" as MediaCtrl
-participant "ParentChildService" as ParentSvc
-participant "TourMediaService" as MediaSvc
-participant "MediaAccessPolicyService" as Acl
-database "PostgreSQL" as DB
+boundary ":NewsfeedPage" as UI
+control ":ParentChildController" as ParentCtrl
+control ":TourMediaController" as MediaCtrl
+control ":ParentChildService" as ParentSvc
+control ":TourMediaService" as MediaSvc
+control ":MediaAccessPolicyService" as Acl
+database ":PostgreSQL" as DB
 
 Actor -> UI: open child media / newsfeed
 activate UI

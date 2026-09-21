@@ -2,14 +2,16 @@
 !pragma layout smetana
 title MF06.2 View Child Live Tour Progress Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Parent" as Actor
-participant "MobileApp" as UI
-participant "ParentChildController" as Ctrl
-participant "ParentChildService" as Svc
-participant "CheckpointProgressService" as Progress
-participant "ParentChildJdbcRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":ParentDashboardPage" as UI
+control ":ParentChildController" as Ctrl
+control ":ParentChildService" as Svc
+control ":CheckpointProgressService" as Progress
+entity ":ParentChildJdbcRepository" as Repo
+database ":PostgreSQL" as DB
 
 Actor -> UI: open linked child\n→ current / live tour
 activate UI
@@ -18,6 +20,7 @@ activate Ctrl
 Ctrl -> Svc: getCurrentTour(parentAccountId, studentId, tourId?)
 activate Svc
 Svc -> Svc: assertActiveTripLink(...)\n(ACTIVE + non-expired)
+
 alt no active trip link / not found
   Svc --> Ctrl: empty map
   Ctrl --> UI: 200 {}
@@ -39,6 +42,7 @@ else OK
   Ctrl --> UI: 200
   UI --> Actor: show live itinerary progress\n(current stop, next stop)
 end
+
 deactivate Svc
 deactivate Ctrl
 deactivate UI

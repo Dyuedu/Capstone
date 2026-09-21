@@ -1,23 +1,25 @@
 @startuml
 !pragma layout smetana
-title UC-070 Browse Media Library (Staff) Sequence Diagram
+title UC-070 Browse Media Library Staff Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Operator Staff" as Actor
-participant "WebApp" as UI
-participant "TourMediaController" as Ctrl
-participant "TourMediaService" as Svc
-participant "TourMediaRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":StaffTourMediaPage" as UI
+control ":TourMediaController" as Ctrl
+control ":TourMediaService" as Svc
+entity ":TourMediaRepository" as Repo
+database ":PostgreSQL" as DB
 
 Actor -> UI: open staff media library / tour timeline
 activate UI
 alt approved timeline view
   UI -> Ctrl: GET /api/v1/media/tours/{tourId}
   activate Ctrl
-  Ctrl -> Svc: listTimeline(tourId, filters, actor)
+  Ctrl -> Svc: getTourTimeline(tourId, filters, actor)
   activate Svc
-  Svc -> Repo: findByTour (staff-visible statuses)
+  Svc -> Repo: findTimeline (staff-visible statuses)
   activate Repo
   Repo -> DB: SELECT tour_media
   DB --> Repo: page
@@ -29,7 +31,7 @@ alt approved timeline view
 else review queue (pending moderation)
   UI -> Ctrl: GET /api/v1/media/review-queue
   activate Ctrl
-  Ctrl -> Svc: listReviewQueue(actor)
+  Ctrl -> Svc: getReviewQueue(actor)
   activate Svc
   Svc -> Repo: find PENDING_REVIEW
   activate Repo
@@ -46,8 +48,8 @@ UI --> Actor: browse / open media item
 deactivate UI
 
 note right of Svc
-  Formal approve/reject is UC-073 Moderate media
-  (MEDIA_MODERATE) — outside MF05.5 upload/browse.
+  Formal approve/reject is UC-073
+  (MEDIA_MODERATE) — outside MF05.5.
 end note
 
 @enduml

@@ -2,13 +2,15 @@
 !pragma layout smetana
 title UC-056 Record Actual Headcount Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Guide / Teacher" as Actor
-participant "MobileApp" as UI
-participant "AttendanceSessionController" as Ctrl
-participant "ActualHeadcountService" as Svc
-participant "OperationPlanItemRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":OfflineAttendancePage" as UI
+control ":AttendanceSessionController" as Ctrl
+control ":ActualHeadcountService" as Svc
+entity ":OperationPlanItemRepository" as Repo
+database ":PostgreSQL" as DB
 
 Actor -> UI: open actual-headcount stop
 activate UI
@@ -23,30 +25,31 @@ DB --> Repo: planned + prior confirmation?
 Repo --> Svc: view model
 deactivate Repo
 Svc --> Ctrl: ActualHeadcountViewResponse
-Ctrl --> UI: 200
+Ctrl --> UI: 200 ApiResponse
 deactivate Ctrl
 UI --> Actor: show planned vs prior actual
 
-Actor -> UI: enter student/teacher/parent counts\n(+ optional photo) and submit
+Actor -> UI: enter counts (+ optional photo) and submit
 UI -> Ctrl: POST /api/v1/attendance/active-tours/{tourId}/actual-headcount\n(multipart counts + photo?)
 activate Ctrl
-Ctrl -> Svc: submit(actorId, tourId, planItemId, vehicleId, counts, photo)
+Ctrl -> Svc: submit(actorId, tourId, planItemId,\nvehicleId, counts, photo)
 activate Svc
 alt invalid counts / wrong item / no assignment
   Svc --> Ctrl: 400/403/404
-  Ctrl --> UI: error status + ProblemDetail
+  Ctrl --> UI: error + ProblemDetail
   UI --> Actor: fix input
 else OK
   Svc -> Repo: save confirmation on plan item config
   activate Repo
-  Repo -> DB: UPDATE actual_headcount_config\n(+ store photo metadata if any)
+  Repo -> DB: UPDATE actual_headcount_config\n(+ photo metadata if any)
   DB --> Repo: ok
   Repo --> Svc: persisted
   deactivate Repo
   Svc --> Ctrl: ActualHeadcountSubmitResponse
-  Ctrl --> UI: 200
+  Ctrl --> UI: 200 ApiResponse
   UI --> Actor: headcount recorded
 end
+
 deactivate Svc
 deactivate Ctrl
 deactivate UI

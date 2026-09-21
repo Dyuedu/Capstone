@@ -2,16 +2,18 @@
 !pragma layout smetana
 title UC-063 Report Incident Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Guide / Teacher" as Actor
-participant "MobileApp" as UI
-participant "IncidentController" as Ctrl
-participant "IncidentService" as Svc
-participant "MediaStorageService" as Store
-participant "IncidentReportRepository" as Repo
-participant "ApplicationEventPublisher" as Events
-participant "NotificationService" as Notify
-database "PostgreSQL" as DB
+boundary ":CreateIncidentScreen" as UI
+control ":IncidentController" as Ctrl
+control ":IncidentService" as Svc
+control ":MediaStorageService" as Store
+entity ":IncidentReportRepository" as Repo
+control ":ApplicationEventPublisher" as Events
+control ":NotificationService" as Notify
+database ":PostgreSQL" as DB
 
 Actor -> UI: fill incident form\n(type, severity, time, location, description)
 activate UI
@@ -26,20 +28,18 @@ opt attach evidence photos
   Store --> Svc: fileUrl / metadata
   deactivate Store
   Svc --> Ctrl: IncidentEvidenceFileResponse
-  deactivate Svc
   Ctrl --> UI: 201
+  deactivate Svc
   deactivate Ctrl
 end
 
 UI -> Ctrl: POST /api/v1/incidents
 activate Ctrl
-note right of Ctrl: field reporter — authenticated
-Ctrl -> Ctrl: validate CreateIncidentRequest (@Valid)
 Ctrl -> Svc: createIncident(request, actorId)
 activate Svc
 alt validation / tour access failed
   Svc --> Ctrl: 400/403
-  Ctrl --> UI: error status + ProblemDetail
+  Ctrl --> UI: error + ProblemDetail
   UI --> Actor: fix and retry
 else OK
   Svc -> Repo: save(IncidentReport status=OPEN)
@@ -50,10 +50,12 @@ else OK
   deactivate Repo
   opt evidence ids provided
     Svc -> Repo: attach evidence rows
-    Repo -> DB: INSERT evidence
+    activate Repo
+    Repo -> DB: UPDATE evidences jsonb
     DB --> Repo: ok
+    deactivate Repo
   end
-  Svc -> Events: publish(IncidentReportedEvent)
+  Svc -> Events: publish(IncidentCreatedEvent)
   activate Events
   Events --> Svc: published
   deactivate Events
@@ -65,6 +67,7 @@ else OK
   Ctrl --> UI: 201
   UI --> Actor: incident submitted (OPEN)
 end
+
 deactivate Svc
 deactivate Ctrl
 deactivate UI

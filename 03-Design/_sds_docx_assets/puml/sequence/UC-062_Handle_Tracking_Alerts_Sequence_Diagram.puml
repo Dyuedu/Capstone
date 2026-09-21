@@ -2,13 +2,15 @@
 !pragma layout smetana
 title UC-062 Handle Tracking Alerts Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Operator Staff / Tour Manager" as Actor
-participant "WebApp" as UI
-participant "TrackingAlertController" as Ctrl
-participant "TrackingAlertService" as Svc
-participant "TrackingAlertRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":TrackingPage" as UI
+control ":TrackingAlertController" as Ctrl
+control ":TrackingAlertService" as Svc
+entity ":TrackingAlertRepository" as Repo
+database ":PostgreSQL" as DB
 
 Actor -> UI: open tracking alerts for operation plan
 activate UI
@@ -27,9 +29,8 @@ Ctrl --> UI: 200
 deactivate Ctrl
 UI --> Actor: show OPEN / ACKNOWLEDGED alerts
 
-== Acknowledge ==
 Actor -> UI: acknowledge alert
-UI -> Ctrl: POST /api/v1/tracking/operations/{planId}/alerts/{alertId}/acknowledge
+UI -> Ctrl: POST .../alerts/{alertId}/acknowledge
 activate Ctrl
 Ctrl -> Svc: acknowledgeAlert(request, actorId)
 activate Svc
@@ -49,9 +50,8 @@ end
 deactivate Svc
 deactivate Ctrl
 
-== Resolve ==
 Actor -> UI: resolve alert (+ optional note)
-UI -> Ctrl: POST /api/v1/tracking/operations/{planId}/alerts/{alertId}/resolve
+UI -> Ctrl: POST .../alerts/{alertId}/resolve
 activate Ctrl
 Ctrl -> Svc: resolveAlert(request, actorId)
 activate Svc
@@ -64,10 +64,11 @@ alt OPEN or ACKNOWLEDGED
   Svc --> Ctrl: TrackingAlert
   Ctrl --> UI: 200
   UI --> Actor: alert resolved
-else already RESOLVED/SUPPRESSED
+else already RESOLVED / SUPPRESSED
   Svc --> Ctrl: 409
   Ctrl --> UI: 409
 end
+
 deactivate Svc
 deactivate Ctrl
 deactivate UI

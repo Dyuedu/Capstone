@@ -2,26 +2,26 @@
 !pragma layout smetana
 title UC-054 Take Attendance Manually Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Guide / Teacher" as Actor
-participant "MobileApp" as UI
-participant "AttendanceSessionController" as Ctrl
-participant "AttendanceSessionService" as Svc
-participant "AttendanceSessionJdbcRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":OfflineAttendancePage" as UI
+control ":AttendanceSessionController" as Ctrl
+control ":AttendanceSessionService" as Svc
+entity ":AttendanceSessionJdbcRepository" as Repo
+database ":PostgreSQL" as DB
 
 note over Actor, UI
   «include» UC-053 — session must be OPEN.
   Offline capture + auto-sync is a mode of this UC
-  (see MF05.3 Offline Attendance Sync sequence).
+  (see MF05.3 Offline Attendance Sync).
 end note
 
 Actor -> UI: mark / override student present or absent
 activate UI
-UI -> Ctrl: PUT /api/v1/attendance/sessions/{sessionId}/records/{rosterStudentId}/override
+UI -> Ctrl: PUT /api/v1/attendance/sessions/{sessionId}/\nrecords/{rosterStudentId}/override
 activate Ctrl
-note right of Ctrl: bearer auth — field attendance role
-Ctrl -> Ctrl: validate OverrideAttendanceRecordRequest (@Valid)
 Ctrl -> Svc: overrideRecord(actorId, sessionId, studentId, request)
 activate Svc
 Svc -> Repo: find session status
@@ -30,6 +30,7 @@ Repo -> DB: SELECT attendance_sessions
 DB --> Repo: status
 Repo --> Svc: status
 deactivate Repo
+
 alt session not OPEN
   Svc --> Ctrl: 409 ATT-003 / session closed
   Ctrl --> UI: 409
@@ -50,9 +51,10 @@ else OK
   Repo --> Svc: AttendanceRecord
   deactivate Repo
   Svc --> Ctrl: AttendanceRecordResponse
-  Ctrl --> UI: 200
+  Ctrl --> UI: 200 ApiResponse
   UI --> Actor: mark saved
 end
+
 deactivate Svc
 deactivate Ctrl
 deactivate UI

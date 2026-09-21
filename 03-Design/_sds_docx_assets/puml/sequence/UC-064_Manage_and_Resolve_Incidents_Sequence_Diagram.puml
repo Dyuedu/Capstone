@@ -1,34 +1,34 @@
 @startuml
 !pragma layout smetana
-title UC-064 Manage & Resolve Incidents Sequence Diagram
+title UC-064 Manage and Resolve Incidents Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Manager / Tour Operator Staff" as Actor
-participant "WebApp" as UI
-participant "IncidentManagementController" as Ctrl
-participant "IncidentReviewService" as Svc
-participant "IncidentReportRepository" as Repo
-participant "NotificationService" as Notify
-database "PostgreSQL" as DB
+boundary ":IncidentManagementPage" as UI
+control ":IncidentManagementController" as Ctrl
+control ":IncidentReviewService" as Svc
+entity ":IncidentReportRepository" as Repo
+control ":NotificationService" as Notify
+database ":PostgreSQL" as DB
 
-== Acknowledge ==
 Actor -> UI: open incident queue / detail
 activate UI
 UI -> Ctrl: PATCH /api/v1/management/incidents/{id}/acknowledge
 activate Ctrl
-note right of Ctrl: INCIDENT_MANAGE
 Ctrl -> Svc: acknowledgeIncident(id, actorId)
 activate Svc
 Svc -> Repo: findById(id)
 activate Repo
-Repo -> DB: SELECT incident
+Repo -> DB: SELECT incident_reports
 DB --> Repo: IncidentReport
 Repo --> Svc: incident
 deactivate Repo
 alt status == OPEN
   Svc -> Repo: save status=ACKNOWLEDGED
   activate Repo
-  Repo -> DB: UPDATE incidents
+  Repo -> DB: UPDATE
   DB --> Repo: ok
   deactivate Repo
   Svc -> Notify: notify stakeholders
@@ -44,32 +44,29 @@ end
 deactivate Svc
 deactivate Ctrl
 
-== Escalate (optional) ==
 opt raise severity / escalate
   Actor -> UI: escalate with reason
   UI -> Ctrl: PATCH /api/v1/management/incidents/{id}/escalate
   activate Ctrl
   Ctrl -> Svc: escalateIncident(id, request, actorId)
   activate Svc
-  Svc -> Repo: save status=ESCALATED (+ severity rules)
+  Svc -> Repo: save status=ESCALATED
   activate Repo
   Repo -> DB: UPDATE
   DB --> Repo: ok
   deactivate Repo
-  Svc --> Ctrl: response
+  Svc --> Ctrl: IncidentReportResponse
   Ctrl --> UI: 200
   deactivate Svc
   deactivate Ctrl
 end
 
-== Resolve ==
 Actor -> UI: resolve with resolution note
 UI -> Ctrl: PATCH /api/v1/management/incidents/{id}/resolve
 activate Ctrl
-Ctrl -> Ctrl: validate ResolveIncidentRequest (@Valid)
 Ctrl -> Svc: resolveIncident(id, request, actorId)
 activate Svc
-alt from OPEN/ACKNOWLEDGED/ESCALATED
+alt from OPEN / ACKNOWLEDGED / ESCALATED
   Svc -> Repo: save status=RESOLVED
   activate Repo
   Repo -> DB: UPDATE + resolution note
@@ -78,11 +75,12 @@ alt from OPEN/ACKNOWLEDGED/ESCALATED
   Svc --> Ctrl: IncidentReportResponse
   Ctrl --> UI: 200
   UI --> Actor: incident resolved
-else already RESOLVED/CLOSED
+else already RESOLVED / CLOSED
   Svc --> Ctrl: 409
   Ctrl --> UI: 409
   UI --> Actor: cannot resolve again
 end
+
 deactivate Svc
 deactivate Ctrl
 deactivate UI
@@ -90,7 +88,7 @@ deactivate UI
 note right of Svc
   Field actors may also resolve via
   PATCH /api/v1/incidents/{id}/resolve
-  (IncidentController) when authorized.
+  when authorized.
 end note
 
 @enduml

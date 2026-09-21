@@ -2,29 +2,29 @@
 !pragma layout smetana
 title UC-057 Confirm Vehicle Inspection Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Teacher" as Actor
-participant "MobileApp" as UI
-participant "AttendanceSessionController" as Ctrl
-participant "VehicleInspectionService" as Svc
-participant "EmailClient" as Mail
-participant "VehicleInspectionJdbcRepository" as TeachRepo
-participant "OperationPlanItemRepository" as ItemRepo
-database "Redis" as Redis
-database "PostgreSQL" as DB
+boundary ":VehicleInspectionConfirmPage" as UI
+control ":AttendanceSessionController" as Ctrl
+control ":VehicleInspectionService" as Svc
+control ":EmailClient" as Mail
+entity ":VehicleInspectionJdbcRepository" as TeachRepo
+entity ":OperationPlanItemRepository" as ItemRepo
+database ":Redis" as Redis
+database ":PostgreSQL" as DB
 
-== 1. Fill safety checklist (UI) ==
-Actor -> UI: open vehicle inspection screen
+Actor -> UI: open vehicle inspection +\ntick required checks
 activate UI
-Actor -> UI: tick required checks\n(camera, antiForgetAlarm, seatBelts,\nvehicleManager, safeCapacity)
-note right of UI: Checklist stays on-device until confirm.\nOTP is the electronic signature of this checklist.
+note right of UI
+  Checklist stays on-device until confirm.
+  OTP is the electronic signature.
+end note
 
-== 2. Request OTP to sign ==
 Actor -> UI: request OTP
-UI -> Ctrl: POST /api/v1/attendance/active-tours/{tourId}/vehicle-inspection/otp
+UI -> Ctrl: POST /api/v1/attendance/active-tours/{tourId}/\nvehicle-inspection/otp
 activate Ctrl
-note right of Ctrl: bearer auth — Teacher only
-Ctrl -> Ctrl: validate VehicleInspectionOtpRequest (@Valid)
 Ctrl -> Svc: sendOtp(actorId, tourId, planItemId, vehicleId)
 activate Svc
 Svc -> Svc: requireTeacher(actorId)
@@ -34,9 +34,10 @@ ItemRepo -> DB: SELECT operation_plan_items
 DB --> ItemRepo: OperationPlanItem
 ItemRepo --> Svc: item
 deactivate ItemRepo
-alt itemKind != VEHICLE_INSPECTION OR tour mismatch
+
+alt itemKind != VEHICLE_INSPECTION / tour mismatch
   Svc --> Ctrl: 400/404 VEHICLE_INSPECTION_*
-  Ctrl --> UI: error status + ProblemDetail
+  Ctrl --> UI: error + ProblemDetail
   UI --> Actor: show item error
 else cooldown active
   Svc --> Ctrl: 429 VEHICLE_INSPECTION_OTP_COOLDOWN
@@ -44,9 +45,7 @@ else cooldown active
   UI --> Actor: wait before resend
 else email missing
   Svc -> TeachRepo: findTeacherContact(actorId)
-  activate TeachRepo
   TeachRepo --> Svc: no email
-  deactivate TeachRepo
   Svc --> Ctrl: 400 VEHICLE_INSPECTION_EMAIL_MISSING
   Ctrl --> UI: 400
   UI --> Actor: email required
@@ -68,7 +67,7 @@ else OK
     Redis --> Svc: ok
     Svc --> Ctrl: VehicleInspectionOtpResponse
     Ctrl --> UI: 200
-    UI --> Actor: show masked destination + OTP input
+    UI --> Actor: masked destination + OTP input
   else delivery failed
     Mail --> Svc: error
     deactivate Mail
@@ -81,12 +80,9 @@ end
 deactivate Svc
 deactivate Ctrl
 
-== 3. Confirm = checklist + OTP signature ==
-Actor -> UI: enter OTP and tap Confirm
-UI -> UI: require allChecked AND otpSent AND otp length=6
-UI -> Ctrl: POST /api/v1/attendance/active-tours/{tourId}/vehicle-inspection/confirm\n(otpCode + checks)
+Actor -> UI: enter OTP + Confirm\n(allChecked + otp length=6)
+UI -> Ctrl: POST .../vehicle-inspection/confirm\n(otpCode + checks)
 activate Ctrl
-Ctrl -> Ctrl: validate VehicleInspectionConfirmRequest (@Valid)
 Ctrl -> Svc: confirm(actorId, tourId, request)
 activate Svc
 Svc -> Svc: requireTeacher(actorId)
@@ -98,12 +94,13 @@ ItemRepo --> Svc: item
 deactivate ItemRepo
 Svc -> Redis: GET otp hash
 Redis --> Svc: storedHash?
+
 alt OTP expired / missing
   Svc --> Ctrl: 400 VEHICLE_INSPECTION_OTP_EXPIRED
   Ctrl --> UI: 400
   UI --> Actor: request OTP again
 else OTP invalid
-  Svc -> Redis: INCR attempts (invalidate if max)
+  Svc -> Redis: INCR attempts
   Svc --> Ctrl: 400 VEHICLE_INSPECTION_OTP_INVALID
   Ctrl --> UI: 400
   UI --> Actor: wrong OTP
@@ -112,8 +109,7 @@ else checklist incomplete
   Ctrl --> UI: 400
   UI --> Actor: finish all safety checks
 else OTP valid AND all required checks true
-  Svc -> Svc: write confirmations[vehicleKey]\n(checks, confirmedAt, confirmedBy)
-  Svc -> ItemRepo: save(item)
+  Svc -> ItemRepo: save(item)\n(confirmations[vehicleKey]=checks)
   activate ItemRepo
   ItemRepo -> DB: UPDATE vehicle_inspection_config JSON
   DB --> ItemRepo: ok
@@ -123,8 +119,9 @@ else OTP valid AND all required checks true
   Redis --> Svc: ok
   Svc --> Ctrl: VehicleInspectionConfirmResponse
   Ctrl --> UI: 200
-  UI --> Actor: inspection confirmed\n(boarding attendance may open — UC-053)
+  UI --> Actor: inspection confirmed\n(boarding may open — UC-053)
 end
+
 deactivate Svc
 deactivate Ctrl
 deactivate UI

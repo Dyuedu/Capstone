@@ -1,17 +1,19 @@
 @startuml
 !pragma layout smetana
-title UC-066 Search Missing Student on Map Sequence Diagram\n(«extends» UC-065)
+title UC-066 Search Missing Student on Map Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Guide / Teacher" as Actor
-participant "MobileApp" as UI
-participant "IncidentController" as Ctrl
-participant "IncidentService" as Svc
-participant "Map4D" as Map
-database "PostgreSQL" as DB
+boundary ":MissingStudentSearchMapScreen" as UI
+control ":IncidentController" as Ctrl
+control ":IncidentService" as Svc
+control ":Map4D" as Map
+database ":PostgreSQL" as DB
 
 note over Actor, UI
-  Reference / search-assist map only:
+  «extends» UC-065 — search-assist map only:
   checkpoints, reporter, last guide-phone fix.
   Not student wearable GPS. Not vehicle GPS unit.
 end note
@@ -20,12 +22,11 @@ Actor -> UI: open search map from missing-student incident
 activate UI
 UI -> Ctrl: GET /api/v1/incidents/{id}/missing-student-snapshot
 activate Ctrl
-note right of Ctrl: field view — authenticated
 Ctrl -> Svc: getMissingStudentSnapshot(id, actorId)
 activate Svc
 alt incident not LOST_STUDENT / no access
   Svc --> Ctrl: 403/404
-  Ctrl --> UI: error status + ProblemDetail
+  Ctrl --> UI: error + ProblemDetail
   UI --> Actor: map unavailable
 else OK
   Svc -> DB: load incident + operationalContext
@@ -39,6 +40,7 @@ else OK
   deactivate Map
   UI --> Actor: search-assist map for field response
 end
+
 deactivate Svc
 deactivate UI
 

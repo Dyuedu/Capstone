@@ -1,16 +1,18 @@
 @startuml
 !pragma layout smetana
-title UC-048 Link Child (Parent Trip Access) Sequence Diagram
+title UC-048 Link Child Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Parent" as Actor
-participant "MobileApp / WebApp" as UI
-participant "ParentChildController" as Ctrl
-participant "ParentTripLinkService" as Svc
-participant "ParentTripLinkJdbcRepository" as Repo
-participant "EmailClient" as Mail
-database "PostgreSQL" as DB
-database "Redis" as Redis
+boundary ":ParentDashboardPage" as UI
+control ":ParentChildController" as Ctrl
+control ":ParentTripLinkService" as Svc
+entity ":ParentTripLinkJdbcRepository" as Repo
+control ":EmailClient" as Mail
+database ":PostgreSQL" as DB
+database ":Redis" as Redis
 
 Actor -> UI: open pending trip activities\n(link child for a tour)
 activate UI
@@ -29,8 +31,8 @@ Ctrl --> UI: 200 candidates
 deactivate Ctrl
 UI --> Actor: show tours awaiting link
 
-Actor -> UI: select student on a tour\n+ request OTP
-UI -> Ctrl: POST .../trip-links/activities/{planId}/otp\n(rosterStudentId)
+Actor -> UI: select student on a tour + request OTP
+UI -> Ctrl: POST .../trip-links/activities/{planId}/otp
 activate Ctrl
 Ctrl -> Svc: sendOtp(parentAccountId, planId, request)
 activate Svc
@@ -40,19 +42,20 @@ alt no phone / cooldown / link not allowed
   UI --> Actor: cannot send OTP
 else OK
   Svc -> Redis: store OTP hash + attempts
+  Redis --> Svc: ok
   Svc -> Mail: send OTP to roster parent contact
   activate Mail
   Mail --> Svc: queued
   deactivate Mail
   Svc --> Ctrl: ParentTripLinkOtpResponse
-  Ctrl --> UI: 200 OTP sent (masked destination)
+  Ctrl --> UI: 200 OTP sent
   UI --> Actor: enter OTP
 end
 deactivate Svc
 deactivate Ctrl
 
 Actor -> UI: submit OTP
-UI -> Ctrl: POST /api/v1/parents/trip-links/{rosterStudentId}/verify\n(otpCode)
+UI -> Ctrl: POST /api/v1/parents/trip-links/{rosterStudentId}/verify
 activate Ctrl
 Ctrl -> Svc: verifyOtp(parentAccountId, rosterStudentId, otp)
 activate Svc
@@ -61,7 +64,7 @@ alt OTP invalid / expired / mismatch
   Ctrl --> UI: error
   UI --> Actor: verification failed
 else OK
-  Svc -> Repo: upsert ParentTripLink status=ACTIVE\n(+ expiresAt policy)
+  Svc -> Repo: upsert ParentTripLink status=ACTIVE
   activate Repo
   Repo -> DB: INSERT/UPDATE parent_links (TRIP)
   DB --> Repo: ok
@@ -69,16 +72,17 @@ else OK
   deactivate Repo
   Svc --> Ctrl: ParentTripLinkVerifyResponse
   Ctrl --> UI: 200 linked
-  UI --> Actor: trip access granted for this child/tour
+  UI --> Actor: trip access granted
 end
+
 deactivate Svc
 deactivate Ctrl
 deactivate UI
 
 note right of Svc
-  Include: UC-012 Verify OTP (delivery channel).
-  ACTIVE trip link is the privacy gate for
-  later MF06 monitoring reads.
+  Include: UC-012 Verify OTP.
+  ACTIVE trip link is privacy gate
+  for later MF06 monitoring reads.
 end note
 
 @enduml

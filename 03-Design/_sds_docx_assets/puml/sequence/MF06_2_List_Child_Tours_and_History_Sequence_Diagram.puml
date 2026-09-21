@@ -2,13 +2,16 @@
 !pragma layout smetana
 title MF06.2 List Child Tours & History Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Parent" as Actor
-participant "MobileApp" as UI
-participant "ParentChildController" as Ctrl
-participant "ParentChildService" as Svc
-participant "ParentChildJdbcRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":ToursPage" as UI
+boundary ":ParentTourHistoryDetailPage" as HistUI
+control ":ParentChildController" as Ctrl
+control ":ParentChildService" as Svc
+entity ":ParentChildJdbcRepository" as Repo
+database ":PostgreSQL" as DB
 
 Actor -> UI: open child tours tab\n(upcoming / live / past)
 activate UI
@@ -28,9 +31,11 @@ Ctrl --> UI: 200
 deactivate Svc
 deactivate Ctrl
 UI --> Actor: tour list by bucket
+deactivate UI
 
-Actor -> UI: open post-tour history
-UI -> Ctrl: GET /api/v1/parents/children/{studentId}/tours/history\n(?year)
+Actor -> HistUI: open post-tour history
+activate HistUI
+HistUI -> Ctrl: GET /api/v1/parents/children/{studentId}/tours/history\n(?year)
 activate Ctrl
 Ctrl -> Svc: getTourHistory(parentAccountId, studentId, year)
 activate Svc
@@ -41,11 +46,11 @@ DB --> Repo: rows
 Repo --> Svc: history rows
 deactivate Repo
 Svc --> Ctrl: List tour history
-Ctrl --> UI: 200
+Ctrl --> HistUI: 200
 deactivate Svc
 deactivate Ctrl
-UI --> Actor: past tours + child attendance status
-deactivate UI
+HistUI --> Actor: past tours + child attendance status
+deactivate HistUI
 
 note right of Svc
   Privacy: only tours reachable via

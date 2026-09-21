@@ -1,23 +1,25 @@
 @startuml
 !pragma layout smetana
-title UC-049 Provide Trip & Face-Attendance Consent Sequence Diagram
+title UC-049 Provide Trip and Face Attendance Consent Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Parent / Guardian" as Actor
-participant "MobileApp / WebApp" as UI
-participant "ParentChildController" as AppCtrl
-participant "ParentConsentController" as PubCtrl
-participant "ParentChildService" as AppSvc
-participant "ParentConsentInvitationService" as PubSvc
-participant "AuthorizationRecordService" as AuthSvc
-participant "ParentTripLinkService" as LinkSvc
-database "PostgreSQL" as DB
-
-Actor -> UI: open consent for linked child tour\nOR open emailed /consent/{token}
-activate UI
+boundary ":TripConsentPage" as AppUI
+boundary ":PublicConsentPage" as PubUI
+control ":ParentChildController" as AppCtrl
+control ":ParentConsentController" as PubCtrl
+control ":ParentChildService" as AppSvc
+control ":ParentConsentInvitationService" as PubSvc
+control ":AuthorizationRecordService" as AuthSvc
+control ":ParentTripLinkService" as LinkSvc
+database ":PostgreSQL" as DB
 
 alt Authenticated in-app (ACTIVE trip link)
-  UI -> AppCtrl: GET /api/v1/parents/children/{studentId}/trip-consents\n?operationPlanId=
+  Actor -> AppUI: open consent for linked child tour
+  activate AppUI
+  AppUI -> AppCtrl: GET .../children/{studentId}/trip-consents\n?operationPlanId=
   activate AppCtrl
   AppCtrl -> AppSvc: getTripConsents(...)
   activate AppSvc
@@ -28,57 +30,61 @@ alt Authenticated in-app (ACTIVE trip link)
   AuthSvc --> AppSvc: AuthorizationRecordResponse[]
   deactivate AuthSvc
   AppSvc --> AppCtrl: current choices
+  AppCtrl --> AppUI: 200
   deactivate AppSvc
-  AppCtrl --> UI: 200
   deactivate AppCtrl
 
-  Actor -> UI: accept mandatory terms +\nFACE_ATTENDANCE grant/decline + OTP
-  UI -> AppCtrl: POST .../trip-consents/otp?operationPlanId=
+  Actor -> AppUI: accept mandatory terms +\nFACE_ATTENDANCE + OTP
+  AppUI -> AppCtrl: POST .../trip-consents/otp?operationPlanId=
   activate AppCtrl
   AppCtrl -> AppSvc: sendTripConsentOtp(...)
   AppSvc -> LinkSvc: sendConsentOtp(...)
   LinkSvc --> AppSvc: OTP sent
   AppSvc --> AppCtrl: ok
-  AppCtrl --> UI: 200
+  AppCtrl --> AppUI: 200
   deactivate AppCtrl
 
-  UI -> AppCtrl: POST .../children/{studentId}/trip-consents\n(scopes, attestations, otp)
+  AppUI -> AppCtrl: POST .../children/{studentId}/trip-consents
   activate AppCtrl
   AppCtrl -> AppSvc: submitTripConsents(...)
   activate AppSvc
   AppSvc -> LinkSvc: verifyConsentOtp(...)
   AppSvc -> AuthSvc: recordParentTripConsents(...)\n(FACE_ATTENDANCE only)
   activate AuthSvc
-  AuthSvc -> DB: supersede prior + INSERT new record\n+ consent_proof
+  AuthSvc -> DB: supersede prior + INSERT\n+ consent_proof
   DB --> AuthSvc: ok
   AuthSvc --> AppSvc: responses
   deactivate AuthSvc
   AppSvc --> AppCtrl: AuthorizationRecordResponse[]
-  AppCtrl --> UI: 200 recorded
+  AppCtrl --> AppUI: 200 recorded
   deactivate AppSvc
   deactivate AppCtrl
+  AppUI --> Actor: consent status updated
+  deactivate AppUI
 
 else Public token link (no login)
-  UI -> PubCtrl: GET /api/v1/public/consents/{token}
+  Actor -> PubUI: open emailed /consent/{token}
+  activate PubUI
+  PubUI -> PubCtrl: GET /api/v1/public/consents/{token}
   activate PubCtrl
   PubCtrl -> PubSvc: open(token)
   activate PubSvc
   PubSvc -> DB: resolve consent package by token hash
   DB --> PubSvc: package + student context
   PubSvc --> PubCtrl: invitation payload
-  PubCtrl --> UI: 200 notice + scopes
+  PubCtrl --> PubUI: 200 notice + scopes
   deactivate PubSvc
   deactivate PubCtrl
 
-  Actor -> UI: request OTP + submit choices
-  UI -> PubCtrl: POST .../public/consents/{token}/otp
+  Actor -> PubUI: request OTP + submit choices
+  PubUI -> PubCtrl: POST .../public/consents/{token}/otp
   activate PubCtrl
   PubCtrl -> PubSvc: sendOtp(token)
   PubSvc --> PubCtrl: OTP sent
-  PubCtrl --> UI: 200
+  PubCtrl --> PubUI: 200
   deactivate PubCtrl
 
-  UI -> PubCtrl: POST .../public/consents/{token}/submit\n(otp + FACE_ATTENDANCE decision)
+  PubUI -> PubCtrl: POST .../public/consents/{token}/submit
   activate PubCtrl
   PubCtrl -> PubSvc: submit(token, request)
   activate PubSvc
@@ -89,13 +95,12 @@ else Public token link (no login)
   AuthSvc --> PubSvc: responses
   deactivate AuthSvc
   PubSvc --> PubCtrl: AuthorizationRecordResponse[]
-  PubCtrl --> UI: 200 recorded
+  PubCtrl --> PubUI: 200 recorded
   deactivate PubSvc
   deactivate PubCtrl
+  PubUI --> Actor: consent status updated\n(GRANTED / DECLINED)
+  deactivate PubUI
 end
-
-UI --> Actor: consent status updated\n(GRANTED / DECLINED)
-deactivate UI
 
 note right of AuthSvc
   BR-CN: only FACE_ATTENDANCE is opt-in.

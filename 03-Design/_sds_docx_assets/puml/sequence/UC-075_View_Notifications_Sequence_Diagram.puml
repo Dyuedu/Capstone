@@ -2,13 +2,15 @@
 !pragma layout smetana
 title UC-075 View Notifications Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "User (any role)" as Actor
-participant "WebApp / MobileApp" as UI
-participant "NotificationController" as Ctrl
-participant "NotificationService" as Svc
-participant "NotificationRecipientRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":NotificationsPage" as UI
+control ":NotificationController" as Ctrl
+control ":NotificationService" as Svc
+entity ":NotificationRecipientRepository" as Repo
+database ":PostgreSQL" as DB
 
 Actor -> UI: open notification inbox
 activate UI

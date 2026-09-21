@@ -1,21 +1,23 @@
 @startuml
 !pragma layout smetana
-title UC-055 Take Attendance by Face Recognition Sequence Diagram
+title UC-055 Take Attendance by Face Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Guide / Teacher" as Actor
-participant "MobileApp" as UI
-participant "FaceVectorController" as FaceCtrl
-participant "AttendanceSessionController" as AttCtrl
-participant "FaceVectorService" as FaceSvc
-participant "ConsentGateService" as Gate
-participant "AttendanceSessionService" as AttSvc
-database "PostgreSQL" as DB
+boundary ":OfflineAttendancePage" as UI
+control ":FaceVectorController" as FaceCtrl
+control ":AttendanceSessionController" as AttCtrl
+control ":FaceVectorService" as FaceSvc
+control ":ConsentGateService" as Gate
+control ":AttendanceSessionService" as AttSvc
+database ":PostgreSQL" as DB
 
 note over Actor, UI
   «include» UC-053 — session OPEN.
   Embedding computed on-device (ONNX);
-  InsightFace service is enrol-only (out of scope).
+  InsightFace is enrol-only (out of scope).
 end note
 
 Actor -> UI: capture face for attendance
@@ -26,6 +28,7 @@ activate FaceCtrl
 FaceCtrl -> FaceSvc: captureAttendance(actorId, request)
 activate FaceSvc
 FaceSvc -> FaceSvc: assertAttendanceSessionOpen(sessionId)
+
 alt session closed / missing
   FaceSvc --> FaceCtrl: 409 ATT-003
   FaceCtrl --> UI: 409
@@ -34,8 +37,8 @@ else OK
   FaceSvc -> DB: searchSimilar enrolled vectors\n(same model family, vehicle scope)
   DB --> FaceSvc: candidates + scores
   alt no match / low confidence
-    FaceSvc -> DB: audit FACE_MATCH result NOT_MATCHED / MANUAL_REQUIRED
-    FaceSvc --> FaceCtrl: capture response (suggestion empty)
+    FaceSvc -> DB: audit FACE_MATCH NOT_MATCHED /\nMANUAL_REQUIRED
+    FaceSvc --> FaceCtrl: capture response (empty suggestion)
     FaceCtrl --> UI: 200 suggestion failed
     UI --> Actor: fallback to UC-054 manual mark
   else match candidate found
@@ -50,7 +53,7 @@ else OK
     else consent OK
       Gate --> FaceSvc: OK
       deactivate Gate
-      FaceSvc -> DB: audit FACE_MATCH + return suggestion
+      FaceSvc -> DB: audit FACE_MATCH + suggestion
       FaceSvc --> FaceCtrl: FaceAttendanceCaptureResponse
       FaceCtrl --> UI: 200 suggestion
       deactivate FaceCtrl
@@ -61,7 +64,7 @@ else OK
       activate AttSvc
       AttSvc -> DB: UPSERT attendance_records
       DB --> AttSvc: ok
-      AttSvc --> AttCtrl: record
+      AttSvc --> AttCtrl: AttendanceRecordResponse
       deactivate AttSvc
       AttCtrl --> UI: 200
       deactivate AttCtrl
@@ -69,6 +72,7 @@ else OK
     end
   end
 end
+
 deactivate FaceSvc
 deactivate UI
 

@@ -2,20 +2,25 @@
 !pragma layout smetana
 title UC-058 View Attendance History Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Teacher / Guide / Ops / School Rep" as Actor
-participant "MobileApp / WebApp" as UI
-participant "AttendanceSessionController" as Ctrl
-participant "AttendanceSessionService" as Svc
-participant "SchoolTourAccessService" as SchoolAcl
-participant "AttendanceSessionJdbcRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":AttendanceHistoryPage" as UI
+control ":AttendanceSessionController" as Ctrl
+control ":AttendanceSessionService" as Svc
+control ":SchoolTourAccessService" as SchoolAcl
+entity ":AttendanceSessionJdbcRepository" as Repo
+database ":PostgreSQL" as DB
 
 Actor -> UI: open tour attendance history
 activate UI
 UI -> Ctrl: GET /api/v1/attendance/active-tours/{tourId}/history\n(?planItemId / ?checkpointId)
 activate Ctrl
-note right of Ctrl: ATTENDANCE_OPERATE or field/school roles
+note right of Ctrl
+  ATTENDANCE_OPERATE or
+  field / school roles
+end note
 Ctrl -> Svc: getTourAttendanceHistory(actorId, tourId, ...)
 activate Svc
 Svc -> Svc: ensureCanViewAttendanceHistory(actorId, tourId)

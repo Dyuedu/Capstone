@@ -1,20 +1,21 @@
 @startuml
 !pragma layout smetana
-title UC-080 View Completed-Tour Report Sequence Diagram
+title UC-080 View Completed Tour Report Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "School Representative / Tour Manager" as Actor
-participant "WebApp" as UI
-participant "TourClosingController" as Ctrl
-participant "TourClosingService" as Svc
-participant "ClosingReportExportService" as Export
-database "PostgreSQL" as DB
+boundary ":CompletedTourReportDetailPage" as UI
+control ":TourClosingController" as Ctrl
+control ":TourClosingService" as Svc
+control ":ClosingReportExportService" as Export
+database ":PostgreSQL" as DB
 
 Actor -> UI: open completed-tour report
 activate UI
 UI -> Ctrl: GET /api/v1/operation-plans/{id}/closing
 activate Ctrl
-note right of Ctrl: VIEW (school/TM) — read-focused
 Ctrl -> Svc: getOrCreate(planId, actorId)
 activate Svc
 Svc -> DB: load checklist + reportSnapshot
@@ -47,12 +48,13 @@ opt export document
   deactivate Ctrl
   UI --> Actor: offline copy saved
 end
+
 deactivate UI
 
 note right of Svc
-  MF06.4 school/TM read-out.
+  School/TM read-out (also MF06.4).
   School does not generate/approve here;
-  staff generate/approve is UC-044 (MF05.6).
+  staff generate/approve is UC-044.
   Stakeholder feedback is UC-024.
 end note
 

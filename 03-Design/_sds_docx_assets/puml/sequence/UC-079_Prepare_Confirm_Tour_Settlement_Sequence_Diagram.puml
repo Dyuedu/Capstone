@@ -1,14 +1,16 @@
 @startuml
 !pragma layout smetana
-title UC-079 Prepare & Confirm Tour Settlement Sequence Diagram
+title UC-079 Prepare Confirm Tour Settlement Sequence Diagram
 skinparam shadowing false
+skinparam monochrome true
+autonumber
 
 actor "Tour Manager / Tour Operator Staff" as Actor
-participant "WebApp" as UI
-participant "TourSettlementController" as Ctrl
-participant "TourSettlementService" as Svc
-participant "TourSettlementRepository" as Repo
-database "PostgreSQL" as DB
+boundary ":ClosingTab" as UI
+control ":TourSettlementController" as Ctrl
+control ":TourSettlementService" as Svc
+entity ":TourSettlementRepository" as Repo
+database ":PostgreSQL" as DB
 
 Actor -> UI: open tour settlement
 activate UI
@@ -22,16 +24,14 @@ Repo -> DB: SELECT tour_settlement
 DB --> Repo: row?
 Repo --> Svc: DRAFT or empty
 deactivate Repo
-Svc --> Ctrl: TourSettlementResponse (preview figures)
+Svc --> Ctrl: TourSettlementResponse
 Ctrl --> UI: 200
 deactivate Ctrl
 UI --> Actor: review computed settlement
 
-== Save draft ==
 Actor -> UI: adjust / save figures
 UI -> Ctrl: PUT /api/v1/operation-plans/{id}/settlement\n(confirm=false)
 activate Ctrl
-Ctrl -> Ctrl: validate TourSettlementUpsertRequest
 Ctrl -> Svc: upsert(planId, actorId, request)
 activate Svc
 alt already CONFIRMED
@@ -50,7 +50,6 @@ end
 deactivate Svc
 deactivate Ctrl
 
-== Confirm ==
 Actor -> UI: confirm settlement
 UI -> Ctrl: PUT /api/v1/operation-plans/{id}/settlement\n(confirm=true)
 activate Ctrl
@@ -78,6 +77,7 @@ opt export contract appendix
   deactivate Ctrl
   UI --> Actor: appendix downloaded
 end
+
 deactivate UI
 
 @enduml
