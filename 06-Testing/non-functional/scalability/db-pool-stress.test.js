@@ -1,14 +1,9 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, HEALTH_URL, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../k6/config.js';
+import { API_BASE, HEALTH_URL, SKIP_ACTUATOR, selectedStages, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../k6/config.js';
 
 export const options = {
-  stages: [
-    { duration: '1m', target: 25 },
-    { duration: '3m', target: 100 },
-    { duration: '3m', target: 150 },
-    { duration: '1m', target: 0 },
-  ],
+  stages: selectedStages('stress'),
   thresholds: {
     http_req_failed: ['rate<0.05'],
     http_req_duration: ['p(95)<2500'],
@@ -33,9 +28,11 @@ export default function (data) {
     checkOk(res, 'db pool booking list');
   });
 
-  group('observability', () => {
-    http.get(`${HEALTH_URL}/actuator/prometheus`, { tags: { name: 'db_pool_metrics_scrape' } });
-  });
+  if (!SKIP_ACTUATOR) {
+    group('observability', () => {
+      http.get(`${HEALTH_URL}/actuator/prometheus`, { tags: { name: 'db_pool_metrics_scrape' } });
+    });
+  }
 
   thinkTime(0.02, 0.15);
 }

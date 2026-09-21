@@ -5,13 +5,13 @@ skinparam maxmessagesize 180
 autonumber
 
 actor User
-participant "Web\nAiChatPanel" as Client
-participant AiConversationController as Ctrl
-participant AiConversationService as Conv
-participant AiStreamService as Stream
-participant AiQueryService as Query
-participant OpenAI
-database PostgreSQL
+boundary "Web\n:AiChatPanel" as Client
+control ":AiConversationController" as Ctrl
+control ":AiConversationService" as Conv
+control ":AiStreamService" as Stream
+control ":AiQueryService" as Query
+control ":OpenAI" as OpenAI
+database ":PostgreSQL" as PostgreSQL
 
 User -> Client: send question
 activate Client

@@ -1,9 +1,9 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, STAGES, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../k6/config.js';
+import { API_BASE, selectedStages, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../k6/config.js';
 
 export const options = {
-  stages: STAGES.spike,
+  stages: selectedStages('spike'),
   thresholds: {
     http_req_failed: ['rate<0.10'],
     http_req_duration: ['p(95)<3000', 'p(99)<7000'],

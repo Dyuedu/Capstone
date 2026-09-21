@@ -5,10 +5,10 @@ skinparam maxmessagesize 180
 autonumber
 
 actor Guide
-participant "Guide Mobile\nTourClosingPage" as Client
-participant TourClosingController as Ctrl
-participant TourClosingService as Svc
-database PostgreSQL
+boundary "Guide Mobile\n:TourClosingPage" as Client
+control ":TourClosingController" as Ctrl
+control ":TourClosingService" as Svc
+database ":PostgreSQL" as PostgreSQL
 
 Guide -> Client: DROPOFF done / confirm attendance
 activate Client

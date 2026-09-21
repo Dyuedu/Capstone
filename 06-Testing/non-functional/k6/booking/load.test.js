@@ -1,12 +1,18 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, THRESHOLDS, STAGES, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../config.js';
+import { API_BASE, NFT_PROFILE, selectedStages, selectedThresholds, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../config.js';
+
+const extra = {};
+if (NFT_PROFILE === 'full') {
+  extra['http_reqs{name:booking_list}'] = ['rate>=200'];
+}
 
 export const options = {
-  stages: STAGES.load,
+  stages: selectedStages('load'),
   thresholds: {
-    ...THRESHOLDS,
-    'http_reqs{name:booking_list}': ['rate>=200'],
+    ...selectedThresholds('load'),
+    'http_req_duration{group:::booking}': ['p(95)<700'],
+    ...extra,
   },
 };
 

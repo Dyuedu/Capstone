@@ -5,10 +5,10 @@ skinparam maxmessagesize 180
 autonumber
 
 actor User
-participant "Web / Mobile\nNotificationsPage" as Client
-participant NotificationController as Ctrl
-participant NotificationService as Svc
-database PostgreSQL
+boundary "Web / Mobile\n:NotificationsPage" as Client
+control ":NotificationController" as Ctrl
+control ":NotificationService" as Svc
+database ":PostgreSQL" as PostgreSQL
 
 User -> Client: open inbox
 activate Client

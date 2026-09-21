@@ -1,9 +1,9 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, HEALTH_URL, STAGES, checkOk, jsonHeaders, authenticateSetup, thinkTime } from './config.js';
+import { API_BASE, HEALTH_URL, SKIP_ACTUATOR, selectedStages, checkOk, jsonHeaders, authenticateSetup, thinkTime } from './config.js';
 
 export const options = {
-  stages: STAGES.soak,
+  stages: selectedStages('soak'),
   thresholds: {
     http_req_failed: ['rate<0.01'],
     http_req_duration: ['p(95)<750', 'p(99)<2000'],
@@ -37,10 +37,12 @@ export default function (data) {
     }
   });
 
-  group('observability', () => {
-    const metrics = http.get(`${HEALTH_URL}/actuator/prometheus`, { tags: { name: 'actuator_prometheus' } });
-    checkOk(metrics, 'prometheus scrape');
-  });
+  if (!SKIP_ACTUATOR) {
+    group('observability', () => {
+      const metrics = http.get(`${HEALTH_URL}/actuator/prometheus`, { tags: { name: 'actuator_prometheus' } });
+      checkOk(metrics, 'prometheus scrape');
+    });
+  }
 
   thinkTime(0.5, 2);
 }

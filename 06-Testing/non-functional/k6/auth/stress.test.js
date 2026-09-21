@@ -1,13 +1,10 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, STAGES, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../config.js';
+import { API_BASE, selectedStages, selectedThresholds, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../config.js';
 
 export const options = {
-  stages: STAGES.stress,
-  thresholds: {
-    http_req_failed: ['rate<0.05'],
-    http_req_duration: ['p(95)<2000', 'p(99)<5000'],
-  },
+  stages: selectedStages('stress'),
+  thresholds: selectedThresholds('stress'),
 };
 
 export function setup() {

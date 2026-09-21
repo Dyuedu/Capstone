@@ -5,10 +5,10 @@ skinparam maxmessagesize 180
 autonumber
 
 actor TOS
-participant "Staff Web\nHeadcountSettlementCard" as Client
-participant TourSettlementController as Ctrl
-participant TourSettlementService as Svc
-database PostgreSQL
+boundary "Staff Web\n:HeadcountSettlementCard" as Client
+control ":TourSettlementController" as Ctrl
+control ":TourSettlementService" as Svc
+database ":PostgreSQL" as PostgreSQL
 
 TOS -> Client: open settlement
 activate Client
