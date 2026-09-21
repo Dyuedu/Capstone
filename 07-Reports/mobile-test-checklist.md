@@ -23,13 +23,12 @@
 - [ ] Set password từ invite thành công.
 - [ ] Hồ sơ cá nhân tải đúng thông tin người dùng.
 
-## Đa Ngôn Ngữ
+## Ngôn Ngữ
 
-- [ ] Header/mobile có bộ chuyển đổi tiếng Việt, tiếng Anh, tiếng Hàn.
-- [ ] Đổi ngôn ngữ cập nhật `Accept-Language` cho API request mới.
-- [ ] Ngôn ngữ đã chọn được lưu lại sau khi tắt/mở app.
+- [ ] Ứng dụng chỉ hỗ trợ tiếng Việt — không còn bộ chuyển đổi ngôn ngữ trên header/mobile.
+- [ ] Mọi API request gửi `Accept-Language: vi`.
 - [ ] Không còn chuỗi tiếng Việt mojibake, không dấu sai, hoặc lỗi chính tả rõ ràng.
-- [ ] Màn login, dashboard, notification, incident, media, newsfeed hiển thị đúng theo ngôn ngữ đã chọn.
+- [ ] Màn login, dashboard, notification, incident, media, newsfeed hiển thị đúng tiếng Việt.
 
 ## Dashboard Phụ Huynh
 
@@ -375,4 +374,4 @@
 - [ ] Teacher/guide face attendance scan thành công.
 - [ ] Parent tạo incident có evidence.
 - [ ] Notification điều hướng đúng detail.
-- [ ] Đổi ngôn ngữ và restart app vẫn giữ lựa chọn.
+- [ ] Ứng dụng mặc định tiếng Việt, không còn bộ chuyển đổi ngôn ngữ trên header/mobile.

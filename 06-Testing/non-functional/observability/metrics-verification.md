@@ -2,8 +2,8 @@
 
 ## Required Endpoints
 
-- `GET http://localhost:18080/actuator/health`
-- `GET http://localhost:18080/actuator/prometheus`
+- `GET http://localhost:8080/actuator/health`
+- `GET http://localhost:8080/actuator/prometheus`
 - `GET http://localhost:9090/-/healthy`
 
 ## Required Metric Families
@@ -20,8 +20,8 @@
 ## Verification Commands
 
 ```bash
-curl -fsS http://localhost:18080/actuator/health
-curl -fsS http://localhost:18080/actuator/prometheus | grep -E 'http_server_requests|jvm_memory|hikaricp'
+curl -fsS http://localhost:8080/actuator/health
+curl -fsS http://localhost:8080/actuator/prometheus | grep -E 'http_server_requests|jvm_memory|hikaricp'
 curl -fsS 'http://localhost:9090/api/v1/query?query=up'
 ```
 

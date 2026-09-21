@@ -26,6 +26,7 @@ import { toast } from 'sonner'
 import { useAuthStore } from '../../auth/store/authStore'
 import { listBookings } from '../../booking/api/bookingApi'
 import { bookingStatusLabel } from '../../booking/constants'
+import { isStageOverdue, SALES_OPEN_STATUSES } from '../utils/salesMetrics'
 
 const FUNNEL_STAGES = [
   { status: 'PENDING', label: 'Chờ tiếp nhận' },
@@ -286,6 +287,14 @@ function SalesDashboardPage() {
     load()
   }, [load])
 
+  const overdueDealCount = useMemo(
+    () =>
+      bookings.filter(
+        (booking) => SALES_OPEN_STATUSES.includes(booking?.status) && isStageOverdue(booking),
+      ).length,
+    [bookings],
+  )
+
   const counts = useMemo(() => {
     const map = {}
     for (const booking of bookings) {
@@ -517,6 +526,12 @@ function SalesDashboardPage() {
                 />
               ))}
             </Box>
+
+            {overdueDealCount > 0 ? (
+              <Alert severity="warning">
+                {overdueDealCount} deal đang mở quá hạn SLA — ưu tiên xử lý trong queue.
+              </Alert>
+            ) : null}
 
             <Box
               sx={{

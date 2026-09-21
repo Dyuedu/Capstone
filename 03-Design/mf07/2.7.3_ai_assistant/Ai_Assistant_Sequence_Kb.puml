@@ -5,10 +5,10 @@ skinparam maxmessagesize 180
 autonumber
 
 actor Admin
-participant "Admin Web\nAiKnowledgeChunksPage" as Client
-participant AiChatbotAdminController as Ctrl
-participant AiKnowledgeChunkService as Svc
-database PostgreSQL
+boundary "Admin Web\n:AiKnowledgeChunksPage" as Client
+control ":AiChatbotAdminController" as Ctrl
+control ":AiKnowledgeChunkService" as Svc
+database ":PostgreSQL" as PostgreSQL
 
 Admin -> Client: create chunk
 activate Client

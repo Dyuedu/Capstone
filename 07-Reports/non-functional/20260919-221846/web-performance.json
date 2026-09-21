@@ -1,0 +1,104 @@
+{
+  "generatedAt": "2026-09-19T16:01:27.885Z",
+  "baseUrl": "http://localhost:5173",
+  "thresholds": {
+    "firstContentfulPaintMs": 2500,
+    "loadEventMs": 5000,
+    "transferSizeBytes": 5000000
+  },
+  "results": [
+    {
+      "route": "/",
+      "url": "http://localhost:5173/",
+      "status": 200,
+      "title": "VentourKids",
+      "nonEmptyBody": false,
+      "totalWallTimeMs": 2280,
+      "domContentLoadedMs": 760.2999999970198,
+      "loadEventMs": 762.5,
+      "firstPaintMs": 296,
+      "firstContentfulPaintMs": 0,
+      "transferSizeBytes": 4275665,
+      "resourceCount": 7,
+      "screenshot": "c:\\Capstone2026\\su26-sep490_g70\\07-Reports\\non-functional\\20260919-221846/web-performance--.png"
+    },
+    {
+      "route": "/login",
+      "url": "http://localhost:5173/login",
+      "status": 200,
+      "title": "VentourKids",
+      "nonEmptyBody": true,
+      "totalWallTimeMs": 891,
+      "domContentLoadedMs": 516.2999999970198,
+      "loadEventMs": 519.0999999940395,
+      "firstPaintMs": 256,
+      "firstContentfulPaintMs": 0,
+      "transferSizeBytes": 4275665,
+      "resourceCount": 6,
+      "screenshot": "c:\\Capstone2026\\su26-sep490_g70\\07-Reports\\non-functional\\20260919-221846/web-performance--login.png"
+    },
+    {
+      "route": "/tour-packages",
+      "url": "http://localhost:5173/tour-packages",
+      "status": 200,
+      "title": "VentourKids",
+      "nonEmptyBody": true,
+      "totalWallTimeMs": 757,
+      "domContentLoadedMs": 480.40000000596046,
+      "loadEventMs": 482,
+      "firstPaintMs": 224,
+      "firstContentfulPaintMs": 0,
+      "transferSizeBytes": 4275665,
+      "resourceCount": 6,
+      "screenshot": "c:\\Capstone2026\\su26-sep490_g70\\07-Reports\\non-functional\\20260919-221846/web-performance--tour-packages.png"
+    },
+    {
+      "route": "/blog",
+      "url": "http://localhost:5173/blog",
+      "status": 0,
+      "title": "",
+      "nonEmptyBody": false,
+      "totalWallTimeMs": 159,
+      "domContentLoadedMs": 0,
+      "loadEventMs": 0,
+      "firstPaintMs": 0,
+      "firstContentfulPaintMs": 0,
+      "transferSizeBytes": 0,
+      "resourceCount": 0,
+      "screenshot": "c:\\Capstone2026\\su26-sep490_g70\\07-Reports\\non-functional\\20260919-221846/web-performance--blog.png"
+    },
+    {
+      "route": "/ai-assistant",
+      "url": "http://localhost:5173/ai-assistant",
+      "status": 200,
+      "title": "VentourKids",
+      "nonEmptyBody": false,
+      "totalWallTimeMs": 1301,
+      "domContentLoadedMs": 602.2999999970198,
+      "loadEventMs": 603.7999999970198,
+      "firstPaintMs": 328,
+      "firstContentfulPaintMs": 0,
+      "transferSizeBytes": 4275665,
+      "resourceCount": 6,
+      "screenshot": "c:\\Capstone2026\\su26-sep490_g70\\07-Reports\\non-functional\\20260919-221846/web-performance--ai-assistant.png"
+    }
+  ],
+  "failures": [
+    {
+      "route": "/",
+      "issue": "blank body"
+    },
+    {
+      "route": "/blog",
+      "issue": "HTTP 0"
+    },
+    {
+      "route": "/blog",
+      "issue": "blank body"
+    },
+    {
+      "route": "/ai-assistant",
+      "issue": "blank body"
+    }
+  ]
+}

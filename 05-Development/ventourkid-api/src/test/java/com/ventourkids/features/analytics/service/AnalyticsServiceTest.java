@@ -68,7 +68,8 @@ class AnalyticsServiceTest {
                 operationPlanRepository,
                 tourPackageRepository,
                 checklistRepository,
-                incidentReportRepository);
+                incidentReportRepository,
+                null);
     }
 
     @Test
@@ -111,7 +112,11 @@ class AnalyticsServiceTest {
 
         assertThat(january.totalRevenue()).isEqualByComparingTo("8000000");
         assertThat(january.cancellationIncome()).isEqualByComparingTo("0");
+        assertThat(january.eligibleBookingCount()).isZero();
+        assertThat(january.convertedBookingCount()).isZero();
         assertThat(march.totalRevenue()).isEqualByComparingTo("0");
+        assertThat(march.eligibleBookingCount()).isEqualTo(1);
+        assertThat(march.convertedBookingCount()).isEqualTo(1);
     }
 
     @Test
@@ -161,10 +166,35 @@ class AnalyticsServiceTest {
 
         assertThat(response.totalRevenue()).isEqualByComparingTo("3000000");
         assertThat(response.recognizedContractCount()).isEqualTo(1);
+        assertThat(response.convertedBookingCount()).isLessThanOrEqualTo(response.eligibleBookingCount());
     }
 
     @Test
-    void overview_salesKeepsTerminatedAsDoanhSo_tmExcludesFromTourRevenue() {
+    void overview_conversionCountsDistinctBookingsInSameWindow() {
+        UUID sales = UUID.randomUUID();
+        Booking januaryTour = booking(null, BookingStatus.CONFIRMED, LocalDate.of(2026, 1, 20), sales);
+        Booking marchTour = booking(null, BookingStatus.CONFIRMED, LocalDate.of(2026, 3, 20), sales);
+        Instant recognizedInJanuary = ZonedDateTime.of(2026, 1, 10, 9, 0, 0, 0, VN).toInstant();
+
+        when(contractRepository.findByRevenueRecognizedAtIsNotNullOrderByRevenueRecognizedAtDesc())
+                .thenReturn(List.of(
+                        recognizedContract(recognizedInJanuary, new BigDecimal("4000000"), januaryTour),
+                        recognizedContract(recognizedInJanuary, new BigDecimal("9000000"), marchTour)));
+        when(bookingRepository.findAll()).thenReturn(List.of(januaryTour, marchTour));
+        when(tourCancellationRepository.findByStatusOrderByCreatedAtDesc(TourCancellationStatus.EXECUTED))
+                .thenReturn(List.of());
+
+        AnalyticsOverviewResponse january = service.overview(
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), AnalyticsScope.sales(sales));
+
+        assertThat(january.recognizedContractCount()).isEqualTo(2);
+        assertThat(january.eligibleBookingCount()).isEqualTo(1);
+        assertThat(january.convertedBookingCount()).isEqualTo(1);
+        assertThat(january.convertedBookingCount()).isLessThanOrEqualTo(january.eligibleBookingCount());
+    }
+
+    @Test
+    void overview_salesAndTmExcludeTerminatedFromContractVolume() {
         UUID sales = UUID.randomUUID();
         Booking booking = booking(null, BookingStatus.CANCELLED, LocalDate.of(2026, 2, 20), sales);
         Instant recognized = ZonedDateTime.of(2026, 2, 5, 10, 0, 0, 0, VN).toInstant();
@@ -190,8 +220,8 @@ class AnalyticsServiceTest {
 
         AnalyticsOverviewResponse salesOverview = service.overview(
                 LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28), AnalyticsScope.sales(sales));
-        assertThat(salesOverview.totalRevenue()).isEqualByComparingTo("10000000");
-        assertThat(salesOverview.recognizedContractCount()).isEqualTo(1);
+        assertThat(salesOverview.totalRevenue()).isEqualByComparingTo("0");
+        assertThat(salesOverview.recognizedContractCount()).isZero();
         assertThat(salesOverview.cancellationIncome()).isEqualByComparingTo("2500000");
 
         AnalyticsOverviewResponse tmOverview = service.overview(
@@ -205,9 +235,50 @@ class AnalyticsServiceTest {
     }
 
     @Test
-    void monthlyRevenue_deniedForTourManager() {
-        assertThatThrownBy(() -> service.monthlyRevenue(2026, AnalyticsScope.tourManager()))
-                .hasMessageContaining("Sales-scoped");
+    void overview_salesAndTmExcludeCancelledBookingEvenIfContractStillSigned() {
+        UUID sales = UUID.randomUUID();
+        Booking booking = booking(null, BookingStatus.CANCELLED, LocalDate.of(2026, 3, 15), sales);
+        Instant recognized = ZonedDateTime.of(2026, 3, 1, 10, 0, 0, 0, VN).toInstant();
+        Contract stillSigned = recognizedContract(recognized, new BigDecimal("12000000"), booking);
+        stillSigned.setStatus(ContractStatus.SIGNED);
+
+        when(contractRepository.findByRevenueRecognizedAtIsNotNullOrderByRevenueRecognizedAtDesc())
+                .thenReturn(List.of(stillSigned));
+        when(bookingRepository.findAll()).thenReturn(List.of(booking));
+        when(tourCancellationRepository.findByStatusOrderByCreatedAtDesc(TourCancellationStatus.EXECUTED))
+                .thenReturn(List.of());
+        when(operationPlanRepository.findAll()).thenReturn(List.of());
+        when(checklistRepository.findAll()).thenReturn(List.of());
+        when(tourPackageRepository.findAll()).thenReturn(List.of());
+
+        AnalyticsOverviewResponse salesOverview = service.overview(
+                LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31), AnalyticsScope.sales(sales));
+        AnalyticsOverviewResponse tmOverview = service.overview(
+                LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31), AnalyticsScope.tourManager());
+
+        assertThat(salesOverview.totalRevenue()).isEqualByComparingTo("0");
+        assertThat(salesOverview.recognizedContractCount()).isZero();
+        assertThat(tmOverview.totalRevenue()).isEqualByComparingTo("0");
+        assertThat(tmOverview.recognizedContractCount()).isZero();
+    }
+
+    @Test
+    void monthlyRevenue_tmBucketsByTourDate() {
+        Booking marchTour = booking(null, BookingStatus.CONFIRMED, LocalDate.of(2026, 3, 20), null);
+        Contract closedInJanuary = recognizedContract(
+                ZonedDateTime.of(2026, 1, 10, 9, 0, 0, 0, VN).toInstant(),
+                new BigDecimal("8000000"),
+                marchTour);
+
+        when(contractRepository.findByRevenueRecognizedAtIsNotNullOrderByRevenueRecognizedAtDesc())
+                .thenReturn(List.of(closedInJanuary));
+        when(operationPlanRepository.findAll()).thenReturn(List.of());
+
+        MonthlyRevenueResponse response = service.monthlyRevenue(2026, AnalyticsScope.tourManager());
+
+        assertThat(response.months().get(0).revenue()).isEqualByComparingTo("0");
+        assertThat(response.months().get(2).revenue()).isEqualByComparingTo("8000000");
+        assertThat(response.months().get(2).contractCount()).isEqualTo(1);
     }
 
     @Test
@@ -345,6 +416,47 @@ class AnalyticsServiceTest {
             contract.setBookingVersion(version);
         }
         return contract;
+    }
+
+    @Test
+    void tourManagerDailyOps_calculatesOperatingSummaryAndStudents() {
+        UUID bookingId1 = UUID.randomUUID();
+        UUID bookingId2 = UUID.randomUUID();
+
+        Booking booking1 = booking(null, BookingStatus.CONFIRMED, LocalDate.of(2026, 6, 1), null);
+        booking1.setId(bookingId1);
+        booking1.setExpectedStudentCount(45);
+
+        Booking booking2 = booking(null, BookingStatus.CONFIRMED, LocalDate.of(2026, 6, 2), null);
+        booking2.setId(bookingId2);
+        booking2.setExpectedStudentCount(30);
+
+        OperationPlan plan1 = new OperationPlan();
+        plan1.setId(UUID.randomUUID());
+        plan1.setBookingId(bookingId1);
+        plan1.setPlannedDate(LocalDate.of(2026, 6, 1));
+        plan1.setStatus(OperationPlanStatus.IN_PROGRESS);
+
+        OperationPlan plan2 = new OperationPlan();
+        plan2.setId(UUID.randomUUID());
+        plan2.setBookingId(bookingId2);
+        plan2.setPlannedDate(LocalDate.of(2026, 6, 2));
+        plan2.setStatus(OperationPlanStatus.APPROVED);
+
+        when(operationPlanRepository.findAll()).thenReturn(List.of(plan1, plan2));
+        when(checklistRepository.findAll()).thenReturn(List.of());
+        when(incidentReportRepository.findAll()).thenReturn(List.of());
+        when(bookingRepository.findAll()).thenReturn(List.of(booking1, booking2));
+
+        var response = service.tourManagerDailyOps(
+                LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30), AnalyticsScope.tourManager());
+
+        assertThat(response.operatingSummary()).isNotNull();
+        assertThat(response.operatingSummary().operatingToursCount()).isEqualTo(1);
+        assertThat(response.operatingSummary().operatingStudentsCount()).isEqualTo(45);
+        assertThat(response.operatingSummary().totalStudentsInPeriod()).isEqualTo(75);
+        assertThat(response.operatingSummary().operatingPlans()).hasSize(1);
+        assertThat(response.operatingSummary().operatingPlans().get(0).studentCount()).isEqualTo(45);
     }
 
     private static Booking booking(UUID packageId, BookingStatus status, LocalDate date, UUID salesStaffId) {

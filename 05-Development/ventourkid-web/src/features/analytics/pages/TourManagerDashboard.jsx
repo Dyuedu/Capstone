@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
+  Activity,
   AlertTriangle,
   BarChart3,
   CalendarRange,
@@ -16,13 +17,21 @@ import {
   Gauge,
   MessageSquareHeart,
   Package,
+  Radio,
   Siren,
   Star,
+  Users,
+  Wallet,
+  Percent,
+  Banknote,
 } from 'lucide-react'
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -37,10 +46,13 @@ import PageHeader from '../../../shared/components/ui/PageHeader'
 import {
   getAnalyticsOverview,
   getFeedbackAnalytics,
+  getMonthlyRevenue,
+  getMonthlyRevenueDetail,
   getTourManagerDailyOps,
   getTourPackageStats,
   getTourStatusAnalytics,
 } from '../api/analyticsApi'
+import { toMonthlyChartData } from '../../dashboard/utils/salesMetrics'
 
 const PLAN_STATUS_LABELS = {
   PENDING_PLANNING: 'Chờ nhận',
@@ -169,22 +181,32 @@ export default function TourManagerDashboard() {
   const [dailyOps, setDailyOps] = useState(null)
   const [selectedPackage, setSelectedPackage] = useState(null)
   const [packageFeedback, setPackageFeedback] = useState(null)
+  const [monthly, setMonthly] = useState(null)
+  const [selectedMonth, setSelectedMonth] = useState(null)
+  const [monthDetail, setMonthDetail] = useState(null)
+  const [monthDetailLoading, setMonthDetailLoading] = useState(false)
+
+  const revenueYear = Number((from || '').slice(0, 4)) || nowYear
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const [ov, status, pkgs, fb, ops] = await Promise.all([
+      const [ov, status, pkgs, fb, ops, monthRev] = await Promise.all([
         getAnalyticsOverview({ audience: 'tour_manager', from, to }),
         getTourStatusAnalytics({ audience: 'tour_manager', from, to }),
         getTourPackageStats({ audience: 'tour_manager', from, to, limit: 20 }),
         getFeedbackAnalytics({ audience: 'tour_manager', from, to }),
         getTourManagerDailyOps({ audience: 'tour_manager', from, to }),
+        getMonthlyRevenue({ audience: 'tour_manager', year: Number((from || '').slice(0, 4)) || nowYear }),
       ])
       setOverview(ov)
       setTourStatus(status)
       setPackages(Array.isArray(pkgs?.packages) ? pkgs.packages : [])
       setFeedback(fb)
       setDailyOps(ops)
+      setMonthly(monthRev ?? null)
+      setSelectedMonth(null)
+      setMonthDetail(null)
     } catch (error) {
       toast.error(error?.message || 'Không tải được bảng điều khiển quản lý tour.')
       setOverview(null)
@@ -192,10 +214,11 @@ export default function TourManagerDashboard() {
       setPackages([])
       setFeedback(null)
       setDailyOps(null)
+      setMonthly(null)
     } finally {
       setLoading(false)
     }
-  }, [from, to])
+  }, [from, to, nowYear])
 
   useEffect(() => {
     void load()
@@ -213,6 +236,7 @@ export default function TourManagerDashboard() {
       (dailyOps?.nextSevenDays?.loads || []).map((row) => ({
         ...row,
         label: formatDay(row.date),
+        isHotspot: row.date === dailyOps?.nextSevenDays?.hotspotDate,
       })),
     [dailyOps],
   )
@@ -240,6 +264,122 @@ export default function TourManagerDashboard() {
     return [...packages].sort((a, b) => a.bookingCount - b.bookingCount).slice(0, 5)
   }, [packages])
 
+  // Quality health donut data
+  const qualityDonutData = useMemo(() => {
+    const withIncident = dailyOps?.qualitySnapshot?.plansWithIncident ?? 0
+    const total = dailyOps?.qualitySnapshot?.totalPlans ?? 0
+    const clean = Math.max(0, total - withIncident)
+    return [
+      { name: 'Tour có sự cố', value: withIncident, color: '#EF4444' },
+      { name: 'Tour không sự cố', value: clean, color: '#10B981' },
+    ]
+  }, [dailyOps])
+
+  // Student distribution data
+  const studentDistributionData = useMemo(() => {
+    const operating = dailyOps?.operatingSummary?.operatingStudentsCount ?? 0
+    const total = dailyOps?.operatingSummary?.totalStudentsInPeriod ?? 0
+    const other = Math.max(0, total - operating)
+    return [
+      { name: 'Đang đi tour', value: operating, color: '#6366F1' },
+      { name: 'Đã/Chưa đi', value: other, color: '#E5E7EB' },
+    ]
+  }, [dailyOps])
+
+  // Action items breakdown
+  const actionItemsData = useMemo(() => {
+    return [
+      {
+        name: 'Quá hạn duyệt',
+        value: overdueApproval,
+        color: '#DC2626',
+        severity: 'critical',
+      },
+      {
+        name: 'Quá hạn báo cáo',
+        value: overdueReports,
+        color: '#EA580C',
+        severity: 'serious',
+      },
+      {
+        name: 'Chờ duyệt',
+        value: pendingApproval,
+        color: '#F59E0B',
+        severity: 'warning',
+      },
+      {
+        name: 'Sự cố mở',
+        value: openIncidents,
+        color: '#EF4444',
+        severity: 'critical',
+      },
+    ].filter((item) => item.value > 0)
+  }, [overdueApproval, overdueReports, pendingApproval, openIncidents])
+
+  // Overall quality score (0-100)
+  const qualityScore = useMemo(() => {
+    const avgRating = overview?.averageRating ?? 0
+    const incidentRate = dailyOps?.qualitySnapshot?.incidentRatePct ?? 0
+    const lowRatingCount = dailyOps?.qualitySnapshot?.lowRatingCount ?? 0
+    const totalPlans = dailyOps?.qualitySnapshot?.totalPlans ?? 1
+
+    // Rating component: 0-5 => 0-50 points
+    const ratingScore = (avgRating / 5) * 50
+
+    // Incident component: lower is better, 0% = 30 points, 100% = 0 points
+    const incidentScore = Math.max(0, 30 - (incidentRate / 100) * 30)
+
+    // Low rating component: 0 low ratings = 20 points, all low = 0 points
+    const lowRatingRatio = lowRatingCount / Math.max(1, totalPlans)
+    const lowRatingScore = Math.max(0, 20 - lowRatingRatio * 20)
+
+    const total = Math.round(ratingScore + incidentScore + lowRatingScore)
+    return Math.min(100, Math.max(0, total))
+  }, [overview, dailyOps])
+
+  const qualityScoreColor = useMemo(() => {
+    if (qualityScore >= 80) return '#10B981' // green
+    if (qualityScore >= 60) return '#F59E0B' // amber
+    if (qualityScore >= 40) return '#F97316' // orange
+    return '#EF4444' // red
+  }, [qualityScore])
+
+  const qualityScoreData = useMemo(() => [
+    { name: 'Score', value: qualityScore, color: qualityScoreColor },
+    { name: 'Remaining', value: 100 - qualityScore, color: '#F3F4F6' },
+  ], [qualityScore, qualityScoreColor])
+
+  const conversion = useMemo(() => {
+    const eligible = Number(overview?.eligibleBookingCount) || 0
+    const converted = Number(overview?.convertedBookingCount) || 0
+    const pct = eligible > 0 ? Math.min(100, Math.round((converted / eligible) * 1000) / 10) : null
+    return { eligible, converted, pct }
+  }, [overview])
+
+  const averageContractValue =
+    conversion.converted > 0 ? Number(overview?.totalRevenue || 0) / conversion.converted : null
+
+  const monthlyChartData = useMemo(() => toMonthlyChartData(monthly), [monthly])
+
+  const openMonthDetail = async (month) => {
+    if (!month) return
+    setSelectedMonth(month)
+    setMonthDetailLoading(true)
+    try {
+      const detail = await getMonthlyRevenueDetail({
+        audience: 'tour_manager',
+        year: revenueYear,
+        month,
+      })
+      setMonthDetail(detail ?? null)
+    } catch (error) {
+      setMonthDetail(null)
+      toast.error(error?.message || 'Không tải được chi tiết doanh thu tháng.')
+    } finally {
+      setMonthDetailLoading(false)
+    }
+  }
+
   const openPackageDrilldown = async (pkg) => {
     setSelectedPackage(pkg)
     setPackageFeedback(null)
@@ -261,7 +401,7 @@ export default function TourManagerDashboard() {
       <PageHeader
         crumbs={[{ label: 'Bảng điều khiển' }]}
         title="Bảng điều khiển quản lý tour"
-        description="Hàng đợi duyệt, SLA, lịch 7 ngày tới và chất lượng vận hành theo khoảng ngày đã lọc."
+        description="Doanh thu hợp đồng, hàng đợi duyệt, SLA và chất lượng vận hành theo khoảng ngày đã lọc."
         onRefresh={load}
         refreshing={loading}
         actions={
@@ -306,10 +446,133 @@ export default function TourManagerDashboard() {
             <span className="font-medium tabular-nums text-neutral-700">{formatMoney(overview?.totalRevenue)}</span>
             {' '}· Thu từ hủy:{' '}
             <span className="font-medium tabular-nums text-neutral-700">{formatMoney(overview?.cancellationIncome)}</span>
-            {' '}({overview?.cancellationCount ?? 0} lần) · HĐ còn hiệu lực theo ngày vận hành; hủy muộn tách phần giữ lại.
+            {' '}({overview?.cancellationCount ?? 0} lần) · HĐ hủy bị trừ khỏi doanh thu tour; phần giữ lại vào Thu từ hủy.
           </p>
         </div>
       </Card>
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard
+          icon={Wallet}
+          label="Doanh thu trong kỳ"
+          value={loading ? '—' : formatMoney(overview?.totalRevenue)}
+          hint={`${overview?.recognizedContractCount ?? 0} hợp đồng còn hiệu lực`}
+          tone="success"
+        />
+        <MetricCard
+          icon={Percent}
+          label="Tỉ lệ chuyển đổi"
+          value={loading ? '—' : conversion.pct == null ? '—' : `${conversion.pct}%`}
+          hint={`${conversion.converted}/${conversion.eligible} booking đã có hợp đồng ghi nhận`}
+        />
+        <MetricCard
+          icon={Banknote}
+          label="Giá trị HĐ trung bình"
+          value={loading ? '—' : averageContractValue == null ? '—' : formatMoney(averageContractValue)}
+          hint="Doanh thu chia cho số booking đã có HĐ"
+        />
+        <MetricCard
+          icon={ClipboardList}
+          label="Booking trong kỳ"
+          value={loading ? '—' : conversion.eligible}
+          hint="Theo ngày tham quan / vận hành"
+        />
+      </div>
+
+      <Panel
+        icon={BarChart3}
+        title="Doanh thu theo tháng"
+        subtitle={`Doanh thu tour năm ${revenueYear} theo ngày vận hành. Chọn một cột để xem chi tiết.`}
+      >
+        {loading ? (
+          <ChartSkeleton className="h-64" />
+        ) : (
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={monthlyChartData} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#737373' }} axisLine={false} tickLine={false} />
+                <YAxis
+                  allowDecimals={false}
+                  tickFormatter={(value) =>
+                    value >= 1_000_000 ? `${Math.round(value / 1_000_000)}tr` : value
+                  }
+                  tick={{ fontSize: 12, fill: '#737373' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  contentStyle={tooltipStyle}
+                  formatter={(value, name) =>
+                    name === 'revenue' ? [formatMoney(value), 'Doanh thu'] : [value, 'Hợp đồng']
+                  }
+                  labelFormatter={(label) => `Tháng ${label?.replace('T', '') || ''}`}
+                />
+                <Bar dataKey="revenue" radius={[6, 6, 0, 0]} maxBarSize={44}>
+                  {monthlyChartData.map((point) => (
+                    <Cell
+                      key={point.month}
+                      cursor="pointer"
+                      fill={point.month === selectedMonth ? '#171717' : '#2563eb'}
+                      onClick={() => openMonthDetail(point.month)}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </Panel>
+
+      {selectedMonth ? (
+        <Panel
+          icon={FileText}
+          title={`Chi tiết tháng ${selectedMonth}/${revenueYear}`}
+          subtitle={monthDetailLoading ? 'Đang tải…' : `${monthDetail?.items?.length ?? 0} hợp đồng trong tháng`}
+        >
+          {monthDetailLoading ? (
+            <ChartSkeleton className="h-24" />
+          ) : !(monthDetail?.items || []).length ? (
+            <EmptyState
+              icon={BarChart3}
+              title="Tháng này chưa có doanh thu"
+              description="Không có hợp đồng còn hiệu lực theo ngày vận hành tháng này."
+            />
+          ) : (
+            <div className="divide-y divide-neutral-100 overflow-hidden rounded-xl border border-neutral-200">
+              {(monthDetail.items || []).map((item) => (
+                <Link
+                  key={item.contractId || item.bookingId}
+                  to={item.bookingId ? `/sales/bookings/${item.bookingId}` : '/sales/bookings'}
+                  className="flex flex-col gap-1 px-3.5 py-3 transition-colors hover:bg-neutral-50 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <span>
+                    <span className="block text-sm font-semibold text-neutral-950">
+                      {item.schoolName || 'Chưa rõ trường'}
+                    </span>
+                    <span className="block text-xs text-neutral-500">{item.packageName || 'Chưa gắn gói tour'}</span>
+                  </span>
+                  <span className="text-sm font-semibold tabular-nums text-neutral-900">
+                    {formatMoney(item.confirmedTotalAmount)}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+          <div className="pt-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setSelectedMonth(null)
+                setMonthDetail(null)
+              }}
+            >
+              Đóng chi tiết tháng
+            </Button>
+          </div>
+        </Panel>
+      ) : null}
 
       {overdueTotal > 0 ? (
         <div
@@ -346,7 +609,21 @@ export default function TourManagerDashboard() {
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <MetricCard
+          icon={Radio}
+          label="Tour đang vận hành"
+          value={loading ? '—' : dailyOps?.operatingSummary?.operatingToursCount ?? 0}
+          hint={`${dailyOps?.operatingSummary?.operatingStudentsCount ?? 0} học sinh đang đi`}
+          tone={(dailyOps?.operatingSummary?.operatingToursCount ?? 0) > 0 ? 'success' : 'neutral'}
+        />
+        <MetricCard
+          icon={Users}
+          label="Tổng số học sinh"
+          value={loading ? '—' : dailyOps?.operatingSummary?.totalStudentsInPeriod ?? 0}
+          hint="Học sinh trong kỳ lọc"
+          tone="neutral"
+        />
         <MetricCard
           icon={ClipboardList}
           label="Kế hoạch trong kỳ"
@@ -375,6 +652,63 @@ export default function TourManagerDashboard() {
           tone="success"
         />
       </div>
+
+      <Panel
+        icon={Radio}
+        title={`Tour đang vận hành (${dailyOps?.operatingSummary?.operatingToursCount ?? 0})`}
+        subtitle={`Tổng số ${dailyOps?.operatingSummary?.operatingStudentsCount ?? 0} học sinh đang tham gia tour thực tế trên trường`}
+      >
+        {loading ? (
+          <div className="h-32 animate-pulse rounded-xl bg-neutral-100" />
+        ) : !dailyOps?.operatingSummary?.operatingPlans?.length ? (
+          <EmptyState
+            icon={Radio}
+            title="Không có tour nào đang vận hành"
+            description="Hiện tại không có kế hoạch tour nào ở trạng thái Đang đi (IN_PROGRESS)."
+          />
+        ) : (
+          <div className="space-y-3">
+            {dailyOps.operatingSummary.operatingPlans.map((plan) => (
+              <div
+                key={plan.operationPlanId}
+                className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4 transition-colors duration-200 hover:border-neutral-300 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                      <span className="size-1.5 animate-pulse rounded-full bg-emerald-600" />
+                      Đang đi tour
+                    </span>
+                    {plan.openIncidentsCount > 0 ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+                        <AlertTriangle size={12} />
+                        {plan.openIncidentsCount} sự cố
+                      </span>
+                    ) : null}
+                  </div>
+                  <h3 className="truncate text-sm font-semibold text-neutral-950">
+                    {plan.tourPackageName || 'Chương trình tour'}
+                  </h3>
+                  <p className="text-xs text-neutral-500">
+                    {plan.schoolName ? `Trường ${plan.schoolName}` : 'Đoàn học sinh'}
+                    {' · '}
+                    <span className="font-medium text-neutral-700">{plan.studentCount} học sinh</span>
+                    {plan.plannedDate ? ` · Ngày đi ${formatDay(plan.plannedDate)}` : ''}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Button size="sm" variant="outline" to="/tracking">
+                    Live GPS
+                  </Button>
+                  <Button size="sm" variant="ghost" to="/tour-manager/operation-plans">
+                    Xem kế hoạch
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Panel>
 
       <div className="flex flex-wrap gap-2">
         {[
@@ -463,7 +797,11 @@ export default function TourManagerDashboard() {
                   <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#737373' }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#737373' }} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={tooltipStyle} formatter={(value) => [value, 'Số tour']} />
-                  <Bar dataKey="planCount" fill="#6366F1" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                  <Bar dataKey="planCount" radius={[6, 6, 0, 0]} maxBarSize={36}>
+                    {weekLoads.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.isHotspot ? '#EF4444' : '#6366F1'} />
+                    ))}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -489,6 +827,245 @@ export default function TourManagerDashboard() {
           </div>
         </Panel>
       </div>
+
+      <Panel
+        icon={Gauge}
+        title="Chỉ số sức khỏe vận hành"
+        subtitle="Tổng hợp rating, tỷ lệ sự cố và phản hồi kém — 0-100 điểm"
+      >
+        {loading ? (
+          <ChartSkeleton className="h-64" />
+        ) : (
+          <div className="flex flex-col items-center gap-4">
+            <div className="relative h-48 w-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={qualityScoreData}
+                    cx="50%"
+                    cy="50%"
+                    startAngle={180}
+                    endAngle={0}
+                    innerRadius={65}
+                    outerRadius={85}
+                    paddingAngle={0}
+                    dataKey="value"
+                  >
+                    {qualityScoreData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />
+                    ))}
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pb-6">
+                <p className="text-5xl font-bold tabular-nums" style={{ color: qualityScoreColor }}>
+                  {qualityScore}
+                </p>
+                <p className="text-sm font-medium text-neutral-500">/ 100 điểm</p>
+              </div>
+            </div>
+            <div className="grid w-full grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg bg-neutral-50 px-3 py-2">
+                <p className="text-xs text-neutral-500">Đánh giá TB</p>
+                <p className="mt-0.5 text-lg font-semibold text-neutral-800">
+                  {overview?.averageRating?.toFixed(1) ?? '—'}/5
+                </p>
+              </div>
+              <div className="rounded-lg bg-neutral-50 px-3 py-2">
+                <p className="text-xs text-neutral-500">Tỷ lệ sự cố</p>
+                <p className="mt-0.5 text-lg font-semibold text-neutral-800">
+                  {dailyOps?.qualitySnapshot?.incidentRatePct ?? 0}%
+                </p>
+              </div>
+              <div className="rounded-lg bg-neutral-50 px-3 py-2">
+                <p className="text-xs text-neutral-500">Rating thấp</p>
+                <p className="mt-0.5 text-lg font-semibold text-neutral-800">
+                  {dailyOps?.qualitySnapshot?.lowRatingCount ?? 0}
+                </p>
+              </div>
+            </div>
+            <div className="w-full space-y-1 text-xs text-neutral-600">
+              <p className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-emerald-500" />
+                <span>80-100: Xuất sắc</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-amber-500" />
+                <span>60-79: Tốt</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-orange-500" />
+                <span>40-59: Cần cải thiện</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-rose-500" />
+                <span>&lt;40: Cần hành động ngay</span>
+              </p>
+            </div>
+          </div>
+        )}
+      </Panel>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel
+          icon={Activity}
+          title="Phân bố chất lượng tour"
+          subtitle={`${dailyOps?.qualitySnapshot?.totalPlans ?? 0} tour trong kỳ · Tỷ lệ sự cố ${dailyOps?.qualitySnapshot?.incidentRatePct ?? 0}%`}
+        >
+          {loading ? (
+            <ChartSkeleton className="h-64" />
+          ) : !dailyOps?.qualitySnapshot?.totalPlans ? (
+            <EmptyState
+              icon={Activity}
+              title="Chưa có dữ liệu"
+              description="Khi có tour vận hành, biểu đồ chất lượng sẽ hiện ở đây."
+            />
+          ) : (
+            <div className="flex items-center gap-6">
+              <div className="h-52 flex-1">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={qualityDonutData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={90}
+                      paddingAngle={2}
+                      dataKey="value"
+                    >
+                      {qualityDonutData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={tooltipStyle}
+                      formatter={(value, name) => [value, name]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex-1 space-y-3">
+                {qualityDonutData.map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-3">
+                    <div
+                      className="size-4 shrink-0 rounded"
+                      style={{ backgroundColor: item.color }}
+                      aria-hidden
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-neutral-800">{item.name}</p>
+                      <p className="text-xs text-neutral-500">
+                        {item.value} tour (
+                        {dailyOps?.qualitySnapshot?.totalPlans > 0
+                          ? Math.round((item.value / dailyOps.qualitySnapshot.totalPlans) * 100)
+                          : 0}
+                        %)
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Panel>
+
+        <Panel
+          icon={Users}
+          title="Phân bố học sinh"
+          subtitle={`${dailyOps?.operatingSummary?.totalStudentsInPeriod ?? 0} học sinh tổng · ${dailyOps?.operatingSummary?.operatingStudentsCount ?? 0} đang đi tour`}
+        >
+          {loading ? (
+            <ChartSkeleton className="h-64" />
+          ) : !dailyOps?.operatingSummary?.totalStudentsInPeriod ? (
+            <EmptyState
+              icon={Users}
+              title="Chưa có dữ liệu"
+              description="Khi có booking với học sinh, biểu đồ sẽ hiện ở đây."
+            />
+          ) : (
+            <div className="flex items-center gap-6">
+              <div className="h-52 flex-1">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={studentDistributionData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={90}
+                      paddingAngle={2}
+                      dataKey="value"
+                    >
+                      {studentDistributionData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={tooltipStyle}
+                      formatter={(value, name) => [`${value} học sinh`, name]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex-1 space-y-3">
+                {studentDistributionData.map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-3">
+                    <div
+                      className="size-4 shrink-0 rounded"
+                      style={{ backgroundColor: item.color }}
+                      aria-hidden
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-neutral-800">{item.name}</p>
+                      <p className="text-xs text-neutral-500">
+                        {item.value} học sinh (
+                        {dailyOps?.operatingSummary?.totalStudentsInPeriod > 0
+                          ? Math.round(
+                              (item.value / dailyOps.operatingSummary.totalStudentsInPeriod) * 100,
+                            )
+                          : 0}
+                        %)
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Panel>
+      </div>
+
+      {actionItemsData.length > 0 && (
+        <Panel
+          icon={ClipboardCheck}
+          title="Chi tiết việc cần xử lý"
+          subtitle="Phân tích các hạng mục theo mức độ ưu tiên"
+        >
+          {loading ? (
+            <ChartSkeleton className="h-48" />
+          ) : (
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={actionItemsData} layout="horizontal" margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e5e5" />
+                  <XAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: '#737373' }} axisLine={false} tickLine={false} />
+                  <YAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: '#737373' }} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={tooltipStyle}
+                    formatter={(value, name, props) => [value, props.payload.name]}
+                  />
+                  <Bar dataKey="value" radius={[6, 6, 0, 0]} maxBarSize={60}>
+                    {actionItemsData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </Panel>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel

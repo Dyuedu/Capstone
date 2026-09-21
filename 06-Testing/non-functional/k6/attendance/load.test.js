@@ -1,15 +1,17 @@
 import http from 'k6/http';
 import { group } from 'k6';
-import { API_BASE, THRESHOLDS, STAGES, checkOk, jsonHeaders, authenticateSetup, thinkTime } from '../config.js';
+import { API_BASE, selectedStages, selectedThresholds, checkOk, jsonHeaders, authenticateSetup, loginQuiet, thinkTime } from '../config.js';
 
 export const options = {
-  stages: STAGES.load,
-  thresholds: THRESHOLDS,
+  stages: selectedStages('load'),
+  thresholds: selectedThresholds('load'),
 };
 
 export function setup() {
-  const token = authenticateSetup(__ENV.GUIDE_USER_IDENTIFIER || 'guide@ventourkids.local', __ENV.GUIDE_USER_PASSWORD || '123456');
-  return { token };
+  const guideId = __ENV.GUIDE_USER_IDENTIFIER || 'guide@test.vn';
+  const guidePass = __ENV.GUIDE_USER_PASSWORD || '123456';
+  const guide = loginQuiet(guideId, guidePass);
+  return { token: guide.token || authenticateSetup() };
 }
 
 export default function (data) {

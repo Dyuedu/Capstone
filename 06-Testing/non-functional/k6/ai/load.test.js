@@ -1,10 +1,10 @@
 import http from 'k6/http';
 import { check, group } from 'k6';
-import { API_BASE, THRESHOLDS, STAGES, jsonHeaders, thinkTime } from '../config.js';
+import { API_BASE, selectedStages, selectedThresholds, jsonHeaders, thinkTime } from '../config.js';
 
 export const options = {
-  stages: STAGES.load,
-  thresholds: THRESHOLDS,
+  stages: selectedStages('load'),
+  thresholds: selectedThresholds('load'),
 };
 
 export default function () {

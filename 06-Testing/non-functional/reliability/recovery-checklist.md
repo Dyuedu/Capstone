@@ -1,7 +1,7 @@
 # Recovery Checklist
 
-- [ ] `/actuator/health` returns `UP`.
-- [ ] `/actuator/prometheus` is scrapeable.
+- [ ] `http://localhost:8080/actuator/health` returns `UP`.
+- [ ] `http://localhost:8080/actuator/prometheus` is scrapeable.
 - [ ] Login succeeds for the configured test account.
 - [ ] Protected read endpoints return HTTP 200 with a valid token.
 - [ ] Redis-backed rate-limit/session flows recover after Redis restart.

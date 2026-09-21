@@ -5,10 +5,10 @@ skinparam maxmessagesize 180
 autonumber
 
 actor Admin
-participant "Admin Web\nAuditLogListPage" as Client
-participant AdminManagementController as Ctrl
-participant AdminManagementService as Svc
-database PostgreSQL
+boundary "Admin Web\n:AuditLogListPage" as Client
+control ":AdminManagementController" as Ctrl
+control ":AdminManagementService" as Svc
+database ":PostgreSQL" as PostgreSQL
 
 Admin -> Client: open list / apply filter
 activate Client

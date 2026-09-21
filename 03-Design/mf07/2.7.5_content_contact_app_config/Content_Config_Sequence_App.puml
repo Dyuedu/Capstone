@@ -5,10 +5,10 @@ skinparam maxmessagesize 180
 autonumber
 
 actor Guest
-participant "Public Web\nAppDownloadShowcase" as Client
-participant PublicAppDistributionController as Ctrl
-participant AppDistributionPolicyService as Svc
-database PostgreSQL
+boundary "Public Web\n:AppDownloadShowcase" as Client
+control ":PublicAppDistributionController" as Ctrl
+control ":AppDistributionPolicyService" as Svc
+database ":PostgreSQL" as PostgreSQL
 
 Guest -> Client: open landing / download
 activate Client

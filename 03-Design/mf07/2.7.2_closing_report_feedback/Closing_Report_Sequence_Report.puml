@@ -5,10 +5,10 @@ skinparam maxmessagesize 180
 autonumber
 
 actor TM
-participant "Staff Web\nCompletedTourReportDetailPage" as Client
-participant TourClosingController as Ctrl
-participant TourClosingService as Svc
-database PostgreSQL
+boundary "Staff Web\n:CompletedTourReportDetailPage" as Client
+control ":TourClosingController" as Ctrl
+control ":TourClosingService" as Svc
+database ":PostgreSQL" as PostgreSQL
 
 TM -> Client: open completed tour
 activate Client

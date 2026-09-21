@@ -2,6 +2,11 @@
 
 Tài liệu này dùng để chạy trọn bộ non-functional testing cho VentourKids trên local hoặc staging. Dự án dùng Supabase cho Postgres, không khởi động Postgres Docker trong bộ test này.
 
+**Kịch bản test case (NFT-ENV … NFT-UX):** [`NFT-TEST-SCENARIOS.md`](./NFT-TEST-SCENARIOS.md)  
+**Excel điền Round 1:** `06-Testing/Report6_Non_Functional_Test_Cases.xlsx`
+
+Health API: `http://localhost:8080/actuator/health` (nginx không proxy `/actuator`). Tài khoản mặc định: `admin.demo@seed.vn` / `123456`.
+
 ## 1. Điều Kiện Trước Khi Chạy
 
 ### Tool bắt buộc
@@ -44,13 +49,14 @@ Windows PowerShell:
 ```powershell
 $env:BASE_URL="http://localhost:18080"
 $env:WEB_URL="http://localhost:5173"
-$env:TEST_USER_IDENTIFIER="loadtest@ventourkids.local"
-$env:TEST_USER_EMAIL="loadtest@ventourkids.local"
-$env:TEST_USER_PASSWORD="LoadTest@123"
-$env:ADMIN_USER_IDENTIFIER="admin@ventourkids.local"
-$env:ADMIN_USER_PASSWORD="Admin@123"
-$env:GUIDE_USER_IDENTIFIER="guide@ventourkids.local"
-$env:GUIDE_USER_PASSWORD="Guide@123"
+$env:TEST_USER_IDENTIFIER="admin.demo@seed.vn"
+$env:TEST_USER_EMAIL="admin.demo@seed.vn"
+$env:TEST_USER_PASSWORD="123456"
+$env:ADMIN_USER_IDENTIFIER="admin.demo@seed.vn"
+$env:ADMIN_USER_PASSWORD="123456"
+$env:GUIDE_USER_IDENTIFIER="guide1.seed@seed.vn"
+$env:GUIDE_USER_PASSWORD="123456"
+$env:HEALTH_URL="http://localhost:8080"
 ```
 
 Linux/macOS:
@@ -58,13 +64,14 @@ Linux/macOS:
 ```bash
 export BASE_URL=http://localhost:18080
 export WEB_URL=http://localhost:5173
-export TEST_USER_IDENTIFIER=loadtest@ventourkids.local
-export TEST_USER_EMAIL=loadtest@ventourkids.local
-export TEST_USER_PASSWORD=LoadTest@123
-export ADMIN_USER_IDENTIFIER=admin@ventourkids.local
-export ADMIN_USER_PASSWORD=Admin@123
-export GUIDE_USER_IDENTIFIER=guide@ventourkids.local
-export GUIDE_USER_PASSWORD=Guide@123
+export TEST_USER_IDENTIFIER=admin.demo@seed.vn
+export TEST_USER_EMAIL=admin.demo@seed.vn
+export TEST_USER_PASSWORD=123456
+export ADMIN_USER_IDENTIFIER=admin.demo@seed.vn
+export ADMIN_USER_PASSWORD=123456
+export GUIDE_USER_IDENTIFIER=guide1.seed@seed.vn
+export GUIDE_USER_PASSWORD=123456
+export HEALTH_URL=http://localhost:8080
 ```
 
 Biến tùy chọn để tăng coverage khi có seed data:
@@ -105,12 +112,13 @@ npm run dev -- --host 0.0.0.0 --port 5173
 ### Health check
 
 ```powershell
-curl http://localhost:18080/actuator/health
-curl http://localhost:18080/actuator/prometheus
+curl http://localhost:8080/actuator/health
+curl http://localhost:8080/actuator/prometheus
 curl http://localhost:9090/-/healthy
+curl -i http://localhost:18080/api/v1/auth/session
 ```
 
-Pass khi API health trả về `UP`, Prometheus scrape được metrics, và Grafana mở được tại `http://localhost:3000`.
+Pass khi API health **trên cổng 8080** trả về `UP`, Prometheus scrape được metrics, và Grafana mở được tại `http://localhost:3000`.
 
 ## 3. Thứ Tự Chạy Toàn Bộ Test
 
@@ -390,7 +398,7 @@ Mở terminal mới sau khi cài.
 
 Kiểm tra:
 
-- Account test có tồn tại trên Supabase.
+- Account test là seed (`admin.demo@seed.vn` / `123456`), không phải `loadtest@ventourkids.local`.
 - Password đúng.
 - Role/permission đủ để đọc endpoint.
 - API dùng `identifier`, không dùng `email` trong payload login.

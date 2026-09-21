@@ -5,13 +5,13 @@ skinparam maxmessagesize 180
 autonumber
 
 actor MobileUser
-participant "Mobile\nPushNotificationService" as Client
-participant NotificationController as Ctrl
-participant DeviceTokenService as Tokens
-participant NotificationService as Svc
-participant FcmPushService as Fcm
-database PostgreSQL
-participant Firebase
+boundary "Mobile\n:PushNotificationService" as Client
+control ":NotificationController" as Ctrl
+control ":DeviceTokenService" as Tokens
+control ":NotificationService" as Svc
+control ":FcmPushService" as Fcm
+database ":PostgreSQL" as PostgreSQL
+control ":Firebase" as Firebase
 
 MobileUser -> Client: login / app start
 activate Client
