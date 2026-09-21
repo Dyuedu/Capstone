@@ -374,4 +374,4 @@
 - [ ] Teacher/guide face attendance scan thành công.
 - [ ] Parent tạo incident có evidence.
 - [ ] Notification điều hướng đúng detail.
-- [ ] Đổi ngôn ngữ và restart app vẫn giữ lựa chọn.
+- [ ] Ứng dụng mặc định tiếng Việt, không còn bộ chuyển đổi ngôn ngữ trên header/mobile.
