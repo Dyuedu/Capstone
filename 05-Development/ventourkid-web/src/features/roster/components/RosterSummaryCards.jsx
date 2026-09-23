@@ -24,7 +24,19 @@ import FamilyRestroomOutlinedIcon from '@mui/icons-material/FamilyRestroomOutlin
 import ErrorOutlinedIcon from '@mui/icons-material/ErrorOutlined'
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined'
 
+import { bookingStatusLabel } from '../../booking/constants'
 import { accompanyingRoleLabel } from '../constants'
+
+const IMPORT_STATUS_LABELS = {
+  SUCCESS: 'Thành công',
+  PARTIAL_SUCCESS: 'Thành công một phần',
+  FAILED: 'Thất bại',
+  REJECTED: 'Bị từ chối',
+}
+
+function importStatusLabel(status) {
+  return IMPORT_STATUS_LABELS[status] || 'Chưa xác định'
+}
 
 function formatDate(dateStr) {
   if (!dateStr) return 'Chưa xác định'
@@ -41,8 +53,12 @@ function formatDate(dateStr) {
   }
 }
 
+function isRosterVisible(status) {
+  return status === 'ACTIVE' || status === 'ANONYMIZED'
+}
+
 function countActiveByRole(adults, role) {
-  return adults.filter((a) => a.rosterStatus === 'ACTIVE' && a.participantRole === role).length
+  return adults.filter((a) => isRosterVisible(a.rosterStatus) && a.participantRole === role).length
 }
 
 export function RosterSummaryCards({ selectedBooking, students, adults = [], classOptions, latestResult, activeStudentsCount }) {
@@ -51,7 +67,7 @@ export function RosterSummaryCards({ selectedBooking, students, adults = [], cla
   const activeStudentsCountResolved =
     typeof activeStudentsCount === 'number'
       ? activeStudentsCount
-      : students.filter((s) => s.rosterStatus === 'ACTIVE').length
+      : students.filter((s) => isRosterVisible(s.rosterStatus)).length
   const activeTeacherCount = countActiveByRole(adults, 'TEACHER')
   const activeParentCount = countActiveByRole(adults, 'ACCOMPANYING_PARENT')
   const expectedCount = selectedBooking?.expectedStudentCount
@@ -376,7 +392,7 @@ export function RosterSummaryCards({ selectedBooking, students, adults = [], cla
                 <Box sx={{ mt: 1 }}>
                   {selectedBooking?.status ? (
                     <Chip
-                      label={selectedBooking.status}
+                      label={bookingStatusLabel(selectedBooking.status)}
                       size="small"
                       color="primary"
                       sx={{ height: 22, fontSize: '0.7rem', fontWeight: 700 }}
@@ -430,7 +446,7 @@ export function RosterSummaryCards({ selectedBooking, students, adults = [], cla
                       Kết quả Tải lên Danh sách gần nhất
                     </Typography>
                     <Chip
-                      label={latestResult.status}
+                      label={importStatusLabel(latestResult.status)}
                       size="small"
                       color={
                         latestResult.status === 'SUCCESS'
