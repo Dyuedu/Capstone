@@ -29,23 +29,31 @@ public class DevManualJobJdbcRepository {
                 LEFT JOIN tour_packages tp ON tp.id = b.tour_package_id
                 LEFT JOIN schools sch ON sch.id = b.school_id
                 WHERE op.status = 'COMPLETED'
-                  AND NOT EXISTS (
-                      SELECT 1
-                      FROM audit_logs al
-                      WHERE al.target_id = op.id
-                        AND al.target_type = 'OPERATION_PLAN'
-                        AND (
-                            al.action = 'FACE_ENROLLMENT_PURGED'
-                            OR (
-                                al.action = 'DEV_MANUAL_JOB_RUN'
-                                AND al.reason IN (
-                                    'FACE_RETENTION',
-                                    'MEDIA_TELEMETRY_LIVESTREAM',
-                                    'ROSTER_ANONYMIZE',
-                                    'RUN_ALL'
-                                )
-                            )
-                        )
+                  AND NOT (
+                      EXISTS (
+                          SELECT 1
+                          FROM audit_logs al
+                          WHERE al.target_id = op.id
+                            AND al.target_type = 'OPERATION_PLAN'
+                            AND al.action = 'DEV_MANUAL_JOB_RUN'
+                            AND al.reason = 'FACE_RETENTION'
+                      )
+                      AND EXISTS (
+                          SELECT 1
+                          FROM audit_logs al
+                          WHERE al.target_id = op.id
+                            AND al.target_type = 'OPERATION_PLAN'
+                            AND al.action = 'DEV_MANUAL_JOB_RUN'
+                            AND al.reason = 'MEDIA_TELEMETRY_LIVESTREAM'
+                      )
+                      AND EXISTS (
+                          SELECT 1
+                          FROM audit_logs al
+                          WHERE al.target_id = op.id
+                            AND al.target_type = 'OPERATION_PLAN'
+                            AND al.action = 'DEV_MANUAL_JOB_RUN'
+                            AND al.reason = 'ROSTER_ANONYMIZE'
+                      )
                   )
                 ORDER BY op.updated_at DESC NULLS LAST
                 LIMIT 100

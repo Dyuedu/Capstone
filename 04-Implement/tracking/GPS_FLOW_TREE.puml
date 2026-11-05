@@ -1,0 +1,118 @@
+@startmindmap
+title Luồng GPS — Controller → Service → Repository
+left to right direction
+
+<style>
+mindmapDiagram {
+  node {
+    Padding 10
+    Margin 8
+    RoundCorner 8
+    MaximumWidth 280
+  }
+  rootNode {
+    BackgroundColor #0F3D4C
+    FontColor #FFFFFF
+    FontStyle bold
+  }
+  :depth(1) {
+    BackgroundColor #1B6B7A
+    FontColor #FFFFFF
+    FontStyle bold
+  }
+  :depth(2) {
+    BackgroundColor #D7EEF2
+    FontColor #0F3D4C
+  }
+  :depth(3) {
+    BackgroundColor #FFF4E0
+    FontColor #3D2E12
+  }
+  :depth(4) {
+    BackgroundColor #F4F1EA
+    FontColor #1F1A14
+  }
+}
+</style>
+
+* Luồng GPS\n/api/v1/tracking
+
+** 1. Hướng dẫn viên đẩy tọa độ
+*** TelemetryController\nPOST /telemetry\nPOST /telemetry/batch
+**** TelemetryIngestService\nxác thực HDV, lưu điểm GPS
+***** TourGuideProfileRepository\ntìm HDV theo account
+***** OperationVehicleRepository\nxe HDV được gán trên plan
+***** TelemetryEventRepository\nlưu TelemetryEvent
+***** TelemetrySyncProcessor\nxử lý điểm vừa nhận
+****** TrackingQueryJdbcRepository\ntên HDV
+****** OperationVehicleRepository\nbiển số / nhãn xe
+****** TrackingAlertService\ntắt cảnh báo mất sóng nếu điểm còn tươi
+******* TrackingAlertRepository
+****** TrackingSseService\nphát location.updated\n(không repository)
+****** GeofenceCheckpointService\nđiểm vào vùng checkpoint
+******* TrackingQueryJdbcRepository\ncheckpoint + tọa độ
+******* VehicleJourneyRepository\nhành trình xe
+******* OperationCheckpointEventRepository\nsự kiện đến checkpoint
+******* VehicleJourneyService
+******** VehicleJourneyRepository
+******* SameDestinationArrivalInheritance
+******** TrackingQueryJdbcRepository
+******** OperationCheckpointEventRepository
+******* TrackingAlertService
+******** TrackingAlertRepository
+******* TrackingSseService
+
+** 2. Xem chuyến và vị trí trên bản đồ
+*** TrackingOperationController
+**** GET /operations
+***** TrackingOperationQueryService
+****** TrackingQueryJdbcRepository\nfindAccessibleOperationsPage
+**** GET /operations/{id}/snapshot\nGET /locations
+***** GuideLocationSnapshotService
+****** OperationPlanRepository
+****** OperationVehicleRepository
+****** TrackingQueryJdbcRepository\nvị trí mới nhất, checkpoint, xe được xem
+****** TrackingAlertRepository
+**** POST /operations/{id}/claim\nGET /operations/{id}/staff
+***** TrackingStaffService
+****** OperationPlanRepository
+**** POST /operations/{id}/gps-gap-reports
+***** GpsGapReportService
+****** TourGuideProfileRepository
+****** OperationVehicleRepository
+****** TrackingAlertService\ncảnh báo GPS_GAP_OVERRIDE
+******* TrackingAlertRepository
+
+** 3. Theo dõi realtime
+*** TrackingRealtimeController
+**** POST /realtime-tickets
+***** TrackingRealtimeTicketService
+****** Redis\nStringRedisTemplate\n(không phải repository DB)
+**** GET /stream?ticket=
+***** TrackingSseService
+****** TrackingRealtimeTicketService
+******* Redis
+
+** 4. Cảnh báo GPS
+*** TrackingAlertController
+**** GET /operations/{id}/alerts\nPOST .../acknowledge\nPOST .../resolve\nPOST /alerts/ack\nPOST /alerts/resolve
+***** TrackingAlertService
+****** TrackingAlertRepository
+****** TrackingSseService\nđẩy alert lên client đang xem
+
+** 5. Quét mất sóng — không có controller
+*** GpsSignalWatchService\n@Scheduled mỗi 30 giây
+**** JdbcTemplate\nSQL trực tiếp, chưa có repository
+**** TrackingAlertService\ncảnh báo GPS_SIGNAL_LOST
+***** TrackingAlertRepository
+***** TrackingSseService
+
+legend right
+  |= Màu |= Tầng |
+  |<#1B6B7A> | Nhánh luồng |
+  |<#D7EEF2> | Controller hoặc job |
+  |<#FFF4E0> | Service |
+  |<#F4F1EA> | Repository / store |
+endlegend
+
+@endmindmap

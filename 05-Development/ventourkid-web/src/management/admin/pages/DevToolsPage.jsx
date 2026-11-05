@@ -204,14 +204,14 @@ function DevToolsPage() {
         toast.error(finished?.message || 'Tác vụ thất bại')
       } else {
         toast.success(finished?.message || 'Đã chạy tác vụ')
-        const hidesFromList = jobKey === 'RUN_ALL'
-          || jobKey === 'FACE_RETENTION'
-          || jobKey === 'MEDIA_TELEMETRY_LIVESTREAM'
-          || jobKey === 'ROSTER_ANONYMIZE'
-        if (planId && hidesFromList) {
-          setPlans((current) => current.filter((plan) => plan.operationPlanId !== planId))
-          setSelectedPlanId('')
-        }
+      }
+      if (planId && enabled) {
+        const completed = await getCompletedPlansForDev()
+        const nextPlans = completed || []
+        setPlans(nextPlans)
+        setSelectedPlanId((current) => (
+          nextPlans.some((plan) => plan.operationPlanId === current) ? current : ''
+        ))
       }
     } catch (error) {
       toast.error(error.message || 'Không chạy được tác vụ')
@@ -266,7 +266,7 @@ function DevToolsPage() {
           icon={MapPin}
           label="Tour đã hoàn thành"
           value={enabled ? plans.length : '—'}
-          hint={enabled ? 'Đã hoàn thành, chưa chạy tác vụ lưu trữ' : 'Bật chế độ để tải danh sách'}
+          hint={enabled ? 'Chưa chạy đủ khuôn mặt, media và roster' : 'Bật chế độ để tải danh sách'}
         />
         <MetricCard
           icon={selectedPlan ? AlertTriangle : Clock}
@@ -339,7 +339,7 @@ function DevToolsPage() {
 
         <label className="block">
           <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
-            Tour đã hoàn thành, chưa chạy tác vụ
+            Tour đã hoàn thành, chưa chạy đủ tác vụ
           </span>
           <select
             className={selectClass}
@@ -358,7 +358,7 @@ function DevToolsPage() {
 
         {enabled && plans.length === 0 ? (
           <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2.5 text-sm text-sky-950">
-            Chưa có tour đã hoàn thành mà chưa chạy tác vụ lưu trữ (khuôn mặt, media hoặc roster).
+            Mọi tour đã hoàn thành đều đã chạy đủ khuôn mặt, media/GPS và roster. Tour còn lỗi một tác vụ vẫn nằm trong danh sách để chạy lại.
           </div>
         ) : null}
 

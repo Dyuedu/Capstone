@@ -1,93 +1,364 @@
-# SU26-SEP490_G70
+# VentourKids
 
+**Hệ thống đặt lịch và giám sát tour trải nghiệm cho học sinh** (Kids' Tour Booking and Monitoring System, mã dự án KTBMS). Đây là đồ án tốt nghiệp của nhóm SEP490-G70.
 
+VentourKids số hóa toàn bộ quy trình tổ chức một chuyến đi của trường: từ đặt tour, ký hợp đồng và nhập danh sách học sinh, đến điểm danh, theo dõi xe, xử lý sự cố và tổng kết sau chuyến đi. Hệ thống thay thế cách làm rời rạc bằng Excel, giấy tờ và nhóm chat, giúp phụ huynh có thông tin chính thống và giúp doanh nghiệp truy vết được trách nhiệm khi có sự cố.
 
-## Getting started
+> Định vị theo **xe** và **điểm danh theo checkpoint**, không theo dõi GPS từng trẻ. Lựa chọn này nhằm giảm chi phí vận hành và hạn chế thu thập dữ liệu nhạy cảm của trẻ em.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Mục lục
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- [Tính năng chính](#tính-năng-chính)
+- [Vai trò người dùng](#vai-trò-người-dùng)
+- [Kiến trúc và công nghệ](#kiến-trúc-và-công-nghệ)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Bắt đầu nhanh với Docker](#bắt-đầu-nhanh-với-docker)
+- [Chạy từng thành phần khi phát triển](#chạy-từng-thành-phần-khi-phát-triển)
+- [Biến môi trường](#biến-môi-trường)
+- [Cơ sở dữ liệu](#cơ-sở-dữ-liệu)
+- [Kiểm thử](#kiểm-thử)
+- [Giám sát hệ thống](#giám-sát-hệ-thống)
+- [CI/CD và triển khai](#cicd-và-triển-khai)
+- [Quy ước đóng góp](#quy-ước-đóng-góp)
+- [Tài liệu dự án](#tài-liệu-dự-án)
+- [Nhóm thực hiện](#nhóm-thực-hiện)
 
-## Add your files
+## Tính năng chính
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+| Nhóm | Nội dung |
+| --- | --- |
+| Bán tour | Danh mục gói tour, điểm đến, tìm kiếm, đăng ký trường, đề xuất và đặt tour, hợp đồng |
+| Danh sách học sinh | Nhập roster từ Excel, mời phụ huynh, ghi nhận đồng ý xử lý dữ liệu, mã hóa thông tin cá nhân |
+| Điều hành | Kế hoạch vận hành, phân công xe và hướng dẫn viên, quản lý hoạt động, tổng kết tour |
+| Trong chuyến đi | Theo dõi GPS của xe, cảnh báo geofence, điểm danh theo checkpoint và bằng khuôn mặt, chế độ offline |
+| An toàn | Báo cáo và xem xét sự cố, thông báo thời gian thực (SSE, FCM) |
+| Nội dung | Blog, ảnh và video chuyến đi, nhận diện học sinh trong ảnh nhóm, trợ lý AI |
+| Quản trị | Tài khoản và phân quyền, chính sách hệ thống, thống kê, lưu giữ và xóa dữ liệu theo thời hạn |
 
+## Vai trò người dùng
+
+| Vai trò | Kênh sử dụng |
+| --- | --- |
+| Khách (Guest) | Web |
+| Đại diện trường (School Representative) | Web |
+| Nhân viên kinh doanh (Sales Staff) | Web |
+| Quản lý tour (Tour Manager) | Web |
+| Nhân viên điều hành tour (Tour Operator Staff) | Web |
+| Quản trị hệ thống (System Admin) | Web |
+| Hướng dẫn viên (Tour Guide) | Mobile |
+| Giáo viên (Teacher) | Mobile |
+| Phụ huynh (Parent) | Mobile |
+
+Danh sách đầy đủ 94 use case nằm trong [use-case-diagrams/USE-CASE-LIST.md](use-case-diagrams/USE-CASE-LIST.md).
+
+## Kiến trúc và công nghệ
+
+```text
+  Web (React)       Mobile (Flutter)
+       │                   │
+       └────────┬──────────┘
+                ▼
+     API (Spring Boot, cổng 8080)
+                │
+     ├── PostgreSQL + pgvector    dữ liệu nghiệp vụ, vector khuôn mặt
+     ├── Redis                    cache, OTP, giới hạn tần suất
+     ├── Kafka                    sự kiện nghiệp vụ
+     ├── Elasticsearch            tìm kiếm gói tour
+     ├── InsightFace (FastAPI)    nhận diện khuôn mặt, bật khi cần
+     └── Dịch vụ ngoài            Amazon S3, OpenAI, Map4D, SMTP, Firebase, Google OAuth
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/manhnc2/su26-sep490_g70.git
-git branch -M main
-git push -uf origin main
+
+| Thành phần | Công nghệ |
+| --- | --- |
+| Backend | Java 17, Spring Boot 3.5, Spring Security, JPA, Kafka, Redis, springdoc-openapi |
+| Web | React 19, Vite 8, MUI 9, Tailwind CSS 4, TanStack Query, Zustand, Vitest |
+| Mobile | Flutter (Dart SDK ^3.10), Riverpod, go_router, Dio, Firebase Messaging, Map4D |
+| Nhận diện khuôn mặt | Python 3.11, FastAPI, ONNX Runtime, InsightFace `buffalo_l` |
+| Cơ sở dữ liệu | PostgreSQL 17 với pgvector (Supabase hoặc Docker) |
+| Hạ tầng | Docker Compose, Nginx Proxy Manager, GitLab CI, Prometheus, Grafana |
+
+## Cấu trúc thư mục
+
+```text
+.
+├── 00-Policy/              Quy trình tổng thể, chính sách dữ liệu cá nhân, ADR
+├── 01-Planning/            Kế hoạch dự án, biên bản họp
+├── 02-Requirement/         SRS, nghiệp vụ, đối chiếu pháp lý, hướng dẫn sử dụng
+├── 03-Design/              Thiết kế phần mềm, ERD, sơ đồ, UI/UX
+├── 04-Implement/           Tài liệu triển khai theo từng module
+├── 05-Development/
+│   ├── ventourkid-api/         Backend Spring Boot
+│   ├── ventourkid-web/         Web React
+│   ├── ventourkid-mobile/      Ứng dụng Flutter
+│   └── insightface-service/    Dịch vụ nhận diện khuôn mặt
+├── 06-Testing/             Kế hoạch và kết quả kiểm thử
+├── 07-Reports/             Báo cáo đồ án
+├── demo/                   SQL và kịch bản demo
+├── monitoring/             Cấu hình Prometheus, Grafana
+├── scripts/                Cấu trúc và bản sao lưu CSDL, script khôi phục
+├── use-case-diagrams/      Sơ đồ use case PlantUML
+├── docker-compose.yml      Môi trường local
+├── docker-compose.local-db.yml       Postgres local từ bản sao lưu
+├── docker-compose.import-backup.yml  Khôi phục bản sao lưu có kiểm tra
+└── docker-compose.prod.yml           Môi trường production
 ```
 
-## Integrate with your tools
+## Bắt đầu nhanh với Docker
 
-* [Set up project integrations](https://gitlab.com/manhnc2/su26-sep490_g70/-/settings/integrations)
+### Yêu cầu
 
-## Collaborate with your team
+- Docker Desktop (có Docker Compose v2)
+- JDK 17 và Maven 3.9 trở lên, vì image API đóng gói file JAR được build sẵn trên máy
+- Một cơ sở dữ liệu PostgreSQL: Supabase, hoặc Postgres local theo [hướng dẫn bên dưới](#cơ-sở-dữ-liệu)
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Các bước
 
-## Test and Deploy
+**1. Lấy mã nguồn và tạo file môi trường**
 
-Use the built-in continuous integration in GitLab.
+```bash
+git clone https://github.com/Dyuedu/Capstone.git
+cd Capstone
+cp .env.example .env
+```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+**2. Điền các biến bắt buộc trong `.env`**
 
-***
+Xem [bảng biến môi trường](#biến-môi-trường). Docker Compose sẽ báo lỗi nếu thiếu `POSTGRES_*` hoặc `JWT_*_SECRET`.
 
-# Editing this README
+**3. Build file JAR của API**
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+```bash
+cd 05-Development/ventourkid-api
+mvn -B -DskipTests package
+cd ../..
+```
 
-## Suggestions for a good README
+**4. Khởi động hệ thống**
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```bash
+docker compose up -d --build
+```
 
-## Name
-Choose a self-explaining name for your project.
+Lệnh này chạy `redis`, `kafka`, `elasticsearch`, `ventourkid-api` và `ventourkid-web`.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+**5. Truy cập**
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+| Dịch vụ | Địa chỉ |
+| --- | --- |
+| Web | http://localhost:5173 |
+| API | http://localhost:8080/api |
+| Swagger UI | http://localhost:8080/swagger-ui.html |
+| Trạng thái API | http://localhost:8080/actuator/health |
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Có thể đổi cổng bằng `WEB_PORT`, `API_PORT` và `ES_PORT` trong `.env`.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Các profile tùy chọn
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+| Profile | Lệnh | Thành phần thêm |
+| --- | --- | --- |
+| `face` | `docker compose --profile face up -d` | InsightFace, cần đặt `INSIGHTFACE_ENABLED=true` |
+| `monitoring` | `docker compose --profile monitoring up -d` | Prometheus, Grafana |
+| `infra-observability` | `docker compose --profile infra-observability up -d` | Các exporter cho hạ tầng |
+| `cloud-observability` | `docker compose --profile cloud-observability up -d` | Exporter CloudWatch |
+| `local-postgres` | `docker compose --profile local-postgres up -d` | Postgres trống, chưa có dữ liệu |
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## Chạy từng thành phần khi phát triển
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Khởi động hạ tầng trước:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```bash
+docker compose up -d redis kafka elasticsearch
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Khi API chạy trực tiếp trên máy, hãy đặt các giá trị sau trong `.env`, vì các giá trị mẫu chỉ dùng được bên trong mạng Docker:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```env
+REDIS_HOST=localhost
+REDIS_PORT=6379
+KAFKA_BOOTSTRAP_SERVERS=localhost:29092
+```
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### Backend
 
-## License
-For open source projects, say how it is licensed.
+```bash
+cd 05-Development/ventourkid-api
+./mvnw spring-boot:run
+```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+API tự đọc file `.env` ở thư mục gốc và chạy tại http://localhost:8080.
+
+### Web
+
+```bash
+cd 05-Development/ventourkid-web
+npm install
+npm run dev
+```
+
+Web chạy tại http://localhost:5173 và chuyển tiếp `/api` tới `http://localhost:8080`. Đổi đích bằng biến `API_PROXY_TARGETS` nếu cần.
+
+### Mobile
+
+```bash
+cd 05-Development/ventourkid-mobile
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api --dart-define=APP_ENV=local
+```
+
+`10.0.2.2` là địa chỉ của máy host khi chạy trên Android emulator. Nếu không truyền `API_BASE_URL`, ứng dụng sẽ gọi API **production**.
+
+Build APK release cho arm64:
+
+```powershell
+./tool/build_release_arm64.ps1
+```
+
+### InsightFace
+
+Cách đơn giản nhất là chạy bằng Docker:
+
+```bash
+docker compose --profile face up -d insightface
+```
+
+Dịch vụ chạy ở cổng 8088. Xem thêm tại [05-Development/insightface-service/README.md](05-Development/insightface-service/README.md).
+
+## Biến môi trường
+
+Danh sách đầy đủ có trong [.env.example](.env.example) (local) và [.env.prod.example](.env.prod.example) (production). **Không commit file `.env`.**
+
+| Biến | Bắt buộc | Mô tả |
+| --- | --- | --- |
+| `POSTGRES_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Có | Kết nối CSDL |
+| `POSTGRES_DOCKER_URL` | Khi dùng Postgres local | JDBC URL mà container API dùng để kết nối CSDL |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Có | Khóa ký JWT, nên dài tối thiểu 32 byte |
+| `APP_ENCRYPTION_KEY`, `VENTOURKIDS_ROSTER_ENCRYPTION_KEY` | Có | Khóa AES mã hóa dữ liệu; khóa roster phải là Base64 của 16, 24 hoặc 32 byte |
+| `REDIS_PASSWORD` | Không | Để trống nếu Redis local không đặt mật khẩu |
+| `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Khi gửi email | SMTP cho OTP và lời mời phụ huynh |
+| `AWS_ACCESS_KEY`, `AWS_SECRET_KEY`, `AWS_BUCKET_NAME` | Khi dùng media | Lưu trữ tệp trên Amazon S3 |
+| `OPENAI_API_KEY` | Khi dùng trợ lý AI | Mô hình chat và embedding |
+| `MAP4D_API_KEY`, `MAP4D_WEB_API_KEY` | Khi dùng bản đồ | Dịch vụ bản đồ Map4D |
+| `GOOGLE_CLIENT_ID`, `VITE_GOOGLE_CLIENT_ID` | Khi đăng nhập Google | Google OAuth |
+| `INSIGHTFACE_ENABLED`, `INSIGHTFACE_API_KEY` | Khi dùng nhận diện | Bật và xác thực dịch vụ InsightFace |
+
+Tạo nhanh giá trị ngẫu nhiên cho các khóa:
+
+```bash
+openssl rand -base64 48   # JWT secret
+openssl rand -base64 32   # Khóa mã hóa AES-256
+```
+
+> Giữ nguyên khóa mã hóa sau khi đã có dữ liệu. Đổi khóa sẽ khiến dữ liệu đã mã hóa không đọc được nữa.
+
+## Cơ sở dữ liệu
+
+Dự án **không dùng Flyway** và đặt `ddl-auto: none`, nên ứng dụng không tự tạo hoặc đổi cấu trúc bảng. Mọi thay đổi schema được áp dụng thủ công bằng các script trong [05-Development/ventourkid-api/database/sql-reference](05-Development/ventourkid-api/database/sql-reference), theo thứ tự phiên bản.
+
+### Chạy Postgres local từ bản sao lưu
+
+```bash
+docker compose -f docker-compose.local-db.yml up -d
+docker compose -f docker-compose.local-db.yml logs -f postgres
+```
+
+Lần chạy đầu sẽ khôi phục dữ liệu và có thể mất vài phút. Sau đó cập nhật `.env`:
+
+```env
+POSTGRES_URL=jdbc:postgresql://localhost:5432/ventourkids
+POSTGRES_DOCKER_URL=jdbc:postgresql://host.docker.internal:5432/ventourkids
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=ventourkids
+POSTGRES_PORT=5432
+```
+
+`host.docker.internal` hoạt động sẵn trên Docker Desktop. Trên Linux, bạn cần tự cấu hình thêm `extra_hosts` cho container API.
+
+Để khôi phục lại từ đầu (**thao tác này xóa dữ liệu local**):
+
+```bash
+docker compose -f docker-compose.local-db.yml down -v
+docker compose -f docker-compose.local-db.yml up -d
+```
+
+Không chạy file này cùng profile `local-postgres`, vì cả hai đều dùng cổng 5432. Xem thêm tại [scripts/local-postgres/README.md](scripts/local-postgres/README.md) và [scripts/IMPORT_BACKUP.md](scripts/IMPORT_BACKUP.md).
+
+## Kiểm thử
+
+```bash
+# Backend
+cd 05-Development/ventourkid-api && mvn --batch-mode clean verify
+
+# Web
+cd 05-Development/ventourkid-web && npm run lint && npm run test:run
+
+# Mobile
+cd 05-Development/ventourkid-mobile && flutter analyze && flutter test
+```
+
+Kế hoạch và kết quả kiểm thử nằm trong [06-Testing](06-Testing).
+
+## Giám sát hệ thống
+
+```bash
+docker compose --profile monitoring up -d prometheus grafana
+```
+
+| Dịch vụ | Địa chỉ |
+| --- | --- |
+| Prometheus | http://localhost:9090 |
+| Grafana | http://localhost:3000 |
+| Metrics của API | http://localhost:8080/actuator/prometheus |
+
+Tài khoản Grafana lấy từ `GRAFANA_ADMIN_USER` và `GRAFANA_ADMIN_PASSWORD`. Xem thêm tại [monitoring/README.md](monitoring/README.md).
+
+## CI/CD và triển khai
+
+Pipeline được định nghĩa cho **GitLab CI** trong [.gitlab-ci.yml](.gitlab-ci.yml), chạy trên merge request và trên các nhánh `dev`, `main`:
+
+| Giai đoạn | Công việc |
+| --- | --- |
+| `validate` | Build và test backend, web, mobile |
+| `security` | Quét mã nguồn bằng Semgrep, quét dependency bằng Snyk |
+| `build` | Build image backend, web, InsightFace |
+| `scan` | Quét image bằng Trivy |
+| `deploy` | Triển khai lên VPS qua SSH bằng `docker-compose.prod.yml` |
+
+Production dùng Nginx Proxy Manager để xử lý HTTPS và định tuyến. Để triển khai thủ công, điền [.env.prod.example](.env.prod.example) thành file `.env` trên server rồi chạy:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d
+```
+
+## Quy ước đóng góp
+
+- `main` là nhánh production, `dev` là nhánh tích hợp. Không push trực tiếp vào hai nhánh này, mọi thay đổi đều đi qua merge request.
+- Tên nhánh: `<tên-thành-viên>/<feature|bugfix|hotfix>/<mô-tả>`, ví dụ `duy/feature/login-screen`.
+- Commit message: `<type>(<scope>): <mô tả>`, ví dụ `feat(backend): add JWT authentication for admin`.
+
+Chi tiết quy trình xem tại [git-convention.md](git-convention.md).
+
+## Tài liệu dự án
+
+| Tài liệu | Vị trí |
+| --- | --- |
+| Quy trình nghiệp vụ tổng thể | [00-Policy/Main_Workflow_End_To_End.md](00-Policy/Main_Workflow_End_To_End.md) |
+| Chính sách bảo vệ dữ liệu cá nhân | [00-Policy/VentourKids_Chinh_Sach_Bao_Ve_Du_Lieu_Ca_Nhan.md](00-Policy/VentourKids_Chinh_Sach_Bao_Ve_Du_Lieu_Ca_Nhan.md) |
+| Hướng dẫn sử dụng theo vai trò | [02-Requirement/VentourKids_Huong_Dan_Su_Dung_Theo_Vai_Tro.md](02-Requirement/VentourKids_Huong_Dan_Su_Dung_Theo_Vai_Tro.md) |
+| Thiết kế phần mềm | [03-Design/Report4_Software_Design_Specification.md](03-Design/Report4_Software_Design_Specification.md) |
+| Tài liệu triển khai theo module | [04-Implement](04-Implement) |
+| Cấu trúc CSDL | [scripts/public_structure_only.sql](scripts/public_structure_only.sql) |
+
+## Nhóm thực hiện
+
+**Nhóm SEP490-G70**
+
+| Thành viên | Vai trò |
+| --- | --- |
+| Trần Xuân Chiến | Nhóm trưởng |
+| Hoàng Văn Duy | Thành viên |
+| Đào Trung Hoàng | Thành viên |
+| Cao Phan Tuấn Anh | Thành viên |
+| Phan Quang Giáp | Thành viên |
+
+**Giảng viên hướng dẫn:** Nguyễn Cường Mạnh, Nguyễn Bá Hải
