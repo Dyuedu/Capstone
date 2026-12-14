@@ -1,4 +1,0 @@
-{"success":false,"code":"VALIDATION_FAILED","message":"Validation failed","status":400,"timestamp":"2026-09-19T15:18:51.263359224Z","details":null}
-HTTP:400
-{"success":false,"code":"VALIDATION_FAILED","message":"Validation failed","status":400,"timestamp":"2026-09-19T15:18:51.317403169Z","details":null}
-HTTP:400

@@ -1,3 +1,0 @@
-analyze=1
-test=1
-build=1

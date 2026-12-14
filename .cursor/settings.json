@@ -1,7 +1,0 @@
-{
-  "plugins": {
-    "snyk-secure-development": {
-      "enabled": true
-    }
-  }
-}
