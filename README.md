@@ -2,9 +2,21 @@
 
 **Hệ thống đặt tour trải nghiệm và giám sát chuyến đi cho học sinh** · Đồ án tốt nghiệp SEP490-G70
 
+![Trang chủ VentourKids dành cho các trường tổ chức chuyến đi trải nghiệm](docs/screenshots/home.png)
+
 VentourKids kết nối nhà trường, đơn vị tổ chức tour và phụ huynh trong suốt chuyến đi. Nhà trường đặt tour và gửi danh sách học sinh trên web. Khi đoàn di chuyển, hướng dẫn viên và giáo viên dùng ứng dụng di động để điểm danh, báo sự cố và cập nhật tình hình cho phụ huynh.
 
 > Hệ thống theo dõi vị trí **xe** bằng GPS. Trạng thái của từng học sinh được ghi nhận khi điểm danh tại các điểm kiểm tra trên hành trình.
+
+## Giao diện VentourKids
+
+| Tìm tour theo khối lớp, thời lượng và điểm đến | Xem chi tiết tour và gửi yêu cầu đặt chỗ |
+| :---: | :---: |
+| ![Kết quả tìm kiếm các gói tour](docs/screenshots/tour-search.png) | ![Gói tham quan Hoàng Thành Thăng Long](docs/screenshots/tour-details.png) |
+
+| Bảng điều khiển quản trị | Giới thiệu ứng dụng di động |
+| :---: | :---: |
+| ![Thống kê tài khoản, trường học và phiên đăng nhập](docs/screenshots/admin-dashboard.png) | ![Các tính năng dành cho phụ huynh, giáo viên và hướng dẫn viên](docs/screenshots/mobile-overview.png) |
 
 ## Quy trình một chuyến đi
 
